@@ -52,7 +52,8 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Turns mods in `mods\` on and off, or starts the game without any.
 - Closes the game the way its own close button does, so larp keeps the pipelines it compiled and
   the next start doesn't compile them again.
-- Shows what you're playing in Discord (Rich Presence).
+- Shows in Discord what you're doing (playing, or which page of the launcher you're on, with the time) and your
+  GTA VI play time in all (Rich Presence).
 - Nine languages: English, German, Spanish, Portuguese (Brazil), French, Italian, Russian, Polish
   and Turkish.
 - Four designs, each arranging the whole window its own way, with its own fonts, corners and letter case

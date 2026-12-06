@@ -218,15 +218,49 @@ namespace Ignition
 
         bool DiscordOn => !(Package.ReadIni(pkg.LauncherIni).TryGetValue("discord", out string v) && v == "0") && DiscordPresence.HasAppId(DiscordAppId);
 
-        /// <summary>Shows on Discord what the launcher is doing: in the launcher, or playing (with the time since it started).</summary>
+        readonly DateTime launcherOpened = DateTime.UtcNow;
+        string presenceDoing;            // what a window or task over the page is doing ("Changing the controls"), or null
+        string lastSession;              // how long the last game ran, while the Play page still shows its end
+        DateTime lastSessionEnd;
+        Timer presenceTick;
+
+        /// <summary>Shows on Discord what you're doing: playing (with the session's time), or where you are in the
+        /// launcher (with the time since it opened); and under it, your GTA VI play time in all.</summary>
         void UpdatePresence()
         {
             if (!DiscordOn) { presence?.Dispose(); presence = null; return; }
             presence = presence ?? new DiscordPresence(DiscordAppId);
+            if (presenceTick == null)
+            {
+                // once a minute: the play time in all grows while playing, and "Just played" goes after half an hour
+                presenceTick = new Timer { Interval = 60000 };
+                presenceTick.Tick += (s, e) => { if (presence != null) UpdatePresence(); };
+                presenceTick.Start();
+            }
+            var session = gameStarted.HasValue ? DateTime.Now - gameStarted.Value : TimeSpan.Zero;
+            long total = TotalPlaySeconds() + (long)session.TotalSeconds;
+            string played = total < 60 ? L.T("GTA VI: not played yet") : L.F("GTA VI: {0} played", Tools.Duration(TimeSpan.FromSeconds(total)));
             if (game != null && gameStarted.HasValue)
-                presence.Set(L.F("Playing as Xbox Series {0}", seriesS ? "S" : "X"), L.F("{0} fps", FrameRate), gameStarted.Value.ToUniversalTime());
-            else
-                presence.Set(L.T("In the launcher"), L.F("{0} played", Tools.Duration(TimeSpan.FromSeconds(Math.Max(60, TotalPlaySeconds())))), null);
+            {
+                presence.Set(L.T("Playing GTA VI"), played + " · " + L.F("Xbox Series {0}, {1} fps", seriesS ? "S" : "X", FrameRate), gameStarted.Value.ToUniversalTime());
+                return;
+            }
+            string doing = presenceDoing
+                ?? (updating ? L.T("Installing an update")
+                : currentPage == tabSettings ? L.T("In the settings")
+                : currentPage == tabLog ? L.T("Reading the game's log")
+                : currentPage == tabCrash ? L.T("Looking up a crash")
+                : lastSession != null && DateTime.Now - lastSessionEnd < TimeSpan.FromMinutes(30) ? L.F("Just played for {0}", lastSession)
+                : L.T("In the launcher"));
+            presence.Set(doing, played, launcherOpened);
+        }
+
+        /// <summary>Discord says <paramref name="doing"/> while <paramref name="work"/> runs (a window over the page).</summary>
+        void WithPresence(string doing, Action work)
+        {
+            presenceDoing = doing; UpdatePresence();
+            try { work(); }
+            finally { presenceDoing = null; UpdatePresence(); }
         }
 
         // ---------------------------------------------------------------- mods
@@ -423,7 +457,7 @@ namespace Ignition
             };
             add(discordBox);
             add(Note(hasId
-                ? L.T("Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.")
+                ? L.T("Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.")
                 : L.T("Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).")));
         }
 
@@ -513,7 +547,7 @@ namespace Ignition
         {
             using (var w = new ControlsWindow(pkg))
             {
-                w.ShowDialog(this);
+                WithPresence(L.T("Changing the controls"), () => w.ShowDialog(this));
                 if (w.Saved) SetStatus(game != null ? L.T("Controls saved. They're used the next time the game starts.") : L.T("Controls saved."), Theme.Good);
             }
         }

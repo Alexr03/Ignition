@@ -1167,3 +1167,36 @@ Alle Farben passen zu jedem Design. Ignition startet damit neu.
 
 {0} arranges the window its own way: these layouts are for the Classic design.
 {0} ordnet das Fenster auf eigene Art an: Diese Layouts gelten für das Classic-Design.
+
+GTA VI: not played yet
+GTA VI: noch nicht gespielt
+
+GTA VI: {0} played
+GTA VI: {0} gespielt
+
+Playing GTA VI
+Spielt GTA VI
+
+Xbox Series {0}, {1} fps
+Xbox Series {0}, {1} FPS
+
+In the settings
+In den Einstellungen
+
+Reading the game's log
+Liest das Spiel-Log
+
+Looking up a crash
+Schlägt einen Absturz nach
+
+Just played for {0}
+Hat gerade {0} gespielt
+
+Changing the controls
+Ändert die Steuerung
+
+Installing an update
+Installiert ein Update
+
+Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
+Dein Discord-Profil zeigt, was du gerade machst (spielen oder wo du im Launcher bist), und deine Spielzeit in GTA VI. Nur die Discord-App auf diesem PC erfährt davon.

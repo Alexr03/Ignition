@@ -498,6 +498,7 @@ namespace Ignition
             foreach (var card in Cards)
                 if (card.ContainsFocus && CardOf(tab) != card) ActiveControl = null;
             if (tab == tabLog) { logBox.SelectionStart = logBox.TextLength; logBox.ScrollToCaret(); }
+            if (changed) UpdatePresence();
             LayoutHero(); // the tiles and arrows show on the Play page only
             if (changed && Visible) AnimatePage(tab);
         }
@@ -1885,7 +1886,9 @@ namespace Ignition
             SetRunning(false);
             zipDelay?.Start();
             string session = AddPlayTime();
+            if (session != null) { lastSession = session; lastSessionEnd = DateTime.Now; }
             UpdatePlaytime();
+            UpdatePresence();
             UpdateCacheNote();
             FillModList();
             if (code == 0 || stoppedByUser)
@@ -2054,6 +2057,7 @@ namespace Ignition
         void ApplyUpdate(PackageUpdate u, Action done = null)
         {
             updating = true;
+            UpdatePresence();
             playButton.Enabled = false;
             consoleBox.Enabled = false;
             Action<string> say = text => { try { BeginInvoke((Action)(() => SetStatus(text, Color.FromArgb(220, 220, 220)))); } catch { } };
@@ -2067,6 +2071,7 @@ namespace Ignition
             }).ContinueWith(t => BeginInvoke((Action)(() =>
             {
                 updating = false;
+                UpdatePresence();
                 playButton.Enabled = true;
                 consoleBox.Enabled = true;
                 try { done?.Invoke(); } catch { }
@@ -2439,6 +2444,7 @@ namespace Ignition
         void DownloadAsset(string what, GitHub.Asset asset, Action<string> then)
         {
             updating = true;
+            UpdatePresence();
             playButton.Enabled = false;
             consoleBox.Enabled = false;
             SetStatus(L.F("Downloading {0}…", what), Color.FromArgb(220, 220, 220));
@@ -2450,6 +2456,7 @@ namespace Ignition
                     BeginInvoke((Action)(() =>
                     {
                         updating = false;
+                        UpdatePresence();
                         playButton.Enabled = true;
                         consoleBox.Enabled = true;
                         if (t.IsFaulted)
