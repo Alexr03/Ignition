@@ -74,7 +74,8 @@ namespace Ignition
             }
             var pkg = new Package(root);
             pkg.WriteDefaultArt();
-            Application.Run(new MainForm(pkg) { FreshInstall = fresh });
+            bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
+            Application.Run(new MainForm(pkg) { FreshInstall = fresh, Headless = play });
         }
 
         /// <summary>The launcher isn't precompiled, so its code is compiled as it first runs, which was a good part of

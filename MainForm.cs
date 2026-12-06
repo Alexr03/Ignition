@@ -535,13 +535,6 @@ namespace Ignition
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
-            if (Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase)))
-            {
-                // started from the Grand Theft Auto VI shortcut: start the game once the window is up
-                var go = new Timer { Interval = 600 };
-                go.Tick += (s, ev) => { go.Dispose(); if (game == null && !updating) Launch(); };
-                go.Start();
-            }
             UpdateCacheNote();
             UpdatePresence();
         }
@@ -1913,6 +1906,12 @@ namespace Ignition
             lastExit = code;
             UpdatePresence();
             if (closeWhenGameEnds) { AddPlayTime(); BeginInvoke((Action)Close); return; }
+            if (Headless)
+            {
+                // started by the shortcut and never shown: end with the game, or show the window for a crash
+                if (code == 0 || stoppedByUser) { AddPlayTime(); BeginInvoke((Action)Close); return; }
+                Reveal();
+            }
             SetRunning(false);
             zipDelay?.Start();
             string session = AddPlayTime();
@@ -2149,6 +2148,38 @@ namespace Ignition
 
         /// <summary>Set by Program when larp was installed just before this window opened.</summary>
         public bool FreshInstall { get; set; }
+
+        /// <summary>Started from the Grand Theft Auto VI shortcut: the window stays hidden, the game starts at once and
+        /// Ignition runs unseen beside it (play time, Discord, the log), then ends with it. The window shows only when
+        /// the game can't start or ends in a crash.</summary>
+        public bool Headless { get; set; }
+
+        protected override void SetVisibleCore(bool value)
+        {
+            if (Headless && value)
+            {
+                if (!IsHandleCreated) { CreateHandle(); BeginInvoke((Action)StartHeadless); }
+                base.SetVisibleCore(false);
+                return;
+            }
+            base.SetVisibleCore(value);
+        }
+
+        void StartHeadless()
+        {
+            // what Launch would ask about on screen: show the window for it instead
+            if (!Package.IsGameDir(gameDirBox.Text.Trim()) || !File.Exists(pkg.LarpExe)) { Reveal(); Launch(); return; }
+            Launch();
+            if (game == null) Reveal();
+        }
+
+        /// <summary>Shows the window after all, as an ordinary start.</summary>
+        void Reveal()
+        {
+            if (!Headless) return;
+            Headless = false;
+            Show();
+        }
 
         /// <summary>Settings > Launcher > larp build: "auto", "nvidia" or "amd".</summary>
         string LarpBuildChoice
