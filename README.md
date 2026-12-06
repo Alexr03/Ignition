@@ -152,6 +152,7 @@ FSR upscaling, frame generation and Reflex).
 | | Stream budget: the game's default, or a value in MB | `options.ini` (`stream_budget`) |
 | **Launcher** | Opening animation | `launcher.ini` (`opening`) |
 | | Background picture: slideshow, a picture of your own, or the default | `assets\` |
+| | Show Ignition's version under the logo (off by default) | `launcher.ini` (`show_version`) |
 | | Check GitHub for updates at start, and **Check now** | `launcher.ini` (`github_updates`) |
 | | larp build: Auto, NVIDIA or AMD | `launcher.ini` (`larp_build`) |
 | **About** | Build information, graphics card and driver, font in use, disclaimer | |

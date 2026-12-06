@@ -91,6 +91,7 @@ namespace Ignition
 
             hero = new HeroPanel { Dock = DockStyle.Fill };
             sidebar = new Sidebar { Dock = DockStyle.Left, Width = S(278) };
+            sidebar.ShowVersion = Package.ReadIni(pkg.LauncherIni).TryGetValue("show_version", out string sv) && sv == "1";
             string logo = Package.Asset(pkg.Root, "logos", "symbol_logo.png");
             if (File.Exists(logo)) sidebar.Logo = Theme.LoadImage(logo);
             sidebar.ToggleClicked += (s, e) => ToggleSidebar();
@@ -1059,6 +1060,16 @@ namespace Ignition
             Add(bgRow);
             backgroundStatus = Note("");
             Add(backgroundStatus);
+
+            Add(SectionLabel("VERSION"));
+            var versionBox = new BoxCheck("Show Ignition's version under the logo") { Margin = new Padding(0, S(6), 0, S(4)), Checked = sidebar.ShowVersion };
+            versionBox.CheckedChanged += (s, e) =>
+            {
+                sidebar.ShowVersion = versionBox.Checked;
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["show_version"] = versionBox.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            };
+            Add(versionBox);
 
             Add(SectionLabel("UPDATES"));
             githubBox = new BoxCheck("Check GitHub for new versions of larp and Ignition at start") { Margin = new Padding(0, S(6), 0, S(4)) };

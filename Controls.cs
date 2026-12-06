@@ -1225,6 +1225,11 @@ namespace Ignition
         /// <summary>Leaves the logo out (while the opening draws it on its way to that place).</summary>
         public bool HideMark { get; set; }
 
+        bool showVersion;
+        /// <summary>Ignition's version in small grey type under the logo (Settings > Launcher; off by default).</summary>
+        public bool ShowVersion { get => showVersion; set { if (showVersion == value) return; showVersion = value; Invalidate(); } }
+        static readonly string VersionText = "v" + GitHub.IgnitionVersion.ToString(3);
+
         Rectangle ToggleRect => new Rectangle((int)S(36), Height - (int)S(62), (int)S(30), (int)S(30));
         // "My library" (the game) at 160, "Shortcuts" (the rest) at 252
         Rectangle RowRect(int i) => new Rectangle(0, (int)(i == 0 ? S(186) : S(278) + (i - 1) * S(50)), Width, (int)S(50));
@@ -1263,7 +1268,19 @@ namespace Ignition
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
             // mark
-            if (!HideMark) Theme.DrawMark(g, MarkBounds);
+            if (!HideMark)
+            {
+                Theme.DrawMark(g, MarkBounds);
+                if (showVersion)
+                {
+                    // centred under the logo
+                    var mb = MarkBounds;
+                    var font = Theme.Z(Theme.Small);
+                    var size = TextRenderer.MeasureText(g, VersionText, font, Size.Empty, TextFormatFlags.NoPadding);
+                    TextRenderer.DrawText(g, VersionText, font, new Point((int)Math.Round(mb.X + (mb.Width - size.Width) / 2f), (int)Math.Round(mb.Bottom + S(7))),
+                                          Theme.Muted, TextFormatFlags.NoPadding);
+                }
+            }
 
             if (!collapsed)
             {
