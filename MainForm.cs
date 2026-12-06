@@ -124,7 +124,7 @@ namespace LarpLauncher
             if (File.Exists(titleLogo)) heroTitle.Picture = Theme.LoadImage(titleLogo); // the game's logo, if it is there
             heroSub = new OverlayLabel(Theme.CardTitle, Color.FromArgb(240, 240, 240));
             playButton = new PlayButton();
-            playButton.Click += (s, e) => { if (game == null) Launch(); else StopGame(); };
+            playButton.Click += (s, e) => { if (game != null) StopGame(); else if (playButton.NeedsFolder) BrowseGameDir(); else Launch(); };
             heroStatus = new OverlayLabel(Theme.Body, Color.FromArgb(220, 220, 220));
             heroFolder = new OverlayLabel(Theme.Small, Theme.Muted) { Cursor = Cursors.Hand, Link = true };
             heroFolder.Click += (s, e) => ShowPage(tabSettings);
@@ -485,6 +485,7 @@ namespace LarpLauncher
             };
             warm.Start();
             StartUpdateWatch();
+            if (GitHubChecksOn) StartGitHubCheck(manual: false);
         }
 
         /// <summary>Puts the window in front and gives it the focus. The window starts clear (Opacity 0) and a clear
@@ -1027,13 +1028,29 @@ namespace LarpLauncher
             backgroundStatus = Note("");
             Add(backgroundStatus);
 
+            Add(SectionLabel("UPDATES"));
+            githubBox = new BoxCheck("Check GitHub for new versions of larp and Ignition at start") { Margin = new Padding(0, S(6), 0, S(4)) };
+            githubBox.Checked = GitHubChecksOn;
+            githubBox.CheckedChanged += (s, e) =>
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["github_updates"] = githubBox.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            };
+            Add(githubBox);
+            var checkNow = Pill("CHECK NOW");
+            checkNow.Click += (s, e) => StartGitHubCheck(manual: true);
+            Add(checkNow);
+            githubNote = Note("larp's build is picked to suit your graphics card: " + (GitHub.GpuFlavour() == "amd" ? "AMD (larp's test build for Radeon cards)." : "NVIDIA (larp's main build)."));
+            Add(githubNote);
+
 
             // ---- About
             Add(GroupHeading("About"));
             Add(SectionLabel("BUILD"));
             buildNote = Note(pkg.BuildInfo());
             Add(buildNote);
-            Add(Note("To update, put the new larp.zip next to Launcher.exe: the launcher finds it and asks."));
+            Add(Note("Ignition " + GitHub.IgnitionVersion.ToString(3) + ". New versions of larp and Ignition are found on GitHub (see Updates above). "
+                   + "A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it."));
             Add(SectionLabel("FONT"));
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
             Add(SectionLabel("DISCLAIMER"));
@@ -1305,8 +1322,9 @@ namespace LarpLauncher
                            (introBox.Checked ? "  ·  intro" : "");
             tileSettings.Title = "Settings: " + FrameRate + " fps, " + budgetText + (introBox.Checked ? ", intro" : "");
             string dir = gameDirBox.Text.Trim();
-            heroFolder.Text = Package.IsGameDir(dir) ? "Game: " + dir : "No game folder yet. Set it in Settings.";
+            heroFolder.Text = Package.IsGameDir(dir) ? "Game: " + dir : "No game folder yet: choose the one that holds " + Package.GameExeName + ".";
             heroFolder.ForeColor = Package.IsGameDir(dir) ? Theme.Muted : Theme.Accent;
+            playButton.NeedsFolder = !Package.IsGameDir(dir);
             LayoutHero();
         }
 
@@ -1703,9 +1721,16 @@ namespace LarpLauncher
             string zipName = Path.GetFileName(u.ZipPath);
             string now = pkg.BuildInfo();
             DateTime? tNow = PackageUpdate.BuiltAt(now), tNew = PackageUpdate.BuiltAt(u.BuildLine);
-            string fmt(DateTime? t, string line) => t.HasValue ? t.Value.ToString("d MMM yyyy, HH:mm") : (line.Length > 0 ? line : "unknown");
-            string versions = "Yours: " + fmt(tNow, now) + "\nIn the zip: " + fmt(tNew, u.BuildLine);
+            Version vNow = PackageUpdate.LarpVersion(now), vNew = PackageUpdate.LarpVersion(u.BuildLine);
+            if (vNow != null && vNew != null)
+            {
+                // versions say it better than dates; same version, same build
+                tNow = new DateTime(2000, 1, 1); tNew = tNow.Value.AddDays(vNew.CompareTo(vNow));
+            }
+            string fmt(string line) => PackageUpdate.Describe(line) ?? (line.Length > 0 ? line : "unknown");
+            string versions = "Yours: " + fmt(now) + "\nIn the zip: " + fmt(u.BuildLine);
             string keeps = "Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.";
+            if (u.IsPatch && !File.Exists(pkg.LarpExe)) { zipsAnswered.Add(ZipKey(u.ZipPath)); return; } // an update-only zip, with nothing to update
             string title, verb;
             if (tNow.HasValue && tNew.HasValue && tNew.Value == tNow.Value) { title = "Same build"; verb = "Install anyway"; versions = zipName + " holds the build you already have.\n\n" + versions; }
             else if (tNow.HasValue && tNew.HasValue && tNew.Value < tNow.Value) { title = "Older build"; verb = "Install older build"; versions = zipName + " holds an older build than yours.\n\n" + versions; }
@@ -1716,7 +1741,7 @@ namespace LarpLauncher
             ApplyUpdate(u);
         }
 
-        void ApplyUpdate(PackageUpdate u)
+        void ApplyUpdate(PackageUpdate u, Action done = null)
         {
             updating = true;
             playButton.Enabled = false;
@@ -1727,6 +1752,7 @@ namespace LarpLauncher
                 updating = false;
                 playButton.Enabled = true;
                 consoleBox.Enabled = true;
+                try { done?.Invoke(); } catch { }
                 if (t.IsFaulted)
                 {
                     var ex = t.Exception.GetBaseException();
@@ -1741,8 +1767,7 @@ namespace LarpLauncher
                 string info = pkg.BuildInfo();
                 if (buildNote != null) buildNote.Text = info;
                 try { LoadSettings(); } catch { }
-                var at = PackageUpdate.BuiltAt(info);
-                SetStatus("Updated to the build of " + (at.HasValue ? at.Value.ToString("d MMM yyyy, HH:mm") : "the zip") + ".", Theme.Good);
+                SetStatus("Updated larp to " + (PackageUpdate.Describe(info) ?? "the zip's build") + ".", Theme.Good);
                 if (r.LauncherReplaced)
                 {
                     if (Dialog.Show(this, "Updated", "The launcher was updated too. Restart it now to use the new one?", new[] { "Later", "Restart" }) == 1)
@@ -1752,6 +1777,213 @@ namespace LarpLauncher
                     }
                 }
             })));
+        }
+
+        // ---------------------------------------------------------------- updates from GitHub
+
+        BoxCheck githubBox;
+        Label githubNote;
+        bool githubChecking;
+        Timer githubRetry;
+        GitHub.LarpOffer larpOffer;
+        GitHub.Release ignitionOffer;
+        GitHub.Asset ignitionAsset;
+        Version ignitionVersion;
+
+        bool GitHubChecksOn => !(Package.ReadIni(pkg.LauncherIni).TryGetValue("github_updates", out string v) && v == "0");
+
+        /// <summary>Looks for new releases of Ignition and larp on GitHub, off the UI thread, then offers them. At start
+        /// it stays quiet about errors and versions you skipped; <paramref name="manual"/> (Check now) reports both.</summary>
+        void StartGitHubCheck(bool manual)
+        {
+            if (githubChecking) return;
+            githubChecking = true;
+            if (manual && githubNote != null) { githubNote.Text = "Checking GitHub…"; githubNote.ForeColor = Theme.DialogText; }
+            string flavour = GitHub.GpuFlavour();
+            string build = pkg.BuildInfo();
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                if (!manual) GitHub.ClearDownloads(); // what an earlier update left
+                string error = null;
+                GitHub.LarpOffer larp = null;
+                GitHub.Release ign = null; GitHub.Asset ignAsset = null; Version ignV = null;
+                try { ign = GitHub.FindIgnition(GitHub.Releases(GitHub.IgnitionRepo), GitHub.IgnitionVersion, out ignV, out ignAsset); }
+                catch (Exception ex) { error = "Ignition: " + ex.Message; }
+                try
+                {
+                    Version mine = PackageUpdate.LarpVersion(build);
+                    larp = GitHub.FindLarp(GitHub.Releases(GitHub.LarpRepo), flavour, mine, PackageUpdate.LarpFlavour(build));
+                    if (larp != null)
+                    {
+                        bool newer;
+                        if (mine != null) newer = larp.Version > mine || larp.Version == mine && PackageUpdate.LarpFlavour(build) is string f && f != larp.Flavour;
+                        else
+                        {
+                            // an older build names no version, only when it was built
+                            var at = PackageUpdate.BuiltAt(build);
+                            newer = !at.HasValue || larp.Release.Published.ToLocalTime() > at.Value.AddHours(2);
+                        }
+                        if (!newer) larp = null;
+                    }
+                }
+                catch (Exception ex) { error = (error == null ? "" : error + "\n") + "larp: " + ex.Message; }
+                return Tuple.Create(larp, ign, ignAsset, ignV, error);
+            }).ContinueWith(t =>
+            {
+                if (IsDisposed) return;
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        githubChecking = false;
+                        var (larp, ign, ignAsset, ignV, error) = t.Result;
+                        if (error != null) Log("GitHub update check: " + error.Replace("\n", "; "));
+                        var ini = Package.ReadIni(pkg.LauncherIni);
+                        bool skipped(string key, Version v) => !manual && ini.TryGetValue(key, out string s) && s == v.ToString();
+                        larpOffer = larp != null && !skipped("skip_larp", larp.Version) ? larp : null;
+                        if (ign != null && !skipped("skip_ignition", ignV)) { ignitionOffer = ign; ignitionAsset = ignAsset; ignitionVersion = ignV; }
+                        else ignitionOffer = null;
+                        if (manual && githubNote != null)
+                        {
+                            if (error != null) { githubNote.Text = "Couldn't reach GitHub. " + error; githubNote.ForeColor = Theme.Bad; }
+                            else if (larpOffer == null && ignitionOffer == null)
+                            {
+                                githubNote.Text = "Up to date: Ignition " + GitHub.IgnitionVersion.ToString(3) + ", larp " + (PackageUpdate.Describe(build) ?? "(unknown build)") + ".";
+                                githubNote.ForeColor = Theme.Good;
+                            }
+                            else { githubNote.Text = "Found " + (ignitionOffer != null ? "a new Ignition" + (larpOffer != null ? " and " : "") : "") + (larpOffer != null ? "a new larp" : "") + "."; githubNote.ForeColor = Theme.Good; }
+                        }
+                        OfferGitHubUpdates();
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        /// <summary>Asks about what the GitHub check found: Ignition first (it restarts), then larp. Waits for a quiet
+        /// moment: not during the opening, a game or another prompt.</summary>
+        void OfferGitHubUpdates()
+        {
+            if (IsDisposed || ignitionOffer == null && larpOffer == null) return;
+            if (githubRetry == null)
+            {
+                githubRetry = new Timer { Interval = 2000 };
+                githubRetry.Tick += (s, e) => { githubRetry.Stop(); OfferGitHubUpdates(); };
+            }
+            if (updating || intro != null || game != null && !game.HasExited || OwnedForms.Length > 0
+                || !ContainsFocus && Form.ActiveForm != null && Form.ActiveForm != this && Form.ActiveForm.Modal)
+            {
+                githubRetry.Start();
+                return;
+            }
+            string mb(long bytes) => bytes > 0 ? " (" + Math.Max(1, (int)Math.Round(bytes / 1048576.0)) + " MB)" : "";
+
+            if (ignitionOffer != null)
+            {
+                var rel = ignitionOffer; var asset = ignitionAsset; var v = ignitionVersion;
+                ignitionOffer = null;
+                int a = Dialog.Show(this, "Ignition " + v.ToString(3) + " is out",
+                    "You have " + GitHub.IgnitionVersion.ToString(3) + ". The new launcher is downloaded from GitHub" + mb(asset.Size)
+                    + ", put in place of this one, and started. Your settings are kept.",
+                    new[] { "Skip this version", "Not now", "Update and restart" }, primary: 2, cancel: 1);
+                if (a == 0) RememberSkip("skip_ignition", v);
+                if (a == 2) { UpdateIgnition(v, asset); return; }
+            }
+            if (larpOffer != null)
+            {
+                var o = larpOffer;
+                larpOffer = null;
+                string mine = PackageUpdate.Describe(pkg.BuildInfo()) ?? "unknown";
+                int a = Dialog.Show(this, "larp " + o.Describe + " is out",
+                    "Yours: " + mine + "\nNew: " + o.Describe + ", released " + o.Release.Published.ToLocalTime().ToString("d MMM yyyy")
+                    + (o.Flavour == "amd" ? "\n\nYour PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test." : "")
+                    + "\n\n" + o.Asset.Name + mb(o.Asset.Size) + " is downloaded from larp's GitHub releases and installed. "
+                    + "Your saves, settings, options and game folder are kept.",
+                    new[] { "Skip this version", "Not now", "Download and update" }, primary: 2, cancel: 1);
+                if (a == 0) RememberSkip("skip_larp", o.Version);
+                if (a == 2) UpdateLarp(o);
+            }
+        }
+
+        void RememberSkip(string key, Version v)
+        {
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { [key] = v.ToString() }); }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+        }
+
+        /// <summary>Downloads an asset with its progress on the Play page; then <paramref name="then"/> on the UI thread
+        /// with the file, or the error.</summary>
+        void DownloadAsset(string what, GitHub.Asset asset, Action<string> then)
+        {
+            updating = true;
+            playButton.Enabled = false;
+            consoleBox.Enabled = false;
+            SetStatus("Downloading " + what + "…", Color.FromArgb(220, 220, 220));
+            Action<double> progress = p => { try { BeginInvoke((Action)(() => SetStatus("Downloading " + what + "…  " + (int)(p * 100) + "%", Color.FromArgb(220, 220, 220)))); } catch { } };
+            System.Threading.Tasks.Task.Run(() => GitHub.Download(asset, progress, System.Threading.CancellationToken.None)).ContinueWith(t =>
+            {
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        updating = false;
+                        playButton.Enabled = true;
+                        consoleBox.Enabled = true;
+                        if (t.IsFaulted)
+                        {
+                            var ex = t.Exception.GetBaseException();
+                            Log("download failed: " + ex);
+                            SetStatus("The download failed; nothing was changed.", Theme.Bad);
+                            Dialog.Show(this, "Download failed", "Nothing was changed.\n\n" + ex.Message);
+                            return;
+                        }
+                        then(t.Result);
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        void UpdateLarp(GitHub.LarpOffer o)
+        {
+            DownloadAsset("larp " + o.Describe, o.Asset, file =>
+            {
+                PackageUpdate u;
+                try { u = PackageUpdate.Read(file); }
+                catch (Exception ex) { u = null; Log("downloaded zip: " + ex.Message); }
+                if (u == null)
+                {
+                    try { File.Delete(file); } catch { }
+                    SetStatus("The download isn't a larp package; nothing was changed.", Theme.Bad);
+                    return;
+                }
+                u.KeepZip = true; // it is in the downloads folder, deleted here instead of going to the Recycle Bin
+                ApplyUpdate(u, () => { try { File.Delete(file); } catch { } });
+            });
+        }
+
+        void UpdateIgnition(Version v, GitHub.Asset asset)
+        {
+            DownloadAsset("Ignition " + v.ToString(3), asset, file =>
+            {
+                string exe;
+                try { exe = GitHub.ReplaceLauncher(file); }
+                catch (Exception ex)
+                {
+                    Log("launcher update failed: " + ex);
+                    SetStatus("The launcher update failed; nothing was changed.", Theme.Bad);
+                    Dialog.Show(this, "Update failed", "Nothing was changed.\n\n" + ex.Message);
+                    return;
+                }
+                try { File.Delete(file); } catch { }
+                try { if (Package.IsGameDir(gameDirBox.Text.Trim())) SaveSettings(); } catch { }
+                try
+                {
+                    Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe) });
+                    Close();
+                }
+                catch (Exception ex) { SetStatus("Updated; start the launcher again to use it. (" + ex.Message + ")", Theme.Good); }
+            });
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

@@ -28,6 +28,10 @@ namespace LarpLauncher
         public bool KeepLauncher { get; set; }
         /// <summary>The first line of the zip's BUILD.txt ("larp.exe built 2026-12-05 05:57:42; ...").</summary>
         public string BuildLine { get; private set; } = "";
+        /// <summary>An update-only zip (larp's -UPDATE release, with INSTALL-UPDATE.txt): it brings larp.exe, its scripts
+        /// and shader replacements but not the DLLs, DLSS, FSR or D3D12 files, so it is merged into bin\ instead of
+        /// replacing it. It can't install larp where there is none.</summary>
+        public bool IsPatch { get; private set; }
         /// <summary>The folder inside the zip that holds bin\ ("" when bin\ is at its top).</summary>
         string prefix;
 
@@ -61,6 +65,8 @@ namespace LarpLauncher
                 if (exe == null) return null;
                 string full = Norm(exe.FullName);
                 var u = new PackageUpdate { ZipPath = zip, prefix = full.Substring(0, full.Length - "bin/larp.exe".Length) };
+                u.IsPatch = Path.GetFileNameWithoutExtension(zip).EndsWith("-UPDATE", StringComparison.OrdinalIgnoreCase)
+                            || a.Entries.Any(e => e.Name.Equals("INSTALL-UPDATE.txt", StringComparison.OrdinalIgnoreCase));
                 var build = a.Entries.FirstOrDefault(e => string.Equals(Norm(e.FullName), u.prefix + "BUILD.txt", StringComparison.OrdinalIgnoreCase));
                 if (build != null)
                     using (var r = new StreamReader(build.Open())) u.BuildLine = (r.ReadLine() ?? "").Trim();
@@ -75,6 +81,34 @@ namespace LarpLauncher
         {
             var m = Regex.Match(buildLine ?? "", @"built (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)");
             return m.Success && DateTime.TryParse(m.Groups[1].Value, out var t) ? t : (DateTime?)null;
+        }
+
+        /// <summary>The larp version a BUILD.txt line names ("larp v1.1.6 [Windows NVIDIA / Stable] - ..."), or null
+        /// (older builds only gave the date).</summary>
+        public static Version LarpVersion(string buildLine)
+        {
+            var m = Regex.Match(buildLine ?? "", @"\blarp v(\d+(?:\.\d+){1,3})", RegexOptions.IgnoreCase);
+            return m.Success && Version.TryParse(m.Groups[1].Value, out var v) ? v : null;
+        }
+
+        /// <summary>"amd" or "nvidia" from a BUILD.txt line's "[Windows AMD ...]" / "[Windows NVIDIA ...]", or null.</summary>
+        public static string LarpFlavour(string buildLine)
+        {
+            var m = Regex.Match(buildLine ?? "", @"\[Windows (\w+)", RegexOptions.IgnoreCase);
+            return m.Success ? m.Groups[1].Value.ToLowerInvariant() : null;
+        }
+
+        /// <summary>A BUILD.txt line in a few words: "v1.1.6 (NVIDIA)", "the build of 5 Dec 2026, 05:57", or null.</summary>
+        public static string Describe(string buildLine)
+        {
+            var v = LarpVersion(buildLine);
+            if (v != null)
+            {
+                string f = LarpFlavour(buildLine);
+                return "v" + v + (f == null ? "" : " (" + (f == "amd" ? "AMD" : f == "nvidia" ? "NVIDIA" : f) + ")");
+            }
+            var at = BuiltAt(buildLine);
+            return at.HasValue ? "the build of " + at.Value.ToString("d MMM yyyy, HH:mm") : null;
         }
 
         /// <summary>Where a file of the package goes in the tidied folder (relative to it, with \), or null to leave
@@ -144,6 +178,8 @@ namespace LarpLauncher
                 }
             }
             if (!File.Exists(Path.Combine(stage, "bin", "larp.exe"))) throw new InvalidDataException("The zip has no bin\\larp.exe.");
+            if (IsPatch && !File.Exists(pkg.LarpExe))
+                throw new InvalidDataException(Path.GetFileName(ZipPath) + " only updates an installed larp. Use the FULL zip to install it.");
 
             // your options.ini values, into the new file (its comments and any new keys come from the new one)
             if (newOptions)
@@ -163,10 +199,26 @@ namespace LarpLauncher
             bool launcherReplaced = false;
             try
             {
-                // bin\ goes as a whole, so files the new build dropped don't linger
-                MoveAside(root, old, "bin", movedAside);
-                Directory.Move(Path.Combine(stage, "bin"), Path.Combine(root, "bin"));
-                movedIn.Add("bin");
+                if (IsPatch)
+                {
+                    // an update-only zip: each folder it brings (shader-replace\) goes as a whole, each file is replaced;
+                    // what it doesn't bring (the DLLs, dlss\, fsr\, D3D12\) stays
+                    string sbin = Path.Combine(stage, "bin");
+                    foreach (string d in Directory.GetDirectories(sbin).Concat(Directory.GetFiles(sbin)))
+                    {
+                        string rel = Path.Combine("bin", Path.GetFileName(d));
+                        MoveAside(root, old, rel, movedAside);
+                        if (Directory.Exists(d)) Directory.Move(d, Path.Combine(root, rel)); else File.Move(d, Path.Combine(root, rel));
+                        movedIn.Add(rel);
+                    }
+                }
+                else
+                {
+                    // bin\ goes as a whole, so files the new build dropped don't linger
+                    MoveAside(root, old, "bin", movedAside);
+                    Directory.Move(Path.Combine(stage, "bin"), Path.Combine(root, "bin"));
+                    movedIn.Add("bin");
+                }
                 foreach (string t in targets.Where(t => !t.StartsWith("bin" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
                 {
                     string dest = Path.Combine(root, t);

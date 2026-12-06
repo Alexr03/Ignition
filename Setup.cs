@@ -13,7 +13,8 @@ namespace LarpLauncher
     {
         readonly string folder;
         readonly Label body, status;
-        readonly PillButton choose, close;
+        readonly PillButton download, choose, close;
+        System.Threading.CancellationTokenSource downloading;
         readonly Timer recheck = new Timer { Interval = 1500 };
         FileSystemWatcher watch;
         bool installing, closing;
@@ -54,7 +55,7 @@ namespace LarpLauncher
             body = new Label
             {
                 Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.DialogText, AutoSize = false,
-                Location = new Point(left, header.Height + S(18)), Size = new Size(textW, S(150)),
+                Location = new Point(left, header.Height + S(18)), Size = new Size(textW, S(190)),
             };
             Controls.Add(body);
             Drag(body);
@@ -67,13 +68,17 @@ namespace LarpLauncher
             Drag(status);
 
             int bh = S(54), y = status.Bottom + S(24);
-            choose = new PillButton("CHOOSE LARP.ZIP…", true, 11f);
+            download = new PillButton("DOWNLOAD LARP", true, 11f);
+            choose = new PillButton("CHOOSE ZIP…", false, 11f);
             close = new PillButton("CLOSE", false, 11f);
-            int cw = Math.Max(S(170), choose.TextWidth + S(64)), xw = Math.Max(S(170), close.TextWidth + S(64));
-            choose.Bounds = new Rectangle(W - right - cw, y, cw, bh);
+            int dw = Math.Max(S(170), download.TextWidth + S(64)), cw = Math.Max(S(170), choose.TextWidth + S(64)), xw = Math.Max(S(140), close.TextWidth + S(64));
+            download.Bounds = new Rectangle(W - right - dw, y, dw, bh);
+            choose.Bounds = new Rectangle(download.Left - S(16) - cw, y, cw, bh);
             close.Bounds = new Rectangle(choose.Left - S(16) - xw, y, xw, bh);
+            download.Click += (s, e) => Download();
             choose.Click += (s, e) => ChooseZip();
             close.Click += (s, e) => CloseNow();
+            Controls.Add(download);
             Controls.Add(choose);
             Controls.Add(close);
             ClientSize = new Size(W, y + bh + S(36));
@@ -87,11 +92,12 @@ namespace LarpLauncher
         void Waiting(string note = null)
         {
             body.Text = "Ignition is the launcher only; larp itself comes from its own release.\n\n"
-                      + "Put larp.zip in this folder, next to " + Path.GetFileName(Application.ExecutablePath) + ", and it is installed "
-                      + "from there as soon as it appears. Or choose the zip where it is.\n\n" + folder;
+                      + "Download it from larp's GitHub releases (the build for your " + (GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA")
+                      + " graphics card), or put a larp zip in this folder, next to " + Path.GetFileName(Application.ExecutablePath)
+                      + ", and it is installed as soon as it appears. Or choose the zip where it is.\n\n" + folder;
             status.ForeColor = note != null ? Theme.Bad : Theme.DialogText;
             status.Text = note ?? "Waiting for larp.zip…";
-            choose.Enabled = close.Enabled = true;
+            download.Enabled = choose.Enabled = close.Enabled = true;
         }
 
         protected override void OnLoad(EventArgs e) { Opacity = 0; base.OnLoad(e); }
@@ -102,7 +108,7 @@ namespace LarpLauncher
         {
             base.OnShown(e);
             Anim.FadeForm(this, 1, 160);
-            choose.Focus();
+            download.Focus();
             try
             {
                 watch = new FileSystemWatcher(folder, "*.zip") { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
@@ -128,7 +134,7 @@ namespace LarpLauncher
                 try { u = PackageUpdate.Read(z); }
                 catch (IOException) { status.Text = "Waiting for " + Path.GetFileName(z) + " to finish copying…"; recheck.Start(); return; }
                 catch { continue; } // not a zip after all
-                if (u == null) continue; // a zip, but not larp
+                if (u == null || u.IsPatch) continue; // a zip, but not larp (or only an update to it)
                 if (z == declined) return;
                 if (!FolderIsFree() && Dialog.Show(this, "Install here?",
                         "larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other "
@@ -167,20 +173,61 @@ namespace LarpLauncher
                 PackageUpdate u = null;
                 try { u = PackageUpdate.Read(dlg.FileName); } catch (Exception ex) { Waiting("Couldn't read that zip: " + ex.Message); return; }
                 if (u == null) { Waiting(Path.GetFileName(dlg.FileName) + " isn't a larp package (it has no bin\\larp.exe)."); return; }
+                if (u.IsPatch) { Waiting(Path.GetFileName(dlg.FileName) + " only updates an installed larp. Choose the FULL zip."); return; }
                 // a zip from elsewhere is left where it is; one dropped next to the launcher goes to the Recycle Bin
                 bool here = string.Equals(Path.GetDirectoryName(Path.GetFullPath(dlg.FileName)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
                 Install(u, keepZip: !here);
             }
         }
 
-        void Install(PackageUpdate u, bool keepZip)
+        /// <summary>Downloads larp's newest FULL zip for this PC's graphics card from GitHub, then installs it.</summary>
+        void Download()
+        {
+            if (installing || downloading != null) return;
+            if (!FolderIsFree() && Dialog.Show(this, "Install here?",
+                    "larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other "
+                    + "things in it:\n\n" + folder + "\n\nA folder of its own keeps them together.",
+                    new[] { "Cancel", "Install here" }) != 1) return;
+            download.Enabled = choose.Enabled = false;
+            status.ForeColor = Theme.DialogText;
+            status.Text = "Looking up larp's releases on GitHub…";
+            var cts = downloading = new System.Threading.CancellationTokenSource();
+            string flavour = GitHub.GpuFlavour();
+            GitHub.LarpOffer offer = null;
+            Action<double> progress = p => { try { BeginInvoke((Action)(() => { if (offer != null && downloading == cts) status.Text = "Downloading " + offer.Asset.Name + "…  " + (int)(p * 100) + "%"; })); } catch { } };
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                offer = GitHub.FindLarp(GitHub.Releases(GitHub.LarpRepo), flavour, null)
+                        ?? throw new InvalidOperationException("larp's GitHub page has no Windows " + (flavour == "amd" ? "AMD" : "NVIDIA") + " build to download.");
+                return GitHub.Download(offer.Asset, progress, cts.Token);
+            }).ContinueWith(t =>
+            {
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        downloading = null;
+                        if (cts.IsCancellationRequested) return; // closed meanwhile
+                        if (t.IsFaulted) { Waiting("The download failed: " + t.Exception.GetBaseException().Message); return; }
+                        PackageUpdate u = null;
+                        try { u = PackageUpdate.Read(t.Result); } catch { }
+                        if (u == null || u.IsPatch) { Waiting("The download isn't a larp package."); return; }
+                        string file = t.Result;
+                        Install(u, keepZip: true, done: () => { try { File.Delete(file); } catch { } });
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        void Install(PackageUpdate u, bool keepZip, Action done = null)
         {
             installing = true;
-            choose.Enabled = close.Enabled = false;
+            download.Enabled = choose.Enabled = close.Enabled = false;
             u.KeepZip = keepZip;
             u.KeepLauncher = true; // this launcher stays, even if the zip brings one of its own
-            var at = PackageUpdate.BuiltAt(u.BuildLine);
-            body.Text = "Installing larp" + (at.HasValue ? " (built " + at.Value.ToString("d MMM yyyy, HH:mm") + ")" : "")
+            string which = PackageUpdate.Describe(u.BuildLine);
+            body.Text = "Installing larp" + (which != null ? " " + which : "")
                       + " from " + Path.GetFileName(u.ZipPath) + " into:\n\n" + folder;
             status.ForeColor = Color.White;
             status.Text = "Starting…";
@@ -189,6 +236,7 @@ namespace LarpLauncher
             System.Threading.Tasks.Task.Run(() => u.Apply(pkg, say)).ContinueWith(t => BeginInvoke((Action)(() =>
             {
                 installing = false;
+                try { done?.Invoke(); } catch { }
                 if (t.IsFaulted)
                 {
                     var ex = t.Exception.GetBaseException();
@@ -206,6 +254,7 @@ namespace LarpLauncher
             if (installing || closing) return;
             closing = true;
             recheck.Stop();
+            downloading?.Cancel();
             Anim.FadeForm(this, 0, 110, Close);
         }
 

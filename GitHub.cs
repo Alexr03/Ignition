@@ -1,0 +1,267 @@
+// Finding updates on GitHub: new releases of larp (gamingwithhomie/larp) and of Ignition itself
+// (zro-zro-zro-zro/Ignition). Read from GitHub's public releases API; no account or token is used.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Microsoft.Win32;
+
+namespace LarpLauncher
+{
+    static class GitHub
+    {
+        public const string LarpRepo = "gamingwithhomie/larp";
+        public const string IgnitionRepo = "zro-zro-zro-zro/Ignition";
+
+        public sealed class Asset { public string Name, Url; public long Size; }
+        public sealed class Release
+        {
+            public string Tag, Name, Page;
+            public bool Prerelease;
+            public DateTime Published;
+            public List<Asset> Assets = new List<Asset>();
+        }
+
+        /// <summary>A larp download that suits this PC: the release, its version and the zip to get.</summary>
+        public sealed class LarpOffer
+        {
+            public Release Release; public Version Version; public Asset Asset;
+            public string Flavour; // "nvidia" or "amd"
+            public bool IsPatch => Asset.Name.IndexOf("-UPDATE", StringComparison.OrdinalIgnoreCase) >= 0;
+            public string Describe => "v" + Version + " (" + (Flavour == "amd" ? "AMD" : "NVIDIA") + ")";
+        }
+
+        static GitHub()
+        {
+            // .NET Framework 4.8 may still default to TLS 1.0, which GitHub refuses
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
+        }
+
+        static HttpWebRequest Request(string url)
+        {
+            var r = (HttpWebRequest)WebRequest.Create(url);
+            r.UserAgent = "Ignition-launcher";
+            r.Accept = "application/vnd.github+json";
+            r.Timeout = 15000;
+            r.ReadWriteTimeout = 30000;
+            r.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+            return r;
+        }
+
+        /// <summary>The repository's releases, newest first (drafts aren't listed by GitHub).</summary>
+        public static List<Release> Releases(string repo)
+        {
+            string json;
+            using (var resp = Request("https://api.github.com/repos/" + repo + "/releases?per_page=30").GetResponse())
+            using (var rd = new StreamReader(resp.GetResponseStream()))
+                json = rd.ReadToEnd();
+            var ser = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            var list = new List<Release>();
+            foreach (var o in ser.Deserialize<object[]>(json).OfType<Dictionary<string, object>>())
+            {
+                var r = new Release
+                {
+                    Tag = o.TryGetValue("tag_name", out var t) ? t as string ?? "" : "",
+                    Name = o.TryGetValue("name", out var n) ? n as string ?? "" : "",
+                    Page = o.TryGetValue("html_url", out var h) ? h as string ?? "" : "",
+                    Prerelease = o.TryGetValue("prerelease", out var p) && p is bool b && b,
+                };
+                if (o.TryGetValue("published_at", out var pa) && pa is string ps && DateTime.TryParse(ps, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var pt))
+                    r.Published = pt;
+                if (o.TryGetValue("assets", out var al) && al is object[] arr)
+                    foreach (var a in arr.OfType<Dictionary<string, object>>())
+                        r.Assets.Add(new Asset
+                        {
+                            Name = a.TryGetValue("name", out var an) ? an as string ?? "" : "",
+                            Url = a.TryGetValue("browser_download_url", out var au) ? au as string ?? "" : "",
+                            Size = a.TryGetValue("size", out var sz) ? Convert.ToInt64(sz) : 0,
+                        });
+                list.Add(r);
+            }
+            return list.OrderByDescending(r => r.Published).ToList();
+        }
+
+        /// <summary>Which larp build suits this PC's graphics card: "amd" when it has an AMD Radeon and no NVIDIA card,
+        /// otherwise "nvidia" (larp's main build).</summary>
+        public static string GpuFlavour()
+        {
+            bool nvidia = false, amd = false;
+            try
+            {
+                // the display adapters' driver entries
+                using (var cls = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+                    if (cls != null)
+                        foreach (string sub in cls.GetSubKeyNames())
+                        {
+                            if (!Regex.IsMatch(sub, @"^\d{4}$")) continue;
+                            try
+                            {
+                                using (var k = cls.OpenSubKey(sub))
+                                {
+                                    string s = ((k?.GetValue("DriverDesc") as string) ?? "") + " " + ((k?.GetValue("ProviderName") as string) ?? "");
+                                    if (s.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0) nvidia = true;
+                                    if (Regex.IsMatch(s, @"\b(AMD|Radeon|Advanced Micro Devices|ATI)\b", RegexOptions.IgnoreCase)) amd = true;
+                                }
+                            }
+                            catch { }
+                        }
+            }
+            catch { }
+            return amd && !nvidia ? "amd" : "nvidia";
+        }
+
+        static readonly Regex LarpAsset = new Regex(@"^larp-v(\d+(?:\.\d+){1,3})-windows-(\w+)-(FULL|UPDATE)\.zip$", RegexOptions.IgnoreCase);
+
+        /// <summary>The newest larp release for <paramref name="flavour"/>, as the zip to download: the small UPDATE zip
+        /// when <paramref name="installed"/> is the same minor version (its DLLs and upscalers are then current), the
+        /// FULL zip otherwise. NVIDIA builds come from stable releases (test releases only if there is no stable one);
+        /// AMD builds are all published as tests. Null if there is none.</summary>
+        public static LarpOffer FindLarp(List<Release> releases, string flavour, Version installed, string installedFlavour = null)
+        {
+            // switching between the NVIDIA and AMD builds needs the whole package, not just the update
+            if (installedFlavour != null && !installedFlavour.Equals(flavour, StringComparison.OrdinalIgnoreCase)) installed = null;
+            LarpOffer best = null;
+            foreach (bool allowPre in flavour == "amd" ? new[] { true } : new[] { false, true })
+            {
+                foreach (var r in releases)
+                {
+                    if (r.Prerelease && !allowPre) continue;
+                    foreach (var a in r.Assets)
+                    {
+                        var m = LarpAsset.Match(a.Name);
+                        if (!m.Success || !m.Groups[2].Value.Equals(flavour, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!Version.TryParse(m.Groups[1].Value, out var v)) continue;
+                        if (best != null && v < best.Version) continue;
+                        if (best == null || v > best.Version) best = new LarpOffer { Release = r, Version = v, Flavour = flavour.ToLowerInvariant() };
+                    }
+                }
+                if (best != null) break;
+            }
+            if (best == null) return null;
+            bool patchOk = installed != null && installed.Major == best.Version.Major && installed.Minor == best.Version.Minor;
+            var zips = best.Release.Assets.Where(a =>
+            {
+                var m = LarpAsset.Match(a.Name);
+                return m.Success && m.Groups[2].Value.Equals(flavour, StringComparison.OrdinalIgnoreCase) && Version.TryParse(m.Groups[1].Value, out var v) && v == best.Version;
+            }).ToList();
+            best.Asset = zips.FirstOrDefault(a => a.Name.EndsWith((patchOk ? "-UPDATE" : "-FULL") + ".zip", StringComparison.OrdinalIgnoreCase)) ?? zips.FirstOrDefault(a => a.Name.EndsWith("-FULL.zip", StringComparison.OrdinalIgnoreCase));
+            return best.Asset == null ? null : best;
+        }
+
+        /// <summary>A Ignition release newer than this one with a zip (or exe) to download, or null.</summary>
+        public static Release FindIgnition(List<Release> releases, Version current, out Version version, out Asset asset)
+        {
+            version = null; asset = null;
+            foreach (var r in releases.Where(r => !r.Prerelease))
+            {
+                var m = Regex.Match(r.Tag, @"(\d+(?:\.\d+){1,3})");
+                if (!m.Success || !Version.TryParse(m.Groups[1].Value, out var v)) continue;
+                var a = r.Assets.FirstOrDefault(x => Regex.IsMatch(x.Name, @"^Ignition-[\d.]+\.zip$", RegexOptions.IgnoreCase))
+                     ?? r.Assets.FirstOrDefault(x => x.Name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase));
+                if (a == null) continue;
+                if (version == null || v > version) { version = v; asset = a; }
+            }
+            if (version == null || Norm(version) <= Norm(current)) { version = null; asset = null; return null; }
+            var found = asset;
+            return releases.First(r => r.Assets.Contains(found));
+        }
+
+        static Version Norm(Version v) => new Version(v.Major, v.Minor, Math.Max(0, v.Build), Math.Max(0, v.Revision));
+
+        /// <summary>This launcher's own version (from the build).</summary>
+        public static Version IgnitionVersion => typeof(GitHub).Assembly.GetName().Version;
+
+        /// <summary>Where downloads go until they are installed: %LOCALAPPDATA%\Ignition\downloads.</summary>
+        public static string DownloadDir
+        {
+            get
+            {
+                string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ignition", "downloads");
+                Directory.CreateDirectory(d);
+                return d;
+            }
+        }
+
+        /// <summary>Downloads an asset into the downloads folder and returns the file. <paramref name="progress"/> gets
+        /// 0 to 1. The file is written as .part and renamed when it is complete, and its size is checked.</summary>
+        public static string Download(Asset a, Action<double> progress, CancellationToken cancel)
+        {
+            string dest = Path.Combine(DownloadDir, Path.GetFileName(a.Name));
+            if (File.Exists(dest) && a.Size > 0 && new FileInfo(dest).Length == a.Size) { progress?.Invoke(1); return dest; } // got it before
+            string part = dest + ".part";
+            var req = Request(a.Url);
+            req.Accept = "application/octet-stream";
+            using (var resp = req.GetResponse())
+            using (var src = resp.GetResponseStream())
+            using (var f = File.Create(part))
+            {
+                long total = a.Size > 0 ? a.Size : resp.ContentLength, got = 0;
+                var buf = new byte[1 << 16];
+                int n, lastPct = -1;
+                while ((n = src.Read(buf, 0, buf.Length)) > 0)
+                {
+                    cancel.ThrowIfCancellationRequested();
+                    f.Write(buf, 0, n);
+                    got += n;
+                    if (total > 0)
+                    {
+                        int pct = (int)(got * 100 / total);
+                        if (pct != lastPct) { lastPct = pct; progress?.Invoke(got / (double)total); }
+                    }
+                }
+                if (a.Size > 0 && got != a.Size) throw new IOException("The download was cut short (" + got + " of " + a.Size + " bytes).");
+            }
+            if (File.Exists(dest)) File.Delete(dest);
+            File.Move(part, dest);
+            return dest;
+        }
+
+        /// <summary>Removes downloads that are done with (anything in the downloads folder).</summary>
+        public static void ClearDownloads()
+        {
+            try { foreach (string f in Directory.GetFiles(DownloadDir)) try { File.Delete(f); } catch { } } catch { }
+        }
+
+        /// <summary>Replaces the running launcher with the one in <paramref name="download"/> (a zip with Launcher.exe,
+        /// or the exe itself). The running exe is renamed to .old (Windows allows that) and removed at the next start.
+        /// Returns the path of the new exe, to start.</summary>
+        public static string ReplaceLauncher(string download)
+        {
+            string self = Path.GetFullPath(typeof(GitHub).Assembly.Location);
+            string fresh = self + ".new", old = self + ".old";
+            if (File.Exists(fresh)) File.Delete(fresh);
+            if (download.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                using (var z = ZipFile.OpenRead(download))
+                {
+                    var e = z.Entries.Where(x => x.Name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase)).OrderBy(x => x.FullName.Length).FirstOrDefault()
+                         ?? throw new InvalidDataException("The download has no Launcher.exe in it.");
+                    e.ExtractToFile(fresh);
+                }
+            }
+            else File.Copy(download, fresh);
+            if (File.Exists(old)) File.Delete(old);
+            File.Move(self, old);
+            try { File.Move(fresh, self); }
+            catch { File.Move(old, self); throw; }
+            try { new FileInfo(old).Attributes |= FileAttributes.Hidden; } catch { }
+            return self;
+        }
+
+        /// <summary>Removes the launcher an earlier self-update left (Launcher.exe.old), once it has quit.</summary>
+        public static void CleanupOldLauncher()
+        {
+            string old = Path.GetFullPath(typeof(GitHub).Assembly.Location) + ".old";
+            if (!File.Exists(old)) return;
+            for (int i = 0; i < 20; i++)
+            {
+                try { File.Delete(old); return; }
+                catch { Thread.Sleep(250); } // the old one may still be closing
+            }
+        }
+    }
+}

@@ -33,8 +33,11 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Start the game as an Xbox Series X or Series S, with its output shown on the Log page and written
   to `logs\play.log`.
 - Set the game folder, frame-rate cap (30, 40 or 60 fps), streamed-texture budget and intro video.
-- Installs larp from the release zip on first start, and updates it when a newer zip is put next to
-  `Launcher.exe`. A failed update is rolled back.
+- Installs larp on first start, either downloaded from larp's GitHub releases or from a zip you
+  already have.
+- Checks GitHub at start for new versions of larp and of Ignition itself, and installs them when you
+  agree. The larp build is matched to your graphics card (NVIDIA, or larp's AMD test build on Radeon
+  cards). A failed update is rolled back.
 - A background slideshow, or a single picture of your choice.
 - Seven opening animations, picked in Settings or replayed with Ctrl+1 to Ctrl+7.
 - Shortcuts to the saves folder, the log, the game folder and the package folder.
@@ -58,20 +61,22 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 |---|---|
 | **OS** | Windows 10 or 11, 64-bit |
 | **Runtime** | .NET Framework 4.8 (included with Windows 10 1903 and later) |
-| **GPU** | An NVIDIA card with a current driver (a larp requirement) |
+| **GPU** | An NVIDIA card with a current driver. larp also publishes a test build for AMD Radeon cards, which Ignition picks on PCs that have one |
 | **Game** | Your own copy of the game's Xbox Series files, with `game_scarlett_master.exe` |
-| **larp** | A larp release zip, downloaded separately |
+| **larp** | Downloaded by Ignition on first start, or a larp release zip you already have |
 
 ## Installation
 
-1. Put `Launcher.exe` in an empty folder.
-2. Put the larp release zip next to it, without unpacking it.
-3. Run `Launcher.exe`. It installs larp into the folder and opens. If the zip isn't there yet, it
-   waits for it, or you can pick it from another folder with **Choose larp.zip**.
-4. In **Settings**, set the **game folder** (the one that contains `game_scarlett_master.exe`).
+1. Put `Launcher.exe` in an empty folder and run it.
+2. Click **Download larp**. Ignition gets the newest FULL zip for your graphics card from larp's
+   GitHub releases and installs it into the folder. If you already have the zip, put it next to
+   `Launcher.exe` (it is installed as soon as it appears) or pick it with **Choose zip**.
+3. Click **Choose a folder** on the Play page and pick the game folder (the one that contains
+   `game_scarlett_master.exe`). The button says **Play** from then on.
 
 A zip next to the launcher goes to the Recycle Bin after installing; one picked from another folder
-is left where it is. If the folder already has other files in it, Ignition asks first.
+is left where it is, and a downloaded one is deleted. If the folder already has other files in it,
+Ignition asks first.
 
 If you already have larp unpacked, put `Launcher.exe` next to its `bin\` folder instead.
 
@@ -106,7 +111,7 @@ larp\
 
 | Where | What it does |
 |---|---|
-| **Play** | Starts the game as the selected console. While it runs the button becomes **Stop** and the game's settings are locked. |
+| **Play** | Starts the game as the selected console. While it runs the button becomes **Stop** and the game's settings are locked. Until a game folder is set it says **Choose a folder** and opens the folder picker. |
 | **Console** | Xbox Series X or Series S. Remembered between runs. |
 | **&#8942; menu** | Settings, open the game folder, open the log, saves folder, package folder. |
 | **Settings** tile / tab | Everything in [Settings](#settings). |
@@ -134,6 +139,7 @@ FSR upscaling, frame generation and Reflex).
 | | Stream budget: the game's default, or a value in MB | `options.ini` (`stream_budget`) |
 | **Launcher** | Opening animation | `launcher.ini` (`opening`) |
 | | Background picture: slideshow, a picture of your own, or the default | `assets\` |
+| | Check GitHub for updates at start, and **Check now** | `launcher.ini` (`github_updates`) |
 | **About** | Build information, update instructions, font in use, disclaimer | |
 
 **Stream budget.** Lower it if your graphics card's memory fills up (the VRAM row of the F9
@@ -154,14 +160,27 @@ above that changes nothing.
 
 ## Updating
 
-1. Download the new `larp.zip`.
-2. Put it next to `Launcher.exe`. The launcher can be open or closed.
-3. Confirm the prompt.
+At start, Ignition looks at the releases of [larp][larp] and of [Ignition][ignition] on GitHub. When
+there is something newer it asks, with three choices: update now, not now, or skip that version.
+**Settings > Launcher > Check now** looks again on demand (it also offers skipped versions), and the
+check at start can be turned off there. It uses GitHub's public API without an account.
 
-The update replaces `bin\`, the scripts, `README.txt`, `BUILD.txt` and anything new in the zip, and
-merges `options.ini` so your values stay. `data\`, `cache\`, `logs\`, `game-dir.txt` and
-`launcher.ini` are left alone. If anything fails, the old files are put back. Afterwards the zip goes
-to the Recycle Bin.
+**larp.** The build is picked to suit the graphics card: the stable NVIDIA build, or larp's AMD test
+build on a PC with a Radeon card and no NVIDIA card. If your installed larp is the same minor version
+(1.1.x to 1.1.y) and the same build, the small UPDATE zip is used; otherwise the FULL zip.
+
+**Ignition.** The new `Launcher.exe` is downloaded, put in place of the running one, and started.
+The old one is removed at the next start.
+
+**From a zip.** You can still put a larp zip (FULL or UPDATE) next to `Launcher.exe`, open or
+closed, and confirm the prompt.
+
+A FULL zip replaces `bin\`, the scripts, `README.txt`, `BUILD.txt` and anything new in the zip, and
+merges `options.ini` so your values stay. An UPDATE zip replaces only what it brings (`larp.exe`,
+its scripts, the shader replacements) and keeps the DLLs, DLSS, FSR and D3D12 files already in
+`bin\`. Either way `data\`, `cache\`, `logs\`, `game-dir.txt` and `launcher.ini` are left alone, and
+if anything fails the old files are put back. Downloads are kept in `%LOCALAPPDATA%\Ignition\downloads`
+until they are installed.
 
 ## Customising
 
@@ -200,7 +219,8 @@ first, since a running exe can't be replaced.
 | `Dialog.cs` | Dark message boxes and card headers |
 | `Animation.cs` | The shared animation clock, easing, fades and slides |
 | `GdiBitmap.cs` | Fast GDI bitmaps used to composite animation frames |
-| `Updater.cs` | Reading, staging and applying `larp.zip` updates, with rollback |
+| `Updater.cs` | Reading, staging and applying larp zips (FULL and UPDATE), with rollback |
+| `GitHub.cs` | Release checks for larp and Ignition, graphics-card detection, downloads, replacing the launcher |
 | `Setup.cs` | The first-start window that installs larp from a zip |
 | `Native.cs` | Windows details: rounded corners, window and taskbar icons, app identity |
 | `mark.png`, `icon.ico` | The launcher's logo and the app icon (both embedded in the exe) |
@@ -231,14 +251,24 @@ first, since a running exe can't be replaced.
 <details>
 <summary>It shows "Install larp" and waits</summary>
 
-larp isn't installed yet. Put the larp release zip in the same folder, or click
-**Choose larp.zip**. Zips without `bin\larp.exe` inside are ignored.
+larp isn't installed yet. Click **Download larp**, put the larp release zip in the same folder, or
+click **Choose zip**. Zips without `bin\larp.exe` inside are ignored, and so are UPDATE zips, which
+only update an installed larp.
 </details>
 
 <details>
-<summary>The Play page says "No game folder yet"</summary>
+<summary>The Play button says "Choose a folder"</summary>
 
-Set the game folder in Settings. It must be the folder that contains `game_scarlett_master.exe`.
+No game folder is set yet. Click it and pick the folder that contains `game_scarlett_master.exe`
+(or set it in Settings).
+</details>
+
+<details>
+<summary>The update check says it couldn't reach GitHub</summary>
+
+The check needs an internet connection to `api.github.com` and `github.com`. GitHub also limits how
+often one address may ask (60 times an hour), which a normal start never comes close to. Updating
+from a zip works offline.
 </details>
 
 <details>
@@ -284,3 +314,4 @@ not cover:
 [larp]: https://github.com/gamingwithhomie/larp
 [victory]: https://github.com/Marvisak/VIctory
 [fluxer]: https://fluxer.gg/AIsq2bg7
+[ignition]: https://github.com/zro-zro-zro-zro/Ignition/releases

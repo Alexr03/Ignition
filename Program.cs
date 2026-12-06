@@ -21,6 +21,7 @@ namespace LarpLauncher
         static void Main()
         {
             StartJitProfile();
+            System.Threading.Tasks.Task.Run(() => GitHub.CleanupOldLauncher()); // the launcher a self-update replaced
             Native.SetProcessAppId();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

@@ -720,9 +720,11 @@ namespace LarpLauncher
     sealed class PlayButton : OverlayControl
     {
         static readonly Font Label = Theme.Pick("Display Bold", 14f);
-        bool running;
+        bool running, needsFolder;
         readonly Fader pressF;
         public bool Running { get => running; set { running = value; Invalidate(); } }
+        /// <summary>No game folder yet: the button says CHOOSE A FOLDER instead of PLAY.</summary>
+        public bool NeedsFolder { get => needsFolder; set { if (needsFolder == value) return; needsFolder = value; Invalidate(); } }
 
         public PlayButton() { Cursor = Cursors.Hand; pressF = new Fader(this, 90); }
 
@@ -758,7 +760,26 @@ namespace LarpLauncher
             using (var pen = new Pen(Color.FromArgb(running ? 90 : 230, 255, 255, 255), 1f * k))
                 g.DrawPath(pen, path);
 
-            TabButton.DrawSpaced(g, running ? "STOP" : "PLAY", Theme.Z(Label), Rectangle.Round(face), text, 0.8f * k);
+            string label = running ? "STOP" : needsFolder ? "CHOOSE A FOLDER" : "PLAY";
+            var font = Theme.Z(Label);
+            float tracking = 0.8f * k;
+            if (TabButton.SpacedWidth(g, label, font, tracking) > face.Width - 20 * k)
+            {
+                // a longer label than PLAY: a smaller size of the same font, so it fits the button
+                float size = font.Size;
+                Font smaller = null;
+                while (size > 6)
+                {
+                    size -= 0.5f;
+                    smaller?.Dispose();
+                    smaller = new Font(font.FontFamily, size, font.Style, font.Unit);
+                    if (TabButton.SpacedWidth(g, label, smaller, tracking) <= face.Width - 20 * k) break;
+                }
+                TabButton.DrawSpaced(g, label, smaller, Rectangle.Round(face), text, tracking);
+                smaller.Dispose();
+                return;
+            }
+            TabButton.DrawSpaced(g, label, font, Rectangle.Round(face), text, tracking);
         }
     }
 
