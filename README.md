@@ -223,6 +223,11 @@ first, since a running exe can't be replaced.
 
 ## Troubleshooting
 
+> [!NOTE]
+> Ignition only starts larp. If GTA VI doesn't launch, crashes or runs badly, check [larp's GitHub
+> page][larp] or ask in larp's Fluxer channel. Include `logs\play.log` (also on the Log page) and
+> `BUILD.txt` with your report.
+
 <details>
 <summary>It shows "Install larp" and waits</summary>
 
@@ -242,12 +247,6 @@ Set the game folder in Settings. It must be the folder that contains `game_scarl
 Unpin the launcher and pin it again.
 </details>
 
-<details>
-<summary>Something goes wrong in the game</summary>
-
-Open the Log page or `logs\play.log`. When reporting a problem to larp, attach that file along with
-`BUILD.txt`.
-</details>
 
 ## Credits
 
