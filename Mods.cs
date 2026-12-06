@@ -235,6 +235,30 @@ namespace Ignition
 
         public bool IsOff(string id) => ReadRecords().TryGetValue(id, out var r) && r.Off;
 
+        /// <summary>Brings the files that come with Ignition (the ViceHook bridge), which installed mods were given a copy
+        /// of, up to this Ignition's: a fixed one reaches mods installed by an older Ignition. Wherever the copy is,
+        /// in place or waiting while its mod is off.</summary>
+        public void RefreshBundled()
+        {
+            var asm = typeof(ModInstaller).Assembly;
+            foreach (string res in asm.GetManifestResourceNames().Where(n => n.StartsWith("mods/", StringComparison.Ordinal)))
+            {
+                string bn = res.Substring("mods/".Length);
+                byte[] ours;
+                using (var s = asm.GetManifestResourceStream(res))
+                using (var m = new MemoryStream()) { s.CopyTo(m); ours = m.ToArray(); }
+                foreach (var f in ReadRecords().Values.SelectMany(r => r.Files))
+                {
+                    string name = Path.GetFileName(f[0]);
+                    // in the load order a plugin is named NNN-<name>
+                    if (!name.Equals(bn, StringComparison.OrdinalIgnoreCase) && !Regex.IsMatch(name, @"^\d+-" + Regex.Escape(bn) + "$", RegexOptions.IgnoreCase)) continue;
+                    foreach (string at in new[] { f[0], f.Length > 2 ? f[2] : null })
+                        if (at != null && File.Exists(at) && !File.ReadAllBytes(at).SequenceEqual(ours))
+                            File.WriteAllBytes(at, ours);
+                }
+            }
+        }
+
         Dictionary<string, Record> ReadRecords()
         {
             try

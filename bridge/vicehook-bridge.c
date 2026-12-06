@@ -65,16 +65,15 @@ static void say_path(vise_log_level_t level, const char *what, const WCHAR *path
     say(level, buf);
 }
 
-/* ViceHook is loaded from its own thread, like its own loader does, so whatever it does while loading never holds
- * up VISE. */
-static DWORD WINAPI start_vicehook(LPVOID unused)
+/* ViceHook is loaded right inside vise_plugin_init: VISE calls that after loading this plugin, outside the loader
+ * lock, and ViceHook's own start only starts its thread. Nothing of this plugin runs after init returns, so nothing
+ * breaks if VISE unloads it, and VISE's host table, which belongs to the plugin, is never used later. */
+static void start_vicehook(void)
 {
-    (void)unused;
-    if (GetModuleHandleW(L"ViceHook.dll")) { say(VISE_LOG_INFO, "vicehook-bridge: ViceHook is already loaded"); return 0; }
+    if (GetModuleHandleW(L"ViceHook.dll")) { say(VISE_LOG_INFO, "vicehook-bridge: ViceHook is already loaded"); return; }
     HMODULE m = LoadLibraryExW(g_path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (m) say_path(VISE_LOG_INFO, "loaded", g_path, 0);
     else say_path(VISE_LOG_ERROR, "could not load", g_path, GetLastError());
-    return 0;
 }
 
 /* <larp>\bin\plugins\vicehook-bridge.asi -> <larp>\mods\ViceHook.dll */
@@ -99,18 +98,19 @@ __declspec(dllexport) vise_status_t __cdecl vise_plugin_init(const vise_host_api
 {
     if (!host || !info || host->size < sizeof(vise_host_api_v1)) return VISE_ERR_INVALID_ARG;
     if (host->abi_major != 1) return VISE_ERR_ABI_MISMATCH;
-    g_host = host;
+    /* VISE zeroes this and turns away (and unloads) a plugin whose size is too small: every field is filled */
+    info->size = (uint32_t)sizeof(vise_plugin_info_v1);
     info->abi_major = 1;
     info->abi_minor = 1;
     info->name = view("vicehook-bridge");
-    info->version = view("1.0.0");
+    info->version = view("1.1.0");
     info->author = view("Ignition");
 
-    if (!find_vicehook()) { say(VISE_LOG_ERROR, "vicehook-bridge: could not work out larp's folder"); return VISE_OK; }
-    if (GetFileAttributesW(g_path) == INVALID_FILE_ATTRIBUTES) { say_path(VISE_LOG_WARN, "no ViceHook at", g_path, 0); return VISE_OK; }
-    HANDLE t = CreateThread(NULL, 0, start_vicehook, NULL, 0, NULL);
-    if (t) CloseHandle(t);
-    else start_vicehook(NULL);
+    g_host = host;
+    if (!find_vicehook()) say(VISE_LOG_ERROR, "vicehook-bridge: could not work out larp's folder");
+    else if (GetFileAttributesW(g_path) == INVALID_FILE_ATTRIBUTES) say_path(VISE_LOG_WARN, "no ViceHook at", g_path, 0);
+    else start_vicehook();
+    g_host = NULL; /* the host table is only used while VISE is calling in */
     return VISE_OK;
 }
 

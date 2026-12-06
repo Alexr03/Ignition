@@ -100,6 +100,7 @@ namespace Ignition
             head.AppendLine("Settings: " + console + ", " + frameRate + " fps, stream budget " + budget + (intro ? ", intro" : ""));
             head.AppendLine("Game folder: " + (gameFolderOk ? "set, game_scarlett_master.exe found" : "not set or no game_scarlett_master.exe"));
             if (lastExit.HasValue) head.AppendLine("Last exit code: " + lastExit.Value);
+            head.Append(ModsLine(pkg));
 
             var tail = new List<string>();
             try
@@ -123,6 +124,50 @@ namespace Ignition
             while (text.Length > Limit && skip < tail.Count) text = Compose(tail.Skip(++skip));
             if (text.Length > Limit) text = text.Substring(0, Limit - 4) + "\n```";
             return text;
+        }
+
+        /// <summary>For the bug report: the mods that load (VISE, each installed mod, on or off), and the last lines of
+        /// VISE's and ViceHook's own logs, which name the module a crash was in. Empty when no mod was ever installed.</summary>
+        static string ModsLine(Package pkg)
+        {
+            var sb = new StringBuilder();
+            try
+            {
+                bool vise = Vise.Installed(pkg);
+                var mods = new ModInstaller(pkg, () => "").List();
+                if (!vise && mods.Count == 0) return "";
+                bool noMods = Package.ReadIni(pkg.LauncherIni).TryGetValue("no_mods", out string nm) && nm == "1";
+                var parts = new List<string>();
+                if (vise) parts.Add("VISE " + (Vise.InstalledVersion(pkg) ?? "?") + (Vise.Enabled(pkg) ? "" : " (off)"));
+                parts.AddRange(mods.Select(m => m.Name + (string.IsNullOrEmpty(m.Version) ? "" : " " + m.Version) + (m.Off ? " (off)" : "")));
+                sb.AppendLine("Mods: " + string.Join(", ", parts) + (noMods ? "; started without mods" : ""));
+                foreach (var log in new[] { Path.Combine(pkg.Bin, "vise.log"), Path.Combine(pkg.Root, "mods", "ViceHook.log") })
+                {
+                    var last = LastLines(log, 5);
+                    if (last.Count == 0) continue;
+                    sb.AppendLine("--- end of " + log.Substring(pkg.Root.Length).TrimStart('\\') + " ---");
+                    foreach (string l in last) sb.AppendLine(l.Length > 160 ? l.Substring(0, 160) + "…" : l);
+                }
+            }
+            catch { }
+            return sb.ToString();
+        }
+
+        static List<string> LastLines(string file, int n)
+        {
+            var q = new Queue<string>();
+            try
+            {
+                if (File.Exists(file))
+                    using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var r = new StreamReader(fs))
+                    {
+                        string line;
+                        while ((line = r.ReadLine()) != null) { if (line.Trim().Length == 0) continue; q.Enqueue(line.TrimEnd()); if (q.Count > n) q.Dequeue(); }
+                    }
+            }
+            catch { }
+            return q.ToList();
         }
 
         // ---------------------------------------------------------------- shader cache

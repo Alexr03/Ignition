@@ -1759,6 +1759,8 @@ namespace Ignition
             }
             try { SaveSettings(); }
             catch (Exception ex) { Log("could not save settings: " + ex.Message); }
+            try { new ModInstaller(pkg, () => null).RefreshBundled(); }
+            catch (Exception ex) { Log("could not update the files Ignition gives mods: " + ex.Message); }
 
             string title = Path.Combine(gameDirBox.Text, Package.GameExeName);
             string budget = StreamBudget;
