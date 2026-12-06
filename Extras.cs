@@ -138,12 +138,42 @@ namespace Ignition
           : bytes >= 1L << 20 ? Math.Round(bytes / (double)(1L << 20)) + " MB"
           : bytes > 0 ? Math.Max(1, bytes / 1024) + " KB" : "nothing";
 
-        /// <summary>Empties the shader cache (larp makes it again as the game runs). Files that can't go are left.</summary>
-        public static void ClearCache(string dir)
+        /// <summary>Every folder larp may keep GTA VI's shaders and pipelines in, for every console it ran as:
+        /// cache\ beside the launcher, the folder LARP_CACHE_DIR names for larp run on its own, larp's own
+        /// default (%LocalAppData%\larp\cache), and a cache\ in the game folder from larp started there.</summary>
+        public static List<string> CacheDirs(Package pkg)
         {
-            if (!Directory.Exists(dir)) return;
-            foreach (string f in Directory.GetFiles(dir)) try { File.Delete(f); } catch { }
-            foreach (string d in Directory.GetDirectories(dir)) try { Directory.Delete(d, true); } catch { }
+            var dirs = new List<string> { pkg.CacheDir };
+            void add(string d)
+            {
+                if (string.IsNullOrWhiteSpace(d)) return;
+                try { d = Path.GetFullPath(d.Trim()); } catch { return; }
+                if (Directory.Exists(d) && !dirs.Any(x => string.Equals(Path.GetFullPath(x).TrimEnd('\\'), d.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+                    dirs.Add(d);
+            }
+            foreach (var t in new[] { EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine })
+                try { add(Environment.GetEnvironmentVariable("LARP_CACHE_DIR", t)); } catch { }
+            add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp", "cache"));
+            try { string g = pkg.ReadGameDir(); if (!string.IsNullOrEmpty(g)) add(Path.Combine(g, "cache")); } catch { }
+            return dirs;
+        }
+
+        public static long CacheSize(Package pkg) => CacheDirs(pkg).Sum(FolderSize);
+
+        /// <summary>Empties every shader cache folder, read-only files included (larp makes them again as the game
+        /// runs). Returns how many files couldn't go (in use by another program).</summary>
+        public static int ClearCache(Package pkg)
+        {
+            int left = 0;
+            foreach (string dir in CacheDirs(pkg))
+            {
+                if (!Directory.Exists(dir)) continue;
+                foreach (string f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToList())
+                    try { File.SetAttributes(f, FileAttributes.Normal); File.Delete(f); } catch { left++; }
+                foreach (string d in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length).ToList())
+                    try { if (!Directory.EnumerateFileSystemEntries(d).Any()) { File.SetAttributes(d, FileAttributes.Directory); Directory.Delete(d); } } catch { }
+            }
+            return left;
         }
 
         // ---------------------------------------------------------------- save backups

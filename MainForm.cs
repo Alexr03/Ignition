@@ -2202,7 +2202,7 @@ namespace Ignition
         {
             if (cacheNote == null || countingCache || !IsHandleCreated) return; // counted again once the window is shown
             countingCache = true;
-            System.Threading.Tasks.Task.Run(() => Tools.FolderSize(pkg.CacheDir)).ContinueWith(t =>
+            System.Threading.Tasks.Task.Run(() => Tools.CacheSize(pkg)).ContinueWith(t =>
             {
                 try
                 {
@@ -2220,10 +2220,10 @@ namespace Ignition
         void ClearShaderCache()
         {
             if (game != null) return;
-            if (Dialog.Show(this, L.T("Clear the shader cache?"), "Everything in cache\\ is deleted. larp translates the shaders again as you play, so the first loads are slow again. "
+            if (Dialog.Show(this, L.T("Clear the shader cache?"), "All of GTA VI's shaders are deleted, for every console (Series X and S), in cache\\ and wherever else larp kept them. larp translates the shaders again as you play, so the first loads are slow again. "
                     + "Your saves aren't touched.", new[] { L.T("Cancel"), L.T("Clear cache") }) != 1) return;
             clearCacheButton.Enabled = false;
-            System.Threading.Tasks.Task.Run(() => Tools.ClearCache(pkg.CacheDir)).ContinueWith(t =>
+            System.Threading.Tasks.Task.Run(() => Tools.ClearCache(pkg)).ContinueWith(t =>
             {
                 try
                 {
@@ -2231,8 +2231,9 @@ namespace Ignition
                     {
                         clearCacheButton.Enabled = game == null;
                         UpdateCacheNote();
-                        SetStatus(t.IsFaulted ? L.T("Couldn't clear the cache:") + " " + t.Exception.GetBaseException().Message : L.T("The shader cache is cleared."),
-                                  t.IsFaulted ? Theme.Bad : Theme.Good);
+                        if (t.IsFaulted) SetStatus(L.T("Couldn't clear the cache:") + " " + t.Exception.GetBaseException().Message, Theme.Bad);
+                        else if (t.Result > 0) SetStatus(L.F("{0} cache files are in use and were left. Close what uses them and clear again.", t.Result), Theme.Bad);
+                        else SetStatus(L.T("The shader cache is cleared."), Theme.Good);
                     }));
                 }
                 catch { }

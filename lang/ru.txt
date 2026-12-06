@@ -1341,3 +1341,24 @@ Unlimited
 
 The game is made for 30 and 60. Above 60 it may run too fast in places.
 Игра рассчитана на 30 и 60. Выше 60 местами она может идти слишком быстро.
+
+Saved. Ignition uses it the next time it starts.
+Сохранено. Ignition применит это при следующем запуске.
+
+Restart now
+Перезапустить сейчас
+
+Restart GTA VI to see this
+Перезапусти GTA VI, чтобы увидеть это
+
+Ignition has to start again to use this. It's saved, so you can also restart later.
+Ignition нужно перезапустить, чтобы применить это. Всё сохранено, так что можно перезапустить и позже.
+
+GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game.
+GTA VI читает эти настройки при запуске. Изменение сохранено и будет применено при следующем запуске игры.
+
+Restart Ignition?
+Перезапустить Ignition?
+
+{0} cache files are in use and were left. Close what uses them and clear again.
+Файлов кэша в использовании: {0}, они остались. Закрой то, что их использует, и очисти снова.

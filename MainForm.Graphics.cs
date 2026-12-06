@@ -167,7 +167,7 @@ namespace Ignition
                     }
                 }
                 catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return; }
-                SetStatus(game != null ? L.T("Saved. The game uses it the next time it starts.") : L.T("Saved."), Theme.Good);
+                SetStatus(game != null ? L.T("Saved. The game uses it the next time it starts.") : L.T("Saved."), Theme.Good); NoteGameRestart();
             };
             add(OptionRow(L.T("Preset"), presetSeg));
 
@@ -195,7 +195,7 @@ namespace Ignition
                     ShowPreset();
                     try { WriteSectioned(GameSettingsFile() ?? file, opt.Section, opt.Key, values[seg.Index]); }
                     catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return; }
-                    SetStatus(game != null ? L.T("Saved. The game uses it the next time it starts.") : L.T("Saved."), Theme.Good);
+                    SetStatus(game != null ? L.T("Saved. The game uses it the next time it starts.") : L.T("Saved."), Theme.Good); NoteGameRestart();
                 };
                 var row = OptionRow(L.Sentence(L.T(o.Caption)), (Control)seg);
                 gameOptionRows.Add(row);

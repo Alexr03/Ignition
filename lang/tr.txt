@@ -1341,3 +1341,24 @@ Sınırsız
 
 The game is made for 30 and 60. Above 60 it may run too fast in places.
 Oyun 30 ve 60 için yapıldı. 60 üstünde bazı yerlerde fazla hızlı çalışabilir.
+
+Saved. Ignition uses it the next time it starts.
+Kaydedildi. Ignition bir sonraki açılışta kullanacak.
+
+Restart now
+Şimdi yeniden başlat
+
+Restart GTA VI to see this
+Bunu görmek için GTA VI'yı yeniden başlat
+
+Ignition has to start again to use this. It's saved, so you can also restart later.
+Bunu kullanmak için Ignition yeniden başlamalı. Kaydedildi, istersen daha sonra da yeniden başlatabilirsin.
+
+GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game.
+GTA VI bu ayarları açılışta okur. Değişikliğin kaydedildi ve oyunu bir sonraki başlatışında kullanılacak.
+
+Restart Ignition?
+Ignition yeniden başlatılsın mı?
+
+{0} cache files are in use and were left. Close what uses them and clear again.
+{0} önbellek dosyası kullanımda olduğu için kaldı. Onları kullananı kapat ve yeniden temizle.

@@ -406,7 +406,31 @@ namespace Ignition
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["language"] = code }); }
             catch (Exception ex) { Log("launcher.ini: " + ex.Message); return; }
             if (game != null) { SetStatus(L.T("The new language is used the next time Ignition starts."), Theme.Good); return; }
-            Restart();
+            AskRestart();
+        }
+
+        /// <summary>Asks before starting Ignition again for a new language or look; the choice is already saved either way.</summary>
+        void AskRestart()
+        {
+            BeginInvoke(new Action(() =>
+            {
+                int r = Dialog.Show(this, L.T("Restart Ignition?"),
+                    L.T("Ignition has to start again to use this. It's saved, so you can also restart later."),
+                    new[] { L.T("Later"), L.T("Restart now") });
+                if (r == 1) Restart();
+                else SetStatus(L.T("Saved. Ignition uses it the next time it starts."), Theme.Good);
+            }));
+        }
+
+        bool gameRestartShown;
+
+        /// <summary>Once per run: says a change made while GTA VI runs is only used the next time it starts.</summary>
+        void NoteGameRestart()
+        {
+            if (game == null || gameRestartShown) return;
+            gameRestartShown = true;
+            BeginInvoke(new Action(() => Dialog.Show(this, L.T("Restart GTA VI to see this"),
+                L.T("GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game."))));
         }
 
         /// <summary>Starts Ignition again (for a new language or design), with the settings saved first.</summary>
@@ -447,7 +471,7 @@ namespace Ignition
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["design"] = design, ["colors"] = colors }); }
             catch (Exception ex) { Log("launcher.ini: " + ex.Message); SetStatus(ex.Message, Theme.Bad); return; }
             if (game != null) { SetStatus(L.T("The new design is used the next time Ignition starts."), Theme.Good); return; }
-            Restart();
+            AskRestart();
         }
 
         void AddLayoutSection(Action<Control> add)
@@ -569,7 +593,7 @@ namespace Ignition
             using (var w = new ControlsWindow(pkg))
             {
                 WithPresence(L.T("Changing the controls"), () => w.ShowDialog(this));
-                if (w.Saved) SetStatus(game != null ? L.T("Controls saved. They're used the next time the game starts.") : L.T("Controls saved."), Theme.Good);
+                if (w.Saved) { SetStatus(game != null ? L.T("Controls saved. They're used the next time the game starts.") : L.T("Controls saved."), Theme.Good); NoteGameRestart(); }
             }
         }
     }
