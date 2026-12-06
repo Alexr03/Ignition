@@ -1374,3 +1374,12 @@ ATALHO NA ÁREA DE TRABALHO
 
 CREATE LAUNCHER SHORTCUT
 CRIAR ATALHO DO LAUNCHER
+
+Stop GTA VI
+Fechar o GTA VI
+
+Open Ignition
+Abrir o Ignition
+
+Ignition: GTA VI is running
+Ignition: GTA VI está rodando

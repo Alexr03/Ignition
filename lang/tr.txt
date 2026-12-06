@@ -1374,3 +1374,12 @@ MASAÜSTÜ KISAYOLU
 
 CREATE LAUNCHER SHORTCUT
 LAUNCHER KISAYOLU OLUŞTUR
+
+Stop GTA VI
+GTA VI'yı durdur
+
+Open Ignition
+Ignition'ı aç
+
+Ignition: GTA VI is running
+Ignition: GTA VI çalışıyor

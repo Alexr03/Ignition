@@ -47,6 +47,9 @@ namespace Ignition
 
         public void Clear() { wanted = null; Kick(); }
 
+        /// <summary>Sends the current activity again at the next Set, even when it hasn't changed.</summary>
+        public void Resend() => attempted = null;
+
         static string Cut(string s) => s == null ? "" : s.Length > 120 ? s.Substring(0, 120) : s;
 
         /// <summary>Sends the newest wish on a worker thread; a wish made while one is sent is sent after it.</summary>

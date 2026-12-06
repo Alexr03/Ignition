@@ -1854,12 +1854,12 @@ namespace Ignition
             if (stopTimer != null)
             {
                 // already asked to close and still going: offer to end it at once
-                if (Dialog.Show(this, L.T("Force the game to stop?"), L.T("The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again."),
+                if (Dialog.Show(Headless ? null : this, L.T("Force the game to stop?"), L.T("The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again."),
                         new[] { L.T("Wait"), L.T("Force stop") }) == 1)
                     KillGame();
                 return;
             }
-            if (Dialog.Show(this, L.T("Stop the game?"), L.T("Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker."),
+            if (Dialog.Show(Headless ? null : this, L.T("Stop the game?"), L.T("Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker."),
                     new[] { L.T("Cancel"), L.T("Stop game") }) != 1)
                 return;
             CloseGameGently();
@@ -2169,8 +2169,47 @@ namespace Ignition
         {
             // what Launch would ask about on screen: show the window for it instead
             if (!Package.IsGameDir(gameDirBox.Text.Trim()) || !File.Exists(pkg.LarpExe)) { Reveal(); Launch(); return; }
+            UpdatePresence(); // connect to Discord first, as an ordinary start does while its window opens
             Launch();
-            if (game == null) Reveal();
+            if (game == null) { Reveal(); return; }
+            ShowTray();
+            // Discord may not have taken the first activity of a process it has only just met: say it again
+            foreach (int ms in new[] { 4000, 15000 })
+            {
+                var again = new Timer { Interval = ms };
+                again.Tick += (s, e) => { again.Dispose(); presence?.Resend(); UpdatePresence(); };
+                again.Start();
+            }
+        }
+
+        NotifyIcon tray;
+
+        /// <summary>While the game runs from the shortcut: Ignition in the tray, to stop the game safely or open the window.</summary>
+        void ShowTray()
+        {
+            if (tray != null) return;
+            Icon icon = null;
+            try { icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            var menu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), ShowImageMargin = false, Font = Theme.Z(Theme.Small) };
+            void Item(string text, Action a)
+            {
+                var it = new ToolStripMenuItem(text) { Padding = new Padding(0, Z(5), Z(30), Z(5)) };
+                it.Click += (s, e) => a();
+                menu.Items.Add(it);
+            }
+            Item(L.T("Stop GTA VI"), () => { if (game != null) StopGame(); });
+            Item(L.T("Open Ignition"), Reveal);
+            tray = new NotifyIcon { Icon = icon ?? SystemIcons.Application, Text = L.T("Ignition: GTA VI is running"), ContextMenuStrip = menu, Visible = true };
+            tray.DoubleClick += (s, e) => Reveal();
+        }
+
+        void HideTray()
+        {
+            if (tray == null) return;
+            tray.Visible = false;
+            tray.ContextMenuStrip?.Dispose();
+            tray.Dispose();
+            tray = null;
         }
 
         /// <summary>Shows the window after all, as an ordinary start.</summary>
@@ -2178,6 +2217,7 @@ namespace Ignition
         {
             if (!Headless) return;
             Headless = false;
+            HideTray();
             Show();
         }
 
@@ -2612,6 +2652,7 @@ namespace Ignition
                 try { if (Package.IsGameDir(gameDirBox.Text.Trim())) SaveSettings(); } catch { }
             }
             presence?.Dispose(); presence = null;
+            HideTray();
             base.OnFormClosing(e);
         }
     }

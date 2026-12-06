@@ -1374,3 +1374,12 @@ DESKTOP SHORTCUT
 
 CREATE LAUNCHER SHORTCUT
 СОЗДАТЬ ЯРЛЫК ЛАУНЧЕРА
+
+Stop GTA VI
+Остановить GTA VI
+
+Open Ignition
+Открыть Ignition
+
+Ignition: GTA VI is running
+Ignition: GTA VI запущена

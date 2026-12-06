@@ -1374,3 +1374,12 @@ ACCESO DIRECTO
 
 CREATE LAUNCHER SHORTCUT
 CREAR ACCESO DIRECTO DEL LAUNCHER
+
+Stop GTA VI
+Cerrar GTA VI
+
+Open Ignition
+Abrir Ignition
+
+Ignition: GTA VI is running
+Ignition: GTA VI está en marcha

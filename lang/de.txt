@@ -1374,3 +1374,12 @@ DESKTOP-VERKNÜPFUNG
 
 CREATE LAUNCHER SHORTCUT
 LAUNCHER-VERKNÜPFUNG ERSTELLEN
+
+Stop GTA VI
+GTA VI beenden
+
+Open Ignition
+Ignition öffnen
+
+Ignition: GTA VI is running
+Ignition: GTA VI läuft

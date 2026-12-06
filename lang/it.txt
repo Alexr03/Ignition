@@ -1374,3 +1374,12 @@ COLLEGAMENTO SUL DESKTOP
 
 CREATE LAUNCHER SHORTCUT
 CREA COLLEGAMENTO AL LAUNCHER
+
+Stop GTA VI
+Chiudi GTA VI
+
+Open Ignition
+Apri Ignition
+
+Ignition: GTA VI is running
+Ignition: GTA VI è in esecuzione

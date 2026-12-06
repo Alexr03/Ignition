@@ -1374,3 +1374,12 @@ RACCOURCI SUR LE BUREAU
 
 CREATE LAUNCHER SHORTCUT
 CRÉER UN RACCOURCI DU LAUNCHER
+
+Stop GTA VI
+Arrêter GTA VI
+
+Open Ignition
+Ouvrir Ignition
+
+Ignition: GTA VI is running
+Ignition : GTA VI est lancé

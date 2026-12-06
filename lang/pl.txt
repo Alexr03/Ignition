@@ -1374,3 +1374,12 @@ SKRÓT NA PULPICIE
 
 CREATE LAUNCHER SHORTCUT
 UTWÓRZ SKRÓT LAUNCHERA
+
+Stop GTA VI
+Zatrzymaj GTA VI
+
+Open Ignition
+Otwórz Ignition
+
+Ignition: GTA VI is running
+Ignition: GTA VI działa
