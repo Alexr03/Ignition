@@ -75,6 +75,9 @@ namespace Ignition
             }
             var pkg = new Package(root);
             pkg.WriteDefaultArt();
+            // mods installed by an older Ignition get its fixed files (the ViceHook bridge) as soon as this one opens,
+            // also for a game started from larp's own scripts later (the game's own copy is in use while it runs)
+            try { new ModInstaller(pkg, () => null).RefreshBundled(); } catch { }
             bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
             Application.Run(new MainForm(pkg) { FreshInstall = fresh, Headless = play });
         }
