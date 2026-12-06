@@ -54,13 +54,58 @@ namespace Ignition
             return r;
         }
 
-        /// <summary>The repository's releases, newest first (drafts aren't listed by GitHub).</summary>
-        public static List<Release> Releases(string repo)
+        /// <summary>Where the last answer for a repository is kept. GitHub allows 60 requests an hour for each internet
+        /// address (a VPN shares one with many others): the check at start uses an answer less than an hour old, and the
+        /// last answer when GitHub refuses; only Check now always asks.</summary>
+        static string CacheFile(string repo, string ext) =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ignition", "github",
+                         repo.Replace('/', '_') + ext);
+
+        static string Fetch(string url, string repo, bool fresh)
         {
-            string json;
-            using (var resp = Request("https://api.github.com/repos/" + repo + "/releases?per_page=30").GetResponse())
-            using (var rd = new StreamReader(resp.GetResponseStream()))
-                json = rd.ReadToEnd();
+            string body = CacheFile(repo, ".json"), tag = CacheFile(repo, ".etag");
+            try { if (!fresh && File.Exists(body) && DateTime.UtcNow - File.GetLastWriteTimeUtc(body) < TimeSpan.FromHours(1)) return File.ReadAllText(body); } catch { }
+            var req = Request(url);
+            try { if (File.Exists(body) && File.Exists(tag)) req.Headers[HttpRequestHeader.IfNoneMatch] = File.ReadAllText(tag).Trim(); } catch { }
+            try
+            {
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                using (var rd = new StreamReader(resp.GetResponseStream()))
+                {
+                    string json = rd.ReadToEnd();
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(body));
+                        File.WriteAllText(body, json);
+                        string etag = resp.Headers["ETag"];
+                        if (!string.IsNullOrEmpty(etag)) File.WriteAllText(tag, etag); else File.Delete(tag);
+                    }
+                    catch { }
+                    return json;
+                }
+            }
+            catch (WebException ex) when (ex.Response is HttpWebResponse r)
+            {
+                using (r)
+                {
+                    if (r.StatusCode == HttpStatusCode.NotModified && File.Exists(body)) { File.SetLastWriteTimeUtc(body, DateTime.UtcNow); return File.ReadAllText(body); }
+                    if (!fresh && File.Exists(body)) return File.ReadAllText(body); // refused: the last answer will do at start
+                    if ((int)r.StatusCode == 403 || (int)r.StatusCode == 429)
+                    {
+                        string when = "";
+                        if (r.Headers["X-RateLimit-Remaining"] == "0" && long.TryParse(r.Headers["X-RateLimit-Reset"], out long reset))
+                            when = " " + L.F("Try again after {0}.", DateTimeOffset.FromUnixTimeSeconds(reset).ToLocalTime().ToString("t", L.Culture));
+                        throw new IOException(L.T("GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).") + when, ex);
+                    }
+                    throw;
+                }
+            }
+        }
+
+        /// <summary>The repository's releases, newest first (drafts aren't listed by GitHub).</summary>
+        public static List<Release> Releases(string repo, bool fresh = true)
+        {
+            string json = Fetch("https://api.github.com/repos/" + repo + "/releases?per_page=30", repo, fresh);
             var ser = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
             var list = new List<Release>();
             foreach (var o in ser.Deserialize<object[]>(json).OfType<Dictionary<string, object>>())

@@ -1320,3 +1320,9 @@ Read when the game starts; the F10 menu in the game changes them too. Default le
 
 The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
 Собственные настройки качества игры. larp передаёт их, но не проверял, что меняет каждая: некоторые могут почти ничего не менять.
+
+GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).
+Лимит GitHub на проверки с вашего интернет-адреса пока исчерпан (он общий для всех в той же VPN или сети).
+
+Try again after {0}.
+Попробуйте снова после {0}.

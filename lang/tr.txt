@@ -1320,3 +1320,9 @@ Oyun başlarken okunur; oyundaki F10 menüsü de bunları değiştirir. Varsayı
 
 The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
 Oyunun kendi kalite ayarları. larp bunları iletir ama her birinin neyi değiştirdiğini test etmedi: bazıları az ya da hiç değiştirmeyebilir.
+
+GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).
+GitHub'ın internet adresinden yapılan denetim sınırı şimdilik doldu (aynı VPN veya ağdaki herkesle paylaşılır).
+
+Try again after {0}.
+{0} sonrasında tekrar dene.

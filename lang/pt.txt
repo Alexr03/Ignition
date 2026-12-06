@@ -1320,3 +1320,9 @@ Lido quando o jogo inicia; o menu F10 no jogo também muda. Padrão mantém o do
 
 The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
 As configurações de qualidade do próprio jogo. O larp repassa, mas não testou o que cada uma muda: algumas podem mudar pouco ou nada.
+
+GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).
+O limite do GitHub de consultas do seu endereço de internet acabou por enquanto (é dividido com todos na mesma VPN ou rede).
+
+Try again after {0}.
+Tente de novo depois das {0}.

@@ -2325,13 +2325,13 @@ namespace Ignition
                 string error = null;
                 GitHub.LarpOffer larp = null;
                 GitHub.Release ign = null; GitHub.Asset ignAsset = null; Version ignV = null;
-                try { ign = GitHub.FindIgnition(GitHub.Releases(GitHub.IgnitionRepo), GitHub.IgnitionVersion, out ignV, out ignAsset); }
+                try { ign = GitHub.FindIgnition(GitHub.Releases(GitHub.IgnitionRepo, manual), GitHub.IgnitionVersion, out ignV, out ignAsset); }
                 catch (Exception ex) { error = "Ignition: " + ex.Message; }
                 try
                 {
                     Version mine = PackageUpdate.LarpVersion(build);
                     if (sourceChanged) mine = null; // another build of larp: its newest release, as a FULL install
-                    larp = GitHub.FindLarp(GitHub.Releases(repo), flavour, mine, sourceChanged ? null : PackageUpdate.LarpFlavour(build));
+                    larp = GitHub.FindLarp(GitHub.Releases(repo, manual), flavour, mine, sourceChanged ? null : PackageUpdate.LarpFlavour(build));
                     if (larp != null) larp.Repo = repo;
                     if (larp != null && !sourceChanged)
                     {
@@ -2346,7 +2346,12 @@ namespace Ignition
                         if (!newer) larp = null;
                     }
                 }
-                catch (Exception ex) { error = (error == null ? "" : error + "\n") + "larp: " + ex.Message; }
+                catch (Exception ex)
+                {
+                    // the same answer for both (GitHub's limit) is said once
+                    if (error != null && error == "Ignition: " + ex.Message) error = ex.Message;
+                    else error = (error == null ? "" : error + "\n") + "larp: " + ex.Message;
+                }
                 return Tuple.Create(larp, ign, ignAsset, ignV, error);
             }).ContinueWith(t =>
             {

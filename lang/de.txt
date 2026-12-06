@@ -1320,3 +1320,9 @@ Wird beim Spielstart gelesen; das F10-Menü im Spiel ändert sie auch. Standard 
 
 The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
 Die eigenen Qualitätseinstellungen des Spiels. larp gibt sie weiter, hat aber nicht getestet, was jede ändert: Manche ändern wenig oder nichts.
+
+GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).
+GitHubs Limit für Abfragen von deiner Internetadresse ist vorerst aufgebraucht (es gilt für alle im selben VPN oder Netzwerk).
+
+Try again after {0}.
+Versuch es nach {0} noch einmal.
