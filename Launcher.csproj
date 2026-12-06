@@ -14,7 +14,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyTitle>Ignition</AssemblyTitle>
     <Product>Ignition</Product>
-    <Version>1.3.10</Version>
+    <Version>1.3.11</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
 
@@ -29,6 +29,8 @@
     <EmbeddedResource Include="art\**\*.*" LogicalName="art/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- the translations (Lang.cs) -->
     <EmbeddedResource Include="lang\*.txt" LogicalName="lang/%(Filename)%(Extension)" />
+    <!-- the VISE plugin that starts ViceHook, for ViceHook mods (bridge\build.cmd builds it) -->
+    <EmbeddedResource Include="bridge\vicehook-bridge.asi" LogicalName="mods/vicehook-bridge.asi" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1383,3 +1383,291 @@ Ignition'ı aç
 
 Ignition: GTA VI is running
 Ignition: GTA VI çalışıyor
+
+installed
+yüklü
+
+The download has nothing that matches {0}.
+İndirilen dosyada {0} ile eşleşen bir şey yok.
+
+Stop the game first: mods change while it isn't running.
+Önce oyunu durdur: modlar yalnızca oyun çalışmıyorken değişir.
+
+Downloading… {0}%
+İndiriliyor… %{0}
+
+Installing…
+Yükleniyor…
+
+Its files are taken out and any file it replaced is put back.
+Dosyaları kaldırılır ve değiştirdiği her dosya geri konur.
+
+Mods
+Modlar
+
+by {0}
+yapan: {0}
+
+No mods yet
+Henüz mod yok
+
+Couldn't load the mods
+Modlar yüklenemedi
+
+Couldn't install:
+Yüklenemedi:
+
+BROWSE MODS
+MODLARA GÖZ AT
+
+Downloading…
+İndiriliyor…
+
+Uninstall {0}?
+{0} kaldırılsın mı?
+
+Browsing mods
+Modlara göz atıyor
+
+Mods are added to the list as they are checked. Look again later.
+Modlar kontrol edildikçe listeye eklenir. Daha sonra tekrar bak.
+
+{0} is installed. It's used the next time the game starts.
+{0} yüklendi. Oyun bir sonraki başlatılışında kullanılacak.
+
+Loading mods…
+Modlar yükleniyor…
+
+Uninstall
+Kaldır
+
+Install
+Yükle
+
+Choose the game folder first: this mod installs into it.
+Önce oyun klasörünü seç: bu mod oraya yüklenir.
+
+{0} is uninstalled.
+{0} kaldırıldı.
+
+Installed: v{0}. An update is there.
+Yüklü: v{0}. Bir güncelleme var.
+
+Mod page
+Mod sayfası
+
+VISE is installed. Mods load the next time the game starts.
+VISE kurulu. Modlar oyun bir sonraki açılışta yüklenir.
+
+v{0} is out
+v{0} çıktı
+
+Install VISE
+VISE'yi kur
+
+Mods are off: the game starts without VISE and every mod.
+Modlar kapalı: oyun VISE ve hiçbir mod olmadan başlar.
+
+Update VISE
+VISE'yi güncelle
+
+VISE, the mod loader, isn't installed yet. Mods need it.
+Mod yükleyici VISE henüz kurulu değil. Modların ona ihtiyacı var.
+
+Downloading VISE… {0}%
+VISE indiriliyor… {0}%
+
+All mods
+Tüm modlar
+
+F4 or Insert opens its menu in the game.
+F4 veya Insert oyunda menüsünü açar.
+
+All
+Tümü
+
+No VISE release with a Windows bundle was found.
+Windows paketi olan bir VISE sürümü bulunamadı.
+
+Mods are on. They load the next time the game starts.
+Modlar açık. Oyun bir sonraki açılışta yüklenirler.
+
+No mods yet. Mods are added to the list as they are checked. Look again later.
+Henüz mod yok. Modlar kontrol edildikçe listeye eklenir. Daha sonra tekrar bak.
+
+Mods on (VISE)
+Modlar açık (VISE)
+
+No mods match.
+Eşleşen mod yok.
+
+An update is there
+Bir güncelleme var
+
+Load order
+Yükleme sırası
+
+Mods higher up load first. A mod that's off stays installed but isn't loaded.
+Üstteki modlar önce yüklenir. Kapalı bir mod kurulu kalır ama yüklenmez.
+
+{0} is off. It stays installed but isn't loaded.
+{0} kapalı. Kurulu kalır ama yüklenmez.
+
+This mod has no download right now. Try again later.
+Bu modun şu an indirmesi yok. Daha sonra tekrar dene.
+
+Turn off
+Kapat
+
+No mods installed yet. Install one from All, then set its place here.
+Henüz kurulu mod yok. Tümü'nden bir mod kur, sonra sırasını burada belirle.
+
+Installed, turned off
+Kurulu, kapalı
+
+Turn on
+Aç
+
+{0} is on. It's used the next time the game starts.
+{0} açık. Oyun bir sonraki açılışta kullanılır.
+
+Clear the search to change the order.
+Sırayı değiştirmek için aramayı temizle.
+
+Original:
+Orijinal:
+
+Installed, off while VISE is off
+Kurulu, VISE kapalıyken kapalı
+
+VISE is off, so every mod is off. Turn VISE on to use them.
+VISE kapalı, bu yüzden tüm modlar kapalı. Kullanmak için VISE'yi aç.
+
+Install larp
+larp'ı kur
+
+Download larp
+larp'ı indir
+
+Choose zip…
+ZIP seç…
+
+Close
+Kapat
+
+Ignition is the launcher only; larp itself comes from its own release.
+Ignition yalnızca başlatıcıdır; larp kendi sürümünden gelir.
+
+Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.
+larp'ı GitHub sürümlerinden indir ({0} ekran kartın için olan derleme) ya da bir larp ZIP'ini bu klasöre, {1} dosyasının yanına koy; görünür görünmez kurulur. Ya da ZIP'i bulunduğu yerden seç.
+
+Waiting for larp.zip…
+larp.zip bekleniyor…
+
+Waiting for {0} to finish copying…
+{0} kopyalanmasının bitmesi bekleniyor…
+
+Install here?
+Buraya kurulsun mu?
+
+larp's files (bin\, scripts\, assets\, data\ and more) will go into this folder, which already has other things in it:
+larp'ın dosyaları (bin\, scripts\, assets\, data\ ve diğerleri) zaten başka şeyler olan bu klasöre gidecek:
+
+A folder of its own keeps them together: move {0} and the zip into an empty folder and start it from there.
+Ayrı bir klasör onları bir arada tutar: {0} dosyasını ve ZIP'i boş bir klasöre taşı ve oradan başlat.
+
+A folder of its own keeps them together.
+Ayrı bir klasör onları bir arada tutar.
+
+Install here
+Buraya kur
+
+larp package
+larp paketi
+
+Couldn't read that zip:
+Bu ZIP okunamadı:
+
+{0} isn't a larp package (it has no bin\larp.exe).
+{0} bir larp paketi değil (bin\larp.exe yok).
+
+{0} only updates an installed larp. Choose the FULL zip.
+{0} yalnızca kurulu bir larp'ı günceller. FULL ZIP'i seç.
+
+Looking up larp's releases on GitHub…
+larp'ın GitHub sürümleri aranıyor…
+
+larp's GitHub page has no Windows {0} build to download.
+larp'ın GitHub sayfasında indirilecek Windows {0} derlemesi yok.
+
+The download failed:
+İndirme başarısız oldu:
+
+The download isn't a larp package.
+İndirilen dosya bir larp paketi değil.
+
+Installing larp{0} from {1} into:
+larp{0}, {1} dosyasından şuraya kuruluyor:
+
+Starting…
+Başlatılıyor…
+
+The install failed; nothing was left behind.
+Kurulum başarısız oldu; geride hiçbir şey kalmadı.
+
+Installed.
+Kuruldu.
+
+Unpacking the update…
+Güncelleme açılıyor…
+
+Replacing files…
+Dosyalar değiştiriliyor…
+
+Putting the old files back…
+Eski dosyalar geri konuyor…
+
+1 mod
+1 mod
+
+{0} mods
+{0} mod
+
+View
+Görünüm
+
+Grid
+Izgara
+
+List
+Liste
+
+Small cards
+Küçük kartlar
+
+Medium cards
+Orta kartlar
+
+Large cards
+Büyük kartlar
+
+Plays in your browser
+Tarayıcında oynatılır
+
+Video
+Video
+
+The mod list isn't online yet. Look again later.
+Mod listesi henüz çevrimiçi değil. Daha sonra tekrar bak.
+
+VISE is updated to v{0}.
+VISE v{0} sürümüne güncellendi.
+
+A mod or VISE is being installed. Play when it's done.
+Bir mod ya da VISE kuruluyor. Bitince oyna.
+
+NVIDIA: the driver's shader heap is too small. Make it bigger with NVIDIA Profile Inspector (download it with the link below):\n1. Unzip it and start nvidiaProfileInspector.exe.\n2. Top left, click New and name the profile cnf.\n3. Right of the search box, click the sort icon (three lines) and tick all the boxes.\n4. Search the settings for 0x001abc0f and change 0x00000000 to 0x40000000.\n5. Click Apply changes.\n6. In the top bar, click Add application (the green button), browse to the game and choose game_scarlett_master.exe, then OK.\n7. Click Add application again and choose bin\larp.exe in your larp folder, then OK.\n8. Top right, click Apply changes.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
+NVIDIA: sürücünün gölgelendirici yığını çok küçük. NVIDIA Profile Inspector ile büyüt (aşağıdaki bağlantıdan indir):\n1. Arşivi aç ve nvidiaProfileInspector.exe'yi başlat.\n2. Sol üstte New'e tıkla ve profile cnf adını ver.\n3. Arama kutusunun sağındaki sıralama simgesine (üç çizgi) tıkla ve tüm kutuları işaretle.\n4. Ayarlarda 0x001abc0f'yi ara ve 0x00000000 değerini 0x40000000 yap.\n5. Apply changes'e tıkla.\n6. Üst çubukta Add application'a (yeşil düğme) tıkla, oyuna git, game_scarlett_master.exe'yi seç ve OK'e bas.\n7. Yine Add application'a tıkla, larp klasöründeki bin\larp.exe'yi seç ve OK'e bas.\n8. Sağ üstte Apply changes'e tıkla.\nAMD ya da az video belleği: Series S olarak oyna, akış bütçesini 2500 MB yap ve gölgelendirici önbelleğini bir kez temizle.
+
+Download NVIDIA Profile Inspector
+NVIDIA Profile Inspector'ı indir

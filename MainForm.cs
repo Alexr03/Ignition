@@ -19,7 +19,7 @@ namespace Ignition
 
         Sidebar sidebar;
         HeroPanel hero;
-        TabButton tabPlay, tabSettings, tabLog, tabCrash;
+        TabButton tabPlay, tabMods, tabSettings, tabLog, tabCrash;
 
         // Play page
         OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
@@ -49,7 +49,8 @@ namespace Ignition
         Panel logCard;
 
         // Crash page
-        Panel crashCard;
+        Panel crashCard, modsCard;
+        ModsPage modsPage;
         TextBox logBox;
 
         Process game;
@@ -116,10 +117,11 @@ namespace Ignition
             Controls.Add(sidebar);
 
             tabPlay = new TabButton(L.T("Play"));
+            tabMods = new TabButton(L.T("Mods"));
             tabSettings = new TabButton(L.T("Settings"));
             tabLog = new TabButton(L.T("Log"));
             tabCrash = new TabButton(L.T("Crash"));
-            foreach (var t in new[] { tabPlay, tabSettings, tabLog, tabCrash })
+            foreach (var t in new[] { tabPlay, tabMods, tabSettings, tabLog, tabCrash })
             {
                 var tab = t;
                 tab.Click += (s, e) => ShowPage(tab);
@@ -164,6 +166,8 @@ namespace Ignition
             settingsCard = BuildSettingsCard();
             logCard = BuildLogCard();
             crashCard = BuildCrashCard();
+            modsCard = BuildModsCard();
+            hero.Controls.Add(modsCard);
             hero.Controls.Add(settingsCard);
             hero.Controls.Add(logCard);
             hero.Controls.Add(crashCard);
@@ -271,7 +275,7 @@ namespace Ignition
                 btnMax.Bounds = new Rectangle(W - bw * 2, 0, bw, bh);
                 btnMin.Bounds = new Rectangle(W - bw * 3, 0, bw, bh);
                 int x = W - Z(56);
-                foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabPlay })
+                foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabMods, tabPlay })
                 {
                     var sz = t.Preferred(g);
                     x -= sz.Width;
@@ -345,11 +349,13 @@ namespace Ignition
             // parked cards keep their size: resizing one lays out every control on it, which is slow
             Rectangle Parked(Panel card, Rectangle r) => CardOnScreen(card) ? r : new Rectangle(-card.Width - Z(200), card.Top, card.Width, card.Height);
             var crashBounds = Parked(crashCard, settingsBounds);
+            var modsBounds = Parked(modsCard, area);
             settingsBounds = Parked(settingsCard, settingsBounds);
             logBounds = Parked(logCard, logBounds);
             if (settingsCard.Bounds != settingsBounds) settingsCard.Bounds = settingsBounds;
             if (logCard.Bounds != logBounds) logCard.Bounds = logBounds;
             if (crashCard.Bounds != crashBounds) crashCard.Bounds = crashBounds;
+            if (modsCard.Bounds != modsBounds) modsCard.Bounds = modsBounds;
         }
 
         /// <summary>Shows <paramref name="count"/> tiles from tileStart on, and the arrows when there are more.</summary>
@@ -496,6 +502,8 @@ namespace Ignition
             tabSettings.Selected = tab == tabSettings;
             tabLog.Selected = tab == tabLog;
             tabCrash.Selected = tab == tabCrash;
+            tabMods.Selected = tab == tabMods;
+            if (tab == tabMods) modsPage.Opened();
             foreach (var c in PlayControls) c.Visible = tab == tabPlay;
             foreach (var card in Cards)
                 if (card.ContainsFocus && CardOf(tab) != card) ActiveControl = null;
@@ -531,7 +539,7 @@ namespace Ignition
             };
             warm.Start();
             StartUpdateWatch();
-            if (GitHubChecksOn) StartGitHubCheck(manual: false);
+            if (GitHubChecksOn) { StartGitHubCheck(manual: false); modsPage.CheckVise(); }
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
@@ -831,8 +839,8 @@ namespace Ignition
         bool CardOnScreen(Panel card) => card != null && CardOf(currentPage) == card;
 
         /// <summary>The card a tab shows (null for Play).</summary>
-        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : null;
-        Panel[] Cards => new[] { settingsCard, logCard, crashCard };
+        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : tab == tabMods ? modsCard : null;
+        Panel[] Cards => new[] { settingsCard, logCard, crashCard, modsCard };
 
         /// <summary>Slides a picture of the card up into place, then puts the real card back.</summary>
         /// <summary>Brings a card in: a picture of it eases up a little and fades in over the page, the way the
@@ -946,6 +954,9 @@ namespace Ignition
                 // what the picture can't show right (Windows' own text and number boxes came out black, and
                 // scroll bars): those few are drawn for real
                 RedrawNative(m.Live);
+                // the mods page fills in while the card moves (the list arrives from the web): what changed then
+                // was dropped with the motion, so it's drawn for real
+                if (m.Live == modsCard) RedrawWindow(modsPage.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
             }
             hero.Update();
             m.View.Dispose();
@@ -1002,6 +1013,16 @@ namespace Ignition
             bodyRef.HandleCreated += (s, e) => DarkScrollbars(bodyRef);
             card.Controls.Add(body);   // fill first, then the header docks above it
             card.Controls.Add(header);
+            return card;
+        }
+
+        /// <summary>The Mods tab: VISE (the mod loader) and the mod browser.</summary>
+        Panel BuildModsCard()
+        {
+            var card = DarkCard(L.T("Mods"), out var body, scroll: false);
+            modsPage = new ModsPage(pkg, () => Package.IsGameDir(gameDirBox.Text.Trim()) ? gameDirBox.Text.Trim() : null, () => game != null, Log) { Dock = DockStyle.Fill };
+            modsPage.Changed += (s, e) => FillModList();
+            body.Controls.Add(modsPage);
             return card;
         }
 
@@ -1730,6 +1751,12 @@ namespace Ignition
                 Dialog.Show(this, L.T("Error"), L.T("bin\\larp.exe is missing. Unpack the package again."));
                 return;
             }
+            if (modsPage.Busy)
+            {
+                // VISE or a mod is being put in: starting now would load half of it
+                SetStatus(L.T("A mod or VISE is being installed. Play when it's done."), Theme.PictureWarn);
+                return;
+            }
             try { SaveSettings(); }
             catch (Exception ex) { Log("could not save settings: " + ex.Message); }
 
@@ -1904,6 +1931,7 @@ namespace Ignition
             game = null;
             stopTimer?.Dispose(); stopTimer = null;
             lastExit = code;
+            if (GitHubChecksOn) modsPage.CheckVise(); // a VISE update found while the game ran goes in now
             UpdatePresence();
             if (closeWhenGameEnds) { AddPlayTime(); BeginInvoke((Action)Close); return; }
             if (Headless)

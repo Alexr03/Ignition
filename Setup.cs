@@ -45,7 +45,7 @@ namespace Ignition
             int S(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
             int W = S(780), right = S(44);
 
-            var header = new DialogHeader("Install larp") { Dock = DockStyle.Top };
+            var header = new DialogHeader(L.T("Install larp")) { Dock = DockStyle.Top };
             header.Height = header.PreferredHeight;
             header.CloseClicked += (s, e) => CloseNow();
             Controls.Add(header);
@@ -68,9 +68,9 @@ namespace Ignition
             Drag(status);
 
             int bh = S(54), y = status.Bottom + S(24);
-            download = new PillButton("DOWNLOAD LARP", true, 11f);
-            choose = new PillButton("CHOOSE ZIP…", false, 11f);
-            close = new PillButton("CLOSE", false, 11f);
+            download = new PillButton(L.T("Download larp"), true, 11f);
+            choose = new PillButton(L.T("Choose zip…"), false, 11f);
+            close = new PillButton(L.T("Close"), false, 11f);
             int dw = Math.Max(S(170), download.TextWidth + S(64)), cw = Math.Max(S(170), choose.TextWidth + S(64)), xw = Math.Max(S(140), close.TextWidth + S(64));
             download.Bounds = new Rectangle(W - right - dw, y, dw, bh);
             choose.Bounds = new Rectangle(download.Left - S(16) - cw, y, cw, bh);
@@ -91,12 +91,12 @@ namespace Ignition
 
         void Waiting(string note = null)
         {
-            body.Text = "Ignition is the launcher only; larp itself comes from its own release.\n\n"
-                      + "Download it from larp's GitHub releases (the build for your " + (GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA")
-                      + " graphics card), or put a larp zip in this folder, next to " + Path.GetFileName(Application.ExecutablePath)
-                      + ", and it is installed as soon as it appears. Or choose the zip where it is.\n\n" + folder;
+            body.Text = L.T("Ignition is the launcher only; larp itself comes from its own release.") + "\n\n"
+                      + L.F("Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.",
+                            GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA", Path.GetFileName(Application.ExecutablePath))
+                      + "\n\n" + folder;
             status.ForeColor = note != null ? Theme.Bad : Theme.DialogText;
-            status.Text = note ?? "Waiting for larp.zip…";
+            status.Text = note ?? L.T("Waiting for larp.zip…");
             download.Enabled = choose.Enabled = close.Enabled = true;
         }
 
@@ -132,15 +132,14 @@ namespace Ignition
             {
                 PackageUpdate u;
                 try { u = PackageUpdate.Read(z); }
-                catch (IOException) { status.Text = "Waiting for " + Path.GetFileName(z) + " to finish copying…"; recheck.Start(); return; }
+                catch (IOException) { status.Text = L.F("Waiting for {0} to finish copying…", Path.GetFileName(z)); recheck.Start(); return; }
                 catch { continue; } // not a zip after all
                 if (u == null || u.IsPatch) continue; // a zip, but not larp (or only an update to it)
                 if (z == declined) return;
-                if (!FolderIsFree() && Dialog.Show(this, "Install here?",
-                        "larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other "
-                        + "things in it:\n\n" + folder + "\n\nA folder of its own keeps them together: move "
-                        + Path.GetFileName(Application.ExecutablePath) + " and the zip into an empty folder and start it from there.",
-                        new[] { "Cancel", "Install here" }) != 1)
+                if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
+                        L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
+                        + "\n\n" + folder + "\n\n" + L.F("A folder of its own keeps them together: move {0} and the zip into an empty folder and start it from there.", Path.GetFileName(Application.ExecutablePath)),
+                        new[] { L.T("Cancel"), L.T("Install here") }) != 1)
                 {
                     declined = z;
                     return;
@@ -167,13 +166,13 @@ namespace Ignition
 
         void ChooseZip()
         {
-            using (var dlg = new OpenFileDialog { Title = "larp.zip", Filter = "larp package (*.zip)|*.zip" })
+            using (var dlg = new OpenFileDialog { Title = "larp.zip", Filter = L.T("larp package") + " (*.zip)|*.zip" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 PackageUpdate u = null;
-                try { u = PackageUpdate.Read(dlg.FileName); } catch (Exception ex) { Waiting("Couldn't read that zip: " + ex.Message); return; }
-                if (u == null) { Waiting(Path.GetFileName(dlg.FileName) + " isn't a larp package (it has no bin\\larp.exe)."); return; }
-                if (u.IsPatch) { Waiting(Path.GetFileName(dlg.FileName) + " only updates an installed larp. Choose the FULL zip."); return; }
+                try { u = PackageUpdate.Read(dlg.FileName); } catch (Exception ex) { Waiting(L.T("Couldn't read that zip:") + " " + ex.Message); return; }
+                if (u == null) { Waiting(L.F("{0} isn't a larp package (it has no bin\\larp.exe).", Path.GetFileName(dlg.FileName))); return; }
+                if (u.IsPatch) { Waiting(L.F("{0} only updates an installed larp. Choose the FULL zip.", Path.GetFileName(dlg.FileName))); return; }
                 // a zip from elsewhere is left where it is; one dropped next to the launcher goes to the Recycle Bin
                 bool here = string.Equals(Path.GetDirectoryName(Path.GetFullPath(dlg.FileName)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
                 Install(u, keepZip: !here);
@@ -184,21 +183,21 @@ namespace Ignition
         void Download()
         {
             if (installing || downloading != null) return;
-            if (!FolderIsFree() && Dialog.Show(this, "Install here?",
-                    "larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other "
-                    + "things in it:\n\n" + folder + "\n\nA folder of its own keeps them together.",
-                    new[] { "Cancel", "Install here" }) != 1) return;
+            if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
+                    L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
+                    + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
+                    new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
             download.Enabled = choose.Enabled = false;
             status.ForeColor = Theme.DialogText;
-            status.Text = "Looking up larp's releases on GitHub…";
+            status.Text = L.T("Looking up larp's releases on GitHub…");
             var cts = downloading = new System.Threading.CancellationTokenSource();
             string flavour = GitHub.GpuFlavour();
             GitHub.LarpOffer offer = null;
-            Action<double> progress = p => { try { BeginInvoke((Action)(() => { if (offer != null && downloading == cts) status.Text = "Downloading " + offer.Asset.Name + "…  " + (int)(p * 100) + "%"; })); } catch { } };
+            Action<double> progress = p => { try { BeginInvoke((Action)(() => { if (offer != null && downloading == cts) status.Text = L.F("Downloading {0}…", offer.Asset.Name) + "  " + (int)(p * 100) + "%"; })); } catch { } };
             System.Threading.Tasks.Task.Run(() =>
             {
                 offer = GitHub.FindLarp(GitHub.Releases(GitHub.DefaultLarpRepo), flavour, null)
-                        ?? throw new InvalidOperationException("larp's GitHub page has no Windows " + (flavour == "amd" ? "AMD" : "NVIDIA") + " build to download.");
+                        ?? throw new InvalidOperationException(L.F("larp's GitHub page has no Windows {0} build to download.", flavour == "amd" ? "AMD" : "NVIDIA"));
                 return GitHub.Download(offer.Asset, progress, cts.Token);
             }).ContinueWith(t =>
             {
@@ -208,10 +207,10 @@ namespace Ignition
                     {
                         downloading = null;
                         if (cts.IsCancellationRequested) return; // closed meanwhile
-                        if (t.IsFaulted) { Waiting("The download failed: " + t.Exception.GetBaseException().Message); return; }
+                        if (t.IsFaulted) { Waiting(L.T("The download failed:") + " " + t.Exception.GetBaseException().Message); return; }
                         PackageUpdate u = null;
                         try { u = PackageUpdate.Read(t.Result); } catch { }
-                        if (u == null || u.IsPatch) { Waiting("The download isn't a larp package."); return; }
+                        if (u == null || u.IsPatch) { Waiting(L.T("The download isn't a larp package.")); return; }
                         string file = t.Result;
                         Install(u, keepZip: true, done: () => { try { File.Delete(file); } catch { } });
                     }));
@@ -227,10 +226,9 @@ namespace Ignition
             u.KeepZip = keepZip;
             u.KeepLauncher = true; // this launcher stays, even if the zip brings one of its own
             string which = PackageUpdate.Describe(u.BuildLine);
-            body.Text = "Installing larp" + (which != null ? " " + which : "")
-                      + " from " + Path.GetFileName(u.ZipPath) + " into:\n\n" + folder;
+            body.Text = L.F("Installing larp{0} from {1} into:", which != null ? " " + which : "", Path.GetFileName(u.ZipPath)) + "\n\n" + folder;
             status.ForeColor = Theme.DialogText;
-            status.Text = "Starting…";
+            status.Text = L.T("Starting…");
             Action<string> say = text => { try { BeginInvoke((Action)(() => status.Text = text)); } catch { } };
             var pkg = new Package(folder);
             System.Threading.Tasks.Task.Run(() => u.Apply(pkg, say)).ContinueWith(t => BeginInvoke((Action)(() =>
@@ -240,11 +238,11 @@ namespace Ignition
                 if (t.IsFaulted)
                 {
                     var ex = t.Exception.GetBaseException();
-                    Waiting("The install failed; nothing was left behind. " + ex.Message);
+                    Waiting(L.T("The install failed; nothing was left behind.") + " " + ex.Message);
                     return;
                 }
                 Installed = true;
-                status.Text = "Installed.";
+                status.Text = L.T("Installed.");
                 CloseNow();
             })));
         }

@@ -49,6 +49,7 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   bar. Saved to `controls.ini`.
 - A **Crash** tab: type the code the game ended with (or the `+0x…` number from `crashes.log`) for
   what it usually means and how to fix it, plus a list of common problems and their solutions.
+- A Mods tab: browse mods as cards or a list in three sizes, search and filter them, open one to read what it does and see its pictures and videos from its GitHub, and install, update or uninstall it in one click. A Load order view turns each mod on or off and sets the order they load in. Mods load through [VISE](https://github.com/letilav0/VISE), which Ignition installs and keeps up to date by itself; one switch turns VISE, and every mod with it, on or off. The list is [`mods.json`](mods.json), and [MODS.md](MODS.md) explains how a mod is added.
 - Turns mods in `mods\` on and off, or starts the game without any.
 - Closes the game the way its own close button does, so larp keeps the pipelines it compiled and
   the next start doesn't compile them again.
@@ -85,8 +86,24 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
     <td><img src="docs/screenshot-settings-launcher.png" alt="Launcher settings"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Settings: game folder, frame rate, stream budget</sub></td>
-    <td align="center"><sub>Settings: opening animation, background, about</sub></td>
+    <td align="center"><sub>Settings: game folder, controls, mods</sub></td>
+    <td align="center"><sub>Settings: language, design, colors, play page layout</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshot-mods.png" alt="Mods"></td>
+    <td><img src="docs/screenshot-mod-page.png" alt="A mod's page"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Mods: VISE, search, filters, cards or a list in three sizes</sub></td>
+    <td align="center"><sub>A mod's page (showcase design): its pictures and videos from GitHub, Install</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshot-crash.png" alt="Crash"></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Crash: look up an exit code, step-by-step fixes, common issues</sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -276,6 +293,8 @@ first, since a running exe can't be replaced.
 | `Extras.cs` | Graphics card and driver, bug report, shader cache, save backups, play time, desktop shortcut |
 | `GitHub.cs` | Release checks for larp and Ignition, graphics-card detection, downloads, replacing the launcher |
 | `Setup.cs` | The first-start window that installs larp from a zip |
+| `Mods.cs`, `ModsPage.cs`, `ModViews.cs`, `Vise.cs` | The Mods tab: the list from mods.json and each mod's gallery from its README, installing, uninstalling, turning mods on and off and their load order, the browser page with its cards, list and gallery, and installing VISE and turning it on and off |
+| `bridge\` | `vicehook-bridge.asi` (C, built with `build.cmd`): the VISE plugin that starts ViceHook for ViceHook mods like Kerosene. Ignition carries the built file. |
 | `MainForm.Features.cs` | The Crash tab, play time, Play page layouts, Discord, mods, language and larp source settings |
 | `ControlsWindow.cs` | The controls window (keyboard & mouse, controller) |
 | `CrashHelp.cs` | Crash codes, what they mean and how to fix them; the common problems |
@@ -351,6 +370,7 @@ Unpin the launcher and pin it again.
 
 - **[larp][larp]**, the fork of **[VIctory][victory]** that runs the game, by their respective authors.
   The VIctory repository has since been taken down.
+- **[VISE][vise]**, the mod loader the Mods tab installs, by **[Letilav](https://github.com/letilav0)**.
 - The translation layers, upscalers and other components larp uses, by their respective authors.
 
 ## Disclaimer
@@ -375,12 +395,13 @@ not cover:
 
 - the Grand Theft Auto VI artwork in `art\` and shown in `docs\`, which belongs to Rockstar Games /
   Take-Two Interactive;
-- larp, VIctory, and the translation layers and other software the launcher installs or starts, which
+- larp, VIctory, VISE, and the translation layers and other software the launcher installs or starts, which
   have their own licenses;
 - the game, which is not included;
 - fonts, none of which are included.
 
 [larp]: https://github.com/gamingwithhomie/larp
 [victory]: https://github.com/Marvisak/VIctory
+[vise]: https://github.com/letilav0/VISE
 [fluxer]: https://fluxer.gg/AIsq2bg7
 [ignition]: https://github.com/zro-zro-zro-zro/Ignition/releases

@@ -18,12 +18,14 @@ namespace Ignition
             public uint[] Codes = new uint[0];      // exit codes (as unsigned 32-bit)
             public uint[] Offsets = new uint[0];    // +0x… offsets in the game image (crashes.log)
             public string Name, Fix;
+            public string Link, LinkText;           // a download or page the fix needs, shown as a link under it
         }
 
         static readonly Entry[] Entries =
         {
             new Entry { Codes = new[] { 0x887A0005u, 0x887A0006u, 0x887A0007u }, Name = "The graphics card stopped responding (DXGI device removed, hung or reset).",
-                Fix = "NVIDIA: the driver's shader heap for larp.exe is usually too small. In an administrator PowerShell run bin\\larp.exe nv-profile --mb 2048 (1024 on 8 GB cards), if your larp build has it, or set it with NVIDIA Profile Inspector. Turn on Resizable BAR and hardware-accelerated GPU scheduling.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once." },
+                Fix = "NVIDIA: the driver's shader heap is too small. Make it bigger with NVIDIA Profile Inspector (download it with the link below):\n1. Unzip it and start nvidiaProfileInspector.exe.\n2. Top left, click New and name the profile cnf.\n3. Right of the search box, click the sort icon (three lines) and tick all the boxes.\n4. Search the settings for 0x001abc0f and change 0x00000000 to 0x40000000.\n5. Click Apply changes.\n6. In the top bar, click Add application (the green button), browse to the game and choose game_scarlett_master.exe, then OK.\n7. Click Add application again and choose bin\\larp.exe in your larp folder, then OK.\n8. Top right, click Apply changes.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.",
+                Link = "https://github.com/Orbmu2k/nvidiaProfileInspector/releases/download/v3.0.2.3/nvidiaProfileInspector.zip", LinkText = "Download NVIDIA Profile Inspector" },
             new Entry { Codes = new[] { 0xC0000005u }, Name = "Access violation: the game or a driver read memory it may not.",
                 Fix = "Update larp (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new build. On AMD RX 9000 cards this was a driver compiler crash fixed in newer larp builds. Remove mods from mods\\ to rule them out." },
             new Entry { Codes = new[] { 0xC0000409u }, Name = "The game stopped itself (stack buffer check or an intentional abort, often \"WaterTarget: no host copy of the texture\").",

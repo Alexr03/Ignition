@@ -37,7 +37,7 @@ namespace Ignition
 
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
         static readonly string[] UserTop = { "data", "cache", "logs", "backups", ".update", ".update-old" };
-        static readonly string[] UserFiles = { "game-dir.txt", "launcher.ini", "controls.ini" };
+        static readonly string[] UserFiles = { "game-dir.txt", "launcher.ini", "controls.ini", "installed-mods.json" };
         static readonly string[] Pictures = { ".png", ".jpg", ".jpeg", ".bmp", ".svg", ".ico" };
 
         /// <summary>The zips in the package's folder that hold a larp package (bin\larp.exe), newest first.</summary>
@@ -156,7 +156,7 @@ namespace Ignition
             bool newOptions = false, newReadme = false;
 
             // 1. unpack everything into .update\, laid out the tidy way
-            say("Unpacking the update…");
+            say(L.T("Unpacking the update…"));
             using (var a = ZipFile.OpenRead(ZipPath))
             {
                 foreach (var e in a.Entries)
@@ -191,7 +191,7 @@ namespace Ignition
             if (newReadme) TidyReadme(Path.Combine(stage, "README.txt"));
 
             // 2. move the old files aside and the new ones in; on any failure, put everything back
-            say("Replacing files…");
+            say(L.T("Replacing files…"));
             Directory.CreateDirectory(old);
             Hide(old);
             var movedAside = new List<string>(); // relative paths now in .update-old
@@ -236,7 +236,7 @@ namespace Ignition
             }
             catch
             {
-                say("Putting the old files back…");
+                say(L.T("Putting the old files back…"));
                 foreach (string t in movedIn.AsEnumerable().Reverse())
                     try
                     {

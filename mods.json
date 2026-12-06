@@ -1,0 +1,20 @@
+{
+  "mods": [
+    {
+      "id": "kerosene",
+      "name": "Kerosene",
+      "author": "ACDevkit",
+      "category": "Trainer",
+      "summary": "A story-mode mod menu: vehicles, weapons and loadouts, teleports, world and weather, noclip, first person and more.",
+      "description": "Kerosene is a mod menu for story mode. It spawns vehicles and peds, gives weapons and saved loadouts, teleports you around Leonida, changes the world, weather and time, and adds noclip, a ghost camera and the game's own first-person view. Your cash and bank can be topped up too.\n\nPress F7 in the game to open it (controller: RB + d-pad left, or R1 + left on PlayStation). F5 switches first person, F6 the ghost camera, F11 noclip and F8 hides the menu for recording. The keys can be changed in its Menu Settings.\n\nRows marked EXP are experimental. Kerosene is offline only. It runs on ViceHook, which Ignition starts through VISE, so it loads beside your other mods.",
+      "picture": "https://raw.githubusercontent.com/ACDevkit/Kerosene/main/art/kerosene-banner-transparent.png",
+      "page": "https://github.com/ACDevkit/Kerosene",
+      "github": "ACDevkit/Kerosene",
+      "asset": "-larp[.]zip$",
+      "steps": [
+        { "copy": "mods/**", "to": "mods" },
+        { "bundled": "vicehook-bridge.asi", "to": "plugins" }
+      ]
+    }
+  ]
+}

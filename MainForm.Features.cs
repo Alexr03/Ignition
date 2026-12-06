@@ -19,6 +19,8 @@ namespace Ignition
         TextBox crashCodeBox;
         Label crashName, crashFix;
         LinkLabel crashUnknown;
+        LinkLabel crashLink;
+        string crashLinkUrl;
 
         Panel BuildCrashCard()
         {
@@ -51,9 +53,16 @@ namespace Ignition
                 VisitedLinkColor = Theme.Accent, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(14), 0, S(8)), Visible = false,
             };
             crashUnknown.LinkClicked += (s, e) => OpenUrl(CrashHelp.FluxerUrl);
+            // what the fix needs to download, when it needs something
+            crashLink = Link("", () => { if (crashLinkUrl != null && crashLinkUrl.StartsWith("https://")) OpenUrl(crashLinkUrl); });
+            crashLink.Margin = new Padding(S(1), S(10), 0, S(8));
+            crashLink.Font = Theme.BodyBold; // the one thing to do next: it stands out
+            crashLink.LinkColor = crashLink.VisitedLinkColor = Theme.Accent;
+            crashLink.ActiveLinkColor = Theme.AccentHover;
+            crashLink.Visible = false;
             // in a box of their own: the table moved them around as they were shown and hidden
             var result = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Dock = DockStyle.Top, Margin = new Padding(0), BackColor = Theme.Dialog };
-            result.Controls.AddRange(new Control[] { crashName, crashFix, crashUnknown });
+            result.Controls.AddRange(new Control[] { crashName, crashFix, crashLink, crashUnknown });
             Add(result);
 
             Add(GroupHeading(L.T("Common issues")));
@@ -74,13 +83,15 @@ namespace Ignition
         void LookUpCrash()
         {
             string text = crashCodeBox.Text;
-            crashName.Visible = crashFix.Visible = crashUnknown.Visible = false;
+            crashName.Visible = crashFix.Visible = crashUnknown.Visible = crashLink.Visible = false;
             if (string.IsNullOrWhiteSpace(text)) return;
             if (CrashHelp.TryLookUp(text, out string code, out var entry) && entry != null)
             {
                 crashName.Text = code + ":  " + L.T(entry.Name);
                 crashFix.Text = L.T(entry.Fix);
                 crashName.Visible = crashFix.Visible = true;
+                crashLinkUrl = entry.Link;
+                if (entry.Link != null) { crashLink.Text = L.T(entry.LinkText ?? "Open"); crashLink.Visible = true; }
                 return;
             }
             // not a code, or one this list doesn't know
@@ -297,6 +308,7 @@ namespace Ignition
                 : currentPage == tabSettings ? L.T("In the settings")
                 : currentPage == tabLog ? L.T("Reading the game's log")
                 : currentPage == tabCrash ? L.T("Looking up a crash")
+                : currentPage == tabMods ? L.T("Browsing mods")
                 : lastSession != null && DateTime.Now - lastSessionEnd < TimeSpan.FromMinutes(30) ? L.F("Just played for {0}", lastSession)
                 : L.T("In the launcher"));
             presence.Set(doing, played, launcherOpened);
@@ -322,10 +334,12 @@ namespace Ignition
         IEnumerable<string> ModFiles()
         {
             if (!Directory.Exists(ModsDir)) return Enumerable.Empty<string>();
+            // the files of mods from the Mods tab are left to it (it turns them on and off itself)
+            var owned = new ModInstaller(pkg, () => null).Files();
             return Directory.GetFiles(ModsDir).Where(f =>
             {
                 string n = f.EndsWith(Off, StringComparison.OrdinalIgnoreCase) ? f.Substring(0, f.Length - Off.Length) : f;
-                return n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".asi", StringComparison.OrdinalIgnoreCase);
+                return (n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)) && !owned.Contains(Path.GetFullPath(n));
             }).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
         }
 
@@ -366,11 +380,15 @@ namespace Ignition
         {
             add(SectionLabel(L.T("MODS")));
             var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            var browse = Pill(L.T("BROWSE MODS"));
+            browse.Click += (s, e) => ShowPage(tabMods);
             var open = Pill(L.T("OPEN MODS FOLDER"));
+            open.Margin = new Padding(S(12), 0, 0, 0);
             open.Click += (s, e) => OpenFolder(ModsDir);
             var refresh = Pill(L.T("REFRESH"));
             refresh.Margin = new Padding(S(12), 0, 0, 0);
             refresh.Click += (s, e) => FillModList();
+            row.Controls.Add(browse);
             row.Controls.Add(open);
             row.Controls.Add(refresh);
             add(row);

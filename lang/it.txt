@@ -1383,3 +1383,291 @@ Apri Ignition
 
 Ignition: GTA VI is running
 Ignition: GTA VI è in esecuzione
+
+installed
+installata
+
+The download has nothing that matches {0}.
+Il download non contiene nulla che corrisponda a {0}.
+
+Stop the game first: mods change while it isn't running.
+Chiudi prima il gioco: le mod cambiano solo quando non è in esecuzione.
+
+Downloading… {0}%
+Download… {0}%
+
+Installing…
+Installazione…
+
+Its files are taken out and any file it replaced is put back.
+I suoi file vengono rimossi e ogni file che ha sostituito viene rimesso.
+
+Mods
+Mod
+
+by {0}
+di {0}
+
+No mods yet
+Ancora nessuna mod
+
+Couldn't load the mods
+Impossibile caricare le mod
+
+Couldn't install:
+Installazione non riuscita:
+
+BROWSE MODS
+SFOGLIA LE MOD
+
+Downloading…
+Download…
+
+Uninstall {0}?
+Disinstallare {0}?
+
+Browsing mods
+Sfoglia le mod
+
+Mods are added to the list as they are checked. Look again later.
+Le mod vengono aggiunte alla lista dopo essere state controllate. Riprova più tardi.
+
+{0} is installed. It's used the next time the game starts.
+{0} è installata. Verrà usata al prossimo avvio del gioco.
+
+Loading mods…
+Caricamento mod…
+
+Uninstall
+Disinstalla
+
+Install
+Installa
+
+Choose the game folder first: this mod installs into it.
+Scegli prima la cartella del gioco: questa mod si installa lì.
+
+{0} is uninstalled.
+{0} è disinstallata.
+
+Installed: v{0}. An update is there.
+Installata: v{0}. C'è un aggiornamento.
+
+Mod page
+Pagina della mod
+
+VISE is installed. Mods load the next time the game starts.
+VISE è installato. Le mod si caricano al prossimo avvio del gioco.
+
+v{0} is out
+È uscita la v{0}
+
+Install VISE
+Installa VISE
+
+Mods are off: the game starts without VISE and every mod.
+Mod disattivate: il gioco parte senza VISE e senza alcuna mod.
+
+Update VISE
+Aggiorna VISE
+
+VISE, the mod loader, isn't installed yet. Mods need it.
+VISE, il caricatore di mod, non è ancora installato. Le mod ne hanno bisogno.
+
+Downloading VISE… {0}%
+Download di VISE… {0}%
+
+All mods
+Tutte le mod
+
+F4 or Insert opens its menu in the game.
+F4 o Ins apre il suo menu nel gioco.
+
+All
+Tutte
+
+No VISE release with a Windows bundle was found.
+Nessuna versione di VISE con un pacchetto per Windows trovata.
+
+Mods are on. They load the next time the game starts.
+Mod attivate. Si caricano al prossimo avvio del gioco.
+
+No mods yet. Mods are added to the list as they are checked. Look again later.
+Ancora nessuna mod. Vengono aggiunte all'elenco man mano che sono verificate. Riprova più tardi.
+
+Mods on (VISE)
+Mod attive (VISE)
+
+No mods match.
+Nessuna mod corrisponde.
+
+An update is there
+C'è un aggiornamento
+
+Load order
+Ordine di caricamento
+
+Mods higher up load first. A mod that's off stays installed but isn't loaded.
+Le mod più in alto si caricano per prime. Una mod disattivata resta installata ma non viene caricata.
+
+{0} is off. It stays installed but isn't loaded.
+{0} è disattivata. Resta installata ma non viene caricata.
+
+This mod has no download right now. Try again later.
+Questa mod non ha un download al momento. Riprova più tardi.
+
+Turn off
+Disattiva
+
+No mods installed yet. Install one from All, then set its place here.
+Ancora nessuna mod installata. Installane una da Tutte, poi scegli qui il suo posto.
+
+Installed, turned off
+Installata, disattivata
+
+Turn on
+Attiva
+
+{0} is on. It's used the next time the game starts.
+{0} è attiva. Verrà usata al prossimo avvio del gioco.
+
+Clear the search to change the order.
+Cancella la ricerca per cambiare l'ordine.
+
+Original:
+Originale:
+
+Installed, off while VISE is off
+Installata, disattivata finché VISE è disattivato
+
+VISE is off, so every mod is off. Turn VISE on to use them.
+VISE è disattivato, quindi tutte le mod lo sono. Attiva VISE per usarle.
+
+Install larp
+Installa larp
+
+Download larp
+Scarica larp
+
+Choose zip…
+Scegli ZIP…
+
+Close
+Chiudi
+
+Ignition is the launcher only; larp itself comes from its own release.
+Ignition è solo il launcher; larp arriva dalla sua release.
+
+Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.
+Scaricalo dalle release di larp su GitHub (la build per la tua scheda video {0}) oppure metti uno ZIP di larp in questa cartella, accanto a {1}, e verrà installato appena compare. Oppure scegli lo ZIP dove si trova.
+
+Waiting for larp.zip…
+In attesa di larp.zip…
+
+Waiting for {0} to finish copying…
+In attesa che {0} finisca di copiarsi…
+
+Install here?
+Installare qui?
+
+larp's files (bin\, scripts\, assets\, data\ and more) will go into this folder, which already has other things in it:
+I file di larp (bin\, scripts\, assets\, data\ e altro) andranno in questa cartella, che contiene già altre cose:
+
+A folder of its own keeps them together: move {0} and the zip into an empty folder and start it from there.
+Una cartella tutta sua li tiene insieme: sposta {0} e lo ZIP in una cartella vuota e avvialo da lì.
+
+A folder of its own keeps them together.
+Una cartella tutta sua li tiene insieme.
+
+Install here
+Installa qui
+
+larp package
+Pacchetto larp
+
+Couldn't read that zip:
+Impossibile leggere quello ZIP:
+
+{0} isn't a larp package (it has no bin\larp.exe).
+{0} non è un pacchetto larp (non ha bin\larp.exe).
+
+{0} only updates an installed larp. Choose the FULL zip.
+{0} aggiorna solo un larp installato. Scegli lo ZIP FULL.
+
+Looking up larp's releases on GitHub…
+Cerco le release di larp su GitHub…
+
+larp's GitHub page has no Windows {0} build to download.
+La pagina GitHub di larp non ha una build Windows {0} da scaricare.
+
+The download failed:
+Il download non è riuscito:
+
+The download isn't a larp package.
+Il download non è un pacchetto larp.
+
+Installing larp{0} from {1} into:
+Installazione di larp{0} da {1} in:
+
+Starting…
+Avvio…
+
+The install failed; nothing was left behind.
+L'installazione non è riuscita; non è rimasto nulla.
+
+Installed.
+Installato.
+
+Unpacking the update…
+Estraggo l'aggiornamento…
+
+Replacing files…
+Sostituisco i file…
+
+Putting the old files back…
+Rimetto i vecchi file…
+
+1 mod
+1 mod
+
+{0} mods
+{0} mod
+
+View
+Vista
+
+Grid
+Griglia
+
+List
+Elenco
+
+Small cards
+Schede piccole
+
+Medium cards
+Schede medie
+
+Large cards
+Schede grandi
+
+Plays in your browser
+Si apre nel browser
+
+Video
+Video
+
+The mod list isn't online yet. Look again later.
+L'elenco delle mod non è ancora online. Riprova più tardi.
+
+VISE is updated to v{0}.
+VISE è aggiornato alla v{0}.
+
+A mod or VISE is being installed. Play when it's done.
+Si sta installando una mod o VISE. Gioca quando ha finito.
+
+NVIDIA: the driver's shader heap is too small. Make it bigger with NVIDIA Profile Inspector (download it with the link below):\n1. Unzip it and start nvidiaProfileInspector.exe.\n2. Top left, click New and name the profile cnf.\n3. Right of the search box, click the sort icon (three lines) and tick all the boxes.\n4. Search the settings for 0x001abc0f and change 0x00000000 to 0x40000000.\n5. Click Apply changes.\n6. In the top bar, click Add application (the green button), browse to the game and choose game_scarlett_master.exe, then OK.\n7. Click Add application again and choose bin\larp.exe in your larp folder, then OK.\n8. Top right, click Apply changes.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
+NVIDIA: l'heap degli shader del driver è troppo piccolo. Ingrandiscilo con NVIDIA Profile Inspector (scaricalo con il link qui sotto):\n1. Estrailo e avvia nvidiaProfileInspector.exe.\n2. In alto a sinistra, fai clic su New e chiama il profilo cnf.\n3. A destra della casella di ricerca, fai clic sull'icona di ordinamento (tre linee) e spunta tutte le caselle.\n4. Cerca nelle impostazioni 0x001abc0f e cambia 0x00000000 in 0x40000000.\n5. Fai clic su Apply changes.\n6. Nella barra in alto, fai clic su Add application (il pulsante verde), vai al gioco, scegli game_scarlett_master.exe e poi OK.\n7. Fai di nuovo clic su Add application, scegli bin\larp.exe nella tua cartella di larp e poi OK.\n8. In alto a destra, fai clic su Apply changes.\nAMD o poca memoria video: gioca come Series S, imposta il budget di streaming a 2500 MB e svuota la cache degli shader una volta.
+
+Download NVIDIA Profile Inspector
+Scarica NVIDIA Profile Inspector

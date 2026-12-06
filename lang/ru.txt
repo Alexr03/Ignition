@@ -1383,3 +1383,291 @@ Open Ignition
 
 Ignition: GTA VI is running
 Ignition: GTA VI запущена
+
+installed
+установлен
+
+The download has nothing that matches {0}.
+В загрузке нет ничего, что подходит под {0}.
+
+Stop the game first: mods change while it isn't running.
+Сначала останови игру: моды меняются, только пока она не запущена.
+
+Downloading… {0}%
+Загрузка… {0}%
+
+Installing…
+Установка…
+
+Its files are taken out and any file it replaced is put back.
+Его файлы удаляются, а замененные им файлы возвращаются.
+
+Mods
+Моды
+
+by {0}
+автор: {0}
+
+No mods yet
+Модов пока нет
+
+Couldn't load the mods
+Не удалось загрузить моды
+
+Couldn't install:
+Не удалось установить:
+
+BROWSE MODS
+КАТАЛОГ МОДОВ
+
+Downloading…
+Загрузка…
+
+Uninstall {0}?
+Удалить {0}?
+
+Browsing mods
+Смотрит моды
+
+Mods are added to the list as they are checked. Look again later.
+Моды добавляются в список после проверки. Загляни позже.
+
+{0} is installed. It's used the next time the game starts.
+{0} установлен. Он будет использован при следующем запуске игры.
+
+Loading mods…
+Загрузка модов…
+
+Uninstall
+Удалить
+
+Install
+Установить
+
+Choose the game folder first: this mod installs into it.
+Сначала выбери папку игры: этот мод ставится в нее.
+
+{0} is uninstalled.
+{0} удален.
+
+Installed: v{0}. An update is there.
+Установлен: v{0}. Есть обновление.
+
+Mod page
+Страница мода
+
+VISE is installed. Mods load the next time the game starts.
+VISE установлен. Моды загрузятся при следующем запуске игры.
+
+v{0} is out
+Вышла v{0}
+
+Install VISE
+Установить VISE
+
+Mods are off: the game starts without VISE and every mod.
+Моды выключены: игра запускается без VISE и без модов.
+
+Update VISE
+Обновить VISE
+
+VISE, the mod loader, isn't installed yet. Mods need it.
+VISE, загрузчик модов, ещё не установлен. Он нужен модам.
+
+Downloading VISE… {0}%
+Загрузка VISE… {0}%
+
+All mods
+Все моды
+
+F4 or Insert opens its menu in the game.
+F4 или Insert открывает его меню в игре.
+
+All
+Все
+
+No VISE release with a Windows bundle was found.
+Не найдено версии VISE с пакетом для Windows.
+
+Mods are on. They load the next time the game starts.
+Моды включены. Они загрузятся при следующем запуске игры.
+
+No mods yet. Mods are added to the list as they are checked. Look again later.
+Модов пока нет. Они добавляются в список после проверки. Загляните позже.
+
+Mods on (VISE)
+Моды включены (VISE)
+
+No mods match.
+Нет подходящих модов.
+
+An update is there
+Есть обновление
+
+Load order
+Порядок загрузки
+
+Mods higher up load first. A mod that's off stays installed but isn't loaded.
+Моды выше загружаются первыми. Выключенный мод остаётся установленным, но не загружается.
+
+{0} is off. It stays installed but isn't loaded.
+{0} выключен. Он остаётся установленным, но не загружается.
+
+This mod has no download right now. Try again later.
+У этого мода сейчас нет загрузки. Попробуйте позже.
+
+Turn off
+Выключить
+
+No mods installed yet. Install one from All, then set its place here.
+Модов пока не установлено. Установите мод во вкладке «Все», затем задайте здесь его место.
+
+Installed, turned off
+Установлен, выключен
+
+Turn on
+Включить
+
+{0} is on. It's used the next time the game starts.
+{0} включён. Он будет использован при следующем запуске игры.
+
+Clear the search to change the order.
+Очистите поиск, чтобы изменить порядок.
+
+Original:
+Оригинал:
+
+Installed, off while VISE is off
+Установлен, выключен, пока выключен VISE
+
+VISE is off, so every mod is off. Turn VISE on to use them.
+VISE выключен, поэтому все моды выключены. Включите VISE, чтобы пользоваться ими.
+
+Install larp
+Установить larp
+
+Download larp
+Скачать larp
+
+Choose zip…
+Выбрать ZIP…
+
+Close
+Закрыть
+
+Ignition is the launcher only; larp itself comes from its own release.
+Ignition — это только лаунчер; сам larp берётся из его собственного релиза.
+
+Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.
+Скачайте его из релизов larp на GitHub (сборку для вашей видеокарты {0}) или положите ZIP larp в эту папку, рядом с {1}, — он установится, как только появится. Или выберите ZIP там, где он лежит.
+
+Waiting for larp.zip…
+Ожидание larp.zip…
+
+Waiting for {0} to finish copying…
+Ожидание окончания копирования {0}…
+
+Install here?
+Установить сюда?
+
+larp's files (bin\, scripts\, assets\, data\ and more) will go into this folder, which already has other things in it:
+Файлы larp (bin\, scripts\, assets\, data\ и другие) попадут в эту папку, где уже есть другие файлы:
+
+A folder of its own keeps them together: move {0} and the zip into an empty folder and start it from there.
+Отдельная папка держит их вместе: переместите {0} и ZIP в пустую папку и запустите оттуда.
+
+A folder of its own keeps them together.
+Отдельная папка держит их вместе.
+
+Install here
+Установить сюда
+
+larp package
+Пакет larp
+
+Couldn't read that zip:
+Не удалось прочитать этот ZIP:
+
+{0} isn't a larp package (it has no bin\larp.exe).
+{0} — не пакет larp (в нём нет bin\larp.exe).
+
+{0} only updates an installed larp. Choose the FULL zip.
+{0} только обновляет установленный larp. Выберите ZIP FULL.
+
+Looking up larp's releases on GitHub…
+Поиск релизов larp на GitHub…
+
+larp's GitHub page has no Windows {0} build to download.
+На странице larp в GitHub нет сборки для Windows {0}.
+
+The download failed:
+Не удалось скачать:
+
+The download isn't a larp package.
+Скачанный файл — не пакет larp.
+
+Installing larp{0} from {1} into:
+Установка larp{0} из {1} в:
+
+Starting…
+Запуск…
+
+The install failed; nothing was left behind.
+Установка не удалась; ничего не осталось.
+
+Installed.
+Установлено.
+
+Unpacking the update…
+Распаковка обновления…
+
+Replacing files…
+Замена файлов…
+
+Putting the old files back…
+Возврат старых файлов…
+
+1 mod
+1 мод
+
+{0} mods
+Модов: {0}
+
+View
+Вид
+
+Grid
+Сетка
+
+List
+Список
+
+Small cards
+Маленькие карточки
+
+Medium cards
+Средние карточки
+
+Large cards
+Большие карточки
+
+Plays in your browser
+Открывается в браузере
+
+Video
+Видео
+
+The mod list isn't online yet. Look again later.
+Списка модов пока нет в сети. Загляните позже.
+
+VISE is updated to v{0}.
+VISE обновлён до v{0}.
+
+A mod or VISE is being installed. Play when it's done.
+Сейчас устанавливается мод или VISE. Играйте, когда установка закончится.
+
+NVIDIA: the driver's shader heap is too small. Make it bigger with NVIDIA Profile Inspector (download it with the link below):\n1. Unzip it and start nvidiaProfileInspector.exe.\n2. Top left, click New and name the profile cnf.\n3. Right of the search box, click the sort icon (three lines) and tick all the boxes.\n4. Search the settings for 0x001abc0f and change 0x00000000 to 0x40000000.\n5. Click Apply changes.\n6. In the top bar, click Add application (the green button), browse to the game and choose game_scarlett_master.exe, then OK.\n7. Click Add application again and choose bin\larp.exe in your larp folder, then OK.\n8. Top right, click Apply changes.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
+NVIDIA: куча шейдеров драйвера слишком мала. Увеличьте её в NVIDIA Profile Inspector (скачайте по ссылке ниже):\n1. Распакуйте архив и запустите nvidiaProfileInspector.exe.\n2. Слева вверху нажмите New и назовите профиль cnf.\n3. Справа от поля поиска нажмите значок сортировки (три полоски) и отметьте все флажки.\n4. Найдите в настройках 0x001abc0f и замените 0x00000000 на 0x40000000.\n5. Нажмите Apply changes.\n6. На верхней панели нажмите Add application (зелёная кнопка), перейдите к игре, выберите game_scarlett_master.exe и нажмите OK.\n7. Снова нажмите Add application, выберите bin\larp.exe в папке larp и нажмите OK.\n8. Справа вверху нажмите Apply changes.\nAMD или мало видеопамяти: играйте как Series S, задайте бюджет стриминга 2500 МБ и один раз очистите кэш шейдеров.
+
+Download NVIDIA Profile Inspector
+Скачать NVIDIA Profile Inspector
