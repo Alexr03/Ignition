@@ -83,18 +83,19 @@ namespace Ignition
             return m.Success && DateTime.TryParse(m.Groups[1].Value, out var t) ? t : (DateTime?)null;
         }
 
-        /// <summary>The larp version a BUILD.txt line names ("larp v1.1.6 [Windows NVIDIA / Stable] - ..."), or null
-        /// (older builds only gave the date).</summary>
+        /// <summary>The larp version a BUILD.txt line names, or null (older builds only gave the date). The line has been
+        /// "larp v1.1.6 [Windows NVIDIA / Stable] - ...", "LARP v1.1.11-amd - Windows (AMD Radeon) ..." and
+        /// "Larp Community Enhanced Fork v1.1.12 (Windows NVIDIA)": the first vX.Y.Z after "larp".</summary>
         public static Version LarpVersion(string buildLine)
         {
-            var m = Regex.Match(buildLine ?? "", @"\blarp v(\d+(?:\.\d+){1,3})", RegexOptions.IgnoreCase);
+            var m = Regex.Match(buildLine ?? "", @"\blarp\b.*?\bv(\d+(?:\.\d+){1,3})", RegexOptions.IgnoreCase);
             return m.Success && Version.TryParse(m.Groups[1].Value, out var v) ? v : null;
         }
 
-        /// <summary>"amd" or "nvidia" from a BUILD.txt line's "[Windows AMD ...]" / "[Windows NVIDIA ...]", or null.</summary>
+        /// <summary>"amd" or "nvidia" from a BUILD.txt line ("[Windows AMD ...]", "v1.1.11-amd", "(Windows NVIDIA)"), or null.</summary>
         public static string LarpFlavour(string buildLine)
         {
-            var m = Regex.Match(buildLine ?? "", @"\[Windows (\w+)", RegexOptions.IgnoreCase);
+            var m = Regex.Match(buildLine ?? "", @"\b(amd|nvidia)\b", RegexOptions.IgnoreCase);
             return m.Success ? m.Groups[1].Value.ToLowerInvariant() : null;
         }
 
