@@ -36,6 +36,7 @@ namespace Ignition
             catch { }
 
             string root = Package.FindRoot();
+            bool fresh = false;
             if (root == null)
             {
                 // no larp here yet: install it from a larp.zip next to the launcher, then carry on as usual
@@ -44,13 +45,14 @@ namespace Ignition
                 {
                     Application.Run(setup);
                     if (!setup.Installed) return;
+                    fresh = true;
                 }
                 root = Package.FindRoot();
                 if (root == null) return;
             }
             var pkg = new Package(root);
             pkg.WriteDefaultArt();
-            Application.Run(new MainForm(pkg));
+            Application.Run(new MainForm(pkg) { FreshInstall = fresh });
         }
 
         /// <summary>The launcher isn't precompiled, so its code is compiled as it first runs, which was a good part of

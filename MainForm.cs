@@ -486,6 +486,10 @@ namespace Ignition
             warm.Start();
             StartUpdateWatch();
             if (GitHubChecksOn) StartGitHubCheck(manual: false);
+            string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
+            if (driverWarn != null) SetStatus(driverWarn, Theme.Accent);
+            if (FreshInstall) OfferShortcut();
+            UpdateCacheNote();
         }
 
         /// <summary>Puts the window in front and gives it the focus. The window starts clear (Opacity 0) and a clear
@@ -962,6 +966,34 @@ namespace Ignition
             introBox = new BoxCheck("Play the intro video") { Margin = new Padding(0, S(6), 0, S(4)) };
             Add(introBox);
 
+            Add(SectionLabel("CONTROLS"));
+            var editControls = Pill("EDIT CONTROLS");
+            editControls.Click += (s, e) => EditControls();
+            Add(editControls);
+            Add(Note("Keyboard and mouse keys and mouse sensitivity are in controls.ini, read when the game starts. Gamepads need no setup."));
+
+            Add(SectionLabel("SAVES"));
+            var saveRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            var backupNow = Pill("BACK UP NOW");
+            backupNow.Click += (s, e) => BackupSavesNow();
+            var openBackups = Pill("OPEN BACKUPS");
+            openBackups.Margin = new Padding(S(12), 0, 0, 0);
+            openBackups.Click += (s, e) => OpenFolder(Tools.BackupDir(pkg));
+            saveRow.Controls.Add(backupNow);
+            saveRow.Controls.Add(openBackups);
+            Add(saveRow);
+            backupNote = Note("");
+            Add(backupNote);
+            UpdateBackupNote();
+
+            Add(SectionLabel("SHADER CACHE"));
+            clearCacheButton = Pill("CLEAR CACHE");
+            clearCacheButton.Click += (s, e) => ClearShaderCache();
+            Add(clearCacheButton);
+            cacheNote = Note("Counting…");
+            Add(cacheNote);
+            UpdateCacheNote();
+
             // ---- Performance
             Add(GroupHeading("Performance"));
             Add(SectionLabel("FRAME RATE"));
@@ -1040,8 +1072,26 @@ namespace Ignition
             var checkNow = Pill("CHECK NOW");
             checkNow.Click += (s, e) => StartGitHubCheck(manual: true);
             Add(checkNow);
-            githubNote = Note("larp's build is picked to suit your graphics card: " + (GitHub.GpuFlavour() == "amd" ? "AMD (larp's test build for Radeon cards)." : "NVIDIA (larp's main build)."));
+            githubNote = Note("Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.");
             Add(githubNote);
+
+            Add(SectionLabel("LARP BUILD"));
+            var buildAuto = new PillRadio("AUTO"); var buildNvidia = new PillRadio("NVIDIA"); var buildAmd = new PillRadio("AMD");
+            string choice = LarpBuildChoice;
+            (choice == "nvidia" ? buildNvidia : choice == "amd" ? buildAmd : buildAuto).Checked = true;
+            void PickBuild(string value)
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_build"] = value }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                UpdateBuildNote();
+            }
+            buildAuto.CheckedChanged += (s, e) => { if (buildAuto.Checked) PickBuild("auto"); };
+            buildNvidia.CheckedChanged += (s, e) => { if (buildNvidia.Checked) PickBuild("nvidia"); };
+            buildAmd.CheckedChanged += (s, e) => { if (buildAmd.Checked) PickBuild("amd"); };
+            Add(SegmentRow(buildAuto, buildNvidia, buildAmd));
+            buildChoiceNote = Note("");
+            Add(buildChoiceNote);
+            UpdateBuildNote();
 
 
             // ---- About
@@ -1051,6 +1101,12 @@ namespace Ignition
             Add(buildNote);
             Add(Note("Ignition " + GitHub.IgnitionVersion.ToString(3) + ". New versions of larp and Ignition are found on GitHub (see Updates above). "
                    + "A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it."));
+            Add(SectionLabel("GRAPHICS"));
+            var gpus = Tools.Gpus();
+            var mainGpu = Tools.MainGpu(gpus);
+            Add(Note(gpus.Count == 0 ? "No graphics card found." : string.Join("\n", gpus.Select(g => g.Describe))));
+            string driverWarn = Tools.DriverWarning(mainGpu);
+            if (driverWarn != null) { var w = Note(driverWarn); w.ForeColor = Theme.Accent; Add(w); }
             Add(SectionLabel("FONT"));
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
             Add(SectionLabel("DISCLAIMER"));
@@ -1075,6 +1131,7 @@ namespace Ignition
             };
             logBox.HandleCreated += (s, e) => DarkScrollbars(logBox);
             var footer = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(0, S(14), 0, S(4)), BackColor = Theme.Dialog };
+            footer.Controls.Add(Link("Copy bug report", CopyBugReport));
             footer.Controls.Add(Link("Open play.log", () => OpenPath(pkg.LogFile)));
             footer.Controls.Add(Link("Saves (data)", () => OpenFolder(pkg.DataDir)));
             footer.Controls.Add(Link("Package folder", () => OpenFolder(pkg.Root)));
@@ -1277,7 +1334,7 @@ namespace Ignition
             budgetDefault.CheckedChanged += (s, e) => UpdateHeroText();
             budgetMb.ValueChanged += (s, e) => UpdateHeroText();
             introBox.CheckedChanged += (s, e) => UpdateHeroText();
-            heroStatus.Text = "Ready.";
+            heroStatus.Text = ReadyText();
             UpdateHeroText();
         }
 
@@ -1548,6 +1605,7 @@ namespace Ignition
             p.BeginOutputReadLine();
             p.BeginErrorReadLine();
             game = p;
+            gameStarted = DateTime.Now;
             SetRunning(true);
         }
 
@@ -1569,6 +1627,8 @@ namespace Ignition
                 Item("Open log", () => OpenPath(pkg.LogFile));
                 Item("Saves folder", () => OpenFolder(pkg.DataDir));
                 playMenu.Items.Add(new ToolStripSeparator());
+                Item("Copy bug report", CopyBugReport);
+                Item(File.Exists(Tools.ShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut", MakeShortcut);
                 Item("Package folder", () => OpenFolder(pkg.Root));
             }
             playMenu.Show(menuButton, new Point(0, menuButton.Height));
@@ -1588,9 +1648,12 @@ namespace Ignition
             Log("exit " + code);
             game?.Dispose();
             game = null;
+            lastExit = code;
             SetRunning(false);
             zipDelay?.Start();
-            if (code == 0) SetStatus("The game ended.", Color.FromArgb(220, 220, 220));
+            string session = AddPlayTime();
+            UpdateCacheNote();
+            if (code == 0) SetStatus("The game ended" + (session != null ? " after " + session : "") + ".", Color.FromArgb(220, 220, 220));
             else SetStatus("The game ended with code " + code + ". The Log tab has the details; to hand on a problem, send logs\\play.log.", Theme.Bad);
         }
 
@@ -1598,8 +1661,8 @@ namespace Ignition
         {
             playButton.Running = running;
             consoleBox.Enabled = !running;
-            foreach (Control c in new Control[] { gameDirBox, fps30, fps40, fps60, budgetDefault, introBox })
-                c.Enabled = !running;
+            foreach (Control c in new Control[] { gameDirBox, fps30, fps40, fps60, budgetDefault, introBox, clearCacheButton })
+                if (c != null) c.Enabled = !running;
             UpdateBudgetEnabled();
             if (running) SetStatus("Running. The first runs translate shaders, so loading is slow at first.", Theme.Good);
         }
@@ -1747,12 +1810,20 @@ namespace Ignition
             playButton.Enabled = false;
             consoleBox.Enabled = false;
             Action<string> say = text => { try { BeginInvoke((Action)(() => SetStatus(text, Color.FromArgb(220, 220, 220)))); } catch { } };
-            System.Threading.Tasks.Task.Run(() => u.Apply(pkg, say)).ContinueWith(t => BeginInvoke((Action)(() =>
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                // the saves are never touched by an update, but a copy costs little and covers the unexpected
+                say("Backing up your saves…");
+                try { Tools.BackupSaves(pkg); }
+                catch (Exception ex) { throw new IOException("Couldn't back up your saves first, so the update was not started. " + ex.Message, ex); }
+                return u.Apply(pkg, say);
+            }).ContinueWith(t => BeginInvoke((Action)(() =>
             {
                 updating = false;
                 playButton.Enabled = true;
                 consoleBox.Enabled = true;
                 try { done?.Invoke(); } catch { }
+                UpdateBackupNote();
                 if (t.IsFaulted)
                 {
                     var ex = t.Exception.GetBaseException();
@@ -1779,6 +1850,190 @@ namespace Ignition
             })));
         }
 
+        // ---------------------------------------------------------------- tools: controls, saves, cache, report, play time, shortcut
+
+        Label backupNote, cacheNote, buildChoiceNote;
+        PillButton clearCacheButton;
+        DateTime? gameStarted;
+        int? lastExit;
+        bool countingCache;
+
+        /// <summary>Set by Program when larp was installed just before this window opened.</summary>
+        public bool FreshInstall { get; set; }
+
+        /// <summary>Settings > Launcher > larp build: "auto", "nvidia" or "amd".</summary>
+        string LarpBuildChoice
+        {
+            get
+            {
+                string v = Package.ReadIni(pkg.LauncherIni).TryGetValue("larp_build", out string s) ? s.ToLowerInvariant() : "auto";
+                return v == "nvidia" || v == "amd" ? v : "auto";
+            }
+        }
+
+        void UpdateBuildNote()
+        {
+            if (buildChoiceNote == null) return;
+            string choice = LarpBuildChoice, card = GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA";
+            string installed = PackageUpdate.LarpFlavour(pkg.BuildInfo());
+            string text = choice == "auto"
+                ? "Auto picks the build for your graphics card: " + card + "."
+                : "Updates use the " + (choice == "amd" ? "AMD (test)" : "NVIDIA") + " build" + (choice != card.ToLowerInvariant() ? ", not the one Auto would pick (" + card + ")" : "") + ".";
+            if (installed != null && installed != GitHub.Flavour(choice))
+                text += " You have the " + (installed == "amd" ? "AMD" : "NVIDIA") + " build installed: Check now offers the other one.";
+            buildChoiceNote.Text = text;
+        }
+
+        /// <summary>Opens controls.ini, made from larp's controls.example.ini the first time.</summary>
+        void EditControls()
+        {
+            string ini = Path.Combine(pkg.Root, "controls.ini"), example = Path.Combine(pkg.Root, "controls.example.ini");
+            if (!File.Exists(ini))
+            {
+                if (!File.Exists(example))
+                {
+                    Dialog.Show(this, "Controls", "This larp build has no controls.example.ini, so it may not read controls.ini yet. Update larp to get it.");
+                    return;
+                }
+                try { File.Copy(example, ini); }
+                catch (Exception ex) { Dialog.Show(this, "Controls", "Couldn't make controls.ini.\n\n" + ex.Message); return; }
+            }
+            try { Process.Start(new ProcessStartInfo("notepad.exe", Quote(ini)) { UseShellExecute = true }); }
+            catch { OpenPath(ini); }
+        }
+
+        void BackupSavesNow()
+        {
+            SetStatus("Backing up your saves…", Color.FromArgb(220, 220, 220));
+            System.Threading.Tasks.Task.Run(() => Tools.BackupSaves(pkg)).ContinueWith(t =>
+            {
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        UpdateBackupNote();
+                        if (t.IsFaulted) { SetStatus("The backup failed: " + t.Exception.GetBaseException().Message, Theme.Bad); return; }
+                        if (t.Result == null) { SetStatus("No saves to back up yet.", Color.FromArgb(220, 220, 220)); return; }
+                        SetStatus("Saves backed up to backups\\" + Path.GetFileName(t.Result) + ".", Theme.Good);
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        void UpdateBackupNote()
+        {
+            if (backupNote == null) return;
+            var all = Tools.Backups(pkg);
+            backupNote.Text = "A copy of data\\ (the game's saves and settings) is zipped into backups\\ before each larp update; the newest 10 are kept. "
+                            + (all.Count == 0 ? "No backups yet." : "Newest: " + all[0].LastWriteTime.ToString("d MMM yyyy, HH:mm") + " (" + Tools.Size(all[0].Length) + ").");
+        }
+
+        void UpdateCacheNote()
+        {
+            if (cacheNote == null || countingCache || !IsHandleCreated) return; // counted again once the window is shown
+            countingCache = true;
+            System.Threading.Tasks.Task.Run(() => Tools.FolderSize(pkg.CacheDir)).ContinueWith(t =>
+            {
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        countingCache = false;
+                        cacheNote.Text = "The translated shaders in cache\\: " + Tools.Size(t.Result) + ". Clearing it can help after a larp update or with "
+                                       + "broken graphics; the first loads are slow again while it is rebuilt.";
+                    }));
+                }
+                catch { countingCache = false; }
+            });
+        }
+
+        void ClearShaderCache()
+        {
+            if (game != null) return;
+            if (Dialog.Show(this, "Clear the shader cache?", "Everything in cache\\ is deleted. larp translates the shaders again as you play, so the first loads are slow again. "
+                    + "Your saves aren't touched.", new[] { "Cancel", "Clear cache" }) != 1) return;
+            clearCacheButton.Enabled = false;
+            System.Threading.Tasks.Task.Run(() => Tools.ClearCache(pkg.CacheDir)).ContinueWith(t =>
+            {
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        clearCacheButton.Enabled = game == null;
+                        UpdateCacheNote();
+                        SetStatus(t.IsFaulted ? "Couldn't clear the cache: " + t.Exception.GetBaseException().Message : "The shader cache is cleared.",
+                                  t.IsFaulted ? Theme.Bad : Theme.Good);
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        void CopyBugReport()
+        {
+            string budget = budgetDefault.Checked ? "default" : StreamBudget + " MB";
+            string report = Tools.BugReport(pkg, "Series " + (seriesS ? "S" : "X"), FrameRate, budget, introBox.Checked,
+                                             Package.IsGameDir(gameDirBox.Text.Trim()), lastExit);
+            try
+            {
+                Clipboard.SetText(report);
+                SetStatus("Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\\play.log for the whole log.", Theme.Good);
+            }
+            catch (Exception ex) { SetStatus("Couldn't copy: " + ex.Message, Theme.Bad); }
+        }
+
+        void MakeShortcut()
+        {
+            try { Tools.CreateShortcut(); SetStatus("Made Ignition on the desktop.", Theme.Good); }
+            catch (Exception ex) { SetStatus("Couldn't make the shortcut: " + ex.Message, Theme.Bad); }
+        }
+
+        Timer shortcutRetry;
+
+        /// <summary>After the first install: asks once whether to put a shortcut on the desktop.</summary>
+        void OfferShortcut()
+        {
+            if (IsDisposed || File.Exists(Tools.ShortcutPath)) return;
+            if (intro != null || OwnedForms.Length > 0 || updating)
+            {
+                if (shortcutRetry == null) { shortcutRetry = new Timer { Interval = 1500 }; shortcutRetry.Tick += (s, e) => { shortcutRetry.Stop(); OfferShortcut(); }; }
+                shortcutRetry.Start();
+                return;
+            }
+            if (Dialog.Show(this, "Desktop shortcut", "larp is installed. Put a shortcut to Ignition on the desktop?", new[] { "No", "Add shortcut" }) == 1)
+                MakeShortcut();
+        }
+
+        /// <summary>Adds the session that just ended to the total in launcher.ini; returns its length, or null.</summary>
+        string AddPlayTime()
+        {
+            if (!gameStarted.HasValue) return null;
+            var session = DateTime.Now - gameStarted.Value;
+            gameStarted = null;
+            if (session.TotalSeconds < 5) return null;
+            try
+            {
+                var ini = Package.ReadIni(pkg.LauncherIni);
+                long total = ini.TryGetValue("play_seconds", out string s) && long.TryParse(s, out long v) ? v : 0;
+                Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>
+                {
+                    ["play_seconds"] = (total + (long)session.TotalSeconds).ToString(),
+                    ["last_session"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + ", " + (long)session.TotalSeconds + " s",
+                });
+            }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            return Tools.Duration(session);
+        }
+
+        /// <summary>The Play page's line when nothing is going on: with the play time so far.</summary>
+        string ReadyText()
+        {
+            var ini = Package.ReadIni(pkg.LauncherIni);
+            long total = ini.TryGetValue("play_seconds", out string s) && long.TryParse(s, out long v) ? v : 0;
+            return total >= 60 ? "Ready. Played " + Tools.Duration(TimeSpan.FromSeconds(total)) + " in all." : "Ready.";
+        }
+
         // ---------------------------------------------------------------- updates from GitHub
 
         BoxCheck githubBox;
@@ -1799,7 +2054,7 @@ namespace Ignition
             if (githubChecking) return;
             githubChecking = true;
             if (manual && githubNote != null) { githubNote.Text = "Checking GitHub…"; githubNote.ForeColor = Theme.DialogText; }
-            string flavour = GitHub.GpuFlavour();
+            string flavour = GitHub.Flavour(LarpBuildChoice);
             string build = pkg.BuildInfo();
             System.Threading.Tasks.Task.Run(() =>
             {
@@ -1882,9 +2137,11 @@ namespace Ignition
             {
                 var rel = ignitionOffer; var asset = ignitionAsset; var v = ignitionVersion;
                 ignitionOffer = null;
+                string notes = Tools.PlainNotes(rel.Body);
                 int a = Dialog.Show(this, "Ignition " + v.ToString(3) + " is out",
                     "You have " + GitHub.IgnitionVersion.ToString(3) + ". The new launcher is downloaded from GitHub" + mb(asset.Size)
-                    + ", put in place of this one, and started. Your settings are kept.",
+                    + ", put in place of this one, and started. Your settings are kept."
+                    + (notes != null ? "\n\nWhat's new:\n" + notes : ""),
                     new[] { "Skip this version", "Not now", "Update and restart" }, primary: 2, cancel: 1);
                 if (a == 0) RememberSkip("skip_ignition", v);
                 if (a == 2) { UpdateIgnition(v, asset); return; }
@@ -1894,11 +2151,15 @@ namespace Ignition
                 var o = larpOffer;
                 larpOffer = null;
                 string mine = PackageUpdate.Describe(pkg.BuildInfo()) ?? "unknown";
+                string notes = Tools.PlainNotes(o.Release.Body);
+                bool chosen = LarpBuildChoice != "auto";
                 int a = Dialog.Show(this, "larp " + o.Describe + " is out",
                     "Yours: " + mine + "\nNew: " + o.Describe + ", released " + o.Release.Published.ToLocalTime().ToString("d MMM yyyy")
-                    + (o.Flavour == "amd" ? "\n\nYour PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test." : "")
+                    + (o.Flavour == "amd" ? (chosen ? "\n\nThis is larp's AMD build (chosen in Settings), which larp publishes as a test."
+                                                    : "\n\nYour PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.") : "")
+                    + (notes != null ? "\n\nWhat's new:\n" + notes : "")
                     + "\n\n" + o.Asset.Name + mb(o.Asset.Size) + " is downloaded from larp's GitHub releases and installed. "
-                    + "Your saves, settings, options and game folder are kept.",
+                    + "Your saves are backed up first; your settings, options and game folder are kept.",
                     new[] { "Skip this version", "Not now", "Download and update" }, primary: 2, cancel: 1);
                 if (a == 0) RememberSkip("skip_larp", o.Version);
                 if (a == 2) UpdateLarp(o);

@@ -40,7 +40,15 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   cards). A failed update is rolled back.
 - A background slideshow, or a single picture of your choice.
 - Seven opening animations, picked in Settings or replayed with Ctrl+1 to Ctrl+7.
-- Shortcuts to the saves folder, the log, the game folder and the package folder.
+- Backs up your saves before every larp update, or whenever you ask.
+- **Copy bug report** puts your versions, graphics card, driver, settings and the end of the log on
+  the clipboard, sized for one Discord message.
+- Shows the size of the shader cache and clears it when needed.
+- Opens `controls.ini` for keyboard and mouse keys, made from larp's example the first time.
+- Warns when the graphics driver is more than about nine months old.
+- Counts your play time.
+- Shortcuts to the saves folder, the log, the game folder and the package folder, and a desktop
+  shortcut on request.
 - Opens in under a second and uses no CPU while idle.
 - Dark title bar, rounded corners on Windows 11 and high-DPI scaling.
 
@@ -91,6 +99,7 @@ larp\
 ├── options.ini             frame-rate cap and stream budget (read by larp at each launch)
 ├── launcher.ini            the launcher's own choices (console, intro, opening)
 ├── game-dir.txt            the game folder (written by the launcher or configure.cmd)
+├── controls.ini            your keyboard and mouse keys (made by Edit controls)
 ├── assets\
 │   ├── backgrounds\        pictures for the slideshow (written by the launcher on first start)
 │   ├── fonts\              empty; put Helvetica Now here if you have it
@@ -102,6 +111,7 @@ larp\
 ├── bin\                    larp itself
 ├── cache\                  translated shaders (made during the first runs)
 ├── data\                   the game's saves and settings
+├── backups\                zipped copies of data\ (the newest 10)
 └── logs\play.log
 ```
 
@@ -113,7 +123,7 @@ larp\
 |---|---|
 | **Play** | Starts the game as the selected console. While it runs the button becomes **Stop** and the game's settings are locked. Until a game folder is set it says **Choose a folder** and opens the folder picker. |
 | **Console** | Xbox Series X or Series S. Remembered between runs. |
-| **&#8942; menu** | Settings, open the game folder, open the log, saves folder, package folder. |
+| **&#8942; menu** | Settings, open the game folder, open the log, saves folder, copy bug report, desktop shortcut, package folder. |
 | **Settings** tile / tab | Everything in [Settings](#settings). |
 | **Log** tile / tab | The game's output, live. |
 | **Sidebar** | The game, plus shortcuts to the saves, the log, the game folder and the package folder. Collapse it with the arrow at the bottom. |
@@ -135,12 +145,16 @@ FSR upscaling, frame generation and Reflex).
 |---|---|---|
 | **Game** | Game folder | `game-dir.txt` |
 | | Play the intro video | `launcher.ini` |
+| | Controls: opens `controls.ini` in Notepad | `controls.ini` |
+| | Saves: back up now, open the backups folder | `backups\` |
+| | Shader cache: its size, and clearing it | `cache\` |
 | **Performance** | Frame rate: 30, 40 or 60 fps | `options.ini` (`frame_rate`) |
 | | Stream budget: the game's default, or a value in MB | `options.ini` (`stream_budget`) |
 | **Launcher** | Opening animation | `launcher.ini` (`opening`) |
 | | Background picture: slideshow, a picture of your own, or the default | `assets\` |
 | | Check GitHub for updates at start, and **Check now** | `launcher.ini` (`github_updates`) |
-| **About** | Build information, update instructions, font in use, disclaimer | |
+| | larp build: Auto, NVIDIA or AMD | `launcher.ini` (`larp_build`) |
+| **About** | Build information, graphics card and driver, font in use, disclaimer | |
 
 **Stream budget.** Lower it if your graphics card's memory fills up (the VRAM row of the F9
 overlay). The game's own budget is 6236 MB as a Series X and 3977 MB as a Series S; a value at or
@@ -166,7 +180,9 @@ there is something newer it asks, with three choices: update now, not now, or sk
 check at start can be turned off there. It uses GitHub's public API without an account.
 
 **larp.** The build is picked to suit the graphics card: the stable NVIDIA build, or larp's AMD test
-build on a PC with a Radeon card and no NVIDIA card. If your installed larp is the same minor version
+build on a PC with a Radeon card and no NVIDIA card. **Settings > Launcher > larp build** can force
+either one, for example on a laptop with two graphics chips; switching builds installs the FULL zip.
+The prompt shows the release's notes, so you can see what changed before installing. If your installed larp is the same minor version
 (1.1.x to 1.1.y) and the same build, the small UPDATE zip is used; otherwise the FULL zip.
 
 **Ignition.** The new `Launcher.exe` is downloaded, put in place of the running one, and started.
@@ -179,7 +195,8 @@ A FULL zip replaces `bin\`, the scripts, `README.txt`, `BUILD.txt` and anything 
 merges `options.ini` so your values stay. An UPDATE zip replaces only what it brings (`larp.exe`,
 its scripts, the shader replacements) and keeps the DLLs, DLSS, FSR and D3D12 files already in
 `bin\`. Either way `data\`, `cache\`, `logs\`, `game-dir.txt` and `launcher.ini` are left alone, and
-if anything fails the old files are put back. Downloads are kept in `%LOCALAPPDATA%\Ignition\downloads`
+if anything fails the old files are put back. Before any larp update, `data\` is zipped into
+`backups\`. Downloads are kept in `%LOCALAPPDATA%\Ignition\downloads`
 until they are installed.
 
 ## Customising
@@ -220,6 +237,7 @@ first, since a running exe can't be replaced.
 | `Animation.cs` | The shared animation clock, easing, fades and slides |
 | `GdiBitmap.cs` | Fast GDI bitmaps used to composite animation frames |
 | `Updater.cs` | Reading, staging and applying larp zips (FULL and UPDATE), with rollback |
+| `Extras.cs` | Graphics card and driver, bug report, shader cache, save backups, play time, desktop shortcut |
 | `GitHub.cs` | Release checks for larp and Ignition, graphics-card detection, downloads, replacing the launcher |
 | `Setup.cs` | The first-start window that installs larp from a zip |
 | `Native.cs` | Windows details: rounded corners, window and taskbar icons, app identity |
@@ -245,8 +263,8 @@ first, since a running exe can't be replaced.
 
 > [!NOTE]
 > Ignition only starts larp. If GTA VI doesn't launch, crashes or runs badly, check [larp's GitHub
-> page][larp] or ask in [larp's Fluxer channel][fluxer]. Include `logs\play.log` (also on the Log page) and
-> `BUILD.txt` with your report.
+> page][larp] or ask in [larp's Fluxer channel][fluxer]. Click **Copy bug report** on the Log page (or in
+> the &#8942; menu) and paste it with your question, and attach `logs\play.log` for the whole log.
 
 <details>
 <summary>It shows "Install larp" and waits</summary>

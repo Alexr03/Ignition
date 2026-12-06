@@ -1,0 +1,242 @@
+// Smaller helpers: the graphics card and its driver, the bug report, the shader cache, save backups,
+// play time and the desktop shortcut.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
+
+namespace Ignition
+{
+    static class Tools
+    {
+        // ---------------------------------------------------------------- graphics card
+
+        public sealed class Gpu
+        {
+            public string Name, Vendor, DriverVersion;
+            public DateTime? DriverDate;
+            /// <summary>The driver version as the vendor names it: "560.94" for NVIDIA, else Windows' own number.</summary>
+            public string VendorVersion
+            {
+                get
+                {
+                    if (Vendor != "nvidia" || DriverVersion == null) return DriverVersion;
+                    // Windows "32.0.15.6094" is NVIDIA 560.94: the last five digits of the last two parts
+                    string[] p = DriverVersion.Split('.');
+                    if (p.Length < 4) return DriverVersion;
+                    string d = p[2] + p[3].PadLeft(4, '0');
+                    if (d.Length < 5) return DriverVersion;
+                    d = d.Substring(d.Length - 5);
+                    return d.Substring(0, 3) + "." + d.Substring(3);
+                }
+            }
+            public string Describe => Name + (DriverVersion == null ? "" : ", driver " + VendorVersion)
+                                      + (DriverDate.HasValue ? " (" + DriverDate.Value.ToString("d MMM yyyy", CultureInfo.InvariantCulture) + ")" : "");
+        }
+
+        /// <summary>The PC's graphics cards (NVIDIA, AMD and Intel ones; virtual displays are left out).</summary>
+        public static List<Gpu> Gpus()
+        {
+            var list = new List<Gpu>();
+            try
+            {
+                using (var cls = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+                    if (cls != null)
+                        foreach (string sub in cls.GetSubKeyNames())
+                        {
+                            if (!Regex.IsMatch(sub, @"^\d{4}$")) continue;
+                            try
+                            {
+                                using (var k = cls.OpenSubKey(sub))
+                                {
+                                    string name = (k?.GetValue("DriverDesc") as string) ?? "", provider = (k?.GetValue("ProviderName") as string) ?? "";
+                                    string both = name + " " + provider;
+                                    string vendor = both.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 ? "nvidia"
+                                                  : Regex.IsMatch(both, @"\b(AMD|Radeon|Advanced Micro Devices|ATI)\b", RegexOptions.IgnoreCase) ? "amd"
+                                                  : both.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0 ? "intel" : null;
+                                    if (vendor == null) continue;
+                                    var g = new Gpu { Name = name.Trim(), Vendor = vendor, DriverVersion = k.GetValue("DriverVersion") as string };
+                                    if (k.GetValue("DriverDate") is string ds && DateTime.TryParseExact(ds, new[] { "M-d-yyyy", "MM-dd-yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                                        g.DriverDate = dt;
+                                    list.Add(g);
+                                }
+                            }
+                            catch { }
+                        }
+            }
+            catch { }
+            return list;
+        }
+
+        /// <summary>The card larp runs on: the first NVIDIA one, else the first AMD one, else any.</summary>
+        public static Gpu MainGpu(List<Gpu> gpus) =>
+            gpus.FirstOrDefault(g => g.Vendor == "nvidia") ?? gpus.FirstOrDefault(g => g.Vendor == "amd") ?? gpus.FirstOrDefault();
+
+        /// <summary>A warning when the card's driver is older than about nine months (larp asks for a current one), or null.</summary>
+        public static string DriverWarning(Gpu g)
+        {
+            if (g == null || g.Vendor == "intel" || !g.DriverDate.HasValue) return null;
+            if (g.DriverDate.Value > DateTime.Now.AddDays(-270)) return null;
+            return "Your " + (g.Vendor == "nvidia" ? "NVIDIA" : "AMD") + " driver is from " + g.DriverDate.Value.ToString("MMMM yyyy", CultureInfo.InvariantCulture)
+                 + ". larp needs a current one: get the newest from " + (g.Vendor == "nvidia" ? "nvidia.com" : "amd.com") + ".";
+        }
+
+        // ---------------------------------------------------------------- bug report
+
+        /// <summary>What someone helping with a problem needs, sized to fit one Discord message (2000 characters):
+        /// the versions, the card and driver, the settings, and the end of play.log.</summary>
+        public static string BugReport(Package pkg, string console, string frameRate, string budget, bool intro, bool gameFolderOk, int? lastExit)
+        {
+            var g = MainGpu(Gpus());
+            var head = new StringBuilder();
+            head.AppendLine("Ignition " + GitHub.IgnitionVersion.ToString(3) + ", Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " (64-bit)" : ""));
+            head.AppendLine("larp: " + (pkg.BuildInfo().Length > 0 ? pkg.BuildInfo() : "no BUILD.txt"));
+            head.AppendLine("GPU: " + (g?.Describe ?? "unknown"));
+            head.AppendLine("Settings: " + console + ", " + frameRate + " fps, stream budget " + budget + (intro ? ", intro" : ""));
+            head.AppendLine("Game folder: " + (gameFolderOk ? "set, game_scarlett_master.exe found" : "not set or no game_scarlett_master.exe"));
+            if (lastExit.HasValue) head.AppendLine("Last exit code: " + lastExit.Value);
+
+            var tail = new List<string>();
+            try
+            {
+                if (File.Exists(pkg.LogFile))
+                    using (var fs = new FileStream(pkg.LogFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var r = new StreamReader(fs))
+                    {
+                        var q = new Queue<string>();
+                        string line;
+                        while ((line = r.ReadLine()) != null) { q.Enqueue(line); if (q.Count > 60) q.Dequeue(); }
+                        tail = q.ToList();
+                    }
+            }
+            catch { }
+            const int Limit = 1900;
+            string Compose(IEnumerable<string> lines) =>
+                "```\n" + head + (tail.Count > 0 ? "--- end of logs\\play.log ---\n" + string.Join("\n", lines) + "\n" : "No play.log yet.\n") + "```";
+            int skip = 0;
+            string text = Compose(tail);
+            while (text.Length > Limit && skip < tail.Count) text = Compose(tail.Skip(++skip));
+            if (text.Length > Limit) text = text.Substring(0, Limit - 4) + "\n```";
+            return text;
+        }
+
+        // ---------------------------------------------------------------- shader cache
+
+        public static long FolderSize(string dir)
+        {
+            try { return Directory.Exists(dir) ? new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) : 0; }
+            catch { return 0; }
+        }
+
+        public static string Size(long bytes) =>
+            bytes >= 1L << 30 ? (bytes / (double)(1L << 30)).ToString("0.0", CultureInfo.InvariantCulture) + " GB"
+          : bytes >= 1L << 20 ? Math.Round(bytes / (double)(1L << 20)) + " MB"
+          : bytes > 0 ? Math.Max(1, bytes / 1024) + " KB" : "nothing";
+
+        /// <summary>Empties the shader cache (larp makes it again as the game runs). Files that can't go are left.</summary>
+        public static void ClearCache(string dir)
+        {
+            if (!Directory.Exists(dir)) return;
+            foreach (string f in Directory.GetFiles(dir)) try { File.Delete(f); } catch { }
+            foreach (string d in Directory.GetDirectories(dir)) try { Directory.Delete(d, true); } catch { }
+        }
+
+        // ---------------------------------------------------------------- save backups
+
+        public static string BackupDir(Package pkg) => Path.Combine(pkg.Root, "backups");
+        const int KeepBackups = 10;
+
+        /// <summary>Zips data\ (the game's saves and settings) into backups\saves-....zip and keeps the newest ten.
+        /// Returns the zip, or null when there is nothing to back up.</summary>
+        public static string BackupSaves(Package pkg)
+        {
+            if (!Directory.Exists(pkg.DataDir) || !Directory.EnumerateFileSystemEntries(pkg.DataDir).Any()) return null;
+            string dir = BackupDir(pkg);
+            Directory.CreateDirectory(dir);
+            string zip = Path.Combine(dir, "saves-" + DateTime.Now.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture) + ".zip");
+            string part = zip + ".part";
+            if (File.Exists(part)) File.Delete(part);
+            ZipFile.CreateFromDirectory(pkg.DataDir, part, CompressionLevel.Fastest, false);
+            File.Move(part, zip);
+            foreach (var old in Backups(pkg).Skip(KeepBackups)) try { old.Delete(); } catch { }
+            return zip;
+        }
+
+        /// <summary>The save backups, newest first.</summary>
+        public static List<FileInfo> Backups(Package pkg)
+        {
+            try
+            {
+                var d = new DirectoryInfo(BackupDir(pkg));
+                return d.Exists ? d.GetFiles("saves-*.zip").OrderByDescending(f => f.Name, StringComparer.Ordinal).ToList() : new List<FileInfo>();
+            }
+            catch { return new List<FileInfo>(); }
+        }
+
+        // ---------------------------------------------------------------- play time
+
+        public static string Duration(TimeSpan t) =>
+            t.TotalHours >= 1 ? (int)t.TotalHours + " h " + t.Minutes + " min" : Math.Max(1, (int)Math.Round(t.TotalMinutes)) + " min";
+
+        // ---------------------------------------------------------------- desktop shortcut
+
+        public static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Ignition.lnk");
+
+        /// <summary>Makes (or remakes) Ignition.lnk on the desktop, pointing at this launcher.</summary>
+        public static void CreateShortcut()
+        {
+            string exe = Path.GetFullPath(typeof(Tools).Assembly.Location);
+            var shellType = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("Windows Script Host isn't available.");
+            object shell = Activator.CreateInstance(shellType);
+            try
+            {
+                object lnk = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { ShortcutPath });
+                var t = lnk.GetType();
+                void Set(string name, object value) => t.InvokeMember(name, System.Reflection.BindingFlags.SetProperty, null, lnk, new[] { value });
+                Set("TargetPath", exe);
+                Set("WorkingDirectory", Path.GetDirectoryName(exe));
+                Set("IconLocation", exe + ",0");
+                Set("Description", "Ignition, a launcher for larp");
+                t.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
+                System.Runtime.InteropServices.Marshal.FinalReleaseComObject(lnk);
+            }
+            finally { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell); }
+        }
+
+        // ---------------------------------------------------------------- release notes
+
+        /// <summary>A release's notes as plain text for a prompt: markdown marks taken out, at most a few lines.</summary>
+        public static string PlainNotes(string body, int maxLines = 9, int maxChars = 650)
+        {
+            if (string.IsNullOrWhiteSpace(body)) return null;
+            var lines = new List<string>();
+            foreach (string raw in body.Replace("\r", "").Split('\n'))
+            {
+                string l = raw.Trim();
+                if (l.Length == 0 || l.StartsWith("<!--")) continue;
+                l = Regex.Replace(l, @"!\[[^\]]*\]\([^)]*\)", "");          // pictures
+                l = Regex.Replace(l, @"\[([^\]]+)\]\([^)]*\)", "$1");       // links: their text
+                l = Regex.Replace(l, @"^#+\s*", "");                       // headings
+                l = Regex.Replace(l, @"^[-*+]\s+", "·  ");                  // list items
+                l = l.Replace("**", "").Replace("__", "").Replace("`", "");
+                if (l.Length == 0) continue;
+                lines.Add(l);
+            }
+            if (lines.Count == 0) return null;
+            var sb = new StringBuilder();
+            int n = 0;
+            foreach (string l in lines)
+            {
+                if (n == maxLines || sb.Length + l.Length > maxChars) { sb.Append("…"); break; }
+                sb.AppendLine(l);
+                n++;
+            }
+            return sb.ToString().TrimEnd();
+        }
+    }
+}

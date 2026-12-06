@@ -36,8 +36,8 @@ namespace Ignition
         string prefix;
 
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
-        static readonly string[] UserTop = { "data", "cache", "logs", ".update", ".update-old" };
-        static readonly string[] UserFiles = { "game-dir.txt", "launcher.ini" };
+        static readonly string[] UserTop = { "data", "cache", "logs", "backups", ".update", ".update-old" };
+        static readonly string[] UserFiles = { "game-dir.txt", "launcher.ini", "controls.ini" };
         static readonly string[] Pictures = { ".png", ".jpg", ".jpeg", ".bmp", ".svg", ".ico" };
 
         /// <summary>The zips in the package's folder that hold a larp package (bin\larp.exe), newest first.</summary>

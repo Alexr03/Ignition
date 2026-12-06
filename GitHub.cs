@@ -20,7 +20,7 @@ namespace Ignition
         public sealed class Asset { public string Name, Url; public long Size; }
         public sealed class Release
         {
-            public string Tag, Name, Page;
+            public string Tag, Name, Page, Body;
             public bool Prerelease;
             public DateTime Published;
             public List<Asset> Assets = new List<Asset>();
@@ -68,6 +68,7 @@ namespace Ignition
                     Tag = o.TryGetValue("tag_name", out var t) ? t as string ?? "" : "",
                     Name = o.TryGetValue("name", out var n) ? n as string ?? "" : "",
                     Page = o.TryGetValue("html_url", out var h) ? h as string ?? "" : "",
+                    Body = o.TryGetValue("body", out var bd) ? bd as string ?? "" : "",
                     Prerelease = o.TryGetValue("prerelease", out var p) && p is bool b && b,
                 };
                 if (o.TryGetValue("published_at", out var pa) && pa is string ps && DateTime.TryParse(ps, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var pt))
@@ -113,6 +114,11 @@ namespace Ignition
             catch { }
             return amd && !nvidia ? "amd" : "nvidia";
         }
+
+        /// <summary>The build chosen in Settings ("nvidia" or "amd"), or the one that suits the graphics card ("auto").</summary>
+        public static string Flavour(string choice) =>
+            choice != null && (choice.Equals("nvidia", StringComparison.OrdinalIgnoreCase) || choice.Equals("amd", StringComparison.OrdinalIgnoreCase))
+                ? choice.ToLowerInvariant() : GpuFlavour();
 
         static readonly Regex LarpAsset = new Regex(@"^larp-v(\d+(?:\.\d+){1,3})-windows-(\w+)-(FULL|UPDATE)\.zip$", RegexOptions.IgnoreCase);
 
