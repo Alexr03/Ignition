@@ -7,7 +7,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace LarpLauncher
+namespace Ignition
 {
     sealed class Dialog : Form
     {

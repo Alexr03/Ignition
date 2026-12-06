@@ -11,7 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace LarpLauncher
+namespace Ignition
 {
     sealed partial class MainForm : Form
     {

@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.Win32;
 
-namespace LarpLauncher
+namespace Ignition
 {
     static class GitHub
     {

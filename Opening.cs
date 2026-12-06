@@ -17,7 +17,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace LarpLauncher
+namespace Ignition
 {
     sealed partial class MainForm
     {

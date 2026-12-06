@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace LarpLauncher
+namespace Ignition
 {
     static class Theme
     {
@@ -1335,7 +1335,7 @@ namespace LarpLauncher
     }
 }
 
-namespace LarpLauncher
+namespace Ignition
 {
     /// <summary>Minimize, maximize and close, drawn over the picture (the window has no title bar).</summary>
     sealed class CaptionButton : OverlayControl

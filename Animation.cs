@@ -7,7 +7,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace LarpLauncher
+namespace Ignition
 {
     static class Anim
     {

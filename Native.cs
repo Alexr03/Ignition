@@ -3,7 +3,7 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace LarpLauncher
+namespace Ignition
 {
     static class Native
     {
