@@ -221,8 +221,7 @@ namespace Ignition
                     if (zips.Count == 0) continue;
                     var a0 = zips.FirstOrDefault(a => a.Name.IndexOf(flavour, StringComparison.OrdinalIgnoreCase) >= 0)
                           ?? zips.FirstOrDefault(a => a.Name.IndexOf("FULL", StringComparison.OrdinalIgnoreCase) >= 0) ?? zips[0];
-                    var m = Regex.Match(r.Tag ?? "", @"(\d+(?:\.\d+){1,3})");
-                    Version v = m.Success && Version.TryParse(m.Groups[1].Value, out var tv) ? tv : new Version(0, 0);
+                    Version v = PackageUpdate.ParseVersion(r.Tag) ?? new Version(0, 0);
                     return new LarpOffer { Release = r, Version = v, Asset = a0, Flavour = flavour.ToLowerInvariant() };
                 }
             return null;

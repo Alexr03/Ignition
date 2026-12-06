@@ -88,8 +88,19 @@ namespace Ignition
         /// "Larp Community Enhanced Fork v1.1.12 (Windows NVIDIA)": the first vX.Y.Z after "larp".</summary>
         public static Version LarpVersion(string buildLine)
         {
-            var m = Regex.Match(buildLine ?? "", @"\blarp\b.*?\bv(\d+(?:\.\d+){1,3})", RegexOptions.IgnoreCase);
-            return m.Success && Version.TryParse(m.Groups[1].Value, out var v) ? v : null;
+            var m = Regex.Match(buildLine ?? "", @"\blarp\b.*?\b(v\d+(?:\.\d+){1,3}(?:-[a-z]+\.\d+)?)", RegexOptions.IgnoreCase);
+            return m.Success ? ParseVersion(m.Groups[1].Value) : null;
+        }
+
+        /// <summary>A version as larp writes it: "v1.1.12" is 1.1.12, and a rebuild of a flavour, "v1.1.12-amd.2", is
+        /// 1.1.12.2 (its zips are named larp-v1.1.12.2-windows-amd-…, so both must read the same). Null if none.</summary>
+        public static Version ParseVersion(string text)
+        {
+            var m = Regex.Match(text ?? "", @"(\d+(?:\.\d+){1,3})(?:-[a-z]+\.(\d+))?", RegexOptions.IgnoreCase);
+            if (!m.Success || !Version.TryParse(m.Groups[1].Value, out var v)) return null;
+            if (m.Groups[2].Success && v.Revision < 0 && int.TryParse(m.Groups[2].Value, out int r))
+                v = new Version(v.Major, v.Minor, Math.Max(0, v.Build), r);
+            return v;
         }
 
         /// <summary>"amd" or "nvidia" from a BUILD.txt line ("[Windows AMD ...]", "v1.1.11-amd", "(Windows NVIDIA)"), or null.</summary>

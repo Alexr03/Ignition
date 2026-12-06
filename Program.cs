@@ -21,6 +21,7 @@ namespace Ignition
         static void Main()
         {
             StartJitProfile();
+            WarmUpFonts();
             // a crash of the launcher itself is written to logs\launcher-crash.log (next to bin\), for a bug report
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             void Report(object ex)
@@ -77,6 +78,13 @@ namespace Ignition
             bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
             Application.Run(new MainForm(pkg) { FreshInstall = fresh, Headless = play });
         }
+
+        /// <summary>The first look-up of a Windows font (the menu font every dropdown asks for) makes GDI+ read every
+        /// installed font, seconds with thousands of them. Done here on a background thread, it no longer freezes the
+        /// window at the first click on a dropdown or menu.</summary>
+        static void WarmUpFonts() =>
+            new System.Threading.Thread(() => { try { System.Drawing.SystemFonts.MenuFont.Dispose(); } catch { } })
+            { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal }.Start();
 
         /// <summary>The launcher isn't precompiled, so its code is compiled as it first runs, which was a good part of
         /// the wait for the window. .NET can note what a start compiles and, on the next start, compile it ahead on
