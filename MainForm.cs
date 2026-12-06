@@ -36,7 +36,9 @@ namespace Ignition
         Panel settingsCard;
         TextBox gameDirBox;
         Label gameDirStatus;
-        PillRadio fps30, fps40, fps60;
+        StopSlider fpsSlider;
+        /// <summary>The frame rates the slider stops at; the last, 1000, is unlimited (larp takes up to 1000).</summary>
+        static readonly int[] FpsStops = { 30, 40, 50, 60, 75, 90, 120, 144, 165, 240, 1000 };
         BoxCheck budgetDefault;
         NumericUpDown budgetMb;
         Label mbLabel;
@@ -1060,9 +1062,9 @@ namespace Ignition
 
             // ---- Graphics
             Add(GroupHeading(L.T("Graphics")));
-            Add(SectionLabel(L.T("FRAME RATE")));
-            fps30 = new PillRadio(L.T("30 FPS")); fps40 = new PillRadio(L.T("40 FPS")); fps60 = new PillRadio(L.T("60 FPS"));
-            Add(SegmentRow(fps30, fps40, fps60));
+            fpsSlider = new StopSlider(FpsStops.Select(f => f >= 1000 ? L.T("Unlimited") : f + " fps").ToArray());
+            Add(OptionRow(L.Sentence(L.T("FRAME RATE")), fpsSlider));
+            Add(Note(L.T("The game is made for 30 and 60. Above 60 it may run too fast in places.")));
 
 
             Add(SectionLabel(L.T("STREAM BUDGET")));
@@ -1497,7 +1499,10 @@ namespace Ignition
             try { opt = Package.ReadIni(pkg.OptionsIni); }
             catch (Exception ex) { opt = new Dictionary<string, string>(); Log("options.ini: " + ex.Message); }
             opt.TryGetValue("frame_rate", out string fps);
-            (fps == "30" ? fps30 : fps == "40" ? fps40 : fps60).Checked = true;
+            int want = int.TryParse(fps, out int fv) && fv > 0 ? fv : 60;
+            int best = 0;
+            for (int i = 1; i < FpsStops.Length; i++) if (Math.Abs(FpsStops[i] - want) < Math.Abs(FpsStops[best] - want)) best = i;
+            fpsSlider.Index = best;
 
             opt.TryGetValue("stream_budget", out string budget);
             if (int.TryParse(budget, out int mb) && mb > 0)
@@ -1514,7 +1519,7 @@ namespace Ignition
             opening = OpeningFromKey(mine.TryGetValue("opening", out string op) ? op : null);
             if (openingPills != null) openingPills[opening].Checked = true;
 
-            foreach (var r in new[] { fps30, fps40, fps60 }) r.CheckedChanged += (s, e) => UpdateHeroText();
+            fpsSlider.Changed += (s, e) => UpdateHeroText();
             budgetDefault.CheckedChanged += (s, e) => UpdateHeroText();
             budgetMb.ValueChanged += (s, e) => UpdateHeroText();
             introBox.CheckedChanged += (s, e) => UpdateHeroText();
@@ -1537,7 +1542,9 @@ namespace Ignition
             });
         }
 
-        string FrameRate => fps30.Checked ? "30" : fps40.Checked ? "40" : "60";
+        string FrameRate => FpsStops[fpsSlider.Index].ToString();
+        /// <summary>The frame rate as shown: a number, or ∞ when unlimited.</summary>
+        string FpsShown => FpsStops[fpsSlider.Index] >= 1000 ? "∞" : FrameRate;
         string StreamBudget => budgetDefault.Checked ? "default" : ((int)budgetMb.Value).ToString();
 
         void UpdateBudgetEnabled()
@@ -1557,11 +1564,11 @@ namespace Ignition
         /// <summary>The line under the title: what Play will start.</summary>
         void UpdateHeroText()
         {
-            if (heroSub == null || fps30 == null) return;
+            if (heroSub == null || fpsSlider == null) return;
             string budgetText = budgetDefault.Checked ? L.T("default budget") : L.F("{0} MB budget", StreamBudget);
-            heroSub.Text = L.F("{0} fps", FrameRate) + "  ·  " + budgetText +
+            heroSub.Text = L.F("{0} fps", FpsShown) + "  ·  " + budgetText +
                            (introBox.Checked ? "  ·  " + L.T("intro") : "");
-            if (!Shelled) tileSettings.Title = L.T("Settings") + ": " + L.F("{0} fps", FrameRate) + ", " + budgetText + (introBox.Checked ? ", " + L.T("intro") : "");
+            if (!Shelled) tileSettings.Title = L.T("Settings") + ": " + L.F("{0} fps", FpsShown) + ", " + budgetText + (introBox.Checked ? ", " + L.T("intro") : "");
             string dir = gameDirBox.Text.Trim();
             heroFolder.Text = Package.IsGameDir(dir) ? L.F("Game: {0}", dir) : L.F("No game folder yet: choose the one that holds {0}.", Package.GameExeName);
             heroFolder.ForeColor = Package.IsGameDir(dir) ? Theme.OnPictureMuted : Theme.PictureBad;
@@ -1794,6 +1801,7 @@ namespace Ignition
             p.BeginErrorReadLine();
             game = p;
             gameStarted = DateTime.Now;
+            StartShaderWatch();
             stoppedByUser = false;
             SetRunning(true);
             UpdatePlaytime();
@@ -1905,7 +1913,7 @@ namespace Ignition
         {
             playButton.Running = running;
             consoleBox.Enabled = !running;
-            foreach (Control c in new Control[] { gameDirBox, fps30, fps40, fps60, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox })
+            foreach (Control c in new Control[] { gameDirBox, fpsSlider, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox })
                 if (c != null) c.Enabled = !running;
             if (modList != null) foreach (Control c in modList.Controls) c.Enabled = !running;
             UpdateBudgetEnabled();
@@ -2270,7 +2278,8 @@ namespace Ignition
         string AddPlayTime()
         {
             if (!gameStarted.HasValue) return null;
-            var session = DateTime.Now - gameStarted.Value;
+            var session = PlayedSession(); // without the time spent building shaders
+            StopShaderWatch();
             gameStarted = null;
             if (session.TotalSeconds < 5) return null;
             try

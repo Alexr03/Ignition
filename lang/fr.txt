@@ -1326,3 +1326,18 @@ La limite de GitHub pour les vérifications depuis ton adresse internet est atte
 
 Try again after {0}.
 Réessaie après {0}.
+
+GTA VI: building shaders
+GTA VI : création des shaders
+
+Preset
+Préréglage
+
+Custom
+Personnalisé
+
+Unlimited
+Illimité
+
+The game is made for 30 and 60. Above 60 it may run too fast in places.
+Le jeu est fait pour 30 et 60. Au-delà de 60, il peut aller trop vite par endroits.

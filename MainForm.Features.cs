@@ -122,6 +122,51 @@ namespace Ignition
             UpdatePlaytime();
         }
 
+        // ---- time spent building shaders is not play time
+        // larp writes each pipeline it compiles into cache\ as a file of its own. While it builds them (the first runs,
+        // and after a larp or driver update) many appear every few seconds; while playing, few or none. Each 15 s with
+        // 10 new files or more counts as loading, not as play.
+        const int ShaderTick = 15, LoadingFiles = 10;
+        FileSystemWatcher shaderWatch;
+        Timer shaderTick;
+        int shaderFiles;
+        double loadingSeconds;
+        bool shaderLoading;
+
+        void StartShaderWatch()
+        {
+            StopShaderWatch();
+            loadingSeconds = 0; shaderFiles = 0; shaderLoading = false;
+            try
+            {
+                Directory.CreateDirectory(pkg.CacheDir);
+                shaderWatch = new FileSystemWatcher(pkg.CacheDir) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.FileName, InternalBufferSize = 64 * 1024 };
+                shaderWatch.Created += (s, e) => System.Threading.Interlocked.Increment(ref shaderFiles);
+                shaderWatch.Error += (s, e) => System.Threading.Interlocked.Add(ref shaderFiles, LoadingFiles); // too many to count: loading
+                shaderWatch.EnableRaisingEvents = true;
+            }
+            catch (Exception ex) { Log("shader watch: " + ex.Message); }
+            shaderTick = new Timer { Interval = ShaderTick * 1000 };
+            shaderTick.Tick += (s, e) =>
+            {
+                bool loading = System.Threading.Interlocked.Exchange(ref shaderFiles, 0) >= LoadingFiles;
+                if (loading) loadingSeconds += ShaderTick;
+                if (loading != shaderLoading) { shaderLoading = loading; UpdatePresence(); }
+            };
+            shaderTick.Start();
+        }
+
+        void StopShaderWatch()
+        {
+            shaderWatch?.Dispose(); shaderWatch = null;
+            shaderTick?.Dispose(); shaderTick = null;
+            shaderLoading = false;
+        }
+
+        /// <summary>The running session's play time: since the start, less the time spent building shaders.</summary>
+        TimeSpan PlayedSession() => !gameStarted.HasValue ? TimeSpan.Zero
+            : TimeSpan.FromSeconds(Math.Max(0, (DateTime.Now - gameStarted.Value).TotalSeconds - loadingSeconds));
+
         long TotalPlaySeconds()
         {
             var ini = Package.ReadIni(pkg.LauncherIni);
@@ -133,7 +178,7 @@ namespace Ignition
         {
             if (playtimeValue == null) return;
             long total = TotalPlaySeconds();
-            var session = gameStarted.HasValue ? DateTime.Now - gameStarted.Value : TimeSpan.Zero;
+            var session = PlayedSession();
             var all = TimeSpan.FromSeconds(total) + session;
             playtimeCaption.Text = Theme.Case(L.T("PLAY TIME"));
             playtimeValue.Text = all.TotalSeconds < 60 && !gameStarted.HasValue ? L.T("Not played yet")
@@ -237,12 +282,14 @@ namespace Ignition
                 presenceTick.Tick += (s, e) => { if (presence != null) UpdatePresence(); };
                 presenceTick.Start();
             }
-            var session = gameStarted.HasValue ? DateTime.Now - gameStarted.Value : TimeSpan.Zero;
+            var session = PlayedSession();
             long total = TotalPlaySeconds() + (long)session.TotalSeconds;
             string played = total < 60 ? L.T("GTA VI: not played yet") : L.F("GTA VI: {0} played", Tools.Duration(TimeSpan.FromSeconds(total)));
             if (game != null && gameStarted.HasValue)
             {
-                presence.Set(L.T("Playing GTA VI"), played + " · " + L.F("Xbox Series {0}, {1} fps", seriesS ? "S" : "X", FrameRate), gameStarted.Value.ToUniversalTime());
+                // the timer shows the play time, without the time spent building shaders
+                presence.Set(shaderLoading ? L.T("GTA VI: building shaders") : L.T("Playing GTA VI"),
+                    played + " · " + L.F("Xbox Series {0}, {1} fps", seriesS ? "S" : "X", FpsShown), (DateTime.Now - session).ToUniversalTime());
                 return;
             }
             string doing = presenceDoing
@@ -346,23 +393,10 @@ namespace Ignition
 
         void AddLanguageSection(Action<Control> add)
         {
-            add(SectionLabel(L.T("LANGUAGE")));
-            int cols = 3, rows = (L.Languages.Length + cols - 1) / cols;
-            var grid = new TableLayoutPanel { ColumnCount = cols, RowCount = rows, Dock = DockStyle.Top, Height = S(46) * rows + S(10) * (rows - 1), Margin = new Padding(0, 0, 0, S(6)) };
-            for (int c = 0; c < cols; c++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
-            for (int r = 0; r < rows; r++) grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / rows));
-            for (int i = 0; i < L.Languages.Length; i++)
-            {
-                var (code, name) = L.Languages[i];
-                var pill = new PillRadio(name, 9f)
-                {
-                    Dock = DockStyle.Fill, Checked = code == L.Code,
-                    Margin = new Padding(0, 0, i % cols == cols - 1 ? 0 : S(10), i / cols < rows - 1 ? S(10) : 0),
-                };
-                pill.Click += (s, e) => PickLanguage(code);
-                grid.Controls.Add(pill, i % cols, i / cols);
-            }
-            add(grid);
+            var lang = new Picker(L.Languages.Select(x => x.Item2).ToArray());
+            lang.Index = Math.Max(0, Array.FindIndex(L.Languages, x => x.Item1 == L.Code));
+            lang.Changed += (s, e) => PickLanguage(L.Languages[lang.Index].Item1);
+            add(OptionRow(L.Sentence(L.T("LANGUAGE")), lang));
             add(Note(L.T("Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.")));
         }
 
@@ -391,30 +425,17 @@ namespace Ignition
         {
             var cur = Design.Current;
             // the design: how the window is arranged, its fonts, corners and letter case
-            add(SectionLabel(L.T("DESIGN")));
-            var styles = new List<PillRadio>();
-            foreach (var d in Design.Styles)
-            {
-                string code = d.Code;
-                var pill = new PillRadio(L.T(d.Name)) { Checked = d.Code == cur.Code };
-                pill.Click += (s, e) => PickLook(code, cur.ColorsCode);
-                styles.Add(pill);
-            }
-            add(SegmentRow(styles.ToArray()));
+            var style = new Segments(Design.Styles.Select(d => L.T(d.Name)).ToArray());
+            style.Index = Math.Max(0, Design.Styles.FindIndex(d => d.Code == cur.Code));
+            style.Changed += (s, e) => PickLook(Design.Styles[style.Index].Code, cur.ColorsCode);
+            add(OptionRow(L.Sentence(L.T("DESIGN")), style));
             add(Note(L.T("How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.")));
 
             // the colors, apart from the design
-            add(SectionLabel(L.T("COLORS")));
-            var colors = new List<PillRadio>();
-            foreach (var d in Design.Palettes)
-            {
-                string code = d.Code;
-                var pill = new PillRadio(L.T(d.Name)) { Checked = d.Code == cur.ColorsCode };
-                pill.Click += (s, e) => PickLook(cur.Code, code);
-                colors.Add(pill);
-            }
-            add(SegmentRow(colors.Take(4).ToArray()));
-            add(SegmentRowOf(4, colors.Skip(4).ToArray()));
+            var colors = new Picker(Design.Palettes.Select(d => L.T(d.Name)).ToArray());
+            colors.Index = Math.Max(0, Design.Palettes.FindIndex(d => d.Code == cur.ColorsCode));
+            colors.Changed += (s, e) => PickLook(cur.Code, Design.Palettes[colors.Index].Code);
+            add(OptionRow(L.Sentence(L.T("COLORS")), colors));
             add(Note(L.T("Any colors go with any design. Ignition starts again with them.")));
         }
 

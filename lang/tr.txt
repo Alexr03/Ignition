@@ -1326,3 +1326,18 @@ GitHub'ın internet adresinden yapılan denetim sınırı şimdilik doldu (aynı
 
 Try again after {0}.
 {0} sonrasında tekrar dene.
+
+GTA VI: building shaders
+GTA VI: gölgelendiriciler hazırlanıyor
+
+Preset
+Ön ayar
+
+Custom
+Özel
+
+Unlimited
+Sınırsız
+
+The game is made for 30 and 60. Above 60 it may run too fast in places.
+Oyun 30 ve 60 için yapıldı. 60 üstünde bazı yerlerde fazla hızlı çalışabilir.

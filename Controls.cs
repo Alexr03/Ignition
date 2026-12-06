@@ -1122,7 +1122,7 @@ namespace Ignition
         {
             var g = e.Graphics;
             float k = K;
-            g.Clear(Color.FromArgb(24, 24, 27));
+            g.Clear(Theme.Field);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             for (int i = 0; i < choices.Length; i++)
             {
@@ -1130,9 +1130,9 @@ namespace Ignition
                 float v = rowF[i].Value;
                 if (v > 0)
                     using (var path = Theme.Rounded(new RectangleF(r.X, r.Y, r.Width, r.Height), 3 * k))
-                    using (var b = new SolidBrush(Color.FromArgb((int)(255 * v), 44, 44, 48)))
+                    using (var b = new SolidBrush(Color.FromArgb((int)(255 * v), Theme.FieldHover)))
                         g.FillPath(b, path);
-                var c = i == chosen ? Color.White : Anim.Mix(Color.FromArgb(190, 190, 194), Color.White, v);
+                var c = i == chosen ? Theme.Heading : Anim.Mix(Theme.Text, Theme.Heading, v);
                 TextRenderer.DrawText(g, choices[i], Font, new Rectangle(textX, r.Y, r.Right - textX, r.Height), c,
                                       TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
                 if (i == chosen)
@@ -1144,7 +1144,7 @@ namespace Ignition
                 }
             }
             using (var path = Theme.Rounded(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 4 * k))
-            using (var pen = new Pen(Color.FromArgb(64, 64, 68), 1f))
+            using (var pen = new Pen(Theme.DialogLine, 1f))
                 g.DrawPath(pen, path);
         }
     }

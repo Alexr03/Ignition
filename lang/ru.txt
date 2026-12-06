@@ -1326,3 +1326,18 @@ GitHub's limit of checks from your internet address is used up for now (it is sh
 
 Try again after {0}.
 Попробуйте снова после {0}.
+
+GTA VI: building shaders
+GTA VI: сборка шейдеров
+
+Preset
+Пресет
+
+Custom
+Свой
+
+Unlimited
+Без ограничения
+
+The game is made for 30 and 60. Above 60 it may run too fast in places.
+Игра рассчитана на 30 и 60. Выше 60 местами она может идти слишком быстро.
