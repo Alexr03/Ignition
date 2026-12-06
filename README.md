@@ -225,7 +225,7 @@ first, since a running exe can't be replaced.
 
 > [!NOTE]
 > Ignition only starts larp. If GTA VI doesn't launch, crashes or runs badly, check [larp's GitHub
-> page][larp] or ask in larp's Fluxer channel. Include `logs\play.log` (also on the Log page) and
+> page][larp] or ask in [larp's Fluxer channel][fluxer]. Include `logs\play.log` (also on the Log page) and
 > `BUILD.txt` with your report.
 
 <details>
@@ -283,3 +283,4 @@ not cover:
 
 [larp]: https://github.com/gamingwithhomie/larp
 [victory]: https://github.com/Marvisak/VIctory
+[fluxer]: https://fluxer.gg/AIsq2bg7
