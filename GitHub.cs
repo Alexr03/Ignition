@@ -14,7 +14,8 @@ namespace Ignition
 {
     static class GitHub
     {
-        public const string LarpRepo = "gamingwithhomie/larp";
+        /// <summary>larp's own releases; Settings > Launcher > larp source can name another repository (a fork).</summary>
+        public const string DefaultLarpRepo = "gamingwithhomie/larp";
         public const string IgnitionRepo = "zro-zro-zro-zro/Ignition";
 
         public sealed class Asset { public string Name, Url; public long Size; }
@@ -31,6 +32,7 @@ namespace Ignition
         {
             public Release Release; public Version Version; public Asset Asset;
             public string Flavour; // "nvidia" or "amd"
+            public string Repo;    // the GitHub repository it is from
             public bool IsPatch => Asset.Name.IndexOf("-UPDATE", StringComparison.OrdinalIgnoreCase) >= 0;
             public string Describe => "v" + Version + " (" + (Flavour == "amd" ? "AMD" : "NVIDIA") + ")";
         }
@@ -147,7 +149,7 @@ namespace Ignition
                 }
                 if (best != null) break;
             }
-            if (best == null) return null;
+            if (best == null) return AnyZip(releases, flavour);
             bool patchOk = installed != null && installed.Major == best.Version.Major && installed.Minor == best.Version.Minor;
             var zips = best.Release.Assets.Where(a =>
             {
@@ -156,6 +158,29 @@ namespace Ignition
             }).ToList();
             best.Asset = zips.FirstOrDefault(a => a.Name.EndsWith((patchOk ? "-UPDATE" : "-FULL") + ".zip", StringComparison.OrdinalIgnoreCase)) ?? zips.FirstOrDefault(a => a.Name.EndsWith("-FULL.zip", StringComparison.OrdinalIgnoreCase));
             return best.Asset == null ? null : best;
+        }
+
+        /// <summary>For a repository whose zips aren't named as larp's (a fork): the newest release with a zip, its
+        /// version from the tag; a zip naming the flavour or FULL is preferred. The zip is checked for bin\larp.exe
+        /// before anything is installed.</summary>
+        static LarpOffer AnyZip(List<Release> releases, string flavour)
+        {
+            foreach (bool allowPre in new[] { false, true })
+                foreach (var r in releases)
+                {
+                    if (r.Prerelease && !allowPre) continue;
+                    var zips = r.Assets.Where(a => a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                                                   && a.Name.IndexOf("UPDATE", StringComparison.OrdinalIgnoreCase) < 0
+                                                   && a.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) < 0
+                                                   && a.Name.IndexOf("linux", StringComparison.OrdinalIgnoreCase) < 0).ToList();
+                    if (zips.Count == 0) continue;
+                    var a0 = zips.FirstOrDefault(a => a.Name.IndexOf(flavour, StringComparison.OrdinalIgnoreCase) >= 0)
+                          ?? zips.FirstOrDefault(a => a.Name.IndexOf("FULL", StringComparison.OrdinalIgnoreCase) >= 0) ?? zips[0];
+                    var m = Regex.Match(r.Tag ?? "", @"(\d+(?:\.\d+){1,3})");
+                    Version v = m.Success && Version.TryParse(m.Groups[1].Value, out var tv) ? tv : new Version(0, 0);
+                    return new LarpOffer { Release = r, Version = v, Asset = a0, Flavour = flavour.ToLowerInvariant() };
+                }
+            return null;
         }
 
         /// <summary>A Ignition release newer than this one with a zip (or exe) to download, or null.</summary>

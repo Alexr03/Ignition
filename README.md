@@ -44,9 +44,33 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - **Copy bug report** puts your versions, graphics card, driver, settings and the end of the log on
   the clipboard, sized for one Discord message.
 - Shows the size of the shader cache and clears it when needed.
-- Opens `controls.ini` for keyboard and mouse keys, made from larp's example the first time.
+- A controls window with **Keyboard & mouse** and **Controller** tabs: rebind keys by clicking them,
+  mouse sensitivity, and the controller's input mode, button prompts and DualSense triggers and light
+  bar. Saved to `controls.ini`.
+- A **Crash** tab: type the code the game ended with (or the `+0x…` number from `crashes.log`) for
+  what it usually means and how to fix it, plus a list of common problems and their solutions.
+- Turns mods in `mods\` on and off, or starts the game without any.
+- Closes the game the way its own close button does, so larp keeps the pipelines it compiled and
+  the next start doesn't compile them again.
+- Shows what you're playing in Discord (Rich Presence).
+- Nine languages: English, German, Spanish, Portuguese (Brazil), French, Italian, Russian, Polish
+  and Turkish.
+- Four designs, each arranging the whole window its own way, with its own fonts, corners and letter case
+  (the Settings, Log and Crash pages and the popups change with it):
+  - **Classic**: the sidebar and the picture, labels in capitals.
+  - **Showcase**: a top bar, a play card at the bottom right, quick-access cards and a footer; Settings has a
+    row of section pills.
+  - **Dashboard**: the picture in a framed card, with a status and updates column and shortcut posters;
+    Settings has a section list down its left side.
+  - **Library**: an icon rail, a big heading, a banner and poster cards; Settings has filter-style sections.
+  The designs other than Classic write labels in sentence case. Their shortcut tiles each show a still picture
+  from the backgrounds folder (or part of background.jpg); only the big picture changes.
+- Seven color sets, separate from the design (any colors go with any design): Ignition, Neon, Terminal,
+  Daylight (light), Amber, Ember and Paper (light).
+- Three Play page layouts for the Classic design: Classic, Minimal and Centered.
+- Can install larp from another GitHub repository (a fork) in place of larp's own releases.
 - Warns when the graphics driver is more than about nine months old.
-- Counts your play time.
+- Shows your total play time and this session's on the Play page.
 - Shortcuts to the saves folder, the log, the game folder and the package folder, and a desktop
   shortcut on request.
 - Opens in under a second and uses no CPU while idle.
@@ -126,6 +150,7 @@ larp\
 | **&#8942; menu** | Settings, open the game folder, open the log, saves folder, copy bug report, desktop shortcut, package folder. |
 | **Settings** tile / tab | Everything in [Settings](#settings). |
 | **Log** tile / tab | The game's output, live. |
+| **Crash** tab | Looks up the code the game ended with, and lists common problems and their solutions. When the game crashes, its code is already filled in here. |
 | **Sidebar** | The game, plus shortcuts to the saves, the log, the game folder and the package folder. Collapse it with the arrow at the bottom. |
 
 **Keyboard**
@@ -145,16 +170,23 @@ FSR upscaling, frame generation and Reflex).
 |---|---|---|
 | **Game** | Game folder | `game-dir.txt` |
 | | Play the intro video | `launcher.ini` |
-| | Controls: opens `controls.ini` in Notepad | `controls.ini` |
+| | Edit controls: keyboard and mouse keys and sensitivity; controller input mode, button prompts, DualSense triggers and light bar | `controls.ini`, `launcher.ini` (`controls_mode`, `prompts`, `ds_triggers`, `ds_trigger_rumble`, `ds_lightbar`) |
+| | Mods: tick the ones to load, or start without any | `mods\` (unticked ones end in `.off`), `launcher.ini` (`no_mods`) |
 | | Saves: back up now, open the backups folder | `backups\` |
 | | Shader cache: its size, and clearing it | `cache\` |
 | **Performance** | Frame rate: 30, 40 or 60 fps | `options.ini` (`frame_rate`) |
 | | Stream budget: the game's default, or a value in MB | `options.ini` (`stream_budget`) |
-| **Launcher** | Opening animation | `launcher.ini` (`opening`) |
+| **Launcher** | Language (Ignition restarts in it) | `launcher.ini` (`language`) |
+| | Design: Classic, Showcase, Dashboard or Library (Ignition restarts in it) | `launcher.ini` (`design`) |
+| | Colors: Ignition, Neon, Terminal, Daylight, Amber, Ember or Paper | `launcher.ini` (`colors`) |
+| | Play page layout: Classic, Minimal or Centered | `launcher.ini` (`layout`) |
+| | Show in Discord what you're playing | `launcher.ini` (`discord`, `discord_app_id`) |
+| | Opening animation | `launcher.ini` (`opening`) |
 | | Background picture: slideshow, a picture of your own, or the default | `assets\` |
 | | Show Ignition's version under the logo (off by default) | `launcher.ini` (`show_version`) |
 | | Check GitHub for updates at start, and **Check now** | `launcher.ini` (`github_updates`) |
 | | larp build: Auto, NVIDIA or AMD | `launcher.ini` (`larp_build`) |
+| | larp source: larp's own releases, or another GitHub repository as `owner/name` | `launcher.ini` (`larp_repo`) |
 | **About** | Build information, graphics card and driver, font in use, disclaimer | |
 
 **Stream budget.** Lower it if your graphics card's memory fills up (the VRAM row of the F9
@@ -241,6 +273,13 @@ first, since a running exe can't be replaced.
 | `Extras.cs` | Graphics card and driver, bug report, shader cache, save backups, play time, desktop shortcut |
 | `GitHub.cs` | Release checks for larp and Ignition, graphics-card detection, downloads, replacing the launcher |
 | `Setup.cs` | The first-start window that installs larp from a zip |
+| `MainForm.Features.cs` | The Crash tab, play time, Play page layouts, Discord, mods, language and larp source settings |
+| `ControlsWindow.cs` | The controls window (keyboard & mouse, controller) |
+| `CrashHelp.cs` | Crash codes, what they mean and how to fix them; the common problems |
+| `DiscordPresence.cs` | Discord Rich Presence over Discord's local pipe |
+| `Design.cs` | The designs (arrangement, font, corners, letter case) and the color sets, combined and read by `Theme` at start |
+| `MainForm.Shells.cs`, `Shell.cs` | The Showcase, Dashboard and Library arrangements, and their chips, console switch, brand mark and Settings section list |
+| `Lang.cs`, `lang\*.txt` | The languages: each file pairs the English text with its translation (embedded in the exe) |
 | `Native.cs` | Windows details: rounded corners, window and taskbar icons, app identity |
 | `mark.png`, `icon.ico` | The launcher's logo and the app icon (both embedded in the exe) |
 | `art\backgrounds`, `art\logos` | The default artwork, embedded in the exe and written into `assets\` on first start |
@@ -288,6 +327,14 @@ No game folder is set yet. Click it and pick the folder that contains `game_scar
 The check needs an internet connection to `api.github.com` and `github.com`. GitHub also limits how
 often one address may ask (60 times an hour), which a normal start never comes close to. Updating
 from a zip works offline.
+</details>
+
+<details>
+<summary>Pipelines compile again every time I start the game</summary>
+
+larp writes what it compiled when the game closes. Close the game with its own close button,
+Alt+F4 or **Stop**, not Task Manager, and always start it from the same folder. A graphics driver
+update, or a larp update that changes shaders, needs one full compile.
 </details>
 
 <details>

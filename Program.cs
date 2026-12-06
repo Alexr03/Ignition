@@ -21,6 +21,25 @@ namespace Ignition
         static void Main()
         {
             StartJitProfile();
+            // a crash of the launcher itself is written to logs\launcher-crash.log (next to bin\), for a bug report
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            void Report(object ex)
+            {
+                try
+                {
+                    string dir = Path.Combine(Package.FindRoot() ?? Path.GetDirectoryName(typeof(Package).Assembly.Location), "logs");
+                    Directory.CreateDirectory(dir);
+                    File.AppendAllText(Path.Combine(dir, "launcher-crash.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " Ignition " + GitHub.IgnitionVersion + "\r\n" + ex + "\r\n\r\n");
+                }
+                catch { }
+            }
+            Application.ThreadException += (s, e) =>
+            {
+                Report(e.Exception);
+                MessageBox.Show(L.T("Ignition ran into a problem and has to close. What happened is in logs\\launcher-crash.log.") + "\n\n" + e.Exception.Message, "Ignition");
+                Environment.Exit(1);
+            };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Report(e.ExceptionObject);
             System.Threading.Tasks.Task.Run(() => GitHub.CleanupOldLauncher()); // the launcher a self-update replaced
             Native.SetProcessAppId();
             Application.EnableVisualStyles();
@@ -36,6 +55,9 @@ namespace Ignition
             catch { }
 
             string root = Package.FindRoot();
+            string LanguageIn(string r) =>
+                r != null && Package.ReadIni(Path.Combine(r, "launcher.ini")).TryGetValue("language", out string code) ? code : null;
+            L.Load(LanguageIn(root));
             bool fresh = false;
             if (root == null)
             {

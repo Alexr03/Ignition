@@ -1,0 +1,1169 @@
+# Ignition: Français. Pairs of lines: the English text, then its translation; "\n" is a line break.
+# Machine-drafted; corrections welcome.
+
+Saves folder
+Dossier des sauvegardes
+
+Open log
+Ouvrir le journal
+
+Game folder
+Dossier du jeu
+
+Package folder
+Dossier du paquet
+
+My library
+Ma bibliothèque
+
+Shortcuts
+Raccourcis
+
+STOP
+ARRÊTER
+
+CHOOSE A FOLDER
+CHOISIR UN DOSSIER
+
+Controls
+Commandes
+
+KEYBOARD & MOUSE
+CLAVIER ET SOURIS
+
+CONTROLLER
+MANETTE
+
+Save
+Enregistrer
+
+Cancel
+Annuler
+
+Reset to defaults
+Valeurs par défaut
+
+Mouse
+Souris
+
+Sensitivity
+Sensibilité
+
+Invert up and down
+Inverser haut et bas
+
+Invert the mouse wheel
+Inverser la molette
+
+Driving
+Conduite
+
+Keyboard driving: move forward and back are gas and brake at the wheel
+Conduite au clavier : avancer et reculer servent d'accélérateur et de frein au volant
+
+The vehicle camera turns back behind the vehicle by itself
+La caméra du véhicule revient d'elle-même derrière le véhicule
+
+Keys
+Touches
+
+Click a key, then press the new key or mouse button. Right-click puts back larp's default.
+Clique sur une touche, puis appuie sur la nouvelle touche ou le bouton de souris. Le clic droit remet la valeur de larp.
+
+Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.
+Enregistré dans controls.ini à côté d'options.ini et lu au lancement du jeu. Les anciennes versions de larp ne le lisent pas ; les nouvelles le modifient aussi en jeu dans F10 > Controls.
+
+PRESS A KEY…
+APPUIE SUR UNE TOUCHE…
+
+NOT SET
+AUCUNE
+
+Input
+Entrée
+
+AUTO
+AUTO
+
+CONTROLLER ONLY
+MANETTE SEULE
+
+Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.
+Auto : la manette utilisée l'emporte, et le clavier et la souris reprennent la main quand elle reste inactive un moment. Clavier et souris garde tes touches actives avec une manette branchée ; Manette seule ignore le clavier et la souris.
+
+Button prompts
+Icônes des boutons
+
+KEYBOARD
+CLAVIER
+
+Which buttons the game shows. Auto shows keys without a pad, PlayStation buttons with a DualSense or DualShock 4, and Xbox buttons otherwise.
+Les boutons affichés par le jeu. Auto affiche les touches sans manette, les boutons PlayStation avec une DualSense ou une DualShock 4, et les boutons Xbox sinon.
+
+Adaptive triggers
+Gâchettes adaptatives
+
+Trigger rumble: the game's rumble also in the triggers
+Vibration des gâchettes : la vibration du jeu aussi dans les gâchettes
+
+Light bar
+Barre lumineuse
+
+GAME
+JEU
+
+RED
+ROUGE
+
+AMBER
+AMBRE
+
+PINK
+ROSE
+
+WHITE
+BLANC
+
+CUSTOM…
+PERSO…
+
+Gamepads
+Manettes
+
+Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.
+Les manettes Xbox, et les DualShock 4 et DualSense en USB ou Bluetooth, marchent sans réglage. Ferme Steam et DS4Windows avant de jouer : ils cachent la manette à larp.
+
+These are handed to larp when the game starts. Builds without these switches ignore them.
+Ces réglages sont transmis à larp au lancement du jeu. Les versions sans ces options les ignorent.
+
+Couldn't save the controls.
+Impossible d'enregistrer les commandes.
+
+Move forward / Gas
+Avancer / Accélérer
+
+Move back / Brake
+Reculer / Freiner
+
+Move left / Steer left
+Gauche / Tourner à gauche
+
+Move right / Steer right
+Droite / Tourner à droite
+
+Sprint (A)
+Sprinter (A)
+
+Jump (X)
+Sauter (X)
+
+Melee (X)
+Corps à corps (X)
+
+Handbrake
+Frein à main
+
+Reload (B)
+Recharger (B)
+
+Enter / leave vehicle (Y)
+Monter / descendre du véhicule (Y)
+
+Interact (D-pad right)
+Interagir (croix droite)
+
+Weapon wheel (LB)
+Roue des armes (LB)
+
+Cover (RB)
+Couverture (RB)
+
+Crouch (left stick)
+S'accroupir (stick gauche)
+
+Look behind (right stick)
+Regarder derrière (stick droit)
+
+Focus / special (both sticks)
+Focus / spécial (les deux sticks)
+
+Aim / brake (LT)
+Viser / freiner (LT)
+
+Shoot / gas (RT)
+Tirer / accélérer (RT)
+
+Camera view (View)
+Vue caméra (View)
+
+Pause menu (Menu)
+Menu pause (Menu)
+
+Pause
+Pause
+
+Map
+Carte
+
+Confirm (A)
+Valider (A)
+
+Back (B)
+Retour (B)
+
+D-pad up / phone
+Croix haut / téléphone
+
+D-pad down
+Croix bas
+
+D-pad left
+Croix gauche
+
+D-pad right
+Croix droite
+
+The graphics card stopped responding (DXGI device removed, hung or reset).
+La carte graphique ne répond plus (périphérique DXGI retiré, bloqué ou réinitialisé).
+
+NVIDIA: the driver's shader heap for larp.exe is usually too small. In an administrator PowerShell run bin\larp.exe nv-profile --mb 2048 (1024 on 8 GB cards), if your larp build has it, or set it with NVIDIA Profile Inspector. Turn on Resizable BAR and hardware-accelerated GPU scheduling.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
+NVIDIA : le tas de shaders du pilote pour larp.exe est souvent trop petit. Dans un PowerShell administrateur, lance bin\larp.exe nv-profile --mb 2048 (1024 sur les cartes de 8 Go), si ta version de larp le propose, ou règle-le avec NVIDIA Profile Inspector. Active Resizable BAR et la planification GPU accélérée par le matériel.\nAMD ou peu de mémoire vidéo : joue en Series S, mets le budget de streaming à 2500 Mo et vide le cache des shaders une fois.
+
+Access violation: the game or a driver read memory it may not.
+Violation d'accès : le jeu ou un pilote a lu une mémoire interdite.
+
+Update larp (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new build. On AMD RX 9000 cards this was a driver compiler crash fixed in newer larp builds. Remove mods from mods\ to rule them out.
+Mets à jour larp (Paramètres > Mises à jour > Vérifier), puis vide le cache des shaders (Paramètres > Jeu) pour que la nouvelle version les recrée. Sur les cartes AMD RX 9000, c'était un plantage du compilateur du pilote, corrigé dans les versions récentes de larp. Retire les mods de mods\ pour les écarter.
+
+The game stopped itself (stack buffer check or an intentional abort, often "WaterTarget: no host copy of the texture").
+Le jeu s'est arrêté lui-même (contrôle du tampon de pile ou arrêt volontaire, souvent « WaterTarget: no host copy of the texture »).
+
+Laptops and PCs with built-in graphics: in Windows Settings > System > Display > Graphics, add bin\larp.exe and set it to High performance. Cards with 8 GB or less: play as Series S and set the stream budget to 2000–2500 MB. Let Windows manage the page file size, on an SSD with free space.
+Portables et PC à graphismes intégrés : dans Paramètres Windows > Système > Affichage > Graphiques, ajoute bin\larp.exe et règle-le sur Performances élevées. Cartes de 8 Go ou moins : joue en Series S et mets le budget de streaming à 2000–2500 Mo. Laisse Windows gérer la taille du fichier d'échange, sur un SSD avec de la place.
+
+An assertion in the game (a breakpoint).
+Une assertion dans le jeu (un point d'arrêt).
+
+Open data\7952987A\crashes.log and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
+Ouvre data\7952987A\crashes.log et trouve le nombre +0x… après la dll du jeu au dernier plantage ; tape ce nombre ici (par exemple +0x3e42541) pour la cause exacte.
+
+Illegal instruction: the processor lacks an instruction larp needs.
+Instruction illégale : il manque au processeur une instruction dont larp a besoin.
+
+larp needs a processor with AVX2 (Intel Haswell / AMD Zen or newer). Older processors can't run it.
+larp a besoin d'un processeur avec AVX2 (Intel Haswell / AMD Zen ou plus récent). Les processeurs plus anciens ne peuvent pas le lancer.
+
+A DLL is missing or failed to start.
+Une DLL manque ou n'a pas pu démarrer.
+
+bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Launcher.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+bin\ est incomplet : réinstalle le zip FULL de larp (Paramètres > Mises à jour, ou pose le zip à côté de Launcher.exe). Installe le dernier Microsoft Visual C++ Redistributable (x64), puis redémarre Windows.
+
+Out of memory.
+Mémoire insuffisante.
+
+The game reserves far more than your RAM: set the page file to System managed (Win+R, SystemPropertiesPerformance.exe > Advanced > Virtual memory) on an SSD with free space. Close browsers and other heavy programs, and play as Series S.
+Le jeu réserve bien plus que ta RAM : règle le fichier d'échange sur Gestion automatique (Win+R, SystemPropertiesPerformance.exe > Paramètres système avancés > Mémoire virtuelle), sur un SSD avec de la place. Ferme les navigateurs et autres programmes lourds, et joue en Series S.
+
+Stack overflow or heap corruption inside the game.
+Dépassement de pile ou tas corrompu dans le jeu.
+
+Update larp and clear the shader cache. Remove mods from mods\. If it keeps happening at the same place, copy a bug report (Log tab) and ask in larp's Fluxer server.
+Mets à jour larp et vide le cache des shaders. Retire les mods de mods\. Si ça arrive toujours au même endroit, copie un rapport de bug (onglet Journal) et demande sur le serveur Fluxer de larp.
+
+An unhandled C++ exception, usually in a graphics driver.
+Une exception C++ non gérée, en général dans un pilote graphique.
+
+Update your graphics driver to the newest one, then clear the shader cache once.
+Mets ton pilote graphique à jour, puis vide le cache des shaders une fois.
+
+larp stopped on an internal error (a Rust panic).
+larp s'est arrêté sur une erreur interne (un panic Rust).
+
+The Log tab shows a line with "panic" and the reason. Update larp; if it stays, copy a bug report (Log tab) and post it in larp's Fluxer server.
+L'onglet Journal montre une ligne avec « panic » et la raison. Mets larp à jour ; si ça continue, copie un rapport de bug (onglet Journal) et poste-le sur le serveur Fluxer de larp.
+
+larp printed an error and quit before the game started.
+larp a affiché une erreur et s'est fermé avant le démarrage du jeu.
+
+Read the first lines of the Log tab: usually the game folder is wrong (no game_scarlett_master.exe), options.ini has a bad value, or bin\shader-replace is missing (install the FULL zip again).
+Lis les premières lignes de l'onglet Journal : en général le dossier du jeu est faux (pas de game_scarlett_master.exe), options.ini contient une mauvaise valeur, ou bin\shader-replace manque (réinstalle le zip FULL).
+
+The game was ended from outside (Force stop, Task Manager, or its console closed).
+Le jeu a été fermé de l'extérieur (Forcer l'arrêt, Gestionnaire des tâches ou fermeture de sa console).
+
+Not a crash. Closing it this way loses the pipelines compiled in that run, so the next start compiles them again: close the game with its own close button or Stop.
+Pas un plantage. Le fermer ainsi perd les pipelines compilés pendant la session, et le prochain lancement les recompile : ferme le jeu avec son propre bouton de fermeture ou Arrêter.
+
+Direct3D refused a call (invalid call, unsupported, or invalid argument).
+Direct3D a refusé un appel (appel invalide, non pris en charge ou argument invalide).
+
+Your card may lack DirectX 12 Ultimate features (ray tracing, mesh shaders, shader model 6.6): GTX 10 and 16 series cards aren't supported. Otherwise update the driver and clear the shader cache.
+Ta carte n'a peut-être pas les fonctions DirectX 12 Ultimate (ray tracing, mesh shaders, shader model 6.6) : les GTX 10 et 16 ne sont pas prises en charge. Sinon, mets à jour le pilote et vide le cache des shaders.
+
+Crash a few seconds after the title screen: a game file is missing.
+Plantage quelques secondes après l'écran titre : il manque un fichier du jeu.
+
+Your game folder lacks data\ttdb\graphics\ttdb_graphics.ttpf (34,411,776 bytes). Copy it in from a complete copy of the game and check the game folder in Settings.
+Il manque à ton dossier du jeu data\ttdb\graphics\ttdb_graphics.ttpf (34 411 776 octets). Copie-le depuis une copie complète du jeu et vérifie le dossier du jeu dans les Paramètres.
+
+Crash at start after changing the resolution.
+Plantage au lancement après un changement de résolution.
+
+Delete the resolution = … line in data\7952987A\settings.ini. Keep the console's own output size and change the upscaler's scale in the game's F10 menu instead; for ultrawide use an ultrawide mod.
+Supprime la ligne resolution = … dans data\7952987A\settings.ini. Garde la taille de sortie de la console et change plutôt l'échelle de l'upscaler dans le menu F10 du jeu ; pour l'ultrawide, utilise un mod ultrawide.
+
+Crash during the boot screens as Series S.
+Plantage pendant les écrans de démarrage en Series S.
+
+Series S doesn't support native 1080p (upscaler_scale = 1.0). In data\7952987A\settings.ini set upscaler_scale to quality or performance, or play as Series X.
+La Series S ne gère pas le 1080p natif (upscaler_scale = 1.0). Dans data\7952987A\settings.ini, mets upscaler_scale sur quality ou performance, ou joue en Series X.
+
+Crash within a second: the game's packages couldn't be opened.
+Plantage en moins d'une seconde : les paquets du jeu n'ont pas pu être ouverts.
+
+appdata0.rpf is missing, damaged or renamed, or game_scarlett_master.exe isn't in the same folder as the .rpf files. Put them together and pick that folder in Settings.
+appdata0.rpf manque, est abîmé ou renommé, ou game_scarlett_master.exe n'est pas dans le même dossier que les fichiers .rpf. Réunis-les et choisis ce dossier dans les Paramètres.
+
+Crash during boot or the first minutes of loading: a damaged game file.
+Plantage au démarrage ou dans les premières minutes de chargement : un fichier du jeu abîmé.
+
+An .rpf file was cut short or filled with zeros by an interrupted copy (often story000_restofworld.rpf or levels.rpf). Copy those files again from your original.
+Un fichier .rpf a été tronqué ou rempli de zéros par une copie interrompue (souvent story000_restofworld.rpf ou levels.rpf). Recopie ces fichiers depuis ton original.
+
+Crash about 15 seconds in: no usable audio output.
+Plantage vers 15 secondes : aucune sortie audio utilisable.
+
+Update larp (newer builds keep running without sound). Setting Spatial sound once on your playback device (Windows Settings > System > Sound > your device) fixed it for others.
+Mets à jour larp (les versions récentes continuent sans son). Activer une fois le Son spatial sur ton périphérique de lecture (Paramètres Windows > Système > Son > ton périphérique) a réglé le problème pour d'autres.
+
+Freeze for 30 seconds, then a crash: the game's hang watchdog.
+Gel de 30 secondes puis plantage : le chien de garde anti-blocage du jeu.
+
+Usually the first heavy shader compiling or a slow disk. Start again: what was compiled is kept, so the next start gets further. Keep the game and cache\ on an SSD.
+En général la première grosse compilation de shaders ou un disque lent. Relance : ce qui a été compilé est gardé, donc le lancement suivant va plus loin. Garde le jeu et cache\ sur un SSD.
+
+Pipelines compile again every time I start the game
+Les pipelines se recompilent à chaque lancement du jeu
+
+Close the game with its own close button, Alt+F4 or Stop here, not Task Manager: larp writes what it compiled when it closes. Always start from the same folder (cache\ lives in it), keep antivirus cleanup away from cache\, and expect one full compile after a graphics driver or a larp update that changes shaders.
+Ferme le jeu avec son propre bouton de fermeture, Alt+F4 ou Arrêter ici, pas avec le Gestionnaire des tâches : larp écrit ce qu'il a compilé en se fermant. Lance toujours depuis le même dossier (cache\ s'y trouve), tiens le nettoyage de l'antivirus loin de cache\, et attends-toi à une compilation complète après une mise à jour du pilote graphique ou de larp qui change les shaders.
+
+I used the .cmd scripts or another launcher before
+J'utilisais avant les scripts .cmd ou un autre launcher
+
+Put Launcher.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
+Mets Launcher.exe dans le même dossier que bin\ et options.ini. Ignition lit les mêmes game-dir.txt, options.ini et controls.ini, donc rien n'est à régler de nouveau, et les scripts continuent de marcher à côté.
+
+Moving to a new larp folder lost my progress or my compiled shaders
+En passant à un nouveau dossier larp, j'ai perdu ma progression ou mes shaders compilés
+
+Copy data\ (saves), cache\ (compiled shaders) and game-dir.txt from the old folder into the new one.
+Copie data\ (sauvegardes), cache\ (shaders compilés) et game-dir.txt de l'ancien dossier vers le nouveau.
+
+Saves copied from Darner or VIctory start a new game or crash
+Des sauvegardes copiées de Darner ou VIctory lancent une nouvelle partie ou plantent
+
+Copy only the saves and storage folders into data\7952987A\, never settings.ini or temp\. Delete data\7952987A\settings.ini if you copied it.
+Copie seulement les dossiers saves et storage dans data\7952987A\, jamais settings.ini ni temp\. Supprime data\7952987A\settings.ini si tu l'as copié.
+
+The controller or keyboard doesn't respond at the title screen
+La manette ou le clavier ne répond pas sur l'écran titre
+
+Wait until the pipeline counter at the top has finished: input is held until then. Close Steam and DS4Windows; larp reads Xbox, DualShock 4 and DualSense pads itself.
+Attends la fin du compteur de pipelines en haut : les entrées sont retenues jusque-là. Ferme Steam et DS4Windows ; larp lit lui-même les manettes Xbox, DualShock 4 et DualSense.
+
+My key bindings are ignored
+Mes touches personnalisées sont ignorées
+
+Edit them with Edit controls in Settings: controls.ini must sit next to options.ini, and only newer larp builds read it. The Log tab says whether controls.ini was loaded.
+Modifie-les avec Modifier les commandes dans les Paramètres : controls.ini doit être à côté d'options.ini, et seules les versions récentes de larp le lisent. L'onglet Journal indique si controls.ini a été chargé.
+
+The game runs on my laptop's built-in graphics
+Le jeu tourne sur les graphismes intégrés de mon portable
+
+Windows Settings > System > Display > Graphics: add bin\larp.exe and set it to High performance.
+Paramètres Windows > Système > Affichage > Graphiques : ajoute bin\larp.exe et règle-le sur Performances élevées.
+
+Stutter every few seconds, or long loads
+Saccades toutes les quelques secondes, ou longs chargements
+
+Keep the game and the larp folder on an SSD, let Windows manage the page file, and close browsers and overlays. The first runs are slow while shaders are translated.
+Garde le jeu et le dossier larp sur un SSD, laisse Windows gérer le fichier d'échange, et ferme navigateurs et overlays. Les premières sessions sont lentes pendant la traduction des shaders.
+
+Windows Defender flags larp.exe
+Windows Defender signale larp.exe
+
+A false positive: larp is unsigned and patches the game in memory. Its source is public on GitHub if you'd rather build it yourself.
+Un faux positif : larp n'est pas signé et modifie le jeu en mémoire. Son code source est public sur GitHub si tu préfères le compiler toi-même.
+
+My GTX 10 or 16 series card doesn't work
+Ma carte GTX série 10 ou 16 ne marche pas
+
+The game needs DirectX 12 Ultimate (ray tracing, mesh shaders, shader model 6.6). Those cards don't have it.
+Le jeu exige DirectX 12 Ultimate (ray tracing, mesh shaders, shader model 6.6). Ces cartes ne l'ont pas.
+
+How do I play full screen?
+Comment jouer en plein écran ?
+
+Press Alt+Enter in the game for borderless full screen.
+Appuie sur Alt+Entrée en jeu pour un plein écran sans bordure.
+
+I'm stuck in first-person view
+Je suis bloqué en vue à la première personne
+
+Press F7, or set first_person = off in data\7952987A\settings.ini.
+Appuie sur F7, ou mets first_person = off dans data\7952987A\settings.ini.
+
+The Play button says Choose a folder
+Le bouton Jouer indique Choisir un dossier
+
+Pick the folder that holds game_scarlett_master.exe, together with its .rpf files.
+Choisis le dossier qui contient game_scarlett_master.exe avec ses fichiers .rpf.
+
+OK
+OK
+
+Crash
+Plantage
+
+Look up a crash code
+Chercher un code de plantage
+
+Type the code the game ended with (the Play page and the Log tab show it as "exit …"), or the +0x… number from data\7952987A\crashes.log.
+Tape le code avec lequel le jeu s'est terminé (la page Jouer et l'onglet Journal l'affichent comme « exit … »), ou le nombre +0x… de data\7952987A\crashes.log.
+
+EXIT OR ERROR CODE
+CODE DE SORTIE OU D'ERREUR
+
+LOOK UP
+CHERCHER
+
+Common issues
+Problèmes courants
+
+Problems people often meet, above all when coming from other launchers or the .cmd scripts.
+Les problèmes que beaucoup rencontrent, surtout en venant d'autres launchers ou des scripts .cmd.
+
+Ask in larp's Fluxer server
+Demander sur le serveur Fluxer de larp
+
+larp Fluxer server
+serveur Fluxer de larp
+
+Error code not recognized, or uncommon. Please search for support in the {0}.
+Code d'erreur non reconnu ou peu courant. Cherche de l'aide sur le {0}.
+
+PLAY TIME
+TEMPS DE JEU
+
+Not played yet
+Pas encore joué
+
+this session {0}
+cette session {0}
+
+Playing as Xbox Series {0}
+Joue en Xbox Series {0}
+
+{0} fps
+{0} fps
+
+In the launcher
+Dans le launcher
+
+{0} played
+{0} de jeu
+
+No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\ when the game starts.
+Aucun mod pour l'instant. Les versions de larp avec le chargeur de mods chargent les fichiers .dll et .asi de mods\ au lancement du jeu.
+
+Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\ but aren't loaded.
+Les mods cochés sont chargés au lancement du jeu (par les versions de larp avec le chargeur de mods). Les autres restent dans mods\ mais ne sont pas chargés.
+
+Couldn't change the mod:
+Impossible de modifier le mod :
+
+MODS
+MODS
+
+OPEN MODS FOLDER
+OUVRIR LE DOSSIER DES MODS
+
+REFRESH
+ACTUALISER
+
+Start the game without any mods
+Lancer le jeu sans aucun mod
+
+LANGUAGE
+LANGUE
+
+Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.
+Ignition redémarre dans la nouvelle langue. Les traductions sont nouvelles : dis-nous sur le serveur Fluxer où l'une sonne faux.
+
+The new language is used the next time Ignition starts.
+La nouvelle langue sera utilisée au prochain lancement d'Ignition.
+
+PLAY PAGE LAYOUT
+DISPOSITION DE LA PAGE JOUER
+
+CLASSIC
+CLASSIQUE
+
+MINIMAL
+MINIMALE
+
+CENTERED
+CENTRÉE
+
+Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.
+Classique : Jouer à gauche, tuiles de raccourcis à côté. Minimale : la colonne de gauche seule. Centrée : tout au milieu, par-dessus l'image.
+
+DISCORD
+DISCORD
+
+Show in Discord what you're playing
+Afficher dans Discord à quoi tu joues
+
+Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.
+Ton profil Discord montre quand tu es dans le launcher ou en jeu, et depuis combien de temps. Seule l'appli Discord de ce PC est informée.
+
+Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).
+Indisponible dans cette version : elle n'a pas d'ID d'application Discord (discord_app_id dans launcher.ini).
+
+LARP SOURCE
+SOURCE DE LARP
+
+USE
+UTILISER
+
+DEFAULT
+PAR DÉFAUT
+
+Updates come from {0}, larp's own releases. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
+Les mises à jour viennent de {0}, les versions officielles de larp. Pour utiliser une autre version de larp (un fork), tape son dépôt GitHub sous la forme owner/name et appuie sur Utiliser ; Vérifier proposera alors sa dernière version, installée à la place de la tienne (tes sauvegardes sont d'abord copiées).
+
+Updates come from {0}, not larp's own releases. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
+Les mises à jour viennent de {0}, pas des versions officielles de larp. Ses zips doivent contenir bin\larp.exe comme ceux de larp. Par défaut revient à {1}.
+
+That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.
+Ce n'est pas un dépôt GitHub : tape-le sous la forme owner/name, par exemple gamingwithhomie/larp.
+
+Controls saved. They're used the next time the game starts.
+Commandes enregistrées. Elles servent au prochain lancement du jeu.
+
+Controls saved.
+Commandes enregistrées.
+
+Play
+Jouer
+
+Settings
+Paramètres
+
+Log
+Journal
+
+CONSOLE
+CONSOLE
+
+Log: the game's output from the last run
+Journal : la sortie du jeu lors de la dernière session
+
+Saves: open the game's data folder
+Sauvegardes : ouvrir le dossier de données du jeu
+
+Game folder: open it in Explorer
+Dossier du jeu : l'ouvrir dans l'Explorateur
+
+Game
+Jeu
+
+GAME FOLDER
+DOSSIER DU JEU
+
+BROWSE…
+PARCOURIR…
+
+Play the intro video
+Lire la vidéo d'intro
+
+CONTROLS
+COMMANDES
+
+EDIT CONTROLS
+MODIFIER LES COMMANDES
+
+Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.
+Touches du clavier et de la souris, sensibilité de la souris et options de la manette (mode d'entrée, icônes des boutons, DualSense). Lu au lancement du jeu.
+
+SAVES
+SAUVEGARDES
+
+BACK UP NOW
+SAUVEGARDER MAINTENANT
+
+OPEN BACKUPS
+OUVRIR LES COPIES
+
+SHADER CACHE
+CACHE DES SHADERS
+
+CLEAR CACHE
+VIDER LE CACHE
+
+Counting…
+Calcul…
+
+Performance
+Performances
+
+FRAME RATE
+FRÉQUENCE D'IMAGES
+
+STREAM BUDGET
+BUDGET DE STREAMING
+
+Game default
+Valeur du jeu
+
+Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.
+Baisse-le si la mémoire de ta carte se remplit (la ligne VRAM du panneau F9). Celui du jeu est de 6236 Mo en Series X et 3977 Mo en Series S ; une valeur égale ou supérieure ne change rien.
+
+Launcher
+Launcher
+
+OPENING ANIMATION
+ANIMATION D'OUVERTURE
+
+Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere.
+En choisir une la lance. Ctrl+1 à Ctrl+7 les lancent de partout.
+
+BACKGROUND PICTURE
+IMAGE DE FOND
+
+CHOOSE PICTURE…
+CHOISIR UNE IMAGE…
+
+USE THE DEFAULT
+UTILISER CELLE PAR DÉFAUT
+
+VERSION
+VERSION
+
+Show Ignition's version under the logo
+Afficher la version d'Ignition sous le logo
+
+UPDATES
+MISES À JOUR
+
+Check GitHub for new versions of larp and Ignition at start
+Chercher sur GitHub de nouvelles versions de larp et d'Ignition au démarrage
+
+CHECK NOW
+VÉRIFIER
+
+Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.
+Consulte les pages de versions de larp et d'Ignition sur GitHub. On te demande avant toute installation.
+
+LARP BUILD
+VERSION DE LARP
+
+About
+À propos
+
+BUILD
+VERSION
+
+Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.
+Ignition {0}. Les nouvelles versions de larp et d'Ignition sont trouvées sur GitHub (voir Mises à jour plus haut). Un zip de larp posé à côté de Launcher.exe est trouvé aussi, et le launcher demande avant de l'installer.
+
+GRAPHICS
+CARTE GRAPHIQUE
+
+No graphics card found.
+Aucune carte graphique trouvée.
+
+FONT
+POLICE
+
+DISCLAIMER
+AVERTISSEMENT
+
+Copy bug report
+Copier un rapport de bug
+
+Open play.log
+Ouvrir play.log
+
+Saves (data)
+Sauvegardes (data)
+
+default budget
+budget par défaut
+
+{0} MB budget
+budget de {0} Mo
+
+intro
+intro
+
+Game: {0}
+Jeu : {0}
+
+No game folder yet: choose the one that holds {0}.
+Pas encore de dossier du jeu : choisis celui qui contient {0}.
+
+The game's folder: the one with {0}
+Le dossier du jeu : celui qui contient {0}
+
+Error
+Erreur
+
+Pick the folder that holds {0}.
+Choisis le dossier qui contient {0}.
+
+{0} found
+{0} trouvé
+
+No {0} in this folder
+Pas de {0} dans ce dossier
+
+Showing the one picture in the backgrounds folder.
+Affiche la seule image du dossier backgrounds.
+
+A slideshow of the {0} pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.
+Un diaporama des {0} images du dossier backgrounds : une nouvelle, tirée au hasard, toutes les 15 secondes. Vide ce dossier pour utiliser l'image ci-dessous.
+
+Showing {0} from the package's folder.
+Affiche {0} depuis le dossier du paquet.
+
+{0} could not be read; showing the default.
+Impossible de lire {0} ; l'image par défaut est affichée.
+
+Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.
+Image par défaut. Choisis n'importe quelle image (une large, 1920×1080 ou plus, rend le mieux) ; elle est copiée dans le dossier du paquet sous le nom background.jpg ou .png.
+
+Background picture
+Image de fond
+
+Background
+Fond
+
+That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp.
+Ce fichier n'est pas une image que le launcher sait lire. Choisis un .jpg, .png ou .bmp.
+
+bin\larp.exe is missing. Unpack the package again.
+bin\larp.exe est introuvable. Décompresse de nouveau le paquet.
+
+Could not start the game. See the Log tab.
+Impossible de lancer le jeu. Voir l'onglet Journal.
+
+Open game folder
+Ouvrir le dossier du jeu
+
+Force the game to stop?
+Forcer l'arrêt du jeu ?
+
+The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again.
+Le jeu enregistre encore ses pipelines compilés. L'arrêter maintenant les perd, et le prochain lancement les recompile.
+
+Wait
+Attendre
+
+Force stop
+Forcer l'arrêt
+
+Stop the game?
+Arrêter le jeu ?
+
+Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
+La progression depuis ta dernière sauvegarde est perdue. Le jeu est fermé comme par le bouton de fermeture de sa fenêtre, donc larp garde les pipelines compilés et le prochain lancement est plus rapide.
+
+Stop game
+Arrêter le jeu
+
+Closing the game: larp is saving its compiled pipelines…
+Fermeture du jeu : larp enregistre ses pipelines compilés…
+
+The game ended after {0}.
+Le jeu s'est terminé après {0}.
+
+The game ended.
+Le jeu s'est terminé.
+
+The game ended with code {0}. The Crash tab says what it usually means; the Log tab has the details.
+Le jeu s'est terminé avec le code {0}. L'onglet Plantage dit ce qu'il signifie d'habitude ; l'onglet Journal a les détails.
+
+Running. The first runs translate shaders, so loading is slow at first.
+En cours. Les premières sessions traduisent les shaders, le chargement est donc lent au début.
+
+Not there yet: {0}
+Pas encore là : {0}
+
+The update failed; nothing was changed.
+La mise à jour a échoué ; rien n'a été modifié.
+
+Update failed
+Échec de la mise à jour
+
+Updated larp to {0}.
+larp mis à jour vers {0}.
+
+the zip's build
+la version du zip
+
+Updated
+Mis à jour
+
+The launcher was updated too. Restart it now to use the new one?
+Le launcher a aussi été mis à jour. Le redémarrer maintenant pour utiliser le nouveau ?
+
+Later
+Plus tard
+
+Restart
+Redémarrer
+
+This larp build has no controls.example.ini, so it may not read controls.ini yet. Update larp to get it.
+Cette version de larp n'a pas de controls.example.ini, elle ne lit donc peut-être pas encore controls.ini. Mets larp à jour pour l'avoir.
+
+Backing up your saves…
+Sauvegarde de tes parties…
+
+The backup failed:
+La copie a échoué :
+
+No saves to back up yet.
+Aucune sauvegarde à copier pour l'instant.
+
+Saves backed up to {0}.
+Sauvegardes copiées dans {0}.
+
+A copy of data\ (the game's saves and settings) is zipped into backups\ before each larp update; the newest 10 are kept.
+Une copie de data\ (sauvegardes et réglages du jeu) est zippée dans backups\ avant chaque mise à jour de larp ; les 10 plus récentes sont gardées.
+
+No backups yet.
+Pas encore de copie.
+
+Newest: {0}
+La plus récente : {0}
+
+The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.
+Les shaders traduits et les pipelines compilés dans cache\ : {0}. Le vider peut aider après une mise à jour de larp ou avec des graphismes cassés ; les premiers chargements sont de nouveau lents pendant sa reconstruction.
+
+Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.
+Ferme le jeu avec son propre bouton de fermeture ou Arrêter, pas avec le Gestionnaire des tâches, pour garder ce qu'il a compilé pour le prochain lancement.
+
+Clear the shader cache?
+Vider le cache des shaders ?
+
+Clear cache
+Vider le cache
+
+Couldn't clear the cache:
+Impossible de vider le cache :
+
+The shader cache is cleared.
+Le cache des shaders est vidé.
+
+Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\play.log for the whole log.
+Rapport de bug copié. Colle-le dans le salon Fluxer de larp ou une issue GitHub, et joins logs\play.log pour le journal complet.
+
+Couldn't copy:
+Impossible de copier :
+
+Made Ignition on the desktop.
+Ignition ajouté au bureau.
+
+Couldn't make the shortcut:
+Impossible de créer le raccourci :
+
+Desktop shortcut
+Raccourci sur le bureau
+
+larp is installed. Put a shortcut to Ignition on the desktop?
+larp est installé. Mettre un raccourci vers Ignition sur le bureau ?
+
+No
+Non
+
+Add shortcut
+Ajouter le raccourci
+
+Ready.
+Prêt.
+
+Checking GitHub…
+Vérification de GitHub…
+
+Couldn't reach GitHub.
+Impossible de joindre GitHub.
+
+Skip this version
+Ignorer cette version
+
+Not now
+Pas maintenant
+
+Update and restart
+Mettre à jour et redémarrer
+
+Download and update
+Télécharger et mettre à jour
+
+Downloading {0}…
+Téléchargement de {0}…
+
+The download failed; nothing was changed.
+Le téléchargement a échoué ; rien n'a été modifié.
+
+Download failed
+Échec du téléchargement
+
+The download isn't a larp package; nothing was changed.
+Le téléchargement n'est pas un paquet larp ; rien n'a été modifié.
+
+The launcher update failed; nothing was changed.
+La mise à jour du launcher a échoué ; rien n'a été modifié.
+
+Close the launcher?
+Fermer le launcher ?
+
+The game is still running, and closing the launcher stops it. Progress since your last save is lost.
+Le jeu tourne encore, et fermer le launcher l'arrête. La progression depuis ta dernière sauvegarde est perdue.
+
+Stop and close
+Arrêter et fermer
+
+Remake desktop shortcut
+Recréer le raccourci sur le bureau
+
+Create desktop shortcut
+Créer un raccourci sur le bureau
+
+\n\nA file in bin\ may be open in another program.
+\n\nUn fichier de bin\ est peut-être ouvert dans un autre programme.
+
+Classic
+Classique
+
+Logo to corner
+Logo dans le coin
+
+Scene fade-up
+Fondu de la scène
+
+Sidebar wipe
+Balayage latéral
+
+Loading line
+Ligne de chargement
+
+Quiet
+Sobre
+
+Logo + scene
+Logo + scène
+
+Ignition ran into a problem and has to close. What happened is in logs\launcher-crash.log.
+Ignition a rencontré un problème et doit se fermer. Les détails sont dans logs\launcher-crash.log.
+
+PLAY
+JOUER
+
+unknown
+inconnue
+
+Yours: {0}\nIn the zip: {1}
+La tienne : {0}\nDans le zip : {1}
+
+Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.
+Tes sauvegardes, paramètres, options et dossier du jeu sont conservés. Le zip part ensuite à la Corbeille.
+
+Same build
+Même version
+
+Install anyway
+Installer quand même
+
+{0} holds the build you already have.
+{0} contient la version que tu as déjà.
+
+Older build
+Version plus ancienne
+
+Install older build
+Installer la version plus ancienne
+
+{0} holds an older build than yours.
+{0} contient une version plus ancienne que la tienne.
+
+Update found
+Mise à jour trouvée
+
+Update
+Mettre à jour
+
+{0} holds a new build of larp.
+{0} contient une nouvelle version de larp.
+
+Couldn't back up your saves first, so the update was not started.
+Impossible de copier d'abord tes sauvegardes, la mise à jour n'a donc pas été lancée.
+
+Nothing was changed.
+Rien n'a été modifié.
+
+A file in bin\ may be open in another program.
+Un fichier de bin\ est peut-être ouvert dans un autre programme.
+
+AMD (test)
+AMD (test)
+
+Auto picks the build for your graphics card: {0}.
+Auto choisit la version pour ta carte graphique : {0}.
+
+Updates use the {0} build, not the one Auto would pick ({1}).
+Les mises à jour utilisent la version {0}, pas celle qu'Auto choisirait ({1}).
+
+Updates use the {0} build.
+Les mises à jour utilisent la version {0}.
+
+You have the {0} build installed: Check now offers the other one.
+Tu as la version {0} installée : Vérifier propose l'autre.
+
+Ignition {0} is out
+Ignition {0} est disponible
+
+You have {0}. The new launcher is downloaded from GitHub{1}, put in place of this one, and started. Your settings are kept.
+Tu as la {0}. Le nouveau launcher est téléchargé depuis GitHub{1}, remplace celui-ci et démarre. Tes paramètres sont conservés.
+
+What's new:
+Nouveautés :
+
+larp {0} is out
+larp {0} est disponible
+
+Yours: {0}\nNew: {1}, released {2}
+La tienne : {0}\nNouvelle : {1}, publiée le {2}
+
+This is larp's AMD build (chosen in Settings), which larp publishes as a test.
+C'est la version AMD de larp (choisie dans les Paramètres), que larp publie à titre de test.
+
+Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.
+Ton PC a une carte graphique AMD, c'est donc la version AMD de larp, que larp publie à titre de test.
+
+{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.
+{0}{1} est téléchargé depuis les versions de larp sur GitHub puis installé. Tes sauvegardes sont d'abord copiées ; tes paramètres, options et dossier du jeu sont conservés.
+
+the build of {0}
+la version du {0}
+
+DESIGN
+DESIGN
+
+A whole look: its own colors, shapes and font. Ignition starts again in it. Neon: violet and pink. Terminal: green on black, square corners. Daylight: light and plain.
+Un style complet : ses propres couleurs, formes et police. Ignition redémarre avec. Neon : violet et rose. Terminal : vert sur noir, coins carrés. Daylight : clair et sobre.
+
+The new design is used the next time Ignition starts.
+Le nouveau design sera utilisé au prochain lancement d'Ignition.
+
+Now
+Maintenant
+
+LIBRARY
+BIBLIOTHÈQUE
+
+LAST PLAYED
+DERNIÈRE PARTIE
+
+Continue playing
+Continuer à jouer
+
+FILES
+FICHIERS
+
+Status
+État
+
+LAST RUN
+DERNIÈRE SESSION
+
+Showcase, Dashboard and Library also arrange the window their own way: Showcase has a top bar and a play card, Dashboard frames the picture beside a status column, Library is light, with an icon rail and posters.
+Showcase, Dashboard et Library organisent aussi la fenêtre à leur façon : Showcase a une barre en haut et une carte de jeu, Dashboard encadre l'image à côté d'une colonne d'état, Library est clair, avec une barre d'icônes et des affiches.
+
+QUICK ACCESS
+ACCÈS RAPIDE
+
+Saves
+Sauvegardes
+
+Installed
+Installé
+
+Ready to play
+Prêt à jouer
+
+Launch options
+Options de lancement
+
+Never
+Jamais
+
+Update available
+Mise à jour disponible
+
+Your shortcuts
+Vos raccourcis
+
+The game's output from the last run
+La sortie du jeu lors de la dernière session
+
+Open it in Explorer
+Ouvrir dans l'Explorateur
+
+Check now
+Vérifier maintenant
+
+LAUNCHER
+LAUNCHER
+
+Yesterday, {0}
+Hier, {0}
+
+Up to date
+À jour
+
+{0} arranges the window its own way: these layouts are for Ignition, Neon, Terminal and Daylight.
+{0} organise la fenêtre à sa façon : ces dispositions sont pour Ignition, Neon, Terminal et Daylight.
+
+Open the game's data folder
+Ouvrir le dossier de données du jeu
+
+Updates
+Mises à jour
+
+No game folder
+Aucun dossier du jeu
+
+NEW
+NOUVEAU
+
+Today, {0}
+Aujourd'hui, {0}
+
+Playing now
+En cours de jeu
+
+COLORS
+COULEURS
+
+How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.
+L'agencement de la fenêtre, avec ses propres polices et coins. Classic : la barre latérale et l'image, libellés en majuscules. Showcase : une barre en haut et une carte de jeu. Dashboard : l'image encadrée à côté d'une colonne d'état. Library : une barre d'icônes, une bannière et des affiches.
+
+Any colors go with any design. Ignition starts again with them.
+Toutes les couleurs vont avec tous les designs. Ignition redémarre avec elles.
+
+{0} arranges the window its own way: these layouts are for the Classic design.
+{0} organise la fenêtre à sa façon : ces dispositions sont pour le design Classic.

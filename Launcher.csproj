@@ -14,7 +14,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyTitle>Ignition</AssemblyTitle>
     <Product>Ignition</Product>
-    <Version>1.2.1</Version>
+    <Version>1.3.0</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
 
@@ -27,6 +27,8 @@
     <EmbeddedResource Include="icon.ico" LogicalName="icon.ico" />
     <!-- the default artwork (backgrounds and logos), written into assets\ when the folder has none -->
     <EmbeddedResource Include="art\**\*.*" LogicalName="art/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- the translations (Lang.cs) -->
+    <EmbeddedResource Include="lang\*.txt" LogicalName="lang/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

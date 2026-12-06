@@ -31,7 +31,7 @@ namespace Ignition
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Theme.Dialog;
-            ForeColor = Color.White;
+            ForeColor = Theme.DialogText;
             Font = Theme.Z(Theme.Body);
             KeyPreview = true;
             DoubleBuffered = true;
@@ -61,7 +61,7 @@ namespace Ignition
             Drag(body);
             status = new Label
             {
-                Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Color.White, AutoSize = false,
+                Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.DialogText, AutoSize = false,
                 Location = new Point(left, body.Bottom + S(6)), Size = new Size(textW, S(56)),
             };
             Controls.Add(status);
@@ -197,7 +197,7 @@ namespace Ignition
             Action<double> progress = p => { try { BeginInvoke((Action)(() => { if (offer != null && downloading == cts) status.Text = "Downloading " + offer.Asset.Name + "…  " + (int)(p * 100) + "%"; })); } catch { } };
             System.Threading.Tasks.Task.Run(() =>
             {
-                offer = GitHub.FindLarp(GitHub.Releases(GitHub.LarpRepo), flavour, null)
+                offer = GitHub.FindLarp(GitHub.Releases(GitHub.DefaultLarpRepo), flavour, null)
                         ?? throw new InvalidOperationException("larp's GitHub page has no Windows " + (flavour == "amd" ? "AMD" : "NVIDIA") + " build to download.");
                 return GitHub.Download(offer.Asset, progress, cts.Token);
             }).ContinueWith(t =>
@@ -229,7 +229,7 @@ namespace Ignition
             string which = PackageUpdate.Describe(u.BuildLine);
             body.Text = "Installing larp" + (which != null ? " " + which : "")
                       + " from " + Path.GetFileName(u.ZipPath) + " into:\n\n" + folder;
-            status.ForeColor = Color.White;
+            status.ForeColor = Theme.DialogText;
             status.Text = "Starting…";
             Action<string> say = text => { try { BeginInvoke((Action)(() => status.Text = text)); } catch { } };
             var pkg = new Package(folder);

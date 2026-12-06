@@ -20,7 +20,7 @@ namespace Ignition
         public static int Show(IWin32Window owner, string title, string body, string[] buttonTexts = null,
                                int primary = -1, int cancel = 0)
         {
-            buttonTexts = buttonTexts ?? new[] { "OK" };
+            buttonTexts = buttonTexts ?? new[] { L.T("OK") };
             if (primary < 0) primary = buttonTexts.Length - 1;
             using (var d = new Dialog(title, body, buttonTexts, primary, cancel))
             {
@@ -37,7 +37,7 @@ namespace Ignition
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
             BackColor = Theme.Dialog;
-            ForeColor = Color.White;
+            ForeColor = Theme.Text;
             Font = Theme.Z(Theme.Body);
             KeyPreview = true;
             DoubleBuffered = true;
@@ -53,6 +53,18 @@ namespace Ignition
             Drag(header);
 
             int left = header.TextLeft;
+
+            // buttons, bottom right, the main one white; the popup widens when longer (translated) labels need it
+            var labels = new List<PillButton>();
+            int bh = S(54), gap = S(16), rowWidth = -gap;
+            foreach (string t in buttonTexts)
+            {
+                var b = new PillButton(t, labels.Count == primary, 11f);
+                labels.Add(b);
+                rowWidth += Math.Max(S(170), b.TextWidth + S(64)) + gap;
+            }
+            W = Math.Max(W, rowWidth + left + right);
+
             var bodyLabel = new Label
             {
                 Text = body, Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.DialogText, AutoSize = true,
@@ -61,14 +73,12 @@ namespace Ignition
             Controls.Add(bodyLabel);
             Drag(bodyLabel);
 
-            // buttons, bottom right, the main one white
-            int bh = S(54), gap = S(16);
             int y = Math.Max(header.Height + S(110), bodyLabel.Location.Y + bodyLabel.PreferredHeight + S(56));
             int x = W - right;
             for (int i = buttonTexts.Length - 1; i >= 0; i--)
             {
                 int index = i;
-                var b = new PillButton(buttonTexts[i].ToUpperInvariant(), i == primary, 11f);
+                var b = labels[i];
                 int bw = Math.Max(S(170), b.TextWidth + S(64));
                 x -= bw;
                 b.Bounds = new Rectangle(x, y, bw, bh);
@@ -146,6 +156,8 @@ namespace Ignition
         readonly Fader closeF;
 
         public bool ShowClose { get; set; } = true;
+        /// <summary>False for a card under a page title of its own (the library's): only the close button is drawn.</summary>
+        public bool ShowTitle { get; set; } = true;
         public event EventHandler CloseClicked;
 
         public DialogHeader(string title)
@@ -159,9 +171,15 @@ namespace Ignition
 
         float S(float v) => v * DeviceDpi / 96f * Theme.Zoom;
 
+        // The designs with their own arrangement have a header of their own: shorter, without the big mark and the
+        // "Ignition" caption, the title in the design's display font.
+        static string Look => Design.Current.Shell;
+        static Font lookFont;
+        static Font LookFont => lookFont ?? (lookFont = Look == "showcase" ? Theme.Pick("Display Black", 20f) : Theme.Display(Look == "library" ? 27f : 23f));
+
         /// <summary>Where the caption, the title and the text under the header start.</summary>
-        public int TextLeft => (int)S(120);
-        public int PreferredHeight => (int)S(136);
+        public int TextLeft => Look == "classic" ? (int)S(120) : (int)S(36);
+        public int PreferredHeight => (int)S(Look == "classic" ? 136 : Look == "library" ? 100 : 86);
         Rectangle CloseRect => new Rectangle(Width - (int)S(46), (int)S(12), (int)S(34), (int)S(30));
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -185,19 +203,60 @@ namespace Ignition
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            var mark = new RectangleF(S(40), S(44), S(58), S(58));
-            Theme.DrawMark(g, mark);
-
-            TextRenderer.DrawText(g, "Ignition", Theme.Z(CaptionFont), new Point(TextLeft + (int)S(2), (int)S(40)), Color.White, TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, Text, Theme.Z(TitleFont), new Point(TextLeft - (int)S(3), (int)S(56)), Color.White, TextFormatFlags.NoPadding);
-            using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, S(1))))
-                g.DrawLine(pen, TextLeft, S(126), Width - S(44), S(126));
+            switch (ShowTitle ? Look : "none")
+            {
+                case "showcase":
+                {
+                    // a small mark beside the title, a line across under them
+                    var mark = new RectangleF(S(34), S(26), S(32), S(32));
+                    Theme.DrawMark(g, mark);
+                    var f = Theme.Z(LookFont);
+                    int th = TextRenderer.MeasureText(g, Text, f, Size.Empty, TextFormatFlags.NoPadding).Height;
+                    TextRenderer.DrawText(g, Text, f, new Point((int)S(80), (int)(mark.Y + mark.Height / 2 - th / 2f)), Theme.Heading, TextFormatFlags.NoPadding);
+                    using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, S(1))))
+                        g.DrawLine(pen, S(34), S(78), Width - S(34), S(78));
+                    break;
+                }
+                case "dashboard":
+                {
+                    // an accent bar before the title, a line across the whole card under it
+                    var f = Theme.Z(LookFont);
+                    int th = TextRenderer.MeasureText(g, Text, f, Size.Empty, TextFormatFlags.NoPadding).Height;
+                    float y = S(42) - th / 2f;
+                    using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, S(36), S(42) - S(13), S(4), S(26));
+                    TextRenderer.DrawText(g, Text, f, new Point((int)S(50), (int)y), Theme.Heading, TextFormatFlags.NoPadding);
+                    using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, S(1))))
+                        g.DrawLine(pen, 0, S(80), Width, S(80));
+                    break;
+                }
+                case "library":
+                {
+                    // a big title with a short accent stroke under it, and no line
+                    var f = Theme.Z(LookFont);
+                    var ts = TextRenderer.MeasureText(g, Text, f, Size.Empty, TextFormatFlags.NoPadding);
+                    TextRenderer.DrawText(g, Text, f, new Point(TextLeft - (int)S(1), (int)S(30)), Theme.Heading, TextFormatFlags.NoPadding);
+                    using (var path = Theme.RoundedExact(new RectangleF(TextLeft, S(34) + ts.Height, S(36), S(4)), S(2)))
+                    using (var b = new SolidBrush(Theme.Accent)) g.FillPath(b, path);
+                    break;
+                }
+                case "none": break;
+                default:
+                {
+                    var mark = new RectangleF(S(40), S(44), S(58), S(58));
+                    Theme.DrawMark(g, mark);
+                    TextRenderer.DrawText(g, "Ignition", Theme.Z(CaptionFont), new Point(TextLeft + (int)S(2), (int)S(40)), Theme.Heading, TextFormatFlags.NoPadding);
+                    TextRenderer.DrawText(g, Text, Theme.Z(TitleFont), new Point(TextLeft - (int)S(3), (int)S(56)), Theme.Heading, TextFormatFlags.NoPadding);
+                    using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, S(1))))
+                        g.DrawLine(pen, TextLeft, S(126), Width - S(44), S(126));
+                    break;
+                }
+            }
 
             if (ShowClose)
             {
                 var r = CloseRect;
                 float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, a = S(6);
-                using (var pen = new Pen(Anim.Mix(Color.FromArgb(150, 150, 156), Color.White, closeF.Value), S(1.3f)))
+                using (var pen = new Pen(Anim.Mix(Theme.Muted, Theme.Heading, closeF.Value), S(1.3f)))
                 {
                     g.DrawLine(pen, cx - a, cy - a, cx + a, cy + a);
                     g.DrawLine(pen, cx - a, cy + a, cx + a, cy - a);
@@ -219,7 +278,7 @@ namespace Ignition
 
         public PillButton(string text, bool primary, float size = 11f)
         {
-            Text = text;
+            Text = Theme.Case(text);
             this.primary = primary;
             hoverF = new Fader(this); primF = new Fader(this, 180);
             primF.Set(primary);
@@ -256,19 +315,19 @@ namespace Ignition
             float h = Enabled ? hoverF.Value : 0, p = primF.Value;
             using (var path = Theme.Rounded(r, r.Height / 2))
             {
-                var dark = Anim.Mix(Color.FromArgb(17, 18, 21), Color.FromArgb(32, 33, 38), h);
-                var light = !Enabled ? Color.FromArgb(120, 120, 124) : Anim.Mix(Color.White, Color.FromArgb(226, 226, 226), h);
+                var dark = Anim.Mix(Theme.Field, Theme.FieldHover, h);
+                var light = !Enabled ? Theme.Disabled : Anim.Mix(Theme.Primary, Theme.PrimaryHover, h);
                 using (var b = new SolidBrush(Anim.Mix(dark, light, p))) g.FillPath(b, path);
                 if (p < 0.99f)
                 {
-                    var line = Focused ? Color.FromArgb(120, 120, 126) : Anim.Mix(Color.FromArgb(62, 63, 68), Color.FromArgb(120, 120, 126), h);
+                    var line = Focused ? Theme.FieldLineFocus : Anim.Mix(Theme.FieldLine, Theme.FieldLineFocus, h);
                     using (var pen = new Pen(Color.FromArgb((int)(255 * (1 - p)), line), 1.2f * k))
                         g.DrawPath(pen, path);
                 }
             }
-            var text = Anim.Mix(Enabled ? Color.White : Color.FromArgb(110, 110, 114), Color.Black, p);
+            var text = Anim.Mix(Enabled ? Theme.FieldText : Theme.Disabled, Theme.OnPrimary, p);
             TextRenderer.DrawText(g, Text, DrawFont, Rectangle.Round(r), text,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         }
     }
 
@@ -308,7 +367,7 @@ namespace Ignition
             hoverF = new Fader(this); checkF = new Fader(this, 140);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             AutoSize = false;
-            ForeColor = Color.FromArgb(228, 228, 232);
+            ForeColor = Theme.FieldText;
             Cursor = Cursors.Hand;
         }
 
@@ -339,12 +398,12 @@ namespace Ignition
             float k = K, d = 19 * k;
             var box = new RectangleF(1, (Height - d) / 2f, d, d);
             float cv = checkF.Value;
-            using (var pen = new Pen(Anim.Mix(Color.FromArgb(150, 150, 156), Color.White, Enabled ? hoverF.Value : 0), 1.2f * k))
+            using (var pen = new Pen(Anim.Mix(Theme.Muted, Theme.FieldText, Enabled ? hoverF.Value : 0), 1.2f * k))
                 g.DrawRectangle(pen, box.X, box.Y, box.Width, box.Height);
             if (cv > 0.01f)
             {
-                using (var b = new SolidBrush(Color.FromArgb((int)(255 * cv), Enabled ? Color.White : Color.FromArgb(120, 120, 124)))) g.FillRectangle(b, box);
-                using (var pen = new Pen(Color.FromArgb((int)(255 * cv), Color.Black), 2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                using (var b = new SolidBrush(Color.FromArgb((int)(255 * cv), Enabled ? Theme.Primary : Theme.Disabled))) g.FillRectangle(b, box);
+                using (var pen = new Pen(Color.FromArgb((int)(255 * cv), Theme.OnPrimary), 2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
                     g.DrawLines(pen, new[]
                     {
                         new PointF(box.X + d * 0.24f, box.Y + d * 0.52f),
@@ -353,7 +412,7 @@ namespace Ignition
                     });
             }
             var tr = new Rectangle((int)(32 * k), 0, Width - (int)(32 * k), Height);
-            TextRenderer.DrawText(g, Text, Font, tr, Enabled ? ForeColor : Color.FromArgb(110, 110, 114),
+            TextRenderer.DrawText(g, Text, Font, tr, Enabled ? ForeColor : Theme.Disabled,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
         }
     }
@@ -363,32 +422,32 @@ namespace Ignition
     {
         protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
         {
-            using (var b = new SolidBrush(Color.FromArgb(17, 17, 17))) e.Graphics.FillRectangle(b, e.AffectedBounds);
+            using (var b = new SolidBrush(Theme.Menu)) e.Graphics.FillRectangle(b, e.AffectedBounds);
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
-            using (var pen = new Pen(Color.FromArgb(40, 40, 40)))
+            using (var pen = new Pen(Theme.MenuLine))
                 e.Graphics.DrawRectangle(pen, 0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
         }
 
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
         {
             if (!e.Item.Selected || !e.Item.Enabled) return;
-            using (var b = new SolidBrush(Color.FromArgb(42, 42, 42)))
+            using (var b = new SolidBrush(Theme.MenuHover))
                 e.Graphics.FillRectangle(b, new Rectangle(Point.Empty, e.Item.Size));
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = !e.Item.Enabled ? Color.FromArgb(110, 110, 110) : e.Item.Tag is Color c ? c : Color.White;
+            e.TextColor = !e.Item.Enabled ? Theme.Disabled : e.Item.Tag is Color c ? c : Theme.Text;
             base.OnRenderItemText(e);
         }
 
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
         {
             int y = e.Item.Height / 2;
-            using (var pen = new Pen(Color.FromArgb(45, 45, 45))) e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
+            using (var pen = new Pen(Theme.MenuLine)) e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
         }
     }
 }

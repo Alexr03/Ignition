@@ -1,0 +1,521 @@
+// The window's later additions: the Crash page, the play time on the Play page, the Play page's layouts, Discord
+// presence, mods, the language and where larp is downloaded from.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace Ignition
+{
+    sealed partial class MainForm
+    {
+        // ---------------------------------------------------------------- Crash page
+
+        TextBox crashCodeBox;
+        Label crashName, crashFix;
+        LinkLabel crashUnknown;
+
+        Panel BuildCrashCard()
+        {
+            var card = DarkCard(L.T("Crash"), out var body, scroll: true);
+            var t = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, BackColor = Theme.Dialog };
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            body.Controls.Add(t);
+            void Add(Control c) { t.RowStyles.Add(new RowStyle(SizeType.AutoSize)); t.Controls.Add(c); }
+
+            Add(GroupHeading(L.T("Look up a crash code"), first: true));
+            Add(Note(L.T("Type the code the game ended with (the Play page and the Log tab show it as \"exit …\"), or the +0x… number from data\\7952987A\\crashes.log.")));
+            Add(SectionLabel(L.T("EXIT OR ERROR CODE")));
+            var row = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            crashCodeBox = new TextBox { Dock = DockStyle.Fill, BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Margin = new Padding(0) };
+            crashCodeBox.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; LookUpCrash(); } };
+            var look = Pill(L.T("LOOK UP"));
+            look.Click += (s, e) => LookUpCrash();
+            row.Controls.Add(Field(crashCodeBox, look.Height), 0, 0);
+            row.Controls.Add(look, 1, 0);
+            Add(row);
+
+            crashName = new Label { AutoSize = true, Font = Theme.BodyBold, ForeColor = Theme.Text, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(14), 0, 0), Visible = false };
+            crashFix = Note("");
+            crashFix.Visible = false;
+            crashUnknown = new LinkLabel
+            {
+                AutoSize = true, Font = Theme.Body, ForeColor = Theme.DialogText, LinkColor = Theme.Accent, ActiveLinkColor = Theme.AccentHover,
+                VisitedLinkColor = Theme.Accent, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(14), 0, S(8)), Visible = false,
+            };
+            crashUnknown.LinkClicked += (s, e) => OpenUrl(CrashHelp.FluxerUrl);
+            // in a box of their own: the table moved them around as they were shown and hidden
+            var result = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Dock = DockStyle.Top, Margin = new Padding(0), BackColor = Theme.Dialog };
+            result.Controls.AddRange(new Control[] { crashName, crashFix, crashUnknown });
+            Add(result);
+
+            Add(GroupHeading(L.T("Common issues")));
+            Add(Note(L.T("Problems people often meet, above all when coming from other launchers or the .cmd scripts.")));
+            foreach (var (problem, solution) in CrashHelp.Common)
+            {
+                Add(new Label { Text = L.T(problem), AutoSize = true, Font = Theme.BodyBold, ForeColor = Theme.Text, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(16), 0, 0) });
+                var n = Note(L.T(solution));
+                n.Margin = new Padding(S(1), S(4), 0, S(4));
+                Add(n);
+            }
+            var more = Link(L.T("Ask in larp's Fluxer server"), () => OpenUrl(CrashHelp.FluxerUrl));
+            more.Margin = new Padding(S(1), S(20), 0, S(8));
+            Add(more);
+            return card;
+        }
+
+        void LookUpCrash()
+        {
+            string text = crashCodeBox.Text;
+            crashName.Visible = crashFix.Visible = crashUnknown.Visible = false;
+            if (string.IsNullOrWhiteSpace(text)) return;
+            if (CrashHelp.TryLookUp(text, out string code, out var entry) && entry != null)
+            {
+                crashName.Text = code + ":  " + L.T(entry.Name);
+                crashFix.Text = L.T(entry.Fix);
+                crashName.Visible = crashFix.Visible = true;
+                return;
+            }
+            // not a code, or one this list doesn't know
+            string place = L.T("larp Fluxer server");
+            string msg = L.F("Error code not recognized, or uncommon. Please search for support in the {0}.", place);
+            crashUnknown.Text = msg;
+            int at = msg.IndexOf(place, StringComparison.Ordinal);
+            crashUnknown.LinkArea = at >= 0 ? new LinkArea(at, place.Length) : new LinkArea(0, msg.Length);
+            crashUnknown.Visible = true;
+        }
+
+        /// <summary>After a crash: the code is put in the Crash page's box and looked up, ready when it is opened.</summary>
+        void ShowCrashCode(int code)
+        {
+            if (crashCodeBox == null) return;
+            crashCodeBox.Text = code.ToString(CultureInfo.InvariantCulture);
+            LookUpCrash();
+        }
+
+        void OpenUrl(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
+        }
+
+        // ---------------------------------------------------------------- play time on the Play page
+
+        static readonly Font PlaytimeFont = Theme.Pick("Display Bold", 22f);
+        OverlayLabel playtimeCaption, playtimeValue;
+        Timer playtimeTick;
+
+        void BuildPlaytime()
+        {
+            playtimeCaption = new OverlayLabel(Theme.Section, Color.FromArgb(220, 220, 220));
+            playtimeValue = new OverlayLabel(PlaytimeFont, Theme.OnPicture);
+            hero.Controls.AddRange(new Control[] { playtimeCaption, playtimeValue });
+            playtimeTick = new Timer { Interval = 30000 };
+            playtimeTick.Tick += (s, e) => UpdatePlaytime();
+            UpdatePlaytime();
+        }
+
+        long TotalPlaySeconds()
+        {
+            var ini = Package.ReadIni(pkg.LauncherIni);
+            return ini.TryGetValue("play_seconds", out string s) && long.TryParse(s, out long v) ? v : 0;
+        }
+
+        /// <summary>The play time block: the total (with the running session counted), and the session while it runs.</summary>
+        void UpdatePlaytime()
+        {
+            if (playtimeValue == null) return;
+            long total = TotalPlaySeconds();
+            var session = gameStarted.HasValue ? DateTime.Now - gameStarted.Value : TimeSpan.Zero;
+            var all = TimeSpan.FromSeconds(total) + session;
+            playtimeCaption.Text = Theme.Case(L.T("PLAY TIME"));
+            playtimeValue.Text = all.TotalSeconds < 60 && !gameStarted.HasValue ? L.T("Not played yet")
+                               : Tools.Duration(all) + (gameStarted.HasValue ? "   ·   " + L.F("this session {0}", Tools.Duration(session)) : "");
+            if (gameStarted.HasValue) playtimeTick.Start(); else playtimeTick.Stop();
+            if (Shelled && brand != null) UpdateShellState();
+            else if (crashCard != null) LayoutHero(); // laid out with the rest while the window is still being built
+        }
+
+        // ---------------------------------------------------------------- Play page layouts
+
+        /// <summary>launcher.ini's layout: "classic" (the tiles beside), "minimal" (no tiles) or "centered".</summary>
+        string playLayout = "classic";
+        static readonly string[] Layouts = { "classic", "minimal", "centered" };
+
+        void LoadLayout()
+        {
+            string v = Package.ReadIni(pkg.LauncherIni).TryGetValue("layout", out string s) ? s.ToLowerInvariant() : "classic";
+            playLayout = Layouts.Contains(v) ? v : "classic";
+        }
+
+        /// <summary>The play time block under the left column (classic and minimal).</summary>
+        void LayoutPlaytimeLeft(Graphics g, int left, int y, int textW)
+        {
+            if (playtimeValue == null) return;
+            var cs = playtimeCaption.Measure(g, textW);
+            playtimeCaption.Bounds = new Rectangle(left + Z(1), y + Z(18), Math.Min(cs.Width, textW), cs.Height);
+            var vs = playtimeValue.Measure(g, textW);
+            playtimeValue.Bounds = new Rectangle(left - Z(1), playtimeCaption.Bottom + Z(4), Math.Min(vs.Width, textW), vs.Height);
+        }
+
+        /// <summary>Everything in one centred column, the game's logo at the top; no tiles.</summary>
+        void LayoutCentered(Graphics g, int W, int H)
+        {
+            int cx = W / 2, width = Math.Min(W - Z(80), Z(720));
+            int y = Math.Max(Z(96), (H - Z(600)) / 2);
+            if (heroTitle.Picture != null)
+            {
+                var ps = heroTitle.PictureSize(Z(170));
+                heroTitle.Bounds = new Rectangle(cx - ps.Width / 2, y, ps.Width, ps.Height);
+            }
+            else
+            {
+                var ts = heroTitle.Measure(g, W);
+                heroTitle.Bounds = new Rectangle(cx - ts.Width / 2, y, ts.Width, ts.Height);
+            }
+            int groupW = Z(207) + Z(5) + Z(49);
+            playButton.Bounds = new Rectangle(cx - groupW / 2, heroTitle.Bottom + Z(20), Z(207), Z(63));
+            menuButton.Bounds = new Rectangle(playButton.Right + Z(5), playButton.Top, Z(49), Z(63));
+            consoleBox.Bounds = new Rectangle(playButton.Left, playButton.Bottom + Z(12), groupW, Z(54));
+            y = consoleBox.Bottom + Z(16);
+            foreach (var l in new[] { heroSub, heroStatus, heroFolder })
+            {
+                var sz = l.Measure(g, width);
+                l.Bounds = new Rectangle(cx - Math.Min(sz.Width, width) / 2, y, Math.Min(sz.Width, width), sz.Height);
+                y = l.Bottom + Z(4);
+            }
+            if (playtimeValue != null)
+            {
+                var cs = playtimeCaption.Measure(g, width);
+                playtimeCaption.Bounds = new Rectangle(cx - cs.Width / 2, y + Z(14), cs.Width, cs.Height);
+                var vs = playtimeValue.Measure(g, width);
+                playtimeValue.Bounds = new Rectangle(cx - Math.Min(vs.Width, width) / 2, playtimeCaption.Bottom + Z(4), Math.Min(vs.Width, width), vs.Height);
+            }
+        }
+
+        void SetLayout(string layout)
+        {
+            playLayout = layout;
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["layout"] = layout }); }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            LayoutHero();
+        }
+
+        // ---------------------------------------------------------------- Discord presence
+
+        DiscordPresence presence;
+        BoxCheck discordBox;
+
+        string DiscordAppId =>
+            Package.ReadIni(pkg.LauncherIni).TryGetValue("discord_app_id", out string id) && id.Trim().Length > 0 ? id.Trim() : DiscordPresence.DefaultAppId;
+
+        bool DiscordOn => !(Package.ReadIni(pkg.LauncherIni).TryGetValue("discord", out string v) && v == "0") && DiscordPresence.HasAppId(DiscordAppId);
+
+        /// <summary>Shows on Discord what the launcher is doing: in the launcher, or playing (with the time since it started).</summary>
+        void UpdatePresence()
+        {
+            if (!DiscordOn) { presence?.Dispose(); presence = null; return; }
+            presence = presence ?? new DiscordPresence(DiscordAppId);
+            if (game != null && gameStarted.HasValue)
+                presence.Set(L.F("Playing as Xbox Series {0}", seriesS ? "S" : "X"), L.F("{0} fps", FrameRate), gameStarted.Value.ToUniversalTime());
+            else
+                presence.Set(L.T("In the launcher"), L.F("{0} played", Tools.Duration(TimeSpan.FromSeconds(Math.Max(60, TotalPlaySeconds())))), null);
+        }
+
+        // ---------------------------------------------------------------- mods
+
+        string ModsDir => Path.Combine(pkg.Root, "mods");
+        FlowLayoutPanel modList;
+        Label modNote;
+        BoxCheck noModsBox;
+        const string Off = ".off";
+
+        /// <summary>The mods in mods\: .dll and .asi files, and those turned off here (with .off after the name).</summary>
+        IEnumerable<string> ModFiles()
+        {
+            if (!Directory.Exists(ModsDir)) return Enumerable.Empty<string>();
+            return Directory.GetFiles(ModsDir).Where(f =>
+            {
+                string n = f.EndsWith(Off, StringComparison.OrdinalIgnoreCase) ? f.Substring(0, f.Length - Off.Length) : f;
+                return n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".asi", StringComparison.OrdinalIgnoreCase);
+            }).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
+        }
+
+        void FillModList()
+        {
+            if (modList == null) return;
+            modList.SuspendLayout();
+            foreach (Control c in modList.Controls.Cast<Control>().ToList()) { modList.Controls.Remove(c); c.Dispose(); }
+            var files = ModFiles().ToList();
+            foreach (string f in files)
+            {
+                bool on = !f.EndsWith(Off, StringComparison.OrdinalIgnoreCase);
+                string name = Path.GetFileName(on ? f : f.Substring(0, f.Length - Off.Length));
+                var box = new BoxCheck(name) { Checked = on, Margin = new Padding(0, S(6), 0, S(4)), Enabled = game == null };
+                string file = f;
+                box.CheckedChanged += (s, e) => ToggleMod(file, box.Checked);
+                modList.Controls.Add(box);
+            }
+            modList.ResumeLayout(true);
+            modNote.Text = files.Count == 0
+                ? L.T("No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\\ when the game starts.")
+                : L.T("Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\\ but aren't loaded.");
+        }
+
+        void ToggleMod(string file, bool on)
+        {
+            try
+            {
+                string target = on ? file.Substring(0, file.Length - Off.Length) : file + Off;
+                if (on == !file.EndsWith(Off, StringComparison.OrdinalIgnoreCase)) return;
+                File.Move(file, target);
+            }
+            catch (Exception ex) { SetStatus(L.T("Couldn't change the mod:") + " " + ex.Message, Theme.Bad); }
+            BeginInvoke((Action)FillModList);
+        }
+
+        void AddModsSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("MODS")));
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            var open = Pill(L.T("OPEN MODS FOLDER"));
+            open.Click += (s, e) => OpenFolder(ModsDir);
+            var refresh = Pill(L.T("REFRESH"));
+            refresh.Margin = new Padding(S(12), 0, 0, 0);
+            refresh.Click += (s, e) => FillModList();
+            row.Controls.Add(open);
+            row.Controls.Add(refresh);
+            add(row);
+            modList = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Dock = DockStyle.Top, Margin = new Padding(0, S(8), 0, 0) };
+            add(modList);
+            noModsBox = new BoxCheck(L.T("Start the game without any mods")) { Margin = new Padding(0, S(6), 0, S(4)) };
+            noModsBox.Checked = Package.ReadIni(pkg.LauncherIni).TryGetValue("no_mods", out string nm) && nm == "1";
+            noModsBox.CheckedChanged += (s, e) =>
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["no_mods"] = noModsBox.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            };
+            add(noModsBox);
+            modNote = Note("");
+            add(modNote);
+            FillModList();
+        }
+
+        // ---------------------------------------------------------------- launcher settings: language, layout, Discord, larp source
+
+        void AddLanguageSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("LANGUAGE")));
+            int cols = 3, rows = (L.Languages.Length + cols - 1) / cols;
+            var grid = new TableLayoutPanel { ColumnCount = cols, RowCount = rows, Dock = DockStyle.Top, Height = S(46) * rows + S(10) * (rows - 1), Margin = new Padding(0, 0, 0, S(6)) };
+            for (int c = 0; c < cols; c++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
+            for (int r = 0; r < rows; r++) grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / rows));
+            for (int i = 0; i < L.Languages.Length; i++)
+            {
+                var (code, name) = L.Languages[i];
+                var pill = new PillRadio(name, 9f)
+                {
+                    Dock = DockStyle.Fill, Checked = code == L.Code,
+                    Margin = new Padding(0, 0, i % cols == cols - 1 ? 0 : S(10), i / cols < rows - 1 ? S(10) : 0),
+                };
+                pill.Click += (s, e) => PickLanguage(code);
+                grid.Controls.Add(pill, i % cols, i / cols);
+            }
+            add(grid);
+            add(Note(L.T("Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.")));
+        }
+
+        void PickLanguage(string code)
+        {
+            if (code == L.Code) return;
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["language"] = code }); }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); return; }
+            if (game != null) { SetStatus(L.T("The new language is used the next time Ignition starts."), Theme.Good); return; }
+            Restart();
+        }
+
+        /// <summary>Starts Ignition again (for a new language or design), with the settings saved first.</summary>
+        void Restart()
+        {
+            try { SaveSettings(); } catch { }
+            try
+            {
+                Process.Start(new ProcessStartInfo(Application.ExecutablePath) { WorkingDirectory = pkg.Root });
+                Close();
+            }
+            catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
+        }
+
+        void AddDesignSection(Action<Control> add)
+        {
+            var cur = Design.Current;
+            // the design: how the window is arranged, its fonts, corners and letter case
+            add(SectionLabel(L.T("DESIGN")));
+            var styles = new List<PillRadio>();
+            foreach (var d in Design.Styles)
+            {
+                string code = d.Code;
+                var pill = new PillRadio(L.T(d.Name)) { Checked = d.Code == cur.Code };
+                pill.Click += (s, e) => PickLook(code, cur.ColorsCode);
+                styles.Add(pill);
+            }
+            add(SegmentRow(styles.ToArray()));
+            add(Note(L.T("How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.")));
+
+            // the colors, apart from the design
+            add(SectionLabel(L.T("COLORS")));
+            var colors = new List<PillRadio>();
+            foreach (var d in Design.Palettes)
+            {
+                string code = d.Code;
+                var pill = new PillRadio(L.T(d.Name)) { Checked = d.Code == cur.ColorsCode };
+                pill.Click += (s, e) => PickLook(cur.Code, code);
+                colors.Add(pill);
+            }
+            add(SegmentRow(colors.Take(4).ToArray()));
+            add(SegmentRowOf(4, colors.Skip(4).ToArray()));
+            add(Note(L.T("Any colors go with any design. Ignition starts again with them.")));
+        }
+
+        /// <summary>Saves the design and colors (both, so changing one keeps the other) and starts Ignition again in them.</summary>
+        void PickLook(string design, string colors)
+        {
+            var cur = Design.Current;
+            if (design == cur.Code && colors == cur.ColorsCode) return;
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["design"] = design, ["colors"] = colors }); }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); SetStatus(ex.Message, Theme.Bad); return; }
+            if (game != null) { SetStatus(L.T("The new design is used the next time Ignition starts."), Theme.Good); return; }
+            Restart();
+        }
+
+        void AddLayoutSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("PLAY PAGE LAYOUT")));
+            var classic = new PillRadio(L.T("CLASSIC")); var minimal = new PillRadio(L.T("MINIMAL")); var centered = new PillRadio(L.T("CENTERED"));
+            (playLayout == "minimal" ? minimal : playLayout == "centered" ? centered : classic).Checked = true;
+            classic.CheckedChanged += (s, e) => { if (classic.Checked) SetLayout("classic"); };
+            minimal.CheckedChanged += (s, e) => { if (minimal.Checked) SetLayout("minimal"); };
+            centered.CheckedChanged += (s, e) => { if (centered.Checked) SetLayout("centered"); };
+            add(SegmentRow(classic, minimal, centered));
+            if (Shelled) foreach (var p in new[] { classic, minimal, centered }) p.Enabled = false;
+            add(Note(Shelled ? L.F("{0} arranges the window its own way: these layouts are for the Classic design.", L.T(Design.Current.Name))
+                             : L.T("Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.")));
+        }
+
+        void AddDiscordSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("DISCORD")));
+            bool hasId = DiscordPresence.HasAppId(DiscordAppId);
+            discordBox = new BoxCheck(L.T("Show in Discord what you're playing")) { Margin = new Padding(0, S(6), 0, S(4)), Enabled = hasId };
+            discordBox.Checked = hasId && !(Package.ReadIni(pkg.LauncherIni).TryGetValue("discord", out string v) && v == "0");
+            discordBox.CheckedChanged += (s, e) =>
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["discord"] = discordBox.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                UpdatePresence();
+            };
+            add(discordBox);
+            add(Note(hasId
+                ? L.T("Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.")
+                : L.T("Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).")));
+        }
+
+        TextBox repoBox;
+        Label repoNote;
+
+        /// <summary>The GitHub repository larp is downloaded from: launcher.ini's larp_repo, or larp's own.</summary>
+        string LarpRepo
+        {
+            get
+            {
+                string v = Package.ReadIni(pkg.LauncherIni).TryGetValue("larp_repo", out string s) ? s.Trim() : "";
+                return ValidRepo(v) ? v : GitHub.DefaultLarpRepo;
+            }
+        }
+
+        static bool ValidRepo(string s) => Regex.IsMatch(s ?? "", @"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$");
+
+        void AddLarpSourceSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("LARP SOURCE")));
+            var row = new TableLayoutPanel { ColumnCount = 3, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            repoBox = new TextBox { Dock = DockStyle.Fill, BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Margin = new Padding(0), Text = LarpRepo };
+            var use = Pill(L.T("USE"));
+            use.Click += (s, e) => SetLarpRepo(repoBox.Text);
+            repoBox.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; SetLarpRepo(repoBox.Text); } };
+            var reset = Pill(L.T("DEFAULT"));
+            reset.Margin = new Padding(S(12), 0, 0, 0);
+            reset.Click += (s, e) => SetLarpRepo(GitHub.DefaultLarpRepo);
+            row.Controls.Add(Field(repoBox, use.Height), 0, 0);
+            row.Controls.Add(use, 1, 0);
+            row.Controls.Add(reset, 2, 0);
+            add(row);
+            repoNote = Note("");
+            add(repoNote);
+            UpdateRepoNote();
+        }
+
+        void UpdateRepoNote()
+        {
+            if (repoNote == null) return;
+            string repo = LarpRepo;
+            repoNote.ForeColor = Theme.DialogText;
+            repoNote.Text = repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase)
+                ? L.F("Updates come from {0}, larp's own releases. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).", repo)
+                : L.F("Updates come from {0}, not larp's own releases. Its zips must hold bin\\larp.exe like larp's. Default goes back to {1}.", repo, GitHub.DefaultLarpRepo);
+        }
+
+        void SetLarpRepo(string repo)
+        {
+            repo = (repo ?? "").Trim().Trim('/');
+            var m = Regex.Match(repo, @"github\.com/([^/\s]+/[^/\s#?]+)", RegexOptions.IgnoreCase); // a pasted link
+            if (m.Success) repo = m.Groups[1].Value.Replace(".git", "");
+            if (!ValidRepo(repo))
+            {
+                repoNote.Text = L.T("That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.");
+                repoNote.ForeColor = Theme.Bad;
+                return;
+            }
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_repo"] = repo }); }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); SetStatus(ex.Message, Theme.Bad); return; }
+            repoBox.Text = repo;
+            UpdateRepoNote();
+        }
+
+        /// <summary>Whether the installed larp came from another repository than the one chosen now (then the newest
+        /// release there is offered, whatever its version).</summary>
+        bool LarpSourceChanged =>
+            !string.Equals(Package.ReadIni(pkg.LauncherIni).TryGetValue("larp_repo_installed", out string s) ? s : GitHub.DefaultLarpRepo, LarpRepo, StringComparison.OrdinalIgnoreCase);
+
+        // ---------------------------------------------------------------- the launch: the extra switches
+
+        /// <summary>The LARP_* switches for controls, prompts, DualSense and mods, from launcher.ini.</summary>
+        void AddExtraEnvironment(ProcessStartInfo psi)
+        {
+            var ini = Package.ReadIni(pkg.LauncherIni);
+            foreach (var kv in ControlsWindow.Environment(ini)) psi.EnvironmentVariables[kv.Key] = kv.Value;
+            if (ini.TryGetValue("no_mods", out string nm) && nm == "1") psi.EnvironmentVariables["LARP_NO_MODS"] = "1";
+            string controls = Path.Combine(pkg.Root, "controls.ini");
+            if (File.Exists(controls)) psi.EnvironmentVariables["LARP_CONTROLS_INI"] = controls;
+        }
+
+        void OpenControlsWindow()
+        {
+            using (var w = new ControlsWindow(pkg))
+            {
+                w.ShowDialog(this);
+                if (w.Saved) SetStatus(game != null ? L.T("Controls saved. They're used the next time the game starts.") : L.T("Controls saved."), Theme.Good);
+            }
+        }
+    }
+}

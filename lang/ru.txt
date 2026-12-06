@@ -1,0 +1,1169 @@
+# Ignition: Русский. Pairs of lines: the English text, then its translation; "\n" is a line break.
+# Machine-drafted; corrections welcome.
+
+Saves folder
+Папка сохранений
+
+Open log
+Открыть лог
+
+Game folder
+Папка игры
+
+Package folder
+Папка пакета
+
+My library
+Моя библиотека
+
+Shortcuts
+Ярлыки
+
+STOP
+СТОП
+
+CHOOSE A FOLDER
+ВЫБРАТЬ ПАПКУ
+
+Controls
+Управление
+
+KEYBOARD & MOUSE
+КЛАВИАТУРА И МЫШЬ
+
+CONTROLLER
+КОНТРОЛЛЕР
+
+Save
+Сохранить
+
+Cancel
+Отмена
+
+Reset to defaults
+Сбросить по умолчанию
+
+Mouse
+Мышь
+
+Sensitivity
+Чувствительность
+
+Invert up and down
+Инвертировать вверх и вниз
+
+Invert the mouse wheel
+Инвертировать колесо мыши
+
+Driving
+Вождение
+
+Keyboard driving: move forward and back are gas and brake at the wheel
+Вождение с клавиатуры: вперёд и назад — газ и тормоз за рулём
+
+The vehicle camera turns back behind the vehicle by itself
+Камера транспорта сама возвращается за транспорт
+
+Keys
+Клавиши
+
+Click a key, then press the new key or mouse button. Right-click puts back larp's default.
+Нажмите на клавишу, затем нажмите новую клавишу или кнопку мыши. Правый клик возвращает значение larp.
+
+Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.
+Сохраняется в controls.ini рядом с options.ini и читается при запуске игры. Старые сборки larp его не читают; новые также меняют его в игре в F10 > Controls.
+
+PRESS A KEY…
+НАЖМИТЕ КЛАВИШУ…
+
+NOT SET
+НЕ ЗАДАНО
+
+Input
+Ввод
+
+AUTO
+АВТО
+
+CONTROLLER ONLY
+ТОЛЬКО КОНТРОЛЛЕР
+
+Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.
+Авто: используемый контроллер в приоритете, а клавиатура и мышь перехватывают управление, когда он немного простоит. Клавиатура и мышь сохраняют ваши клавиши при подключённом геймпаде; Только контроллер игнорирует клавиатуру и мышь.
+
+Button prompts
+Подсказки кнопок
+
+KEYBOARD
+КЛАВИАТУРА
+
+Which buttons the game shows. Auto shows keys without a pad, PlayStation buttons with a DualSense or DualShock 4, and Xbox buttons otherwise.
+Какие кнопки показывает игра. Авто показывает клавиши без геймпада, кнопки PlayStation с DualSense или DualShock 4 и кнопки Xbox в остальных случаях.
+
+Adaptive triggers
+Адаптивные триггеры
+
+Trigger rumble: the game's rumble also in the triggers
+Вибрация триггеров: вибрация игры также в триггерах
+
+Light bar
+Световая панель
+
+GAME
+ИГРА
+
+RED
+КРАСНЫЙ
+
+AMBER
+ЯНТАРНЫЙ
+
+PINK
+РОЗОВЫЙ
+
+WHITE
+БЕЛЫЙ
+
+CUSTOM…
+СВОЙ…
+
+Gamepads
+Геймпады
+
+Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.
+Геймпады Xbox, а также DualShock 4 и DualSense по USB или Bluetooth работают без настройки. Закройте Steam и DS4Windows перед игрой: они скрывают геймпад от larp.
+
+These are handed to larp when the game starts. Builds without these switches ignore them.
+Передаются в larp при запуске игры. Сборки без этих параметров их игнорируют.
+
+Couldn't save the controls.
+Не удалось сохранить управление.
+
+Move forward / Gas
+Вперёд / Газ
+
+Move back / Brake
+Назад / Тормоз
+
+Move left / Steer left
+Влево / Руль влево
+
+Move right / Steer right
+Вправо / Руль вправо
+
+Sprint (A)
+Бег (A)
+
+Jump (X)
+Прыжок (X)
+
+Melee (X)
+Ближний бой (X)
+
+Handbrake
+Ручной тормоз
+
+Reload (B)
+Перезарядка (B)
+
+Enter / leave vehicle (Y)
+Сесть / выйти из транспорта (Y)
+
+Interact (D-pad right)
+Взаимодействие (крестовина вправо)
+
+Weapon wheel (LB)
+Колесо оружия (LB)
+
+Cover (RB)
+Укрытие (RB)
+
+Crouch (left stick)
+Присесть (левый стик)
+
+Look behind (right stick)
+Смотреть назад (правый стик)
+
+Focus / special (both sticks)
+Фокус / особое (оба стика)
+
+Aim / brake (LT)
+Прицел / тормоз (LT)
+
+Shoot / gas (RT)
+Выстрел / газ (RT)
+
+Camera view (View)
+Вид камеры (View)
+
+Pause menu (Menu)
+Меню паузы (Menu)
+
+Pause
+Пауза
+
+Map
+Карта
+
+Confirm (A)
+Подтвердить (A)
+
+Back (B)
+Назад (B)
+
+D-pad up / phone
+Крестовина вверх / телефон
+
+D-pad down
+Крестовина вниз
+
+D-pad left
+Крестовина влево
+
+D-pad right
+Крестовина вправо
+
+The graphics card stopped responding (DXGI device removed, hung or reset).
+Видеокарта перестала отвечать (устройство DXGI удалено, зависло или сброшено).
+
+NVIDIA: the driver's shader heap for larp.exe is usually too small. In an administrator PowerShell run bin\larp.exe nv-profile --mb 2048 (1024 on 8 GB cards), if your larp build has it, or set it with NVIDIA Profile Inspector. Turn on Resizable BAR and hardware-accelerated GPU scheduling.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
+NVIDIA: куча шейдеров драйвера для larp.exe обычно слишком мала. В PowerShell от администратора выполните bin\larp.exe nv-profile --mb 2048 (1024 на картах с 8 ГБ), если ваша сборка larp это умеет, или задайте её в NVIDIA Profile Inspector. Включите Resizable BAR и аппаратное ускорение планирования GPU.\nAMD или мало видеопамяти: играйте как Series S, задайте бюджет стриминга 2500 МБ и один раз очистите кэш шейдеров.
+
+Access violation: the game or a driver read memory it may not.
+Нарушение доступа: игра или драйвер прочитали память, к которой нет доступа.
+
+Update larp (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new build. On AMD RX 9000 cards this was a driver compiler crash fixed in newer larp builds. Remove mods from mods\ to rule them out.
+Обновите larp (Настройки > Обновления > Проверить), затем очистите кэш шейдеров (Настройки > Игра), чтобы новая сборка создала шейдеры заново. На картах AMD RX 9000 это был сбой компилятора драйвера, исправленный в новых сборках larp. Уберите моды из mods\, чтобы исключить их.
+
+The game stopped itself (stack buffer check or an intentional abort, often "WaterTarget: no host copy of the texture").
+Игра остановила себя сама (проверка буфера стека или намеренное прерывание, часто «WaterTarget: no host copy of the texture»).
+
+Laptops and PCs with built-in graphics: in Windows Settings > System > Display > Graphics, add bin\larp.exe and set it to High performance. Cards with 8 GB or less: play as Series S and set the stream budget to 2000–2500 MB. Let Windows manage the page file size, on an SSD with free space.
+Ноутбуки и ПК со встроенной графикой: в Параметрах Windows > Система > Дисплей > Графика добавьте bin\larp.exe и выберите Высокая производительность. Карты с 8 ГБ и меньше: играйте как Series S и задайте бюджет стриминга 2000–2500 МБ. Пусть Windows управляет размером файла подкачки, на SSD со свободным местом.
+
+An assertion in the game (a breakpoint).
+Проверка (assertion) в игре (точка останова).
+
+Open data\7952987A\crashes.log and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
+Откройте data\7952987A\crashes.log и найдите число +0x… после dll игры у последнего сбоя; введите это число здесь (например +0x3e42541), чтобы узнать точную причину.
+
+Illegal instruction: the processor lacks an instruction larp needs.
+Недопустимая инструкция: процессору не хватает инструкции, нужной larp.
+
+larp needs a processor with AVX2 (Intel Haswell / AMD Zen or newer). Older processors can't run it.
+larp нужен процессор с AVX2 (Intel Haswell / AMD Zen или новее). Старые процессоры не могут его запустить.
+
+A DLL is missing or failed to start.
+DLL отсутствует или не запустилась.
+
+bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Launcher.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+bin\ неполная: установите FULL-zip larp заново (Настройки > Обновления или положите zip рядом с Launcher.exe). Установите последний Microsoft Visual C++ Redistributable (x64) и перезагрузите Windows.
+
+Out of memory.
+Недостаточно памяти.
+
+The game reserves far more than your RAM: set the page file to System managed (Win+R, SystemPropertiesPerformance.exe > Advanced > Virtual memory) on an SSD with free space. Close browsers and other heavy programs, and play as Series S.
+Игра резервирует намного больше вашей RAM: задайте файл подкачки «По выбору системы» (Win+R, SystemPropertiesPerformance.exe > Дополнительно > Виртуальная память) на SSD со свободным местом. Закройте браузеры и другие тяжёлые программы и играйте как Series S.
+
+Stack overflow or heap corruption inside the game.
+Переполнение стека или повреждение кучи внутри игры.
+
+Update larp and clear the shader cache. Remove mods from mods\. If it keeps happening at the same place, copy a bug report (Log tab) and ask in larp's Fluxer server.
+Обновите larp и очистите кэш шейдеров. Уберите моды из mods\. Если это повторяется в том же месте, скопируйте отчёт об ошибке (вкладка Лог) и спросите на Fluxer-сервере larp.
+
+An unhandled C++ exception, usually in a graphics driver.
+Необработанное исключение C++, обычно в графическом драйвере.
+
+Update your graphics driver to the newest one, then clear the shader cache once.
+Обновите графический драйвер до последней версии, затем один раз очистите кэш шейдеров.
+
+larp stopped on an internal error (a Rust panic).
+larp остановился из-за внутренней ошибки (паника Rust).
+
+The Log tab shows a line with "panic" and the reason. Update larp; if it stays, copy a bug report (Log tab) and post it in larp's Fluxer server.
+Вкладка Лог показывает строку с «panic» и причиной. Обновите larp; если не помогло, скопируйте отчёт об ошибке (вкладка Лог) и опубликуйте его на Fluxer-сервере larp.
+
+larp printed an error and quit before the game started.
+larp вывел ошибку и закрылся до запуска игры.
+
+Read the first lines of the Log tab: usually the game folder is wrong (no game_scarlett_master.exe), options.ini has a bad value, or bin\shader-replace is missing (install the FULL zip again).
+Прочитайте первые строки на вкладке Лог: обычно неверна папка игры (нет game_scarlett_master.exe), в options.ini неверное значение или нет bin\shader-replace (установите FULL-zip заново).
+
+The game was ended from outside (Force stop, Task Manager, or its console closed).
+Игра была завершена извне (Принудительная остановка, Диспетчер задач или закрыта её консоль).
+
+Not a crash. Closing it this way loses the pipelines compiled in that run, so the next start compiles them again: close the game with its own close button or Stop.
+Это не сбой. При таком закрытии теряются конвейеры, скомпилированные за сеанс, и следующий запуск компилирует их снова: закрывайте игру её собственной кнопкой закрытия или кнопкой Стоп.
+
+Direct3D refused a call (invalid call, unsupported, or invalid argument).
+Direct3D отклонил вызов (неверный вызов, не поддерживается или неверный аргумент).
+
+Your card may lack DirectX 12 Ultimate features (ray tracing, mesh shaders, shader model 6.6): GTX 10 and 16 series cards aren't supported. Otherwise update the driver and clear the shader cache.
+У вашей карты может не быть функций DirectX 12 Ultimate (трассировка лучей, mesh-шейдеры, shader model 6.6): карты GTX 10 и 16 серий не поддерживаются. Иначе обновите драйвер и очистите кэш шейдеров.
+
+Crash a few seconds after the title screen: a game file is missing.
+Сбой через несколько секунд после титульного экрана: не хватает файла игры.
+
+Your game folder lacks data\ttdb\graphics\ttdb_graphics.ttpf (34,411,776 bytes). Copy it in from a complete copy of the game and check the game folder in Settings.
+В папке игры нет data\ttdb\graphics\ttdb_graphics.ttpf (34 411 776 байт). Скопируйте его из полной копии игры и проверьте папку игры в Настройках.
+
+Crash at start after changing the resolution.
+Сбой при запуске после смены разрешения.
+
+Delete the resolution = … line in data\7952987A\settings.ini. Keep the console's own output size and change the upscaler's scale in the game's F10 menu instead; for ultrawide use an ultrawide mod.
+Удалите строку resolution = … в data\7952987A\settings.ini. Оставьте выходной размер консоли и меняйте масштаб апскейлера в меню F10 игры; для ultrawide используйте ultrawide-мод.
+
+Crash during the boot screens as Series S.
+Сбой на заставках при запуске как Series S.
+
+Series S doesn't support native 1080p (upscaler_scale = 1.0). In data\7952987A\settings.ini set upscaler_scale to quality or performance, or play as Series X.
+Series S не поддерживает нативные 1080p (upscaler_scale = 1.0). В data\7952987A\settings.ini задайте upscaler_scale = quality или performance либо играйте как Series X.
+
+Crash within a second: the game's packages couldn't be opened.
+Сбой в течение секунды: не удалось открыть пакеты игры.
+
+appdata0.rpf is missing, damaged or renamed, or game_scarlett_master.exe isn't in the same folder as the .rpf files. Put them together and pick that folder in Settings.
+appdata0.rpf отсутствует, повреждён или переименован, либо game_scarlett_master.exe лежит не в одной папке с файлами .rpf. Сложите их вместе и выберите эту папку в Настройках.
+
+Crash during boot or the first minutes of loading: a damaged game file.
+Сбой при загрузке или в первые минуты: повреждённый файл игры.
+
+An .rpf file was cut short or filled with zeros by an interrupted copy (often story000_restofworld.rpf or levels.rpf). Copy those files again from your original.
+Файл .rpf обрезан или заполнен нулями из-за прерванного копирования (часто story000_restofworld.rpf или levels.rpf). Скопируйте эти файлы заново из оригинала.
+
+Crash about 15 seconds in: no usable audio output.
+Сбой примерно через 15 секунд: нет рабочего аудиовыхода.
+
+Update larp (newer builds keep running without sound). Setting Spatial sound once on your playback device (Windows Settings > System > Sound > your device) fixed it for others.
+Обновите larp (новые сборки продолжают работать без звука). Другим помогло один раз включить пространственный звук на устройстве воспроизведения (Параметры Windows > Система > Звук > ваше устройство).
+
+Freeze for 30 seconds, then a crash: the game's hang watchdog.
+Зависание на 30 секунд, затем сбой: сторожевой таймер зависаний игры.
+
+Usually the first heavy shader compiling or a slow disk. Start again: what was compiled is kept, so the next start gets further. Keep the game and cache\ on an SSD.
+Обычно это первая тяжёлая компиляция шейдеров или медленный диск. Запустите снова: скомпилированное сохраняется, так что следующий запуск продвинется дальше. Держите игру и cache\ на SSD.
+
+Pipelines compile again every time I start the game
+Конвейеры компилируются заново при каждом запуске игры
+
+Close the game with its own close button, Alt+F4 or Stop here, not Task Manager: larp writes what it compiled when it closes. Always start from the same folder (cache\ lives in it), keep antivirus cleanup away from cache\, and expect one full compile after a graphics driver or a larp update that changes shaders.
+Закрывайте игру её кнопкой закрытия, Alt+F4 или кнопкой Стоп здесь, а не через Диспетчер задач: larp записывает скомпилированное при закрытии. Всегда запускайте из одной и той же папки (cache\ лежит в ней), не давайте антивирусу чистить cache\ и ожидайте полную компиляцию после обновления графического драйвера или larp, меняющего шейдеры.
+
+I used the .cmd scripts or another launcher before
+Раньше я пользовался .cmd-скриптами или другим лаунчером
+
+Put Launcher.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
+Положите Launcher.exe в ту же папку, что bin\ и options.ini. Ignition читает те же game-dir.txt, options.ini и controls.ini, так что ничего не нужно настраивать заново, а скрипты продолжают работать рядом.
+
+Moving to a new larp folder lost my progress or my compiled shaders
+При переезде в новую папку larp пропал прогресс или скомпилированные шейдеры
+
+Copy data\ (saves), cache\ (compiled shaders) and game-dir.txt from the old folder into the new one.
+Скопируйте data\ (сохранения), cache\ (скомпилированные шейдеры) и game-dir.txt из старой папки в новую.
+
+Saves copied from Darner or VIctory start a new game or crash
+Сохранения, скопированные из Darner или VIctory, начинают новую игру или вылетают
+
+Copy only the saves and storage folders into data\7952987A\, never settings.ini or temp\. Delete data\7952987A\settings.ini if you copied it.
+Копируйте в data\7952987A\ только папки saves и storage, никогда settings.ini или temp\. Удалите data\7952987A\settings.ini, если скопировали его.
+
+The controller or keyboard doesn't respond at the title screen
+Контроллер или клавиатура не реагируют на титульном экране
+
+Wait until the pipeline counter at the top has finished: input is held until then. Close Steam and DS4Windows; larp reads Xbox, DualShock 4 and DualSense pads itself.
+Дождитесь окончания счётчика конвейеров вверху: до этого ввод задерживается. Закройте Steam и DS4Windows; larp сам читает геймпады Xbox, DualShock 4 и DualSense.
+
+My key bindings are ignored
+Мои назначения клавиш игнорируются
+
+Edit them with Edit controls in Settings: controls.ini must sit next to options.ini, and only newer larp builds read it. The Log tab says whether controls.ini was loaded.
+Меняйте их через «Изменить управление» в Настройках: controls.ini должен лежать рядом с options.ini, и читают его только новые сборки larp. Вкладка Лог показывает, загружен ли controls.ini.
+
+The game runs on my laptop's built-in graphics
+Игра работает на встроенной графике ноутбука
+
+Windows Settings > System > Display > Graphics: add bin\larp.exe and set it to High performance.
+Параметры Windows > Система > Дисплей > Графика: добавьте bin\larp.exe и выберите Высокая производительность.
+
+Stutter every few seconds, or long loads
+Фризы каждые несколько секунд или долгие загрузки
+
+Keep the game and the larp folder on an SSD, let Windows manage the page file, and close browsers and overlays. The first runs are slow while shaders are translated.
+Держите игру и папку larp на SSD, пусть Windows управляет файлом подкачки, закройте браузеры и оверлеи. Первые запуски медленные, пока переводятся шейдеры.
+
+Windows Defender flags larp.exe
+Защитник Windows ругается на larp.exe
+
+A false positive: larp is unsigned and patches the game in memory. Its source is public on GitHub if you'd rather build it yourself.
+Ложное срабатывание: larp не подписан и патчит игру в памяти. Его исходный код открыт на GitHub, если хотите собрать его сами.
+
+My GTX 10 or 16 series card doesn't work
+Моя карта GTX 10 или 16 серии не работает
+
+The game needs DirectX 12 Ultimate (ray tracing, mesh shaders, shader model 6.6). Those cards don't have it.
+Игре нужен DirectX 12 Ultimate (трассировка лучей, mesh-шейдеры, shader model 6.6). У этих карт его нет.
+
+How do I play full screen?
+Как играть в полноэкранном режиме?
+
+Press Alt+Enter in the game for borderless full screen.
+Нажмите Alt+Enter в игре для полноэкранного окна без рамки.
+
+I'm stuck in first-person view
+Я застрял в виде от первого лица
+
+Press F7, or set first_person = off in data\7952987A\settings.ini.
+Нажмите F7 или задайте first_person = off в data\7952987A\settings.ini.
+
+The Play button says Choose a folder
+Кнопка Играть показывает «Выбрать папку»
+
+Pick the folder that holds game_scarlett_master.exe, together with its .rpf files.
+Выберите папку, где лежит game_scarlett_master.exe вместе с файлами .rpf.
+
+OK
+OK
+
+Crash
+Сбой
+
+Look up a crash code
+Найти код сбоя
+
+Type the code the game ended with (the Play page and the Log tab show it as "exit …"), or the +0x… number from data\7952987A\crashes.log.
+Введите код, с которым завершилась игра (страница Играть и вкладка Лог показывают его как «exit …»), или число +0x… из data\7952987A\crashes.log.
+
+EXIT OR ERROR CODE
+КОД ВЫХОДА ИЛИ ОШИБКИ
+
+LOOK UP
+НАЙТИ
+
+Common issues
+Частые проблемы
+
+Problems people often meet, above all when coming from other launchers or the .cmd scripts.
+Проблемы, с которыми сталкиваются многие, особенно при переходе с других лаунчеров или .cmd-скриптов.
+
+Ask in larp's Fluxer server
+Спросить на Fluxer-сервере larp
+
+larp Fluxer server
+Fluxer-сервере larp
+
+Error code not recognized, or uncommon. Please search for support in the {0}.
+Код ошибки не распознан или редкий. Поищите помощь на {0}.
+
+PLAY TIME
+ВРЕМЯ В ИГРЕ
+
+Not played yet
+Ещё не играли
+
+this session {0}
+этот сеанс {0}
+
+Playing as Xbox Series {0}
+Играет как Xbox Series {0}
+
+{0} fps
+{0} fps
+
+In the launcher
+В лаунчере
+
+{0} played
+сыграно {0}
+
+No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\ when the game starts.
+Модов пока нет. Сборки larp с загрузчиком модов загружают файлы .dll и .asi из mods\ при запуске игры.
+
+Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\ but aren't loaded.
+Отмеченные моды загружаются при запуске игры (сборками larp с загрузчиком модов). Неотмеченные остаются в mods\, но не загружаются.
+
+Couldn't change the mod:
+Не удалось изменить мод:
+
+MODS
+МОДЫ
+
+OPEN MODS FOLDER
+ОТКРЫТЬ ПАПКУ МОДОВ
+
+REFRESH
+ОБНОВИТЬ
+
+Start the game without any mods
+Запускать игру без модов
+
+LANGUAGE
+ЯЗЫК
+
+Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.
+Ignition перезапустится на новом языке. Переводы новые: сообщите на Fluxer-сервере, если что-то звучит неправильно.
+
+The new language is used the next time Ignition starts.
+Новый язык будет использован при следующем запуске Ignition.
+
+PLAY PAGE LAYOUT
+МАКЕТ СТРАНИЦЫ ИГРАТЬ
+
+CLASSIC
+КЛАССИКА
+
+MINIMAL
+МИНИМУМ
+
+CENTERED
+ПО ЦЕНТРУ
+
+Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.
+Классика: Играть слева, плитки ярлыков рядом. Минимум: только левая колонка. По центру: всё посередине, поверх картинки.
+
+DISCORD
+DISCORD
+
+Show in Discord what you're playing
+Показывать в Discord, во что вы играете
+
+Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.
+Ваш профиль Discord показывает, когда вы в лаунчере или в игре и как долго. Сообщается только приложению Discord на этом ПК.
+
+Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).
+Недоступно в этой сборке: нет ID приложения Discord (discord_app_id в launcher.ini).
+
+LARP SOURCE
+ИСТОЧНИК LARP
+
+USE
+ИСПОЛЬЗОВАТЬ
+
+DEFAULT
+ПО УМОЛЧАНИЮ
+
+Updates come from {0}, larp's own releases. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
+Обновления берутся из {0}, официальных релизов larp. Чтобы запускать другую сборку larp (форк), введите её репозиторий GitHub в виде owner/name и нажмите Использовать; тогда Проверить предложит её новейший релиз, который установится вместо вашего (сохранения сначала копируются).
+
+Updates come from {0}, not larp's own releases. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
+Обновления берутся из {0}, а не из официальных релизов larp. Его zip-архивы должны содержать bin\larp.exe, как у larp. По умолчанию вернёт {1}.
+
+That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.
+Это не репозиторий GitHub: введите его как owner/name, например gamingwithhomie/larp.
+
+Controls saved. They're used the next time the game starts.
+Управление сохранено. Оно будет использовано при следующем запуске игры.
+
+Controls saved.
+Управление сохранено.
+
+Play
+Играть
+
+Settings
+Настройки
+
+Log
+Лог
+
+CONSOLE
+КОНСОЛЬ
+
+Log: the game's output from the last run
+Лог: вывод игры за последний запуск
+
+Saves: open the game's data folder
+Сохранения: открыть папку данных игры
+
+Game folder: open it in Explorer
+Папка игры: открыть в Проводнике
+
+Game
+Игра
+
+GAME FOLDER
+ПАПКА ИГРЫ
+
+BROWSE…
+ОБЗОР…
+
+Play the intro video
+Показывать вступительное видео
+
+CONTROLS
+УПРАВЛЕНИЕ
+
+EDIT CONTROLS
+ИЗМЕНИТЬ УПРАВЛЕНИЕ
+
+Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.
+Клавиши клавиатуры и мыши, чувствительность мыши и настройки контроллера (режим ввода, подсказки кнопок, DualSense). Читаются при запуске игры.
+
+SAVES
+СОХРАНЕНИЯ
+
+BACK UP NOW
+СДЕЛАТЬ КОПИЮ
+
+OPEN BACKUPS
+ОТКРЫТЬ КОПИИ
+
+SHADER CACHE
+КЭШ ШЕЙДЕРОВ
+
+CLEAR CACHE
+ОЧИСТИТЬ КЭШ
+
+Counting…
+Подсчёт…
+
+Performance
+Производительность
+
+FRAME RATE
+ЧАСТОТА КАДРОВ
+
+STREAM BUDGET
+БЮДЖЕТ СТРИМИНГА
+
+Game default
+Как в игре
+
+Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.
+Уменьшите, если память карты заполняется (строка VRAM в панели F9). У игры это 6236 МБ как Series X и 3977 МБ как Series S; значение выше этого ничего не меняет.
+
+Launcher
+Лаунчер
+
+OPENING ANIMATION
+АНИМАЦИЯ ЗАПУСКА
+
+Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere.
+Выбор запускает её. Ctrl+1 – Ctrl+7 запускают их откуда угодно.
+
+BACKGROUND PICTURE
+ФОНОВАЯ КАРТИНКА
+
+CHOOSE PICTURE…
+ВЫБРАТЬ КАРТИНКУ…
+
+USE THE DEFAULT
+ПО УМОЛЧАНИЮ
+
+VERSION
+ВЕРСИЯ
+
+Show Ignition's version under the logo
+Показывать версию Ignition под логотипом
+
+UPDATES
+ОБНОВЛЕНИЯ
+
+Check GitHub for new versions of larp and Ignition at start
+Проверять на GitHub новые версии larp и Ignition при запуске
+
+CHECK NOW
+ПРОВЕРИТЬ
+
+Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.
+Смотрит страницы релизов larp и Ignition на GitHub. Перед любой установкой вас спросят.
+
+LARP BUILD
+СБОРКА LARP
+
+About
+О программе
+
+BUILD
+СБОРКА
+
+Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.
+Ignition {0}. Новые версии larp и Ignition находятся на GitHub (см. Обновления выше). Zip larp, положенный рядом с Launcher.exe, тоже находится, и лаунчер спрашивает перед установкой.
+
+GRAPHICS
+ГРАФИКА
+
+No graphics card found.
+Видеокарта не найдена.
+
+FONT
+ШРИФТ
+
+DISCLAIMER
+ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ
+
+Copy bug report
+Скопировать отчёт об ошибке
+
+Open play.log
+Открыть play.log
+
+Saves (data)
+Сохранения (data)
+
+default budget
+бюджет по умолчанию
+
+{0} MB budget
+бюджет {0} МБ
+
+intro
+вступление
+
+Game: {0}
+Игра: {0}
+
+No game folder yet: choose the one that holds {0}.
+Папка игры ещё не выбрана: выберите ту, где лежит {0}.
+
+The game's folder: the one with {0}
+Папка игры: та, где лежит {0}
+
+Error
+Ошибка
+
+Pick the folder that holds {0}.
+Выберите папку, где лежит {0}.
+
+{0} found
+{0} найден
+
+No {0} in this folder
+В этой папке нет {0}
+
+Showing the one picture in the backgrounds folder.
+Показывается единственная картинка из папки backgrounds.
+
+A slideshow of the {0} pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.
+Слайд-шоу из {0} картинок в папке backgrounds: новая, выбранная случайно, каждые 15 секунд. Очистите эту папку, чтобы использовать картинку ниже.
+
+Showing {0} from the package's folder.
+Показывается {0} из папки пакета.
+
+{0} could not be read; showing the default.
+Не удалось прочитать {0}; показана картинка по умолчанию.
+
+Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.
+Показана картинка по умолчанию. Выберите любую картинку (лучше широкую, 1920×1080 или больше); она копируется в папку пакета как background.jpg или .png.
+
+Background picture
+Фоновая картинка
+
+Background
+Фон
+
+That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp.
+Этот файл не картинка, которую может прочитать лаунчер. Выберите .jpg, .png или .bmp.
+
+bin\larp.exe is missing. Unpack the package again.
+Нет bin\larp.exe. Распакуйте пакет заново.
+
+Could not start the game. See the Log tab.
+Не удалось запустить игру. См. вкладку Лог.
+
+Open game folder
+Открыть папку игры
+
+Force the game to stop?
+Принудительно остановить игру?
+
+The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again.
+Игра ещё сохраняет скомпилированные конвейеры. Если остановить её сейчас, они потеряются, и следующий запуск скомпилирует их снова.
+
+Wait
+Подождать
+
+Force stop
+Остановить принудительно
+
+Stop the game?
+Остановить игру?
+
+Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
+Прогресс с последнего сохранения будет потерян. Игра закрывается так же, как кнопкой закрытия окна, поэтому larp сохраняет скомпилированные конвейеры и следующий запуск будет быстрее.
+
+Stop game
+Остановить игру
+
+Closing the game: larp is saving its compiled pipelines…
+Игра закрывается: larp сохраняет скомпилированные конвейеры…
+
+The game ended after {0}.
+Игра завершилась через {0}.
+
+The game ended.
+Игра завершилась.
+
+The game ended with code {0}. The Crash tab says what it usually means; the Log tab has the details.
+Игра завершилась с кодом {0}. Вкладка Сбой подскажет, что он обычно значит; подробности на вкладке Лог.
+
+Running. The first runs translate shaders, so loading is slow at first.
+Запущено. Первые запуски переводят шейдеры, поэтому сначала загрузка медленная.
+
+Not there yet: {0}
+Ещё нет: {0}
+
+The update failed; nothing was changed.
+Обновление не удалось; ничего не изменено.
+
+Update failed
+Ошибка обновления
+
+Updated larp to {0}.
+larp обновлён до {0}.
+
+the zip's build
+сборки из zip
+
+Updated
+Обновлено
+
+The launcher was updated too. Restart it now to use the new one?
+Лаунчер тоже обновлён. Перезапустить его сейчас, чтобы использовать новый?
+
+Later
+Позже
+
+Restart
+Перезапустить
+
+This larp build has no controls.example.ini, so it may not read controls.ini yet. Update larp to get it.
+В этой сборке larp нет controls.example.ini, поэтому она, возможно, ещё не читает controls.ini. Обновите larp, чтобы получить его.
+
+Backing up your saves…
+Копирование сохранений…
+
+The backup failed:
+Не удалось сделать копию:
+
+No saves to back up yet.
+Сохранений для копирования пока нет.
+
+Saves backed up to {0}.
+Сохранения скопированы в {0}.
+
+A copy of data\ (the game's saves and settings) is zipped into backups\ before each larp update; the newest 10 are kept.
+Перед каждым обновлением larp копия data\ (сохранения и настройки игры) упаковывается в backups\; хранятся 10 последних.
+
+No backups yet.
+Копий пока нет.
+
+Newest: {0}
+Последняя: {0}
+
+The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.
+Переведённые шейдеры и скомпилированные конвейеры в cache\: {0}. Очистка может помочь после обновления larp или при сломанной графике; первые загрузки снова будут медленными, пока он пересобирается.
+
+Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.
+Закрывайте игру её кнопкой закрытия или кнопкой Стоп, а не через Диспетчер задач, чтобы скомпилированное сохранилось до следующего запуска.
+
+Clear the shader cache?
+Очистить кэш шейдеров?
+
+Clear cache
+Очистить кэш
+
+Couldn't clear the cache:
+Не удалось очистить кэш:
+
+The shader cache is cleared.
+Кэш шейдеров очищен.
+
+Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\play.log for the whole log.
+Отчёт об ошибке скопирован. Вставьте его в канал larp на Fluxer или в issue на GitHub и приложите logs\play.log для полного лога.
+
+Couldn't copy:
+Не удалось скопировать:
+
+Made Ignition on the desktop.
+Ярлык Ignition создан на рабочем столе.
+
+Couldn't make the shortcut:
+Не удалось создать ярлык:
+
+Desktop shortcut
+Ярлык на рабочем столе
+
+larp is installed. Put a shortcut to Ignition on the desktop?
+larp установлен. Создать ярлык Ignition на рабочем столе?
+
+No
+Нет
+
+Add shortcut
+Создать ярлык
+
+Ready.
+Готово.
+
+Checking GitHub…
+Проверка GitHub…
+
+Couldn't reach GitHub.
+Не удалось связаться с GitHub.
+
+Skip this version
+Пропустить эту версию
+
+Not now
+Не сейчас
+
+Update and restart
+Обновить и перезапустить
+
+Download and update
+Скачать и обновить
+
+Downloading {0}…
+Загрузка {0}…
+
+The download failed; nothing was changed.
+Загрузка не удалась; ничего не изменено.
+
+Download failed
+Ошибка загрузки
+
+The download isn't a larp package; nothing was changed.
+Загруженный файл не пакет larp; ничего не изменено.
+
+The launcher update failed; nothing was changed.
+Обновление лаунчера не удалось; ничего не изменено.
+
+Close the launcher?
+Закрыть лаунчер?
+
+The game is still running, and closing the launcher stops it. Progress since your last save is lost.
+Игра ещё запущена, и закрытие лаунчера остановит её. Прогресс с последнего сохранения будет потерян.
+
+Stop and close
+Остановить и закрыть
+
+Remake desktop shortcut
+Пересоздать ярлык на рабочем столе
+
+Create desktop shortcut
+Создать ярлык на рабочем столе
+
+\n\nA file in bin\ may be open in another program.
+\n\nВозможно, файл в bin\ открыт в другой программе.
+
+Classic
+Классика
+
+Logo to corner
+Логотип в угол
+
+Scene fade-up
+Проявление сцены
+
+Sidebar wipe
+Боковая шторка
+
+Loading line
+Линия загрузки
+
+Quiet
+Тихо
+
+Logo + scene
+Логотип + сцена
+
+Ignition ran into a problem and has to close. What happened is in logs\launcher-crash.log.
+В Ignition произошла ошибка, и он будет закрыт. Подробности в logs\launcher-crash.log.
+
+PLAY
+ИГРАТЬ
+
+unknown
+неизвестно
+
+Yours: {0}\nIn the zip: {1}
+Ваша: {0}\nВ zip: {1}
+
+Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.
+Сохранения, настройки, параметры и папка игры остаются. Потом zip отправляется в корзину.
+
+Same build
+Та же сборка
+
+Install anyway
+Всё равно установить
+
+{0} holds the build you already have.
+В {0} та же сборка, что у вас.
+
+Older build
+Более старая сборка
+
+Install older build
+Установить старую сборку
+
+{0} holds an older build than yours.
+В {0} сборка старее вашей.
+
+Update found
+Найдено обновление
+
+Update
+Обновить
+
+{0} holds a new build of larp.
+В {0} новая сборка larp.
+
+Couldn't back up your saves first, so the update was not started.
+Не удалось сначала скопировать сохранения, поэтому обновление не запущено.
+
+Nothing was changed.
+Ничего не изменено.
+
+A file in bin\ may be open in another program.
+Возможно, файл в bin\ открыт в другой программе.
+
+AMD (test)
+AMD (тест)
+
+Auto picks the build for your graphics card: {0}.
+Авто выбирает сборку под вашу видеокарту: {0}.
+
+Updates use the {0} build, not the one Auto would pick ({1}).
+Обновления используют сборку {0}, а не ту, что выбрал бы Авто ({1}).
+
+Updates use the {0} build.
+Обновления используют сборку {0}.
+
+You have the {0} build installed: Check now offers the other one.
+У вас установлена сборка {0}: Проверить предложит другую.
+
+Ignition {0} is out
+Вышел Ignition {0}
+
+You have {0}. The new launcher is downloaded from GitHub{1}, put in place of this one, and started. Your settings are kept.
+У вас {0}. Новый лаунчер скачивается с GitHub{1}, заменяет этот и запускается. Ваши настройки сохраняются.
+
+What's new:
+Что нового:
+
+larp {0} is out
+Вышел larp {0}
+
+Yours: {0}\nNew: {1}, released {2}
+Ваша: {0}\nНовая: {1}, выпущена {2}
+
+This is larp's AMD build (chosen in Settings), which larp publishes as a test.
+Это AMD-сборка larp (выбрана в Настройках), которую larp выпускает как тестовую.
+
+Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.
+В вашем ПК видеокарта AMD, поэтому это AMD-сборка larp, которую larp выпускает как тестовую.
+
+{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.
+{0}{1} скачивается из релизов larp на GitHub и устанавливается. Сначала копируются сохранения; настройки, параметры и папка игры остаются.
+
+the build of {0}
+сборка от {0}
+
+DESIGN
+ОФОРМЛЕНИЕ
+
+A whole look: its own colors, shapes and font. Ignition starts again in it. Neon: violet and pink. Terminal: green on black, square corners. Daylight: light and plain.
+Целый стиль: свои цвета, формы и шрифт. Ignition перезапустится в нём. Neon: фиолетовый и розовый. Terminal: зелёный на чёрном, прямые углы. Daylight: светлый и простой.
+
+The new design is used the next time Ignition starts.
+Новое оформление будет использовано при следующем запуске Ignition.
+
+Now
+Сейчас
+
+LIBRARY
+БИБЛИОТЕКА
+
+LAST PLAYED
+ПОСЛЕДНЯЯ ИГРА
+
+Continue playing
+Продолжить игру
+
+FILES
+ФАЙЛЫ
+
+Status
+Состояние
+
+LAST RUN
+ПОСЛЕДНИЙ ЗАПУСК
+
+Showcase, Dashboard and Library also arrange the window their own way: Showcase has a top bar and a play card, Dashboard frames the picture beside a status column, Library is light, with an icon rail and posters.
+Showcase, Dashboard и Library ещё и по-своему располагают окно: у Showcase верхняя панель и карточка запуска, Dashboard обрамляет картинку рядом с колонкой состояния, Library светлый, с панелью значков и постерами.
+
+QUICK ACCESS
+БЫСТРЫЙ ДОСТУП
+
+Saves
+Сохранения
+
+Installed
+Установлена
+
+Ready to play
+Можно играть
+
+Launch options
+Параметры запуска
+
+Never
+Никогда
+
+Update available
+Есть обновление
+
+Your shortcuts
+Ваши ярлыки
+
+The game's output from the last run
+Вывод игры с последнего запуска
+
+Open it in Explorer
+Открыть в Проводнике
+
+Check now
+Проверить сейчас
+
+LAUNCHER
+ЛАУНЧЕР
+
+Yesterday, {0}
+Вчера, {0}
+
+Up to date
+Актуально
+
+{0} arranges the window its own way: these layouts are for Ignition, Neon, Terminal and Daylight.
+{0} по-своему располагает окно: эти макеты для Ignition, Neon, Terminal и Daylight.
+
+Open the game's data folder
+Открыть папку данных игры
+
+Updates
+Обновления
+
+No game folder
+Нет папки игры
+
+NEW
+НОВОЕ
+
+Today, {0}
+Сегодня, {0}
+
+Playing now
+Идёт игра
+
+COLORS
+ЦВЕТА
+
+How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.
+Как устроено окно, со своими шрифтами и углами. Classic: боковая панель и картинка, подписи заглавными. Showcase: верхняя панель и карточка запуска. Dashboard: картинка в рамке рядом с колонкой состояния. Library: панель значков, баннер и постеры.
+
+Any colors go with any design. Ignition starts again with them.
+Любые цвета подходят к любому дизайну. Ignition перезапустится с ними.
+
+{0} arranges the window its own way: these layouts are for the Classic design.
+{0} по-своему располагает окно: эти макеты для дизайна Classic.

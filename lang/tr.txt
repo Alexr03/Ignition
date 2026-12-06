@@ -1,0 +1,1169 @@
+# Ignition: Türkçe. Pairs of lines: the English text, then its translation; "\n" is a line break.
+# Machine-drafted; corrections welcome.
+
+Saves folder
+Kayıt klasörü
+
+Open log
+Günlüğü aç
+
+Game folder
+Oyun klasörü
+
+Package folder
+Paket klasörü
+
+My library
+Kitaplığım
+
+Shortcuts
+Kısayollar
+
+STOP
+DURDUR
+
+CHOOSE A FOLDER
+KLASÖR SEÇ
+
+Controls
+Kontroller
+
+KEYBOARD & MOUSE
+KLAVYE VE FARE
+
+CONTROLLER
+KONTROLCÜ
+
+Save
+Kaydet
+
+Cancel
+İptal
+
+Reset to defaults
+Varsayılanlara dön
+
+Mouse
+Fare
+
+Sensitivity
+Hassasiyet
+
+Invert up and down
+Yukarı ve aşağıyı ters çevir
+
+Invert the mouse wheel
+Fare tekerleğini ters çevir
+
+Driving
+Sürüş
+
+Keyboard driving: move forward and back are gas and brake at the wheel
+Klavyeyle sürüş: ileri ve geri, direksiyonda gaz ve fren olur
+
+The vehicle camera turns back behind the vehicle by itself
+Araç kamerası kendiliğinden aracın arkasına döner
+
+Keys
+Tuşlar
+
+Click a key, then press the new key or mouse button. Right-click puts back larp's default.
+Bir tuşa tıkla, sonra yeni tuşa veya fare düğmesine bas. Sağ tık larp'ın varsayılanını geri getirir.
+
+Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.
+options.ini'nin yanındaki controls.ini'ye kaydedilir ve oyun başlarken okunur. Eski larp sürümleri onu okumaz; yenileri onu oyunda F10 > Controls altında da düzenler.
+
+PRESS A KEY…
+BİR TUŞA BAS…
+
+NOT SET
+ATANMADI
+
+Input
+Giriş
+
+AUTO
+OTOMATİK
+
+CONTROLLER ONLY
+YALNIZCA KONTROLCÜ
+
+Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.
+Otomatik: kullanılan kontrolcü önceliklidir, bir süre boşta kalınca klavye ve fare devralır. Klavye ve fare, bir gamepad takılıyken de tuşlarını çalışır tutar; Yalnızca kontrolcü klavyeyi ve fareyi yok sayar.
+
+Button prompts
+Düğme simgeleri
+
+KEYBOARD
+KLAVYE
+
+Which buttons the game shows. Auto shows keys without a pad, PlayStation buttons with a DualSense or DualShock 4, and Xbox buttons otherwise.
+Oyunun hangi düğmeleri gösterdiği. Otomatik, gamepad yokken tuşları, DualSense veya DualShock 4 ile PlayStation düğmelerini, diğer durumlarda Xbox düğmelerini gösterir.
+
+Adaptive triggers
+Uyarlanabilir tetikler
+
+Trigger rumble: the game's rumble also in the triggers
+Tetik titreşimi: oyunun titreşimi tetiklerde de
+
+Light bar
+Işık çubuğu
+
+GAME
+OYUN
+
+RED
+KIRMIZI
+
+AMBER
+KEHRİBAR
+
+PINK
+PEMBE
+
+WHITE
+BEYAZ
+
+CUSTOM…
+ÖZEL…
+
+Gamepads
+Gamepad'ler
+
+Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.
+Xbox gamepad'leri ile USB veya Bluetooth üzerinden DualShock 4 ve DualSense hiçbir ayar gerekmeden çalışır. Oynamadan önce Steam'i ve DS4Windows'u kapat: gamepad'i larp'tan gizlerler.
+
+These are handed to larp when the game starts. Builds without these switches ignore them.
+Bunlar oyun başlarken larp'a iletilir. Bu ayarları olmayan sürümler onları yok sayar.
+
+Couldn't save the controls.
+Kontroller kaydedilemedi.
+
+Move forward / Gas
+İleri / Gaz
+
+Move back / Brake
+Geri / Fren
+
+Move left / Steer left
+Sola / Sola dön
+
+Move right / Steer right
+Sağa / Sağa dön
+
+Sprint (A)
+Koş (A)
+
+Jump (X)
+Zıpla (X)
+
+Melee (X)
+Yakın dövüş (X)
+
+Handbrake
+El freni
+
+Reload (B)
+Şarjör değiştir (B)
+
+Enter / leave vehicle (Y)
+Araca bin / araçtan in (Y)
+
+Interact (D-pad right)
+Etkileşim (yön tuşu sağ)
+
+Weapon wheel (LB)
+Silah çarkı (LB)
+
+Cover (RB)
+Siper (RB)
+
+Crouch (left stick)
+Eğil (sol çubuk)
+
+Look behind (right stick)
+Arkaya bak (sağ çubuk)
+
+Focus / special (both sticks)
+Odak / özel (iki çubuk)
+
+Aim / brake (LT)
+Nişan al / fren (LT)
+
+Shoot / gas (RT)
+Ateş et / gaz (RT)
+
+Camera view (View)
+Kamera görünümü (View)
+
+Pause menu (Menu)
+Duraklatma menüsü (Menu)
+
+Pause
+Duraklat
+
+Map
+Harita
+
+Confirm (A)
+Onayla (A)
+
+Back (B)
+Geri (B)
+
+D-pad up / phone
+Yön tuşu yukarı / telefon
+
+D-pad down
+Yön tuşu aşağı
+
+D-pad left
+Yön tuşu sol
+
+D-pad right
+Yön tuşu sağ
+
+The graphics card stopped responding (DXGI device removed, hung or reset).
+Ekran kartı yanıt vermeyi bıraktı (DXGI aygıtı kaldırıldı, takıldı veya sıfırlandı).
+
+NVIDIA: the driver's shader heap for larp.exe is usually too small. In an administrator PowerShell run bin\larp.exe nv-profile --mb 2048 (1024 on 8 GB cards), if your larp build has it, or set it with NVIDIA Profile Inspector. Turn on Resizable BAR and hardware-accelerated GPU scheduling.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
+NVIDIA: sürücünün larp.exe için gölgelendirici yığını genelde çok küçüktür. Yönetici PowerShell'de bin\larp.exe nv-profile --mb 2048 çalıştır (8 GB kartlarda 1024), larp sürümünde varsa; yoksa NVIDIA Profile Inspector ile ayarla. Resizable BAR'ı ve donanım hızlandırmalı GPU zamanlamasını aç.\nAMD veya az video belleği: Series S olarak oyna, akış bütçesini 2500 MB yap ve gölgelendirici önbelleğini bir kez temizle.
+
+Access violation: the game or a driver read memory it may not.
+Erişim ihlali: oyun veya bir sürücü okumaması gereken belleği okudu.
+
+Update larp (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new build. On AMD RX 9000 cards this was a driver compiler crash fixed in newer larp builds. Remove mods from mods\ to rule them out.
+larp'ı güncelle (Ayarlar > Güncellemeler > Şimdi denetle), sonra gölgelendirici önbelleğini temizle (Ayarlar > Oyun), böylece yeni sürüm gölgelendiricileri yeniden üretir. AMD RX 9000 kartlarda bu, yeni larp sürümlerinde düzeltilen bir sürücü derleyici çökmesiydi. Elemek için modları mods\ klasöründen çıkar.
+
+The game stopped itself (stack buffer check or an intentional abort, often "WaterTarget: no host copy of the texture").
+Oyun kendini durdurdu (yığın arabellek denetimi veya kasıtlı bir iptal, çoğu zaman "WaterTarget: no host copy of the texture").
+
+Laptops and PCs with built-in graphics: in Windows Settings > System > Display > Graphics, add bin\larp.exe and set it to High performance. Cards with 8 GB or less: play as Series S and set the stream budget to 2000–2500 MB. Let Windows manage the page file size, on an SSD with free space.
+Dahili grafikli dizüstüler ve PC'ler: Windows Ayarları > Sistem > Ekran > Grafik bölümünde bin\larp.exe'yi ekle ve Yüksek performans yap. 8 GB veya daha az belleği olan kartlar: Series S olarak oyna ve akış bütçesini 2000–2500 MB yap. Sayfa dosyası boyutunu Windows yönetsin, boş alanı olan bir SSD'de.
+
+An assertion in the game (a breakpoint).
+Oyunda bir doğrulama hatası (kesme noktası).
+
+Open data\7952987A\crashes.log and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
+data\7952987A\crashes.log'u aç ve son çökmede oyunun dll'inden sonraki +0x… sayısını bul; kesin neden için o sayıyı buraya yaz (örneğin +0x3e42541).
+
+Illegal instruction: the processor lacks an instruction larp needs.
+Geçersiz komut: işlemcide larp'ın ihtiyaç duyduğu bir komut yok.
+
+larp needs a processor with AVX2 (Intel Haswell / AMD Zen or newer). Older processors can't run it.
+larp, AVX2'li bir işlemci ister (Intel Haswell / AMD Zen veya daha yeni). Daha eski işlemciler onu çalıştıramaz.
+
+A DLL is missing or failed to start.
+Bir DLL eksik veya başlatılamadı.
+
+bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Launcher.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+bin\ eksik: FULL larp zip'ini yeniden kur (Ayarlar > Güncellemeler veya zip'i Launcher.exe'nin yanına koy). En son Microsoft Visual C++ Redistributable (x64) paketini kur, sonra Windows'u yeniden başlat.
+
+Out of memory.
+Bellek yetersiz.
+
+The game reserves far more than your RAM: set the page file to System managed (Win+R, SystemPropertiesPerformance.exe > Advanced > Virtual memory) on an SSD with free space. Close browsers and other heavy programs, and play as Series S.
+Oyun RAM'inden çok daha fazlasını ayırır: sayfa dosyasını Sistem tarafından yönetilen yap (Win+R, SystemPropertiesPerformance.exe > Gelişmiş > Sanal bellek), boş alanı olan bir SSD'de. Tarayıcıları ve diğer ağır programları kapat ve Series S olarak oyna.
+
+Stack overflow or heap corruption inside the game.
+Oyun içinde yığın taşması veya bozuk yığın belleği.
+
+Update larp and clear the shader cache. Remove mods from mods\. If it keeps happening at the same place, copy a bug report (Log tab) and ask in larp's Fluxer server.
+larp'ı güncelle ve gölgelendirici önbelleğini temizle. Modları mods\ klasöründen çıkar. Hep aynı yerde oluyorsa bir hata raporu kopyala (Günlük sekmesi) ve larp'ın Fluxer sunucusunda sor.
+
+An unhandled C++ exception, usually in a graphics driver.
+İşlenmemiş bir C++ istisnası, genelde bir ekran kartı sürücüsünde.
+
+Update your graphics driver to the newest one, then clear the shader cache once.
+Ekran kartı sürücünü en yenisine güncelle, sonra gölgelendirici önbelleğini bir kez temizle.
+
+larp stopped on an internal error (a Rust panic).
+larp dahili bir hatada durdu (bir Rust panic'i).
+
+The Log tab shows a line with "panic" and the reason. Update larp; if it stays, copy a bug report (Log tab) and post it in larp's Fluxer server.
+Günlük sekmesinde "panic" ve nedenini içeren bir satır var. larp'ı güncelle; devam ederse bir hata raporu kopyala (Günlük sekmesi) ve larp'ın Fluxer sunucusuna gönder.
+
+larp printed an error and quit before the game started.
+larp bir hata yazdı ve oyun başlamadan kapandı.
+
+Read the first lines of the Log tab: usually the game folder is wrong (no game_scarlett_master.exe), options.ini has a bad value, or bin\shader-replace is missing (install the FULL zip again).
+Günlük sekmesinin ilk satırlarını oku: genelde oyun klasörü yanlıştır (game_scarlett_master.exe yok), options.ini'de hatalı bir değer vardır ya da bin\shader-replace eksiktir (FULL zip'i yeniden kur).
+
+The game was ended from outside (Force stop, Task Manager, or its console closed).
+Oyun dışarıdan kapatıldı (Zorla durdur, Görev Yöneticisi veya konsolu kapatıldı).
+
+Not a crash. Closing it this way loses the pipelines compiled in that run, so the next start compiles them again: close the game with its own close button or Stop.
+Bu bir çökme değil. Bu şekilde kapatmak o oturumda derlenen pipeline'ları kaybettirir ve sonraki açılış onları yeniden derler: oyunu kendi kapatma düğmesiyle veya Durdur ile kapat.
+
+Direct3D refused a call (invalid call, unsupported, or invalid argument).
+Direct3D bir çağrıyı reddetti (geçersiz çağrı, desteklenmiyor veya geçersiz bağımsız değişken).
+
+Your card may lack DirectX 12 Ultimate features (ray tracing, mesh shaders, shader model 6.6): GTX 10 and 16 series cards aren't supported. Otherwise update the driver and clear the shader cache.
+Kartında DirectX 12 Ultimate özellikleri eksik olabilir (ışın izleme, mesh shader, shader model 6.6): GTX 10 ve 16 serisi kartlar desteklenmez. Değilse sürücüyü güncelle ve gölgelendirici önbelleğini temizle.
+
+Crash a few seconds after the title screen: a game file is missing.
+Başlık ekranından birkaç saniye sonra çökme: bir oyun dosyası eksik.
+
+Your game folder lacks data\ttdb\graphics\ttdb_graphics.ttpf (34,411,776 bytes). Copy it in from a complete copy of the game and check the game folder in Settings.
+Oyun klasöründe data\ttdb\graphics\ttdb_graphics.ttpf (34.411.776 bayt) yok. Oyunun tam bir kopyasından kopyala ve Ayarlar'da oyun klasörünü kontrol et.
+
+Crash at start after changing the resolution.
+Çözünürlüğü değiştirdikten sonra açılışta çökme.
+
+Delete the resolution = … line in data\7952987A\settings.ini. Keep the console's own output size and change the upscaler's scale in the game's F10 menu instead; for ultrawide use an ultrawide mod.
+data\7952987A\settings.ini içindeki resolution = … satırını sil. Konsolun kendi çıktı boyutunu koru ve bunun yerine oyunun F10 menüsünde ölçekleyicinin ölçeğini değiştir; ultra geniş ekran için bir ultrawide modu kullan.
+
+Crash during the boot screens as Series S.
+Series S olarak açılış ekranlarında çökme.
+
+Series S doesn't support native 1080p (upscaler_scale = 1.0). In data\7952987A\settings.ini set upscaler_scale to quality or performance, or play as Series X.
+Series S doğal 1080p desteklemez (upscaler_scale = 1.0). data\7952987A\settings.ini içinde upscaler_scale'i quality veya performance yap ya da Series X olarak oyna.
+
+Crash within a second: the game's packages couldn't be opened.
+Bir saniye içinde çökme: oyunun paketleri açılamadı.
+
+appdata0.rpf is missing, damaged or renamed, or game_scarlett_master.exe isn't in the same folder as the .rpf files. Put them together and pick that folder in Settings.
+appdata0.rpf eksik, bozuk veya adı değişmiş ya da game_scarlett_master.exe .rpf dosyalarıyla aynı klasörde değil. Onları bir araya koy ve Ayarlar'da o klasörü seç.
+
+Crash during boot or the first minutes of loading: a damaged game file.
+Açılışta veya yüklemenin ilk dakikalarında çökme: bozuk bir oyun dosyası.
+
+An .rpf file was cut short or filled with zeros by an interrupted copy (often story000_restofworld.rpf or levels.rpf). Copy those files again from your original.
+Yarıda kalan bir kopyalama yüzünden bir .rpf dosyası kısalmış veya sıfırlarla dolmuş (çoğu zaman story000_restofworld.rpf veya levels.rpf). Bu dosyaları aslından yeniden kopyala.
+
+Crash about 15 seconds in: no usable audio output.
+Yaklaşık 15 saniyede çökme: kullanılabilir ses çıkışı yok.
+
+Update larp (newer builds keep running without sound). Setting Spatial sound once on your playback device (Windows Settings > System > Sound > your device) fixed it for others.
+larp'ı güncelle (yeni sürümler ses olmadan çalışmaya devam eder). Başkalarında oynatma aygıtında bir kez Uzamsal ses'i ayarlamak işe yaradı (Windows Ayarları > Sistem > Ses > aygıtın).
+
+Freeze for 30 seconds, then a crash: the game's hang watchdog.
+30 saniye donma, ardından çökme: oyunun donma bekçisi.
+
+Usually the first heavy shader compiling or a slow disk. Start again: what was compiled is kept, so the next start gets further. Keep the game and cache\ on an SSD.
+Genelde ilk ağır gölgelendirici derlemesi veya yavaş bir disk. Yeniden başlat: derlenenler saklanır, böylece sonraki açılış daha ileri gider. Oyunu ve cache\ klasörünü bir SSD'de tut.
+
+Pipelines compile again every time I start the game
+Pipeline'lar oyunu her açtığımda yeniden derleniyor
+
+Close the game with its own close button, Alt+F4 or Stop here, not Task Manager: larp writes what it compiled when it closes. Always start from the same folder (cache\ lives in it), keep antivirus cleanup away from cache\, and expect one full compile after a graphics driver or a larp update that changes shaders.
+Oyunu Görev Yöneticisi ile değil, kendi kapatma düğmesiyle, Alt+F4 ile veya buradaki Durdur ile kapat: larp derlediklerini kapanırken yazar. Hep aynı klasörden başlat (cache\ onun içindedir), antivirüs temizliğini cache\ klasöründen uzak tut ve gölgelendiricileri değiştiren bir ekran kartı sürücüsü veya larp güncellemesinden sonra bir tam derleme bekle.
+
+I used the .cmd scripts or another launcher before
+Önceden .cmd betiklerini veya başka bir başlatıcıyı kullanıyordum
+
+Put Launcher.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
+Launcher.exe'yi bin\ ve options.ini ile aynı klasöre koy. Ignition aynı game-dir.txt, options.ini ve controls.ini dosyalarını okur; yani hiçbir şeyi yeniden ayarlaman gerekmez ve betikler yanında çalışmaya devam eder.
+
+Moving to a new larp folder lost my progress or my compiled shaders
+Yeni bir larp klasörüne geçince ilerlemem veya derlenmiş gölgelendiricilerim kayboldu
+
+Copy data\ (saves), cache\ (compiled shaders) and game-dir.txt from the old folder into the new one.
+data\ (kayıtlar), cache\ (derlenmiş gölgelendiriciler) ve game-dir.txt'yi eski klasörden yenisine kopyala.
+
+Saves copied from Darner or VIctory start a new game or crash
+Darner veya VIctory'den kopyalanan kayıtlar yeni oyun başlatıyor ya da çöküyor
+
+Copy only the saves and storage folders into data\7952987A\, never settings.ini or temp\. Delete data\7952987A\settings.ini if you copied it.
+data\7952987A\ içine yalnızca saves ve storage klasörlerini kopyala, asla settings.ini veya temp\ değil. Kopyaladıysan data\7952987A\settings.ini'yi sil.
+
+The controller or keyboard doesn't respond at the title screen
+Başlık ekranında kontrolcü veya klavye tepki vermiyor
+
+Wait until the pipeline counter at the top has finished: input is held until then. Close Steam and DS4Windows; larp reads Xbox, DualShock 4 and DualSense pads itself.
+Üstteki pipeline sayacının bitmesini bekle: o zamana kadar girişler bekletilir. Steam'i ve DS4Windows'u kapat; larp Xbox, DualShock 4 ve DualSense gamepad'lerini kendisi okur.
+
+My key bindings are ignored
+Tuş atamalarım yok sayılıyor
+
+Edit them with Edit controls in Settings: controls.ini must sit next to options.ini, and only newer larp builds read it. The Log tab says whether controls.ini was loaded.
+Onları Ayarlar'daki Kontrolleri düzenle ile değiştir: controls.ini options.ini'nin yanında olmalı ve onu yalnızca yeni larp sürümleri okur. Günlük sekmesi controls.ini'nin yüklenip yüklenmediğini söyler.
+
+The game runs on my laptop's built-in graphics
+Oyun dizüstümün dahili grafiğinde çalışıyor
+
+Windows Settings > System > Display > Graphics: add bin\larp.exe and set it to High performance.
+Windows Ayarları > Sistem > Ekran > Grafik: bin\larp.exe'yi ekle ve Yüksek performans yap.
+
+Stutter every few seconds, or long loads
+Birkaç saniyede bir takılma veya uzun yüklemeler
+
+Keep the game and the larp folder on an SSD, let Windows manage the page file, and close browsers and overlays. The first runs are slow while shaders are translated.
+Oyunu ve larp klasörünü bir SSD'de tut, sayfa dosyasını Windows yönetsin, tarayıcıları ve katmanları kapat. Gölgelendiriciler çevrilirken ilk açılışlar yavaştır.
+
+Windows Defender flags larp.exe
+Windows Defender larp.exe'yi işaretliyor
+
+A false positive: larp is unsigned and patches the game in memory. Its source is public on GitHub if you'd rather build it yourself.
+Yanlış alarm: larp imzasızdır ve oyunu bellekte yamalar. Kendin derlemeyi tercih edersen kaynak kodu GitHub'da herkese açıktır.
+
+My GTX 10 or 16 series card doesn't work
+GTX 10 veya 16 serisi kartım çalışmıyor
+
+The game needs DirectX 12 Ultimate (ray tracing, mesh shaders, shader model 6.6). Those cards don't have it.
+Oyun DirectX 12 Ultimate ister (ışın izleme, mesh shader, shader model 6.6). Bu kartlarda yok.
+
+How do I play full screen?
+Tam ekran nasıl oynarım?
+
+Press Alt+Enter in the game for borderless full screen.
+Kenarlıksız tam ekran için oyunda Alt+Enter'a bas.
+
+I'm stuck in first-person view
+Birinci şahıs görünümünde takıldım
+
+Press F7, or set first_person = off in data\7952987A\settings.ini.
+F7'ye bas veya data\7952987A\settings.ini içinde first_person = off yap.
+
+The Play button says Choose a folder
+Oyna düğmesi Klasör seç diyor
+
+Pick the folder that holds game_scarlett_master.exe, together with its .rpf files.
+game_scarlett_master.exe'yi .rpf dosyalarıyla birlikte içeren klasörü seç.
+
+OK
+Tamam
+
+Crash
+Çökme
+
+Look up a crash code
+Bir çökme kodu ara
+
+Type the code the game ended with (the Play page and the Log tab show it as "exit …"), or the +0x… number from data\7952987A\crashes.log.
+Oyunun bittiği kodu yaz (Oyna sayfası ve Günlük sekmesi onu "exit …" olarak gösterir) veya data\7952987A\crashes.log'daki +0x… sayısını.
+
+EXIT OR ERROR CODE
+ÇIKIŞ VEYA HATA KODU
+
+LOOK UP
+ARA
+
+Common issues
+Sık karşılaşılan sorunlar
+
+Problems people often meet, above all when coming from other launchers or the .cmd scripts.
+Pek çok kişinin karşılaştığı sorunlar, özellikle başka başlatıcılardan veya .cmd betiklerinden gelirken.
+
+Ask in larp's Fluxer server
+larp'ın Fluxer sunucusunda sor
+
+larp Fluxer server
+larp Fluxer sunucusunda
+
+Error code not recognized, or uncommon. Please search for support in the {0}.
+Hata kodu tanınmadı veya nadir. Lütfen {0} destek ara.
+
+PLAY TIME
+OYUN SÜRESİ
+
+Not played yet
+Henüz oynanmadı
+
+this session {0}
+bu oturum {0}
+
+Playing as Xbox Series {0}
+Xbox Series {0} olarak oynuyor
+
+{0} fps
+{0} fps
+
+In the launcher
+Başlatıcıda
+
+{0} played
+{0} oynandı
+
+No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\ when the game starts.
+Henüz mod yok. Mod yükleyicili larp sürümleri, oyun başlarken mods\ içindeki .dll ve .asi dosyalarını yükler.
+
+Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\ but aren't loaded.
+İşaretli modlar oyun başlarken yüklenir (mod yükleyicili larp sürümlerinde). İşaretsizler mods\ içinde kalır ama yüklenmez.
+
+Couldn't change the mod:
+Mod değiştirilemedi:
+
+MODS
+MODLAR
+
+OPEN MODS FOLDER
+MOD KLASÖRÜNÜ AÇ
+
+REFRESH
+YENİLE
+
+Start the game without any mods
+Oyunu hiç mod olmadan başlat
+
+LANGUAGE
+DİL
+
+Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.
+Ignition yeni dilde yeniden başlar. Çeviriler yeni: yanlış görünen bir yer varsa Fluxer sunucusunda bize söyle.
+
+The new language is used the next time Ignition starts.
+Yeni dil, Ignition bir sonraki açılışında kullanılır.
+
+PLAY PAGE LAYOUT
+OYNA SAYFASI DÜZENİ
+
+CLASSIC
+KLASİK
+
+MINIMAL
+SADE
+
+CENTERED
+ORTALI
+
+Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.
+Klasik: Oyna solda, kısayol kutucukları yanında. Sade: yalnızca sol sütun. Ortalı: her şey ortada, resmin üzerinde.
+
+DISCORD
+DISCORD
+
+Show in Discord what you're playing
+Ne oynadığını Discord'da göster
+
+Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.
+Discord profilin başlatıcıda veya oyunda olduğunu ve ne kadar süredir olduğunu gösterir. Yalnızca bu PC'deki Discord uygulaması bilgilendirilir.
+
+Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).
+Bu sürümde yok: Discord uygulama kimliği yok (launcher.ini içinde discord_app_id).
+
+LARP SOURCE
+LARP KAYNAĞI
+
+USE
+KULLAN
+
+DEFAULT
+VARSAYILAN
+
+Updates come from {0}, larp's own releases. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
+Güncellemeler {0} adresinden, larp'ın kendi sürümlerinden gelir. Başka bir larp sürümü (fork) çalıştırmak için GitHub deposunu owner/name olarak yaz ve Kullan'a bas; Şimdi denetle o zaman onun en yeni sürümünü önerir ve seninkinin yerine kurar (kayıtların önce yedeklenir).
+
+Updates come from {0}, not larp's own releases. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
+Güncellemeler larp'ın kendi sürümlerinden değil, {0} adresinden gelir. Zip'leri, larp'ınkiler gibi bin\larp.exe içermelidir. Varsayılan, {1} adresine döner.
+
+That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.
+Bu bir GitHub deposu değil: owner/name olarak yaz, örneğin gamingwithhomie/larp.
+
+Controls saved. They're used the next time the game starts.
+Kontroller kaydedildi. Oyun bir sonraki başladığında kullanılır.
+
+Controls saved.
+Kontroller kaydedildi.
+
+Play
+Oyna
+
+Settings
+Ayarlar
+
+Log
+Günlük
+
+CONSOLE
+KONSOL
+
+Log: the game's output from the last run
+Günlük: oyunun son çalışmadaki çıktısı
+
+Saves: open the game's data folder
+Kayıtlar: oyunun veri klasörünü aç
+
+Game folder: open it in Explorer
+Oyun klasörü: Gezgin'de aç
+
+Game
+Oyun
+
+GAME FOLDER
+OYUN KLASÖRÜ
+
+BROWSE…
+GÖZAT…
+
+Play the intro video
+Giriş videosunu oynat
+
+CONTROLS
+KONTROLLER
+
+EDIT CONTROLS
+KONTROLLERİ DÜZENLE
+
+Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.
+Klavye ve fare tuşları, fare hassasiyeti ve kontrolcü seçenekleri (giriş modu, düğme simgeleri, DualSense). Oyun başlarken okunur.
+
+SAVES
+KAYITLAR
+
+BACK UP NOW
+ŞİMDİ YEDEKLE
+
+OPEN BACKUPS
+YEDEKLERİ AÇ
+
+SHADER CACHE
+GÖLGELENDİRİCİ ÖNBELLEĞİ
+
+CLEAR CACHE
+ÖNBELLEĞİ TEMİZLE
+
+Counting…
+Sayılıyor…
+
+Performance
+Performans
+
+FRAME RATE
+KARE HIZI
+
+STREAM BUDGET
+AKIŞ BÜTÇESİ
+
+Game default
+Oyun varsayılanı
+
+Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.
+Kartının belleği doluyorsa düşür (F9 panelindeki VRAM satırı). Oyununki Series X olarak 6236 MB, Series S olarak 3977 MB'dir; bu değer veya üstü hiçbir şeyi değiştirmez.
+
+Launcher
+Başlatıcı
+
+OPENING ANIMATION
+AÇILIŞ ANİMASYONU
+
+Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere.
+Birini seçmek onu oynatır. Ctrl+1 ile Ctrl+7 onları her yerden oynatır.
+
+BACKGROUND PICTURE
+ARKA PLAN RESMİ
+
+CHOOSE PICTURE…
+RESİM SEÇ…
+
+USE THE DEFAULT
+VARSAYILANI KULLAN
+
+VERSION
+SÜRÜM
+
+Show Ignition's version under the logo
+Ignition'ın sürümünü logonun altında göster
+
+UPDATES
+GÜNCELLEMELER
+
+Check GitHub for new versions of larp and Ignition at start
+Açılışta GitHub'da larp ve Ignition'ın yeni sürümlerini denetle
+
+CHECK NOW
+ŞİMDİ DENETLE
+
+Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.
+GitHub'da larp ve Ignition'ın sürüm sayfalarına bakar. Herhangi bir şey kurulmadan önce sana sorulur.
+
+LARP BUILD
+LARP SÜRÜMÜ
+
+About
+Hakkında
+
+BUILD
+SÜRÜM
+
+Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.
+Ignition {0}. larp ve Ignition'ın yeni sürümleri GitHub'da bulunur (yukarıdaki Güncellemeler'e bak). Launcher.exe'nin yanına konan bir larp zip'i de bulunur ve başlatıcı kurmadan önce sorar.
+
+GRAPHICS
+GRAFİK
+
+No graphics card found.
+Ekran kartı bulunamadı.
+
+FONT
+YAZI TİPİ
+
+DISCLAIMER
+SORUMLULUK REDDİ
+
+Copy bug report
+Hata raporunu kopyala
+
+Open play.log
+play.log'u aç
+
+Saves (data)
+Kayıtlar (data)
+
+default budget
+varsayılan bütçe
+
+{0} MB budget
+{0} MB bütçe
+
+intro
+giriş
+
+Game: {0}
+Oyun: {0}
+
+No game folder yet: choose the one that holds {0}.
+Henüz oyun klasörü yok: {0} içeren klasörü seç.
+
+The game's folder: the one with {0}
+Oyunun klasörü: {0} olan klasör
+
+Error
+Hata
+
+Pick the folder that holds {0}.
+{0} içeren klasörü seç.
+
+{0} found
+{0} bulundu
+
+No {0} in this folder
+Bu klasörde {0} yok
+
+Showing the one picture in the backgrounds folder.
+backgrounds klasöründeki tek resim gösteriliyor.
+
+A slideshow of the {0} pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.
+backgrounds klasöründeki {0} resimden bir slayt gösterisi: her 15 saniyede rastgele seçilen yeni bir resim. Bunun yerine aşağıdaki resmi kullanmak için o klasörü boşalt.
+
+Showing {0} from the package's folder.
+Paket klasöründen {0} gösteriliyor.
+
+{0} could not be read; showing the default.
+{0} okunamadı; varsayılan gösteriliyor.
+
+Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.
+Varsayılan gösteriliyor. Herhangi bir resim seç (geniş bir resim, 1920×1080 veya daha büyük, en iyi görünür); paket klasörüne background.jpg veya .png olarak kopyalanır.
+
+Background picture
+Arka plan resmi
+
+Background
+Arka plan
+
+That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp.
+Bu dosya başlatıcının okuyabildiği bir resim değil. Bir .jpg, .png veya .bmp seç.
+
+bin\larp.exe is missing. Unpack the package again.
+bin\larp.exe eksik. Paketi yeniden aç.
+
+Could not start the game. See the Log tab.
+Oyun başlatılamadı. Günlük sekmesine bak.
+
+Open game folder
+Oyun klasörünü aç
+
+Force the game to stop?
+Oyun zorla durdurulsun mu?
+
+The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again.
+Oyun hâlâ derlenmiş pipeline'larını kaydediyor. Şimdi durdurmak onları kaybettirir ve sonraki açılış onları yeniden derler.
+
+Wait
+Bekle
+
+Force stop
+Zorla durdur
+
+Stop the game?
+Oyun durdurulsun mu?
+
+Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
+Son kaydından bu yana olan ilerleme kaybolur. Oyun, penceresinin kapatma düğmesi gibi kapatılır; böylece larp derlediği pipeline'ları saklar ve sonraki açılış daha hızlı olur.
+
+Stop game
+Oyunu durdur
+
+Closing the game: larp is saving its compiled pipelines…
+Oyun kapatılıyor: larp derlenmiş pipeline'larını kaydediyor…
+
+The game ended after {0}.
+Oyun {0} sonra bitti.
+
+The game ended.
+Oyun bitti.
+
+The game ended with code {0}. The Crash tab says what it usually means; the Log tab has the details.
+Oyun {0} koduyla bitti. Çökme sekmesi bunun genelde ne anlama geldiğini söyler; ayrıntılar Günlük sekmesinde.
+
+Running. The first runs translate shaders, so loading is slow at first.
+Çalışıyor. İlk açılışlar gölgelendiricileri çevirir, bu yüzden başta yükleme yavaştır.
+
+Not there yet: {0}
+Henüz yok: {0}
+
+The update failed; nothing was changed.
+Güncelleme başarısız oldu; hiçbir şey değiştirilmedi.
+
+Update failed
+Güncelleme başarısız
+
+Updated larp to {0}.
+larp {0} sürümüne güncellendi.
+
+the zip's build
+zip'teki sürüm
+
+Updated
+Güncellendi
+
+The launcher was updated too. Restart it now to use the new one?
+Başlatıcı da güncellendi. Yenisini kullanmak için şimdi yeniden başlatılsın mı?
+
+Later
+Sonra
+
+Restart
+Yeniden başlat
+
+This larp build has no controls.example.ini, so it may not read controls.ini yet. Update larp to get it.
+Bu larp sürümünde controls.example.ini yok, bu yüzden controls.ini'yi henüz okumayabilir. Almak için larp'ı güncelle.
+
+Backing up your saves…
+Kayıtların yedekleniyor…
+
+The backup failed:
+Yedekleme başarısız oldu:
+
+No saves to back up yet.
+Henüz yedeklenecek kayıt yok.
+
+Saves backed up to {0}.
+Kayıtlar {0} konumuna yedeklendi.
+
+A copy of data\ (the game's saves and settings) is zipped into backups\ before each larp update; the newest 10 are kept.
+Her larp güncellemesinden önce data\ klasörünün (oyunun kayıtları ve ayarları) bir kopyası backups\ içine zip'lenir; en yeni 10 tanesi saklanır.
+
+No backups yet.
+Henüz yedek yok.
+
+Newest: {0}
+En yeni: {0}
+
+The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.
+cache\ içindeki çevrilmiş gölgelendiriciler ve derlenmiş pipeline'lar: {0}. Temizlemek bir larp güncellemesinden sonra veya bozuk grafiklerde yardımcı olabilir; yeniden oluşturulurken ilk yüklemeler yine yavaştır.
+
+Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.
+Derlenenlerin sonraki açılışa kalması için oyunu Görev Yöneticisi ile değil, kendi kapatma düğmesiyle veya Durdur ile kapat.
+
+Clear the shader cache?
+Gölgelendirici önbelleği temizlensin mi?
+
+Clear cache
+Önbelleği temizle
+
+Couldn't clear the cache:
+Önbellek temizlenemedi:
+
+The shader cache is cleared.
+Gölgelendirici önbelleği temizlendi.
+
+Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\play.log for the whole log.
+Hata raporu kopyalandı. larp'ın Fluxer kanalına veya bir GitHub issue'suna yapıştır ve tam günlük için logs\play.log'u ekle.
+
+Couldn't copy:
+Kopyalanamadı:
+
+Made Ignition on the desktop.
+Masaüstünde Ignition oluşturuldu.
+
+Couldn't make the shortcut:
+Kısayol oluşturulamadı:
+
+Desktop shortcut
+Masaüstü kısayolu
+
+larp is installed. Put a shortcut to Ignition on the desktop?
+larp kuruldu. Masaüstüne Ignition kısayolu konsun mu?
+
+No
+Hayır
+
+Add shortcut
+Kısayol ekle
+
+Ready.
+Hazır.
+
+Checking GitHub…
+GitHub denetleniyor…
+
+Couldn't reach GitHub.
+GitHub'a ulaşılamadı.
+
+Skip this version
+Bu sürümü atla
+
+Not now
+Şimdi değil
+
+Update and restart
+Güncelle ve yeniden başlat
+
+Download and update
+İndir ve güncelle
+
+Downloading {0}…
+{0} indiriliyor…
+
+The download failed; nothing was changed.
+İndirme başarısız oldu; hiçbir şey değiştirilmedi.
+
+Download failed
+İndirme başarısız
+
+The download isn't a larp package; nothing was changed.
+İndirilen dosya bir larp paketi değil; hiçbir şey değiştirilmedi.
+
+The launcher update failed; nothing was changed.
+Başlatıcı güncellemesi başarısız oldu; hiçbir şey değiştirilmedi.
+
+Close the launcher?
+Başlatıcı kapatılsın mı?
+
+The game is still running, and closing the launcher stops it. Progress since your last save is lost.
+Oyun hâlâ çalışıyor ve başlatıcıyı kapatmak onu durdurur. Son kaydından bu yana olan ilerleme kaybolur.
+
+Stop and close
+Durdur ve kapat
+
+Remake desktop shortcut
+Masaüstü kısayolunu yeniden oluştur
+
+Create desktop shortcut
+Masaüstü kısayolu oluştur
+
+\n\nA file in bin\ may be open in another program.
+\n\nbin\ içindeki bir dosya başka bir programda açık olabilir.
+
+Classic
+Klasik
+
+Logo to corner
+Logo köşeye
+
+Scene fade-up
+Sahne belirmesi
+
+Sidebar wipe
+Kenar çubuğu silme
+
+Loading line
+Yükleme çizgisi
+
+Quiet
+Sakin
+
+Logo + scene
+Logo + sahne
+
+Ignition ran into a problem and has to close. What happened is in logs\launcher-crash.log.
+Ignition bir sorunla karşılaştı ve kapanması gerekiyor. Ne olduğu logs\launcher-crash.log içinde.
+
+PLAY
+OYNA
+
+unknown
+bilinmiyor
+
+Yours: {0}\nIn the zip: {1}
+Seninki: {0}\nZip'teki: {1}
+
+Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.
+Kayıtların, ayarların, seçeneklerin ve oyun klasörün korunur. Zip ardından Geri Dönüşüm Kutusu'na gider.
+
+Same build
+Aynı sürüm
+
+Install anyway
+Yine de kur
+
+{0} holds the build you already have.
+{0} zaten sahip olduğun sürümü içeriyor.
+
+Older build
+Daha eski sürüm
+
+Install older build
+Eski sürümü kur
+
+{0} holds an older build than yours.
+{0} seninkinden daha eski bir sürüm içeriyor.
+
+Update found
+Güncelleme bulundu
+
+Update
+Güncelle
+
+{0} holds a new build of larp.
+{0} yeni bir larp sürümü içeriyor.
+
+Couldn't back up your saves first, so the update was not started.
+Önce kayıtların yedeklenemedi, bu yüzden güncelleme başlatılmadı.
+
+Nothing was changed.
+Hiçbir şey değiştirilmedi.
+
+A file in bin\ may be open in another program.
+bin\ içindeki bir dosya başka bir programda açık olabilir.
+
+AMD (test)
+AMD (test)
+
+Auto picks the build for your graphics card: {0}.
+Otomatik, ekran kartın için sürümü seçer: {0}.
+
+Updates use the {0} build, not the one Auto would pick ({1}).
+Güncellemeler {0} sürümünü kullanır, Otomatik'in seçeceğini değil ({1}).
+
+Updates use the {0} build.
+Güncellemeler {0} sürümünü kullanır.
+
+You have the {0} build installed: Check now offers the other one.
+{0} sürümü kurulu: Şimdi denetle diğerini önerir.
+
+Ignition {0} is out
+Ignition {0} çıktı
+
+You have {0}. The new launcher is downloaded from GitHub{1}, put in place of this one, and started. Your settings are kept.
+Sende {0} var. Yeni başlatıcı GitHub'dan indirilir{1}, bunun yerine konur ve başlatılır. Ayarların korunur.
+
+What's new:
+Yenilikler:
+
+larp {0} is out
+larp {0} çıktı
+
+Yours: {0}\nNew: {1}, released {2}
+Seninki: {0}\nYeni: {1}, yayın tarihi {2}
+
+This is larp's AMD build (chosen in Settings), which larp publishes as a test.
+Bu, larp'ın AMD sürümü (Ayarlar'da seçildi); larp bunu test olarak yayınlar.
+
+Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.
+PC'nde AMD ekran kartı var, bu yüzden bu larp'ın AMD sürümü; larp bunu test olarak yayınlar.
+
+{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.
+{0}{1} larp'ın GitHub sürümlerinden indirilip kurulur. Önce kayıtların yedeklenir; ayarların, seçeneklerin ve oyun klasörün korunur.
+
+the build of {0}
+{0} tarihli sürüm
+
+DESIGN
+TASARIM
+
+A whole look: its own colors, shapes and font. Ignition starts again in it. Neon: violet and pink. Terminal: green on black, square corners. Daylight: light and plain.
+Bütün bir görünüm: kendi renkleri, şekilleri ve yazı tipi. Ignition onunla yeniden başlar. Neon: mor ve pembe. Terminal: siyah üzerine yeşil, köşeli. Daylight: açık ve sade.
+
+The new design is used the next time Ignition starts.
+Yeni tasarım, Ignition bir sonraki açılışında kullanılır.
+
+Now
+Şimdi
+
+LIBRARY
+KÜTÜPHANE
+
+LAST PLAYED
+SON OYNANMA
+
+Continue playing
+Oynamaya devam et
+
+FILES
+DOSYALAR
+
+Status
+Durum
+
+LAST RUN
+SON ÇALIŞTIRMA
+
+Showcase, Dashboard and Library also arrange the window their own way: Showcase has a top bar and a play card, Dashboard frames the picture beside a status column, Library is light, with an icon rail and posters.
+Showcase, Dashboard ve Library pencereyi de kendi düzenlerine göre yerleştirir: Showcase'de üst çubuk ve bir oyun kartı var, Dashboard resmi bir durum sütununun yanında çerçeveler, Library açık renklidir, bir simge çubuğu ve posterlerle.
+
+QUICK ACCESS
+HIZLI ERİŞİM
+
+Saves
+Kayıtlar
+
+Installed
+Yüklü
+
+Ready to play
+Oynamaya hazır
+
+Launch options
+Başlatma seçenekleri
+
+Never
+Hiç
+
+Update available
+Güncelleme var
+
+Your shortcuts
+Kısayolların
+
+The game's output from the last run
+Oyunun son çalıştırmadaki çıktısı
+
+Open it in Explorer
+Gezgin'de aç
+
+Check now
+Şimdi denetle
+
+LAUNCHER
+BAŞLATICI
+
+Yesterday, {0}
+Dün, {0}
+
+Up to date
+Güncel
+
+{0} arranges the window its own way: these layouts are for Ignition, Neon, Terminal and Daylight.
+{0} pencereyi kendi düzenine göre yerleştirir: bu düzenler Ignition, Neon, Terminal ve Daylight içindir.
+
+Open the game's data folder
+Oyunun veri klasörünü aç
+
+Updates
+Güncellemeler
+
+No game folder
+Oyun klasörü yok
+
+NEW
+YENİ
+
+Today, {0}
+Bugün, {0}
+
+Playing now
+Oyunda
+
+COLORS
+RENKLER
+
+How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.
+Pencerenin nasıl yerleştiği, kendi yazı tipleri ve köşeleriyle. Classic: kenar çubuğu ve resim, büyük harfli etiketler. Showcase: üst çubuk ve bir oyun kartı. Dashboard: bir durum sütununun yanında çerçeveli resim. Library: bir simge çubuğu, bir afiş ve posterler.
+
+Any colors go with any design. Ignition starts again with them.
+Her renk her tasarıma uyar. Ignition bunlarla yeniden başlar.
+
+{0} arranges the window its own way: these layouts are for the Classic design.
+{0} pencereyi kendi düzenine göre yerleştirir: bu düzenler Classic tasarımı içindir.

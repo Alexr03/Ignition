@@ -1,0 +1,496 @@
+// Settings > Edit controls: a popup with two tabs. Keyboard & mouse writes controls.ini (next to options.ini, read
+// by larp when the game starts: sensitivity, inverting, driving and every key); Controller keeps its choices in
+// launcher.ini and hands them to larp as LARP_* switches at launch (input mode, button prompts, DualSense).
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Ignition
+{
+    sealed class ControlsWindow : Form
+    {
+        /// <summary>controls.ini's keys: the key, what it does, and larp's default.</summary>
+        public static readonly (string Key, string Label, string Default)[] Bindings =
+        {
+            ("move_up", "Move forward / Gas", "W"),
+            ("move_down", "Move back / Brake", "S"),
+            ("move_left", "Move left / Steer left", "A"),
+            ("move_right", "Move right / Steer right", "D"),
+            ("sprint", "Sprint (A)", "SHIFT"),
+            ("jump", "Jump (X)", "SPACE"),
+            ("melee", "Melee (X)", ""),
+            ("handbrake", "Handbrake", "SPACE"),
+            ("reload", "Reload (B)", "R"),
+            ("enter_vehicle", "Enter / leave vehicle (Y)", "F"),
+            ("interact", "Interact (D-pad right)", "E"),
+            ("weapon_wheel", "Weapon wheel (LB)", "TAB"),
+            ("cover", "Cover (RB)", "Q"),
+            ("crouch", "Crouch (left stick)", "CTRL"),
+            ("look_behind", "Look behind (right stick)", "C"),
+            ("focus", "Focus / special (both sticks)", "CAPSLOCK"),
+            ("aim_key", "Aim / brake (LT)", "Z"),
+            ("shoot_key", "Shoot / gas (RT)", "X"),
+            ("view", "Camera view (View)", "V"),
+            ("menu", "Pause menu (Menu)", "ESC"),
+            ("pause", "Pause", "P"),
+            ("map", "Map", "M"),
+            ("confirm", "Confirm (A)", "ENTER"),
+            ("cancel", "Back (B)", "BACKSPACE"),
+            ("dpad_up", "D-pad up / phone", "UP"),
+            ("dpad_down", "D-pad down", "DOWN"),
+            ("dpad_left", "D-pad left", "LEFT"),
+            ("dpad_right", "D-pad right", "RIGHT"),
+        };
+
+        readonly Package pkg;
+        readonly string controlsIni;
+        readonly Dictionary<string, PillButton> keyButtons = new Dictionary<string, PillButton>();
+        readonly Dictionary<string, string> keys = new Dictionary<string, string>();
+        PillButton capturing;
+        NumericUpDown sensitivity;
+        BoxCheck invertY, invertWheel, keyboardDriving, autoCenter, dsTriggers, dsRumble;
+        PillRadio modeAuto, modeMnk, modePad, promptAuto, promptKeys, promptXbox;
+        PillRadio[] lightPills;
+        string customLight;
+        Panel kbmPage, padPage;
+        Point dragFrom;
+
+        int S(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
+
+        public ControlsWindow(Package pkg)
+        {
+            this.pkg = pkg;
+            controlsIni = Path.Combine(pkg.Root, "controls.ini");
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.CenterParent;
+            ShowInTaskbar = false;
+            BackColor = Theme.Dialog;
+            ForeColor = Theme.Text;
+            Font = Theme.Z(Theme.Body);
+            KeyPreview = true;
+            DoubleBuffered = true;
+            Text = L.T("Controls");
+
+            int W = S(900), right = S(44);
+            int H = Math.Min(S(780), Screen.PrimaryScreen.WorkingArea.Height - S(40));
+            ClientSize = new Size(W, H);
+
+            var header = new DialogHeader(L.T("Controls")) { Dock = DockStyle.Top };
+            header.Height = header.PreferredHeight;
+            header.CloseClicked += (s, e) => CloseWith(false);
+            Drag(header);
+            int left = header.TextLeft;
+
+            // the two tabs
+            var tabKbm = new PillRadio(L.T("KEYBOARD & MOUSE")) { Checked = true };
+            var tabPad = new PillRadio(L.T("CONTROLLER"));
+            var tabs = new TableLayoutPanel { ColumnCount = 2, RowCount = 1, Location = new Point(left, header.Height + S(18)), Size = new Size(S(460), S(46)) };
+            tabs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); tabs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            tabKbm.Dock = DockStyle.Fill; tabKbm.Margin = new Padding(0, 0, S(12), 0);
+            tabPad.Dock = DockStyle.Fill; tabPad.Margin = new Padding(0);
+            tabs.Controls.Add(tabKbm, 0, 0); tabs.Controls.Add(tabPad, 1, 0);
+
+            // buttons, bottom right, the main one white (as in the popups)
+            int bh = S(54), by = H - bh - S(30);
+            var save = Button(L.T("Save"), true);
+            var cancel = Button(L.T("Cancel"), false);
+            var reset = Button(L.T("Reset to defaults"), false);
+            int x = W - right;
+            foreach (var b in new[] { save, cancel, reset }) { x -= b.Width; b.Location = new Point(x, by); x -= S(16); }
+            save.Click += (s, e) => { if (Save()) CloseWith(true); };
+            cancel.Click += (s, e) => CloseWith(false);
+            reset.Click += (s, e) => ResetDefaults(kbmPage.Visible);
+
+            int top = tabs.Bottom + S(18), pageH = by - S(18) - top;
+            kbmPage = Page(left, top, W - left - S(24), pageH);
+            padPage = Page(left, top, W - left - S(24), pageH);
+            padPage.Visible = false;
+            BuildKeyboardPage(kbmPage);
+            BuildControllerPage(padPage);
+            tabKbm.CheckedChanged += (s, e) => { if (tabKbm.Checked) { padPage.Visible = false; kbmPage.Visible = true; } };
+            tabPad.CheckedChanged += (s, e) => { if (tabPad.Checked) { kbmPage.Visible = false; padPage.Visible = true; EndCapture(); } };
+
+            Controls.AddRange(new Control[] { kbmPage, padPage, tabs, save, cancel, reset });
+            Controls.Add(header);
+            Drag(this);
+            Paint += (s, e) => { using (var pen = new Pen(Theme.DialogLine)) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1); };
+            LoadValues();
+        }
+
+        PillButton Button(string text, bool primary)
+        {
+            var b = new PillButton(text, primary, 11f);
+            b.Size = new Size(Math.Max(S(170), b.TextWidth + S(64)), S(54)); // as Dialog's buttons
+            return b;
+        }
+
+        Panel Page(int x, int y, int w, int h)
+        {
+            var p = new Panel { Location = new Point(x, y), Size = new Size(w, h), AutoScroll = true, BackColor = Theme.Dialog };
+            p.HandleCreated += (s, e) => { try { SetWindowTheme(p.Handle, Theme.Light ? "Explorer" : "DarkMode_Explorer", null); } catch { } };
+            return p;
+        }
+
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
+
+        TableLayoutPanel Table(Panel page)
+        {
+            var t = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, BackColor = Theme.Dialog, Padding = new Padding(0, 0, S(20), S(10)) };
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            page.Controls.Add(t);
+            return t;
+        }
+
+        static void Add(TableLayoutPanel t, Control c) { t.RowStyles.Add(new RowStyle(SizeType.AutoSize)); t.Controls.Add(c); }
+
+        Label Section(string text) => new Label
+        {
+            Text = Theme.Case(text), Font = Theme.Z(Theme.Section), ForeColor = Theme.Label, AutoSize = true, UseMnemonic = false,
+            Margin = new Padding(S(1), S(14), 0, S(8)),
+        };
+
+        Label Note(string text) => new Label
+        {
+            Text = text, Font = Theme.Z(Theme.Body), ForeColor = Theme.DialogText, AutoSize = true, UseMnemonic = false,
+            MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(8), 0, S(8)),
+        };
+
+        BoxCheck Check(string text) => new BoxCheck(text) { Font = Theme.Z(Theme.Body), Margin = new Padding(0, S(6), 0, S(4)) };
+
+        TableLayoutPanel Segments(params PillRadio[] buttons)
+        {
+            var p = new TableLayoutPanel { ColumnCount = buttons.Length, RowCount = 1, Dock = DockStyle.Top, Height = S(46), Margin = new Padding(0, 0, 0, S(6)) };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / buttons.Length));
+                buttons[i].Dock = DockStyle.Fill;
+                buttons[i].Margin = new Padding(0, 0, i == buttons.Length - 1 ? 0 : S(12), 0);
+                p.Controls.Add(buttons[i], i, 0);
+            }
+            p.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            return p;
+        }
+
+        // ---------------------------------------------------------------- keyboard & mouse
+
+        void BuildKeyboardPage(Panel page)
+        {
+            var t = Table(page);
+            Add(t, Section(L.T("Mouse")));
+            var sensRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            sensRow.Controls.Add(new Label { Text = L.T("Sensitivity"), AutoSize = true, ForeColor = Theme.Text, Margin = new Padding(0, S(8), S(16), 0) });
+            sensitivity = new NumericUpDown
+            {
+                Minimum = 0.05m, Maximum = 10m, Increment = 0.05m, DecimalPlaces = 2, Value = 1m, Width = S(100),
+                BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, TextAlign = HorizontalAlignment.Right,
+                Margin = new Padding(0, S(5), 0, 0),
+            };
+            sensRow.Controls.Add(sensitivity);
+            Add(t, sensRow);
+            invertY = Check(L.T("Invert up and down")); Add(t, invertY);
+            invertWheel = Check(L.T("Invert the mouse wheel")); Add(t, invertWheel);
+
+            Add(t, Section(L.T("Driving")));
+            keyboardDriving = Check(L.T("Keyboard driving: move forward and back are gas and brake at the wheel")); Add(t, keyboardDriving);
+            autoCenter = Check(L.T("The vehicle camera turns back behind the vehicle by itself")); Add(t, autoCenter);
+
+            Add(t, Section(L.T("Keys")));
+            Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click puts back larp's default.")));
+            var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0) };
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(190)));
+            foreach (var (key, label, _) in Bindings)
+            {
+                grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(46)));
+                grid.Controls.Add(new Label { Text = L.T(label), AutoSize = false, Dock = DockStyle.Fill, ForeColor = Theme.Text, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) });
+                var b = new PillButton("", false, 9.75f) { Dock = DockStyle.Fill, Margin = new Padding(0, S(4), 0, S(4)) };
+                string k = key;
+                b.MouseDown += (s, e) => KeyButtonMouse(k, b, e);
+                keyButtons[key] = b;
+                grid.Controls.Add(b);
+            }
+            Add(t, grid);
+            Add(t, Note(L.T("Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.")));
+        }
+
+        void KeyButtonMouse(string key, PillButton b, MouseEventArgs e)
+        {
+            if (capturing == b)
+            {
+                // a mouse button binds while waiting for a key
+                string m = e.Button == MouseButtons.Left ? "MOUSE1" : e.Button == MouseButtons.Right ? "MOUSE2" : e.Button == MouseButtons.Middle ? "MOUSE3"
+                         : e.Button == MouseButtons.XButton1 ? "MOUSE4" : e.Button == MouseButtons.XButton2 ? "MOUSE5" : null;
+                if (m != null) SetKey(key, m);
+                EndCapture();
+                return;
+            }
+            EndCapture();
+            if (e.Button == MouseButtons.Right) { SetKey(key, Bindings.First(x => x.Key == key).Default); return; }
+            if (e.Button != MouseButtons.Left) return;
+            capturing = b;
+            b.Text = L.T("PRESS A KEY…");
+            b.Invalidate();
+        }
+
+        void EndCapture()
+        {
+            if (capturing == null) return;
+            var b = capturing;
+            capturing = null;
+            string key = keyButtons.First(kv => kv.Value == b).Key;
+            ShowKey(key);
+        }
+
+        void SetKey(string key, string value) { keys[key] = value; ShowKey(key); }
+
+        void ShowKey(string key)
+        {
+            var b = keyButtons[key];
+            b.Text = keys.TryGetValue(key, out string v) && v.Length > 0 ? v.ToUpperInvariant() : L.T("NOT SET");
+            b.Invalidate();
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (capturing != null)
+            {
+                string name = KeyName(keyData & Keys.KeyCode);
+                if (name != null)
+                {
+                    string key = keyButtons.First(kv => kv.Value == capturing).Key;
+                    capturing = null;
+                    SetKey(key, name);
+                }
+                return true; // the key is taken, not used by the window
+            }
+            if (keyData == Keys.Escape) { CloseWith(false); return true; }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        /// <summary>A Windows key as controls.ini names it (larp's own names), or null for one larp doesn't read.</summary>
+        static string KeyName(Keys k)
+        {
+            if (k >= Keys.A && k <= Keys.Z) return k.ToString();
+            if (k >= Keys.D0 && k <= Keys.D9) return ((char)('0' + (k - Keys.D0))).ToString();
+            if (k >= Keys.NumPad0 && k <= Keys.NumPad9) return "NUM" + (k - Keys.NumPad0);
+            if (k >= Keys.F1 && k <= Keys.F12) return "F" + (k - Keys.F1 + 1);
+            switch (k)
+            {
+                case Keys.ShiftKey: return (GetKeyState(0xA1) & 0x8000) != 0 ? "RSHIFT" : "SHIFT";
+                case Keys.ControlKey: return (GetKeyState(0xA3) & 0x8000) != 0 ? "RCTRL" : "CTRL";
+                case Keys.Menu: return (GetKeyState(0xA5) & 0x8000) != 0 ? "RALT" : "ALT";
+                case Keys.Space: return "SPACE";
+                case Keys.Return: return "ENTER";
+                case Keys.Escape: return "ESC";
+                case Keys.Back: return "BACKSPACE";
+                case Keys.Tab: return "TAB";
+                case Keys.Up: return "UP";
+                case Keys.Down: return "DOWN";
+                case Keys.Left: return "LEFT";
+                case Keys.Right: return "RIGHT";
+                case Keys.Capital: return "CAPSLOCK";
+                case Keys.Insert: return "INSERT";
+                case Keys.Delete: return "DELETE";
+                case Keys.Home: return "HOME";
+                case Keys.End: return "END";
+                case Keys.PageUp: return "PAGEUP";
+                case Keys.PageDown: return "PAGEDOWN";
+                case Keys.OemMinus: return "MINUS";
+                case Keys.Oemplus: return "EQUALS";
+                case Keys.Oemcomma: return "COMMA";
+                case Keys.OemPeriod: return "PERIOD";
+                case Keys.OemQuestion: return "SLASH";
+                case Keys.OemSemicolon: return "SEMICOLON";
+                case Keys.OemOpenBrackets: return "LBRACKET";
+                case Keys.OemCloseBrackets: return "RBRACKET";
+                case Keys.OemPipe: case Keys.OemBackslash: return "BACKSLASH";
+                case Keys.Oemtilde: return "GRAVE";
+                case Keys.OemQuotes: return "QUOTE";
+            }
+            return null;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern short GetKeyState(int vk);
+
+        // ---------------------------------------------------------------- controller
+
+        void BuildControllerPage(Panel page)
+        {
+            var t = Table(page);
+            Add(t, Section(L.T("Input")));
+            modeAuto = new PillRadio(L.T("AUTO")); modeMnk = new PillRadio(L.T("KEYBOARD & MOUSE")); modePad = new PillRadio(L.T("CONTROLLER ONLY"));
+            Add(t, Segments(modeAuto, modeMnk, modePad));
+            Add(t, Note(L.T("Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.")));
+
+            Add(t, Section(L.T("Button prompts")));
+            promptAuto = new PillRadio(L.T("AUTO")); promptKeys = new PillRadio(L.T("KEYBOARD")); promptXbox = new PillRadio(L.T("XBOX"));
+            Add(t, Segments(promptAuto, promptKeys, promptXbox));
+            Add(t, Note(L.T("Which buttons the game shows. Auto shows keys without a pad, PlayStation buttons with a DualSense or DualShock 4, and Xbox buttons otherwise.")));
+
+            Add(t, Section(L.T("DualSense")));
+            dsTriggers = Check(L.T("Adaptive triggers")); Add(t, dsTriggers);
+            dsRumble = Check(L.T("Trigger rumble: the game's rumble also in the triggers")); Add(t, dsRumble);
+            Add(t, Section(L.T("Light bar")));
+            lightPills = new[] { new PillRadio(L.T("GAME"), 8.5f), new PillRadio(L.T("RED"), 8.5f), new PillRadio(L.T("AMBER"), 8.5f),
+                                 new PillRadio(L.T("PINK"), 8.5f), new PillRadio(L.T("WHITE"), 8.5f), new PillRadio(L.T("CUSTOM…"), 8.5f) };
+            lightPills[5].Click += (s, e) => PickLightColour();
+            Add(t, Segments(lightPills));
+
+            Add(t, Section(L.T("Gamepads")));
+            Add(t, Note(L.T("Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.")));
+            Add(t, Note(L.T("These are handed to larp when the game starts. Builds without these switches ignore them.")));
+        }
+
+        void PickLightColour()
+        {
+            using (var dlg = new ColorDialog { FullOpen = true, AnyColor = true })
+            {
+                if (customLight != null && customLight.Length == 6 && int.TryParse(customLight, NumberStyles.HexNumber, null, out int rgb))
+                    dlg.Color = Color.FromArgb(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255);
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                    customLight = dlg.Color.R.ToString("X2") + dlg.Color.G.ToString("X2") + dlg.Color.B.ToString("X2");
+            }
+            lightPills[5].Text = customLight != null ? "#" + customLight : L.T("CUSTOM…");
+            lightPills[5].Invalidate();
+        }
+
+        static readonly string[] LightNames = { "", "red", "amber", "magenta", "white" };
+
+        // ---------------------------------------------------------------- values
+
+        void LoadValues()
+        {
+            var ini = File.Exists(controlsIni) ? Package.ReadIni(controlsIni) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            string Get(string k, string d) => ini.TryGetValue(k, out string v) ? v : d;
+            sensitivity.Value = decimal.TryParse(Get("sensitivity", "1.0"), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal sv)
+                ? Math.Max(sensitivity.Minimum, Math.Min(sensitivity.Maximum, sv)) : 1m;
+            invertY.Checked = Get("invert_y", "0") == "1";
+            invertWheel.Checked = Get("wheel_invert", "0") == "1";
+            keyboardDriving.Checked = Get("keyboard_driving", "0") == "1";
+            autoCenter.Checked = Get("vehicle_auto_center", "1") != "0";
+            foreach (var (key, _, def) in Bindings) { keys[key] = Get(key, def); ShowKey(key); }
+
+            var mine = Package.ReadIni(pkg.LauncherIni);
+            string M(string k, string d) => mine.TryGetValue(k, out string v) ? v.ToLowerInvariant() : d;
+            string mode = M("controls_mode", "auto");
+            (mode == "mnk" ? modeMnk : mode == "pad" ? modePad : modeAuto).Checked = true;
+            string prompts = M("prompts", "auto");
+            (prompts == "keys" ? promptKeys : prompts == "xbox" ? promptXbox : promptAuto).Checked = true;
+            dsTriggers.Checked = M("ds_triggers", "1") != "0";
+            dsRumble.Checked = M("ds_trigger_rumble", "0") == "1";
+            string light = M("ds_lightbar", "");
+            int li = Array.IndexOf(LightNames, light);
+            if (li < 0 && light.Length == 6) { customLight = light.ToUpperInvariant(); li = 5; lightPills[5].Text = "#" + customLight; }
+            lightPills[Math.Max(0, li)].Checked = true;
+        }
+
+        void ResetDefaults(bool keyboard)
+        {
+            if (keyboard)
+            {
+                sensitivity.Value = 1m; invertY.Checked = false; invertWheel.Checked = false; keyboardDriving.Checked = false; autoCenter.Checked = true;
+                foreach (var (key, _, def) in Bindings) SetKey(key, def);
+            }
+            else
+            {
+                modeAuto.Checked = true; promptAuto.Checked = true; dsTriggers.Checked = true; dsRumble.Checked = false; lightPills[0].Checked = true;
+            }
+        }
+
+        bool Save()
+        {
+            EndCapture();
+            try
+            {
+                if (!File.Exists(controlsIni))
+                {
+                    string example = Path.Combine(pkg.Root, "controls.example.ini");
+                    if (File.Exists(example)) File.Copy(example, controlsIni);
+                    else File.WriteAllText(controlsIni, "; Keyboard and mouse controls for larp, written by Ignition (Settings > Edit controls).\r\n; Read when the game starts.\r\n");
+                }
+                var values = new Dictionary<string, string>
+                {
+                    ["sensitivity"] = sensitivity.Value.ToString("0.0#", CultureInfo.InvariantCulture),
+                    ["invert_y"] = invertY.Checked ? "1" : "0",
+                    ["wheel_invert"] = invertWheel.Checked ? "1" : "0",
+                    ["vehicle_auto_center"] = autoCenter.Checked ? "1" : "0",
+                    ["keyboard_driving"] = keyboardDriving.Checked ? "1" : "0",
+                };
+                foreach (var (key, _, _) in Bindings)
+                    if (keys.TryGetValue(key, out string v) && v.Length > 0) values[key] = v;
+                Package.WriteIni(controlsIni, values);
+
+                int li = Array.FindIndex(lightPills, p => p.Checked);
+                Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>
+                {
+                    ["controls_mode"] = modeMnk.Checked ? "mnk" : modePad.Checked ? "pad" : "auto",
+                    ["prompts"] = promptKeys.Checked ? "keys" : promptXbox.Checked ? "xbox" : "auto",
+                    ["ds_triggers"] = dsTriggers.Checked ? "1" : "0",
+                    ["ds_trigger_rumble"] = dsRumble.Checked ? "1" : "0",
+                    ["ds_lightbar"] = li == 5 ? customLight ?? "" : li > 0 ? LightNames[li] : "",
+                });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Dialog.Show(this, L.T("Controls"), L.T("Couldn't save the controls.") + "\n\n" + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>The LARP_* switches for the Controller tab's choices, as launcher.ini keeps them.</summary>
+        public static Dictionary<string, string> Environment(Dictionary<string, string> launcherIni)
+        {
+            string M(string k, string d) => launcherIni.TryGetValue(k, out string v) && v.Length > 0 ? v.ToLowerInvariant() : d;
+            var env = new Dictionary<string, string>();
+            string mode = M("controls_mode", "auto");
+            if (mode != "auto") env["LARP_CONTROLS"] = mode;
+            string prompts = M("prompts", "auto");
+            if (prompts != "auto") env["LARP_PROMPTS"] = prompts;
+            env["LARP_DS_TRIGGERS"] = M("ds_triggers", "1") == "0" ? "0" : "1";
+            if (M("ds_trigger_rumble", "0") == "1") env["LARP_DS_TRIGGER_RUMBLE"] = "1";
+            string light = M("ds_lightbar", "");
+            if (light.Length > 0) env["LARP_DS_LIGHTBAR"] = light;
+            return env;
+        }
+
+        // ---------------------------------------------------------------- the frame (as Dialog's)
+
+        public bool Saved { get; private set; }
+        bool closing;
+
+        void CloseWith(bool saved)
+        {
+            if (closing) return;
+            closing = true;
+            Saved = saved;
+            Anim.FadeForm(this, 0, 110, Close);
+        }
+
+        void Drag(Control c)
+        {
+            c.MouseDown += (s, e) => dragFrom = Cursor.Position;
+            c.MouseMove += (s, e) =>
+            {
+                if (e.Button != MouseButtons.Left) return;
+                var p = Cursor.Position;
+                Location = new Point(Location.X + p.X - dragFrom.X, Location.Y + p.Y - dragFrom.Y);
+                dragFrom = p;
+            };
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get { var cp = base.CreateParams; cp.ClassStyle |= 0x20000; return cp; } // CS_DROPSHADOW
+        }
+
+        protected override void OnLoad(EventArgs e) { Opacity = 0; base.OnLoad(e); }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Native.RoundCorners(Handle); }
+        protected override void OnShown(EventArgs e) { base.OnShown(e); Anim.FadeForm(this, 1, 160); }
+    }
+}

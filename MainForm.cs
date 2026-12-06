@@ -19,7 +19,7 @@ namespace Ignition
 
         Sidebar sidebar;
         HeroPanel hero;
-        TabButton tabPlay, tabSettings, tabLog;
+        TabButton tabPlay, tabSettings, tabLog, tabCrash;
 
         // Play page
         OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
@@ -45,6 +45,9 @@ namespace Ignition
 
         // Log page
         Panel logCard;
+
+        // Crash page
+        Panel crashCard;
         TextBox logBox;
 
         Process game;
@@ -74,7 +77,7 @@ namespace Ignition
             SuspendLayout();
             AutoScaleMode = AutoScaleMode.None;
             Text = "Ignition";
-            BackColor = Color.Black;
+            BackColor = Theme.Window;
             ForeColor = Theme.Text;
             Font = Theme.Body;
             StartPosition = FormStartPosition.CenterScreen;
@@ -88,6 +91,7 @@ namespace Ignition
                     Icon = s != null ? new Icon(s) : Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             }
             catch { }
+            PrepareShell();
 
             hero = new HeroPanel { Dock = DockStyle.Fill };
             sidebar = new Sidebar { Dock = DockStyle.Left, Width = S(278) };
@@ -109,10 +113,11 @@ namespace Ignition
             Controls.Add(hero);
             Controls.Add(sidebar);
 
-            tabPlay = new TabButton("Play");
-            tabSettings = new TabButton("Settings");
-            tabLog = new TabButton("Log");
-            foreach (var t in new[] { tabPlay, tabSettings, tabLog })
+            tabPlay = new TabButton(L.T("Play"));
+            tabSettings = new TabButton(L.T("Settings"));
+            tabLog = new TabButton(L.T("Log"));
+            tabCrash = new TabButton(L.T("Crash"));
+            foreach (var t in new[] { tabPlay, tabSettings, tabLog, tabCrash })
             {
                 var tab = t;
                 tab.Click += (s, e) => ShowPage(tab);
@@ -120,23 +125,23 @@ namespace Ignition
             }
 
             // Play page
-            heroTitle = new OverlayLabel(Theme.Hero, Theme.Text) { Text = "larp" };
+            heroTitle = new OverlayLabel(Theme.Hero, Theme.OnPicture) { Text = "larp" };
             string titleLogo = Package.Asset(pkg.Root, "logos", "full_size_logo.png");
             if (File.Exists(titleLogo)) heroTitle.Picture = Theme.LoadImage(titleLogo); // the game's logo, if it is there
             heroSub = new OverlayLabel(Theme.CardTitle, Color.FromArgb(240, 240, 240));
             playButton = new PlayButton();
             playButton.Click += (s, e) => { if (game != null) StopGame(); else if (playButton.NeedsFolder) BrowseGameDir(); else Launch(); };
             heroStatus = new OverlayLabel(Theme.Body, Color.FromArgb(220, 220, 220));
-            heroFolder = new OverlayLabel(Theme.Small, Theme.Muted) { Cursor = Cursors.Hand, Link = true };
+            heroFolder = new OverlayLabel(Theme.Small, Theme.OnPictureMuted) { Cursor = Cursors.Hand, Link = true };
             heroFolder.Click += (s, e) => ShowPage(tabSettings);
             // the console to pretend to be, picked under Play
-            consoleBox = new DropdownBox("CONSOLE", "Xbox Series X", "Xbox Series S");
+            consoleBox = new DropdownBox(L.T("CONSOLE"), "Xbox Series X", "Xbox Series S");
             consoleBox.SelectedChanged += (s, e) => SetConsole(consoleBox.SelectedIndex == 1);
             // a row of shortcut tiles; the arrows page through them
-            tileSettings = new Tile("\uE713", "Settings", true);
-            tileLog = new Tile("\uE8A5", "Log: the game's output from the last run", true);
-            tileSaves = new Tile("\uE74E", "Saves: open the game's data folder", true);
-            tileGame = new Tile("\uE7FC", "Game folder: open it in Explorer", true);
+            tileSettings = new Tile("\uE713", L.T("Settings"), true);
+            tileLog = new Tile("\uE8A5", L.T("Log: the game's output from the last run"), true);
+            tileSaves = new Tile("\uE74E", L.T("Saves: open the game's data folder"), true);
+            tileGame = new Tile("\uE7FC", L.T("Game folder: open it in Explorer"), true);
             tiles = new[] { tileSettings, tileLog, tileSaves, tileGame };
             tileSettings.Click += (s, e) => ShowPage(tabSettings);
             tileLog.Click += (s, e) => ShowPage(tabLog);
@@ -151,11 +156,15 @@ namespace Ignition
             hero.Controls.AddRange(new Control[] { heroTitle, heroSub, playButton, menuButton, consoleBox, heroStatus, heroFolder, arrowPrev, arrowNext });
             heroTitle.SendToBack(); // its see-through box reaches past the word: keep it behind Play and the ⋮ button
             hero.Controls.AddRange(tiles);
+            BuildPlaytime();
+            LoadLayout();
 
             settingsCard = BuildSettingsCard();
             logCard = BuildLogCard();
+            crashCard = BuildCrashCard();
             hero.Controls.Add(settingsCard);
             hero.Controls.Add(logCard);
+            hero.Controls.Add(crashCard);
 
             // window buttons, top right
             btnMin = new CaptionButton(CaptionButton.Kind.Minimize);
@@ -165,6 +174,7 @@ namespace Ignition
             btnMax.Click += (s, e) => ToggleMaximize();
             btnClose.Click += (s, e) => Close();
             hero.Controls.AddRange(new Control[] { btnMin, btnMax, btnClose });
+            BuildShell();
             hero.PictureChanged += img => sidebar.Thumb = img;
             sidebar.BeforeThumb = hero.WaitPicture;
             MakeWindowHandle(hero);
@@ -198,8 +208,8 @@ namespace Ignition
                 Theme.Zoom = z;
                 SuspendLayout();
                 sidebar.Width = sidebarClosed ? Z(100) : Z(278);
-                foreach (var card in new[] { settingsCard, logCard }) CaptureFonts(card);
-                foreach (var card in new[] { settingsCard, logCard })
+                foreach (var card in Cards) CaptureFonts(card);
+                foreach (var card in Cards)
                 {
                     card.SuspendLayout();
                     card.Scale(new SizeF(ratio, ratio));
@@ -244,9 +254,12 @@ namespace Ignition
         void LayoutHero()
         {
             Anim.FinishAll(); // anything still sliding goes home first, so the layout starts from rest
+            hero.ShadeKind = Shelled ? (ShellKind == "showcase" ? "showcase" : "none") : playLayout == "centered" ? "middle" : "left";
             int W = hero.ClientSize.Width, H = hero.ClientSize.Height;
             if (W <= 0 || H <= 0) return;
-            hero.SetPictureSpan(ClientSize.Width - Z(278), ClientSize.Width - Z(100));
+            if (Shelled) hero.SetPictureSpan(W, W);
+            else hero.SetPictureSpan(ClientSize.Width - Z(278), ClientSize.Width - Z(100));
+            Rectangle? shellCards = null;
 
             using (var g = hero.CreateGraphics())
             {
@@ -256,12 +269,28 @@ namespace Ignition
                 btnMax.Bounds = new Rectangle(W - bw * 2, 0, bw, bh);
                 btnMin.Bounds = new Rectangle(W - bw * 3, 0, bw, bh);
                 int x = W - Z(56);
-                foreach (var t in new[] { tabLog, tabSettings, tabPlay })
+                foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabPlay })
                 {
                     var sz = t.Preferred(g);
                     x -= sz.Width;
                     t.Bounds = new Rectangle(x, Z(65) - sz.Height / 2, sz.Width, sz.Height);
                     x -= Z(44);
+                }
+
+                if (Shelled)
+                {
+                    shellCards = LayoutShell(g, W, H);
+                    goto Cards;
+                }
+
+                if (playLayout == "centered")
+                {
+                    menuButton.Visible = tabPlay.Selected;
+                    LayoutCentered(g, W, H);
+                    LayoutTiles(W, W, Z(161), Z(441), Z(275), Z(25), 1);
+                    foreach (var tile in tiles) tile.Visible = false;
+                    arrowPrev.Visible = arrowNext.Visible = false;
+                    goto Cards;
                 }
 
                 // Play page: the title with Play under it on the left, and the row of tiles beside them
@@ -291,24 +320,34 @@ namespace Ignition
                 y = heroStatus.Bottom + Z(3);
                 var fs = heroFolder.Measure(g, textW);
                 heroFolder.Bounds = new Rectangle(left + Z(1), y, Math.Min(fs.Width, textW), fs.Height);
+                if (playLayout == "minimal") textW = Math.Min(W - left - Z(40), Z(720));
+                LayoutPlaytimeLeft(g, left, heroFolder.Bottom, textW);
 
                 int tw = Z(441), th = Z(275), gap = Z(25);
                 int count = Math.Max(1, (W - x0 + gap) / (tw + gap)); // whole tiles; the next one shows cut off
                 LayoutTiles(W, x0, top, tw, th, gap, count);
+                if (playLayout == "minimal")
+                {
+                    foreach (var tile in tiles) tile.Visible = false;
+                    arrowPrev.Visible = arrowNext.Visible = false;
+                }
             }
+            Cards:
 
             // Settings and Log: a dark card over the picture
-            int cardTop = Z(110);
-            var settingsBounds = new Rectangle(Z(40), cardTop, Math.Min(Z(940), W - Z(80)), H - cardTop - Z(40));
+            var area = shellCards ?? new Rectangle(Z(40), Z(110), W - Z(80), H - Z(110) - Z(40));
+            var settingsBounds = new Rectangle(area.X, area.Y, Math.Min(Z(940), area.Width), area.Height);
             // The cards stay shown, parked out of sight when not on screen: hiding and showing them made them
             // lay out all their controls again, a visible pause before each slide.
-            var logBounds = new Rectangle(Z(40), cardTop, W - Z(80), H - cardTop - Z(40));
+            var logBounds = area;
             // parked cards keep their size: resizing one lays out every control on it, which is slow
             Rectangle Parked(Panel card, Rectangle r) => CardOnScreen(card) ? r : new Rectangle(-card.Width - Z(200), card.Top, card.Width, card.Height);
+            var crashBounds = Parked(crashCard, settingsBounds);
             settingsBounds = Parked(settingsCard, settingsBounds);
             logBounds = Parked(logCard, logBounds);
             if (settingsCard.Bounds != settingsBounds) settingsCard.Bounds = settingsBounds;
             if (logCard.Bounds != logBounds) logCard.Bounds = logBounds;
+            if (crashCard.Bounds != crashBounds) crashCard.Bounds = crashBounds;
         }
 
         /// <summary>Shows <paramref name="count"/> tiles from tileStart on, and the arrows when there are more.</summary>
@@ -358,9 +397,12 @@ namespace Ignition
         const int WM_NCLBUTTONDOWN = 0xA1, HTCAPTION = 2, HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13,
                   HTTOPRIGHT = 14, HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
 
+        /// <summary>How far down the picture can be dragged to move the window: the top bar, in the designs that have one.</summary>
+        int DragHeight => !Shelled ? S(40) : ShellKind == "library" ? Z(100) : Z(60);
+
         int HitTest(Control c, Point p)
         {
-            if (WindowState == FormWindowState.Maximized) return c == hero && p.Y < S(40) ? HTCAPTION : 0;
+            if (WindowState == FormWindowState.Maximized) return c == hero && p.Y < DragHeight ? HTCAPTION : 0;
             var f = PointToClient(c.PointToScreen(p));
             int m = S(6);
             bool l = f.X < m, r = f.X >= ClientSize.Width - m, t = f.Y < m, b = f.Y >= ClientSize.Height - m;
@@ -372,7 +414,7 @@ namespace Ignition
             if (r) return HTRIGHT;
             if (t) return HTTOP;
             if (b) return HTBOTTOM;
-            return c == hero && p.Y < S(40) ? HTCAPTION : 0;
+            return c == hero && p.Y < DragHeight ? HTCAPTION : 0;
         }
 
         void MakeWindowHandle(Control c)
@@ -410,7 +452,6 @@ namespace Ignition
             }
         }
 
-        Control[] PlayControls => new Control[] { heroTitle, heroSub, playButton, consoleBox, heroStatus, heroFolder };
 
         TabButton currentPage;
 
@@ -426,7 +467,7 @@ namespace Ignition
             // doesn't show through between them
             if (quiet && currentPage != tabPlay)
             {
-                var from = currentPage == tabSettings ? settingsCard : logCard;
+                var from = CardOf(currentPage);
                 try { outgoing = (PaintTree(from, new HashSet<Control>()), from.Location); } catch { outgoing = null; }
             }
             try { SwitchPage(tab, changed); }
@@ -452,9 +493,10 @@ namespace Ignition
             tabPlay.Selected = tab == tabPlay;
             tabSettings.Selected = tab == tabSettings;
             tabLog.Selected = tab == tabLog;
+            tabCrash.Selected = tab == tabCrash;
             foreach (var c in PlayControls) c.Visible = tab == tabPlay;
-            foreach (var card in new[] { settingsCard, logCard })
-                if (card.ContainsFocus && !(tab == (card == settingsCard ? tabSettings : tabLog))) ActiveControl = null;
+            foreach (var card in Cards)
+                if (card.ContainsFocus && CardOf(tab) != card) ActiveControl = null;
             if (tab == tabLog) { logBox.SelectionStart = logBox.TextLength; logBox.ScrollToCaret(); }
             LayoutHero(); // the tiles and arrows show on the Play page only
             if (changed && Visible) AnimatePage(tab);
@@ -479,7 +521,7 @@ namespace Ignition
                 if (intro != null) return; // after the opening
                 warm.Dispose();
                 if (IsDisposed || sidebarMotion != null) return;
-                using (var a = PaintTree(sidebar, new HashSet<Control>())) a.Fade(a.Hdc, 0, 0, 0, 0, 1, 1, 128);
+                if (sidebar.Visible) using (var a = PaintTree(sidebar, new HashSet<Control>())) a.Fade(a.Hdc, 0, 0, 0, 0, 1, 1, 128);
                 using (var b = Sprite(tabPlay)) { }
                 using (var p = PieceHero()) using (var c = p.Compose(new HashSet<Control>())) { }
                 WarmSettingsPage();
@@ -488,9 +530,10 @@ namespace Ignition
             StartUpdateWatch();
             if (GitHubChecksOn) StartGitHubCheck(manual: false);
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
-            if (driverWarn != null) SetStatus(driverWarn, Theme.Accent);
+            if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
             UpdateCacheNote();
+            UpdatePresence();
         }
 
         /// <summary>Puts the window in front and gives it the focus. The window starts clear (Opacity 0) and a clear
@@ -535,13 +578,13 @@ namespace Ignition
             if (tab == tabPlay)
             {
                 int i = 0;
-                foreach (var c in new Control[] { heroTitle, playButton, menuButton, consoleBox, heroSub, heroStatus, heroFolder })
-                    if (c.Visible) Anim.Slide(c, -Z(22), 0, 340, i++ * 30);
+                foreach (var c in new Control[] { heroTitle, playButton, menuButton, consoleBox, heroSub, heroStatus, heroFolder, playtimeCaption, playtimeValue }.Concat(shellPlay))
+                    if (c.Visible && !shellChrome.Contains(c)) Anim.Slide(c, -Z(22), 0, 340, i++ * 30);
                 int j = 0;
                 foreach (var t in tiles)
                     if (t.Visible) Anim.Slide(t, 0, Z(28), 380, 70 + j++ * 60);
             }
-            else SlideCard(tab == tabSettings ? settingsCard : logCard);
+            else SlideCard(CardOf(tab));
         }
 
         bool sidebarClosed;
@@ -782,7 +825,11 @@ namespace Ignition
 
 
         /// <summary>Whether a card belongs where the layout puts it (its page is shown and it isn't mid-slide).</summary>
-        bool CardOnScreen(Panel card) => currentPage == (card == settingsCard ? tabSettings : tabLog);
+        bool CardOnScreen(Panel card) => card != null && CardOf(currentPage) == card;
+
+        /// <summary>The card a tab shows (null for Play).</summary>
+        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : null;
+        Panel[] Cards => new[] { settingsCard, logCard, crashCard };
 
         /// <summary>Slides a picture of the card up into place, then puts the real card back.</summary>
         /// <summary>Brings a card in: a picture of it eases up a little and fades in over the page, the way the
@@ -915,13 +962,33 @@ namespace Ignition
         Panel DarkCard(string title, out Panel body, bool scroll)
         {
             var card = new Panel { BackColor = Theme.Dialog };
+            // the designs with their own arrangement round the card's corners, like the rest of their pieces
+            float radius = Shelled ? S(9 * Design.Current.Round) : 0;
             card.Paint += (s, e) =>
             {
                 using (var pen = new Pen(Theme.DialogLine))
-                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+                    if (radius > 0)
+                        using (var path = Theme.RoundedExact(new RectangleF(0, 0, card.Width - 1, card.Height - 1), radius))
+                        {
+                            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                            e.Graphics.DrawPath(pen, path);
+                        }
+                    else e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
             };
+            if (radius > 0)
+                card.Resize += (s, e) =>
+                {
+                    if (card.Width <= 0 || card.Height <= 0) return;
+                    using (var path = Theme.RoundedExact(new RectangleF(0, 0, card.Width, card.Height), radius))
+                    {
+                        var old = card.Region;
+                        card.Region = new Region(path);
+                        old?.Dispose();
+                    }
+                };
             var header = new DialogHeader(title) { Dock = DockStyle.Top };
             header.Height = header.PreferredHeight;
+            if (ShellKind == "library") { header.ShowTitle = false; header.Height = S(48); } // the page's big title says it
             header.CloseClicked += (s, e) => ShowPage(tabPlay);
             body = new Panel
             {
@@ -937,15 +1004,16 @@ namespace Ignition
 
         Panel BuildSettingsCard()
         {
-            var card = DarkCard("Settings", out var body, scroll: true);
+            groupHeadings.Clear();
+            var card = DarkCard(L.T("Settings"), out var body, scroll: true);
             var t = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, BackColor = Theme.Dialog };
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             body.Controls.Add(t);
             void Add(Control c) { t.RowStyles.Add(new RowStyle(SizeType.AutoSize)); t.Controls.Add(c); }
 
             // ---- Game
-            Add(GroupHeading("Game", first: true));
-            Add(SectionLabel("GAME FOLDER"));
+            Add(GroupHeading(L.T("Game"), first: true));
+            Add(SectionLabel(L.T("GAME FOLDER")));
             var dirRow = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
             dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -956,7 +1024,7 @@ namespace Ignition
             };
             gameDirBox.Leave += (s, e) => CommitGameDir(gameDirBox.Text, quiet: true);
             gameDirBox.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; CommitGameDir(gameDirBox.Text, quiet: false); } };
-            var browse = Pill("BROWSE…");
+            var browse = Pill(L.T("BROWSE…"));
             browse.Click += (s, e) => BrowseGameDir();
             dirRow.Controls.Add(Field(gameDirBox, browse.Height), 0, 0);
             dirRow.Controls.Add(browse, 1, 0);
@@ -964,47 +1032,49 @@ namespace Ignition
             gameDirStatus = new Label { AutoSize = true, Font = Theme.Body, Margin = new Padding(S(1), S(8), 0, S(8)) };
             Add(gameDirStatus);
 
-            introBox = new BoxCheck("Play the intro video") { Margin = new Padding(0, S(6), 0, S(4)) };
+            introBox = new BoxCheck(L.T("Play the intro video")) { Margin = new Padding(0, S(6), 0, S(4)) };
             Add(introBox);
 
-            Add(SectionLabel("CONTROLS"));
-            var editControls = Pill("EDIT CONTROLS");
-            editControls.Click += (s, e) => EditControls();
+            Add(SectionLabel(L.T("CONTROLS")));
+            var editControls = Pill(L.T("EDIT CONTROLS"));
+            editControls.Click += (s, e) => OpenControlsWindow();
             Add(editControls);
-            Add(Note("Keyboard and mouse keys and mouse sensitivity are in controls.ini, read when the game starts. Gamepads need no setup."));
+            Add(Note(L.T("Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.")));
 
-            Add(SectionLabel("SAVES"));
+            AddModsSection(Add);
+
+            Add(SectionLabel(L.T("SAVES")));
             var saveRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
-            var backupNow = Pill("BACK UP NOW");
+            var backupNow = Pill(L.T("BACK UP NOW"));
             backupNow.Click += (s, e) => BackupSavesNow();
-            var openBackups = Pill("OPEN BACKUPS");
+            var openBackups = Pill(L.T("OPEN BACKUPS"));
             openBackups.Margin = new Padding(S(12), 0, 0, 0);
             openBackups.Click += (s, e) => OpenFolder(Tools.BackupDir(pkg));
             saveRow.Controls.Add(backupNow);
             saveRow.Controls.Add(openBackups);
             Add(saveRow);
-            backupNote = Note("");
+            backupNote = Note(L.T(""));
             Add(backupNote);
             UpdateBackupNote();
 
-            Add(SectionLabel("SHADER CACHE"));
-            clearCacheButton = Pill("CLEAR CACHE");
+            Add(SectionLabel(L.T("SHADER CACHE")));
+            clearCacheButton = Pill(L.T("CLEAR CACHE"));
             clearCacheButton.Click += (s, e) => ClearShaderCache();
             Add(clearCacheButton);
-            cacheNote = Note("Counting…");
+            cacheNote = Note(L.T("Counting…"));
             Add(cacheNote);
             UpdateCacheNote();
 
             // ---- Performance
-            Add(GroupHeading("Performance"));
-            Add(SectionLabel("FRAME RATE"));
-            fps30 = new PillRadio("30 FPS"); fps40 = new PillRadio("40 FPS"); fps60 = new PillRadio("60 FPS");
+            Add(GroupHeading(L.T("Performance")));
+            Add(SectionLabel(L.T("FRAME RATE")));
+            fps30 = new PillRadio(L.T("30 FPS")); fps40 = new PillRadio(L.T("40 FPS")); fps60 = new PillRadio(L.T("60 FPS"));
             Add(SegmentRow(fps30, fps40, fps60));
 
 
-            Add(SectionLabel("STREAM BUDGET"));
+            Add(SectionLabel(L.T("STREAM BUDGET")));
             var budgetRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
-            budgetDefault = new BoxCheck("Game default") { Margin = new Padding(0, S(4), S(20), 0) };
+            budgetDefault = new BoxCheck(L.T("Game default")) { Margin = new Padding(0, S(4), S(20), 0) };
             budgetMb = new NumericUpDown
             {
                 Minimum = 500, Maximum = 9999999, Increment = 250, Value = 2000, Width = S(110),
@@ -1017,12 +1087,16 @@ namespace Ignition
             budgetRow.Controls.Add(budgetMb);
             budgetRow.Controls.Add(mbLabel);
             Add(budgetRow);
-            Add(Note("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing."));
+            Add(Note(L.T("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.")));
 
 
             // ---- Launcher
-            Add(GroupHeading("Launcher"));
-            Add(SectionLabel("OPENING ANIMATION"));
+            Add(GroupHeading(L.T("Launcher")));
+            AddLanguageSection(Add);
+            AddDesignSection(Add);
+            AddLayoutSection(Add);
+            AddDiscordSection(Add);
+            Add(SectionLabel(L.T("OPENING ANIMATION")));
             var openGrid = new TableLayoutPanel { ColumnCount = 4, RowCount = 2, Dock = DockStyle.Top, Height = S(46) * 2 + S(10), Margin = new Padding(0, 0, 0, S(6)) };
             for (int c = 0; c < 4; c++) openGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
             openGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 50)); openGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
@@ -1030,7 +1104,7 @@ namespace Ignition
             for (int i = 0; i < OpeningNames.Length; i++)
             {
                 int style = i;
-                var pill = new PillRadio(OpeningNames[i].ToUpperInvariant(), 8.5f) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, i % 4 == 3 ? 0 : S(10), i < 4 ? S(10) : 0) };
+                var pill = new PillRadio(L.T(OpeningNames[i]), 8.5f) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, i % 4 == 3 ? 0 : S(10), i < 4 ? S(10) : 0) };
                 pill.Click += (s, e) =>
                 {
                     opening = style;
@@ -1045,24 +1119,24 @@ namespace Ignition
             replay.Click += (s, e) => ReplayOpening(opening);
             openGrid.Controls.Add(replay, 3, 1);
             Add(openGrid);
-            Add(Note("Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere."));
+            Add(Note(L.T("Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere.")));
 
 
-            Add(SectionLabel("BACKGROUND PICTURE"));
+            Add(SectionLabel(L.T("BACKGROUND PICTURE")));
             var bgRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
-            var choose = Pill("CHOOSE PICTURE…");
+            var choose = Pill(L.T("CHOOSE PICTURE…"));
             choose.Click += (s, e) => ChooseBackground();
-            var remove = Pill("USE THE DEFAULT");
+            var remove = Pill(L.T("USE THE DEFAULT"));
             remove.Margin = new Padding(S(12), 0, 0, 0);
             remove.Click += (s, e) => RemoveBackground();
             bgRow.Controls.Add(choose);
             bgRow.Controls.Add(remove);
             Add(bgRow);
-            backgroundStatus = Note("");
+            backgroundStatus = Note(L.T(""));
             Add(backgroundStatus);
 
-            Add(SectionLabel("VERSION"));
-            var versionBox = new BoxCheck("Show Ignition's version under the logo") { Margin = new Padding(0, S(6), 0, S(4)), Checked = sidebar.ShowVersion };
+            Add(SectionLabel(L.T("VERSION")));
+            var versionBox = new BoxCheck(L.T("Show Ignition's version under the logo")) { Margin = new Padding(0, S(6), 0, S(4)), Checked = sidebar.ShowVersion };
             versionBox.CheckedChanged += (s, e) =>
             {
                 sidebar.ShowVersion = versionBox.Checked;
@@ -1071,8 +1145,8 @@ namespace Ignition
             };
             Add(versionBox);
 
-            Add(SectionLabel("UPDATES"));
-            githubBox = new BoxCheck("Check GitHub for new versions of larp and Ignition at start") { Margin = new Padding(0, S(6), 0, S(4)) };
+            Add(SectionLabel(L.T("UPDATES")));
+            githubBox = new BoxCheck(L.T("Check GitHub for new versions of larp and Ignition at start")) { Margin = new Padding(0, S(6), 0, S(4)) };
             githubBox.Checked = GitHubChecksOn;
             githubBox.CheckedChanged += (s, e) =>
             {
@@ -1080,14 +1154,14 @@ namespace Ignition
                 catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
             };
             Add(githubBox);
-            var checkNow = Pill("CHECK NOW");
+            var checkNow = Pill(L.T("CHECK NOW"));
             checkNow.Click += (s, e) => StartGitHubCheck(manual: true);
             Add(checkNow);
-            githubNote = Note("Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.");
+            githubNote = Note(L.T("Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed."));
             Add(githubNote);
 
-            Add(SectionLabel("LARP BUILD"));
-            var buildAuto = new PillRadio("AUTO"); var buildNvidia = new PillRadio("NVIDIA"); var buildAmd = new PillRadio("AMD");
+            Add(SectionLabel(L.T("LARP BUILD")));
+            var buildAuto = new PillRadio(L.T("AUTO")); var buildNvidia = new PillRadio(L.T("NVIDIA")); var buildAmd = new PillRadio(L.T("AMD"));
             string choice = LarpBuildChoice;
             (choice == "nvidia" ? buildNvidia : choice == "amd" ? buildAmd : buildAuto).Checked = true;
             void PickBuild(string value)
@@ -1100,27 +1174,27 @@ namespace Ignition
             buildNvidia.CheckedChanged += (s, e) => { if (buildNvidia.Checked) PickBuild("nvidia"); };
             buildAmd.CheckedChanged += (s, e) => { if (buildAmd.Checked) PickBuild("amd"); };
             Add(SegmentRow(buildAuto, buildNvidia, buildAmd));
-            buildChoiceNote = Note("");
+            buildChoiceNote = Note(L.T(""));
             Add(buildChoiceNote);
             UpdateBuildNote();
+            AddLarpSourceSection(Add);
 
 
             // ---- About
-            Add(GroupHeading("About"));
-            Add(SectionLabel("BUILD"));
+            Add(GroupHeading(L.T("About")));
+            Add(SectionLabel(L.T("BUILD")));
             buildNote = Note(pkg.BuildInfo());
             Add(buildNote);
-            Add(Note("Ignition " + GitHub.IgnitionVersion.ToString(3) + ". New versions of larp and Ignition are found on GitHub (see Updates above). "
-                   + "A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it."));
-            Add(SectionLabel("GRAPHICS"));
+            Add(Note(L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
+            Add(SectionLabel(L.T("GRAPHICS")));
             var gpus = Tools.Gpus();
             var mainGpu = Tools.MainGpu(gpus);
-            Add(Note(gpus.Count == 0 ? "No graphics card found." : string.Join("\n", gpus.Select(g => g.Describe))));
+            Add(Note(gpus.Count == 0 ? L.T("No graphics card found.") : string.Join("\n", gpus.Select(g => g.Describe))));
             string driverWarn = Tools.DriverWarning(mainGpu);
             if (driverWarn != null) { var w = Note(driverWarn); w.ForeColor = Theme.Accent; Add(w); }
-            Add(SectionLabel("FONT"));
+            Add(SectionLabel(L.T("FONT")));
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
-            Add(SectionLabel("DISCLAIMER"));
+            Add(SectionLabel(L.T("DISCLAIMER")));
             Add(Note("Ignition is an unofficial, fan-made launcher. It is not affiliated with, endorsed, sponsored "
                    + "or approved by Rockstar Games, Take-Two Interactive or Microsoft. Grand Theft Auto, its names, logos and "
                    + "artwork, Xbox and all other trademarks and copyrighted material belong to their respective owners and "
@@ -1128,7 +1202,46 @@ namespace Ignition
                    + "Ignition is only a front end, made separately: its author made the launcher and nothing else, and is "
                    + "not affiliated with the makers of larp, its translation layers or any other tools and components it "
                    + "starts. Those belong to their respective authors."));
+            if (Shelled) AddSectionNav(card, body, groupHeadings.ToList());
             return card;
+        }
+
+        /// <summary>The designs with their own arrangement list the Settings groups (a row of pills or filters, or a
+        /// column beside the body); a click scrolls to the group, and the one in view is marked.</summary>
+        void AddSectionNav(Panel card, Panel body, List<Control> heads)
+        {
+            if (heads.Count < 2) return;
+            var nav = new SectionNav(ShellKind, heads.Select(h => h.Text).ToArray());
+            if (nav.Vertical)
+            {
+                nav.Dock = DockStyle.Left; nav.Width = S(196);
+                body.Padding = new Padding(S(36), body.Padding.Top + S(8), body.Padding.Right, body.Padding.Bottom);
+            }
+            else { nav.Dock = DockStyle.Top; nav.Height = S(54); nav.Inset = body.Padding.Left - S(10); }
+            card.Controls.Add(nav);
+            card.Controls.SetChildIndex(nav, 1); // docked after the header, before the body
+            int Y(Control h)
+            {
+                int y = 0;
+                for (var c = h; c != null && c != body; c = c.Parent) y += c.Top;
+                return y - body.AutoScrollPosition.Y - body.Padding.Top;
+            }
+            nav.Picked += i =>
+            {
+                body.AutoScrollPosition = new Point(0, Math.Max(0, Y(heads[i]) - (i == 0 ? S(20) : 0)));
+                nav.Current = i;
+            };
+            var watch = new Timer { Interval = 150 };
+            watch.Tick += (s, e) =>
+            {
+                if (!card.Visible) return;
+                int top = -body.AutoScrollPosition.Y, at = 0;
+                for (int i = 0; i < heads.Count; i++) if (Y(heads[i]) <= top + S(80)) at = i;
+                if (body.DisplayRectangle.Height - body.ClientSize.Height - top <= S(4) && top > 0) at = heads.Count - 1;
+                nav.Current = at;
+            };
+            watch.Start();
+            card.Disposed += (s, e) => watch.Dispose();
         }
 
         Panel BuildLogCard()
@@ -1137,19 +1250,31 @@ namespace Ignition
             logBox = new TextBox
             {
                 Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, WordWrap = false,
-                Dock = DockStyle.Fill, BackColor = Color.FromArgb(12, 13, 16), ForeColor = Color.FromArgb(200, 200, 204),
+                Dock = DockStyle.Fill, BackColor = Theme.LogBack, ForeColor = Theme.LogText,
                 Font = Theme.Mono, BorderStyle = BorderStyle.None,
             };
             logBox.HandleCreated += (s, e) => DarkScrollbars(logBox);
             var footer = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(0, S(14), 0, S(4)), BackColor = Theme.Dialog };
-            footer.Controls.Add(Link("Copy bug report", CopyBugReport));
-            footer.Controls.Add(Link("Open play.log", () => OpenPath(pkg.LogFile)));
-            footer.Controls.Add(Link("Saves (data)", () => OpenFolder(pkg.DataDir)));
-            footer.Controls.Add(Link("Package folder", () => OpenFolder(pkg.Root)));
-            footer.Controls.Add(Link("options.ini", () => OpenPath(pkg.OptionsIni)));
-            footer.Controls.Add(Link("README", () => OpenPath(pkg.ReadmeFile)));
+            footer.Controls.Add(Link(L.T("Copy bug report"), CopyBugReport));
+            footer.Controls.Add(Link(L.T("Open play.log"), () => OpenPath(pkg.LogFile)));
+            footer.Controls.Add(Link(L.T("Saves (data)"), () => OpenFolder(pkg.DataDir)));
+            footer.Controls.Add(Link(L.T("Package folder"), () => OpenFolder(pkg.Root)));
+            footer.Controls.Add(Link(L.T("options.ini"), () => OpenPath(pkg.OptionsIni)));
+            footer.Controls.Add(Link(L.T("README"), () => OpenPath(pkg.ReadmeFile)));
             body.Controls.Add(logBox);
             body.Controls.Add(footer);
+            if (Shelled)
+            {
+                // the links over the log (a row), or in a column beside it (dashboard)
+                if (ShellKind == "dashboard")
+                {
+                    footer.Dock = DockStyle.Left; footer.FlowDirection = FlowDirection.TopDown; footer.WrapContents = false;
+                    footer.Padding = new Padding(0, S(2), S(28), 0);
+                    foreach (Control c in footer.Controls) c.Margin = new Padding(0, 0, 0, S(12));
+                }
+                else { footer.Dock = DockStyle.Top; footer.Padding = new Padding(0, S(2), 0, S(16)); }
+                body.Controls.SetChildIndex(logBox, 0);
+            }
             return card;
         }
 
@@ -1163,14 +1288,25 @@ namespace Ignition
         }
 
         /// <summary>A group's title on the Settings card (Game, Performance …), with a line above all but the first.</summary>
-        Control GroupHeading(string text, bool first = false) => new GroupTitle(text, first)
+        Control GroupHeading(string text, bool first = false)
         {
-            Dock = DockStyle.Top, Height = first ? S(34) : S(64), Margin = new Padding(0, 0, 0, S(2)),
-        };
+            var c = new GroupTitle(text, first)
+            {
+                Dock = DockStyle.Top, Height = first ? S(Shelled ? 40 : 34) : S(Shelled ? 74 : 64), Margin = new Padding(0, 0, 0, S(2)),
+            };
+            groupHeadings.Add(c);
+            return c;
+        }
+
+        /// <summary>The group titles of the card being built (the Settings card's, for its section list).</summary>
+        readonly List<Control> groupHeadings = new List<Control>();
 
         sealed class GroupTitle : Control
         {
             static readonly Font TitleFont = Theme.Pick("Display Medium", 15f);
+            static Font lookFont;
+            // showcase: a bold title in the text's family; dashboard and library: the design's display face
+            static Font LookFont => lookFont ?? (lookFont = Design.Current.Shell == "showcase" ? Theme.Pick("Display Bold", 16f) : Theme.Display(Design.Current.Shell == "library" ? 21f : 19f));
             readonly bool first;
 
             public GroupTitle(string text, bool first)
@@ -1183,22 +1319,52 @@ namespace Ignition
             protected override void OnPaint(PaintEventArgs e)
             {
                 float k = DeviceDpi / 96f;
-                if (!first)
-                    using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, k)))
-                        e.Graphics.DrawLine(pen, 0, k * 14, Width, k * 14);
-                var size = TextRenderer.MeasureText(e.Graphics, Text, TitleFont, Size, TextFormatFlags.NoPadding);
-                TextRenderer.DrawText(e.Graphics, Text, TitleFont, new Point(0, Height - size.Height - (int)(k * 2)), Color.White, TextFormatFlags.NoPadding);
+                var g = e.Graphics;
+                string look = Design.Current.Shell;
+                if (look == "classic")
+                {
+                    if (!first)
+                        using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, k)))
+                            g.DrawLine(pen, 0, k * 14, Width, k * 14);
+                    var size = TextRenderer.MeasureText(g, Text, TitleFont, Size, TextFormatFlags.NoPadding);
+                    TextRenderer.DrawText(g, Text, TitleFont, new Point(0, Height - size.Height - (int)(k * 2)), Theme.Heading, TextFormatFlags.NoPadding);
+                    return;
+                }
+                var f = Theme.Z(LookFont);
+                var ts = TextRenderer.MeasureText(g, Text, f, Size.Empty, TextFormatFlags.NoPadding);
+                int y = Height - ts.Height - (int)(k * 6);
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                switch (look)
+                {
+                    case "showcase": // an accent dot before the title
+                    {
+                        float d = 8 * k;
+                        using (var b = new SolidBrush(Theme.Accent)) g.FillEllipse(b, 0, y + ts.Height / 2f - d / 2, d, d);
+                        TextRenderer.DrawText(g, Text, f, new Point((int)(16 * k), y), Theme.Heading, TextFormatFlags.NoPadding);
+                        break;
+                    }
+                    case "dashboard": // the title, then a line running on to the right edge
+                        TextRenderer.DrawText(g, Text, f, new Point(0, y), Theme.Heading, TextFormatFlags.NoPadding);
+                        using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, k)))
+                            g.DrawLine(pen, ts.Width + 14 * k, y + ts.Height / 2f + k, Width, y + ts.Height / 2f + k);
+                        break;
+                    default: // library: the title over a short accent stroke
+                        y -= (int)(6 * k);
+                        TextRenderer.DrawText(g, Text, f, new Point(0, y), Theme.Heading, TextFormatFlags.NoPadding);
+                        using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, 0, y + ts.Height + 3 * k, 24 * k, 3 * k);
+                        break;
+                }
             }
         }
 
         Label SectionLabel(string text) => new Label
         {
-            Text = text, Font = Theme.Section, ForeColor = Color.FromArgb(138, 140, 146), AutoSize = true, Margin = new Padding(S(1), S(14), 0, S(8)),
+            Text = Theme.Case(text), Font = Theme.Section, ForeColor = Theme.Label, AutoSize = true, UseMnemonic = false, Margin = new Padding(S(1), S(14), 0, S(8)),
         };
 
         Label Note(string text) => new Label
         {
-            Text = text, Font = Theme.Body, ForeColor = Theme.DialogText, AutoSize = true,
+            Text = text, Font = Theme.Body, ForeColor = Theme.DialogText, AutoSize = true, UseMnemonic = false,
             MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(8), 0, S(8)),
         };
 
@@ -1215,7 +1381,8 @@ namespace Ignition
             var p = new Panel { Dock = DockStyle.Fill, Height = height, BackColor = Theme.Dialog, Margin = new Padding(0, 0, S(12), 0) };
             p.Padding = new Padding(S(18), 0, S(18), 0);
             box.Dock = DockStyle.None;
-            box.BackColor = Color.FromArgb(17, 18, 21);
+            box.BackColor = Theme.Field;
+            box.ForeColor = Theme.FieldText;
             p.Controls.Add(box);
             void Place() { box.Width = p.ClientSize.Width - p.Padding.Horizontal; box.Location = new Point(p.Padding.Left, (p.Height - box.Height) / 2); }
             p.Resize += (s, e) => Place();
@@ -1227,8 +1394,8 @@ namespace Ignition
                 var r = new RectangleF(1, 1, p.Width - 3, p.Height - 3);
                 using (var path = Theme.Rounded(r, r.Height / 2))
                 {
-                    using (var b = new SolidBrush(Color.FromArgb(17, 18, 21))) g.FillPath(b, path);
-                    using (var pen = new Pen(box.Focused ? Color.FromArgb(120, 120, 126) : Theme.DialogLine, 1.2f)) g.DrawPath(pen, path);
+                    using (var b = new SolidBrush(Theme.Field)) g.FillPath(b, path);
+                    using (var pen = new Pen(box.Focused ? Theme.FieldLineFocus : Theme.DialogLine, 1.2f)) g.DrawPath(pen, path);
                 }
             };
             box.GotFocus += (s, e) => p.Invalidate();
@@ -1236,14 +1403,18 @@ namespace Ignition
             return p;
         }
 
-        TableLayoutPanel SegmentRow(params PillRadio[] buttons)
+        TableLayoutPanel SegmentRow(params PillRadio[] buttons) => SegmentRowOf(buttons.Length, buttons);
+
+        /// <summary>A row of <paramref name="columns"/> equal places, the pills in the first of them (a second row of
+        /// fewer pills lines up with the row above).</summary>
+        TableLayoutPanel SegmentRowOf(int columns, PillRadio[] buttons)
         {
-            var p = new TableLayoutPanel { ColumnCount = buttons.Length, RowCount = 1, Dock = DockStyle.Top, Height = S(46), Margin = new Padding(0, 0, 0, S(6)) };
+            var p = new TableLayoutPanel { ColumnCount = columns, RowCount = 1, Dock = DockStyle.Top, Height = S(46), Margin = new Padding(0, 0, 0, S(6)) };
+            for (int c = 0; c < columns; c++) p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / columns));
             for (int i = 0; i < buttons.Length; i++)
             {
-                p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / buttons.Length));
                 buttons[i].Dock = DockStyle.Fill;
-                buttons[i].Margin = new Padding(0, 0, i == buttons.Length - 1 ? 0 : S(12), 0);
+                buttons[i].Margin = new Padding(0, 0, i == columns - 1 ? 0 : S(12), 0);
                 p.Controls.Add(buttons[i], i, 0);
             }
             p.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -1300,10 +1471,10 @@ namespace Ignition
 
         Icon bigIcon, smallIcon; // kept alive: the window class holds their handles
 
-        /// <summary>Windows 10/11's dark scroll bars on a control.</summary>
+        /// <summary>Windows 10/11's dark scroll bars on a control (light ones in a light design).</summary>
         static void DarkScrollbars(Control c)
         {
-            try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { }
+            try { SetWindowTheme(c.Handle, Theme.Light ? "Explorer" : "DarkMode_Explorer", null); } catch { }
         }
 
         [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
@@ -1385,14 +1556,15 @@ namespace Ignition
         void UpdateHeroText()
         {
             if (heroSub == null || fps30 == null) return;
-            string budgetText = budgetDefault.Checked ? "default budget" : StreamBudget + " MB budget";
-            heroSub.Text = FrameRate + " fps  ·  " + budgetText +
-                           (introBox.Checked ? "  ·  intro" : "");
-            tileSettings.Title = "Settings: " + FrameRate + " fps, " + budgetText + (introBox.Checked ? ", intro" : "");
+            string budgetText = budgetDefault.Checked ? L.T("default budget") : L.F("{0} MB budget", StreamBudget);
+            heroSub.Text = L.F("{0} fps", FrameRate) + "  ·  " + budgetText +
+                           (introBox.Checked ? "  ·  " + L.T("intro") : "");
+            if (!Shelled) tileSettings.Title = L.T("Settings") + ": " + L.F("{0} fps", FrameRate) + ", " + budgetText + (introBox.Checked ? ", " + L.T("intro") : "");
             string dir = gameDirBox.Text.Trim();
-            heroFolder.Text = Package.IsGameDir(dir) ? "Game: " + dir : "No game folder yet: choose the one that holds " + Package.GameExeName + ".";
-            heroFolder.ForeColor = Package.IsGameDir(dir) ? Theme.Muted : Theme.Accent;
+            heroFolder.Text = Package.IsGameDir(dir) ? L.F("Game: {0}", dir) : L.F("No game folder yet: choose the one that holds {0}.", Package.GameExeName);
+            heroFolder.ForeColor = Package.IsGameDir(dir) ? Theme.OnPictureMuted : Theme.PictureBad;
             playButton.NeedsFolder = !Package.IsGameDir(dir);
+            UpdateShellState();
             LayoutHero();
         }
 
@@ -1400,7 +1572,7 @@ namespace Ignition
         {
             using (var dlg = new FolderBrowserDialog
             {
-                Description = "The game's folder: the one with " + Package.GameExeName,
+                Description = L.F("The game's folder: the one with {0}", Package.GameExeName),
                 ShowNewFolderButton = false,
             })
             {
@@ -1420,7 +1592,7 @@ namespace Ignition
             if (!Package.IsGameDir(dir))
             {
                 if (!quiet && dir.Length > 0)
-                    Dialog.Show(this, "Game folder", "There is no " + Package.GameExeName + " in\n" + dir + "\n\nPick the folder that holds it.");
+                    Dialog.Show(this, L.T("Game folder"), "There is no " + Package.GameExeName + " in\n" + dir + "\n\nPick the folder that holds it.");
                 return false;
             }
             dir = Path.GetFullPath(dir);
@@ -1428,7 +1600,7 @@ namespace Ignition
             if (!string.Equals(pkg.ReadGameDir(), dir, StringComparison.OrdinalIgnoreCase))
             {
                 try { pkg.WriteGameDir(dir); }
-                catch (Exception ex) { Dialog.Show(this, "Error", "Couldn't save game-dir.txt.\n\n" + ex.Message); return false; }
+                catch (Exception ex) { Dialog.Show(this, L.T("Error"), "Couldn't save game-dir.txt.\n\n" + ex.Message); return false; }
             }
             UpdateHeroText();
             return true;
@@ -1438,17 +1610,17 @@ namespace Ignition
         {
             if (string.IsNullOrWhiteSpace(dir))
             {
-                gameDirStatus.Text = "Pick the folder that holds " + Package.GameExeName + ".";
+                gameDirStatus.Text = L.F("Pick the folder that holds {0}.", Package.GameExeName);
                 gameDirStatus.ForeColor = Theme.Muted;
             }
             else if (Package.IsGameDir(dir))
             {
-                gameDirStatus.Text = "✓  " + Package.GameExeName + " found";
+                gameDirStatus.Text = "✓  " + L.F("{0} found", Package.GameExeName);
                 gameDirStatus.ForeColor = Theme.Good;
             }
             else
             {
-                gameDirStatus.Text = "✗  No " + Package.GameExeName + " in this folder";
+                gameDirStatus.Text = "✗  " + L.F("No {0} in this folder", Package.GameExeName);
                 gameDirStatus.ForeColor = Theme.Bad;
             }
         }
@@ -1490,32 +1662,34 @@ namespace Ignition
                     hero.SetSlideshow(slides, first, firstImg);
                 else { TakePreloaded(null, out _); hero.SetSlideshow(slides); }
                 backgroundStatus.Text = slides.Length == 1
-                    ? "Showing the one picture in the backgrounds folder."
-                    : "A slideshow of the " + slides.Length + " pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.";
+                    ? L.T("Showing the one picture in the backgrounds folder.")
+                    : L.F("A slideshow of the {0} pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.", slides.Length);
+                LoadTilePictures();
                 return;
             }
             string file = pkg.BackgroundFile;
             if (!TakePreloaded(file, out Image img) || file == null) img = Theme.LoadImage(file);
             hero.SetPicture(img);
+            LoadTilePictures();
             backgroundStatus.Text = img != null
-                ? "Showing " + Path.GetFileName(file) + " from the package's folder."
-                : file != null ? Path.GetFileName(file) + " could not be read; showing the default."
-                : "Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.";
+                ? L.F("Showing {0} from the package's folder.", Path.GetFileName(file))
+                : file != null ? L.F("{0} could not be read; showing the default.", Path.GetFileName(file))
+                : L.T("Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.");
         }
 
         void ChooseBackground()
         {
             using (var dlg = new OpenFileDialog
             {
-                Title = "Background picture",
+                Title = L.T("Background picture"),
                 Filter = "Pictures (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp",
             })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (Theme.LoadImage(dlg.FileName) is Image test) test.Dispose();
-                else { Dialog.Show(this, "Background", "That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp."); return; }
+                else { Dialog.Show(this, L.T("Background"), L.T("That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp.")); return; }
                 try { pkg.SetBackground(dlg.FileName); }
-                catch (Exception ex) { Dialog.Show(this, "Error", "Couldn't copy the picture.\n\n" + ex.Message); return; }
+                catch (Exception ex) { Dialog.Show(this, L.T("Error"), "Couldn't copy the picture.\n\n" + ex.Message); return; }
                 LoadBackground();
             }
         }
@@ -1523,7 +1697,7 @@ namespace Ignition
         void RemoveBackground()
         {
             try { pkg.RemoveBackground(); }
-            catch (Exception ex) { Dialog.Show(this, "Error", "Couldn't remove the picture.\n\n" + ex.Message); }
+            catch (Exception ex) { Dialog.Show(this, L.T("Error"), "Couldn't remove the picture.\n\n" + ex.Message); }
             LoadBackground();
         }
 
@@ -1539,7 +1713,7 @@ namespace Ignition
             }
             if (!File.Exists(pkg.LarpExe))
             {
-                Dialog.Show(this, "Error", "bin\\larp.exe is missing. Unpack the package again.");
+                Dialog.Show(this, L.T("Error"), L.T("bin\\larp.exe is missing. Unpack the package again."));
                 return;
             }
             try { SaveSettings(); }
@@ -1550,7 +1724,7 @@ namespace Ignition
 
             // The same command line as bin\launch.ps1.
             var args = new List<string> { "run", Quote(title), "--execute" };
-            if (seriesS) args.AddRange(new[] { "--console", "series-s" });
+            if (seriesS) args.AddRange(new[] { L.T("--console"), L.T("series-s") });
             if (budget != "default") args.AddRange(new[] { "--stream-budget", budget });
             args.Add("--");
             if (!introBox.Checked) args.Add("-skipToIIS");
@@ -1573,6 +1747,7 @@ namespace Ignition
             psi.EnvironmentVariables["LARP_FRAME_RATE"] = FrameRate;
             psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
             psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
+            AddExtraEnvironment(psi);
 
             try
             {
@@ -1583,7 +1758,7 @@ namespace Ignition
             }
             catch (Exception ex)
             {
-                Dialog.Show(this, "Error", "Couldn't open logs\\play.log.\n\n" + ex.Message);
+                Dialog.Show(this, L.T("Error"), "Couldn't open logs\\play.log.\n\n" + ex.Message);
                 return;
             }
 
@@ -1610,20 +1785,24 @@ namespace Ignition
             {
                 lock (logLock) { logWriter?.Dispose(); logWriter = null; }
                 Log("could not start bin\\larp.exe: " + ex.Message);
-                SetStatus("Could not start the game. See the Log tab.", Theme.Bad);
+                SetStatus(L.T("Could not start the game. See the Log tab."), Theme.Bad);
                 return;
             }
             p.BeginOutputReadLine();
             p.BeginErrorReadLine();
             game = p;
             gameStarted = DateTime.Now;
+            stoppedByUser = false;
             SetRunning(true);
+            UpdatePlaytime();
+            UpdatePresence();
         }
 
         ContextMenuStrip playMenu;
 
-        void ShowPlayMenu()
+        void ShowPlayMenu(Control at = null)
         {
+            at = at ?? menuButton;
             playMenu?.Dispose();
             {
                 playMenu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), ShowImageMargin = false, Font = Theme.Z(Theme.Small), Padding = new Padding(0, Z(2), 0, Z(2)) };
@@ -1633,24 +1812,64 @@ namespace Ignition
                     it.Click += (s, e) => a();
                     playMenu.Items.Add(it);
                 }
-                Item("Settings", () => ShowPage(tabSettings));
-                Item("Open game folder", () => { if (Package.IsGameDir(gameDirBox.Text.Trim())) OpenFolder(gameDirBox.Text.Trim()); else ShowPage(tabSettings); });
-                Item("Open log", () => OpenPath(pkg.LogFile));
-                Item("Saves folder", () => OpenFolder(pkg.DataDir));
+                Item(L.T("Settings"), () => ShowPage(tabSettings));
+                Item(L.T("Open game folder"), () => { if (Package.IsGameDir(gameDirBox.Text.Trim())) OpenFolder(gameDirBox.Text.Trim()); else ShowPage(tabSettings); });
+                Item(L.T("Open log"), () => OpenPath(pkg.LogFile));
+                Item(L.T("Saves folder"), () => OpenFolder(pkg.DataDir));
                 playMenu.Items.Add(new ToolStripSeparator());
-                Item("Copy bug report", CopyBugReport);
-                Item(File.Exists(Tools.ShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut", MakeShortcut);
-                Item("Package folder", () => OpenFolder(pkg.Root));
+                Item(L.T("Copy bug report"), CopyBugReport);
+                Item(L.T(File.Exists(Tools.ShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut"), MakeShortcut);
+                Item(L.T("Package folder"), () => OpenFolder(pkg.Root));
             }
-            playMenu.Show(menuButton, new Point(0, menuButton.Height));
+            playMenu.Show(at, new Point(0, at.Height));
         }
 
         void StopGame()
         {
             if (game == null) return;
-            if (Dialog.Show(this, "Stop the game?", "Progress since your last save is lost.", new[] { "Cancel", "Stop game" }) != 1)
+            if (stopTimer != null)
+            {
+                // already asked to close and still going: offer to end it at once
+                if (Dialog.Show(this, L.T("Force the game to stop?"), L.T("The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again."),
+                        new[] { L.T("Wait"), L.T("Force stop") }) == 1)
+                    KillGame();
                 return;
-            try { game.Kill(); } catch (Exception ex) { Log("stop: " + ex.Message); }
+            }
+            if (Dialog.Show(this, L.T("Stop the game?"), L.T("Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker."),
+                    new[] { L.T("Cancel"), L.T("Stop game") }) != 1)
+                return;
+            CloseGameGently();
+        }
+
+        const int WM_SYSCOMMAND = 0x0112, SC_CLOSE = 0xF060;
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr w, IntPtr l);
+        Timer stopTimer;
+        bool closeWhenGameEnds;
+
+        /// <summary>Asks the game to close as its window's close button does: larp then writes the pipelines it compiled to
+        /// cache\ before it ends (killing it lost them, so every start compiled them again). Killed if it hasn't ended in 60 s.</summary>
+        void CloseGameGently()
+        {
+            if (game == null) return;
+            IntPtr window = IntPtr.Zero;
+            try { game.Refresh(); window = game.MainWindowHandle; } catch { }
+            if (window == IntPtr.Zero || !PostMessage(window, WM_SYSCOMMAND, (IntPtr)SC_CLOSE, IntPtr.Zero)) { KillGame(); return; }
+            stoppedByUser = true;
+            Log("stop: asked the game to close; it saves its compiled pipelines first");
+            SetStatus(L.T("Closing the game: larp is saving its compiled pipelines…"), Color.FromArgb(220, 220, 220));
+            stopTimer?.Dispose();
+            stopTimer = new Timer { Interval = 60000 };
+            stopTimer.Tick += (s, e) => { Log("stop: the game didn't close in 60 s; ending it"); KillGame(); };
+            stopTimer.Start();
+        }
+
+        bool stoppedByUser;
+
+        void KillGame()
+        {
+            stopTimer?.Dispose(); stopTimer = null;
+            stoppedByUser = true;
+            try { game?.Kill(); } catch (Exception ex) { Log("stop: " + ex.Message); }
         }
 
         void OnGameExited(int code)
@@ -1659,28 +1878,43 @@ namespace Ignition
             Log("exit " + code);
             game?.Dispose();
             game = null;
+            stopTimer?.Dispose(); stopTimer = null;
             lastExit = code;
+            UpdatePresence();
+            if (closeWhenGameEnds) { AddPlayTime(); BeginInvoke((Action)Close); return; }
             SetRunning(false);
             zipDelay?.Start();
             string session = AddPlayTime();
+            UpdatePlaytime();
             UpdateCacheNote();
-            if (code == 0) SetStatus("The game ended" + (session != null ? " after " + session : "") + ".", Color.FromArgb(220, 220, 220));
-            else SetStatus("The game ended with code " + code + ". The Log tab has the details; to hand on a problem, send logs\\play.log.", Theme.Bad);
+            FillModList();
+            if (code == 0 || stoppedByUser)
+                SetStatus(session != null ? L.F("The game ended after {0}.", session) : L.T("The game ended."), Color.FromArgb(220, 220, 220));
+            else
+            {
+                ShowCrashCode(code);
+                SetStatus(L.F("The game ended with code {0}. The Crash tab says what it usually means; the Log tab has the details.", code), Theme.Bad);
+            }
         }
 
         void SetRunning(bool running)
         {
             playButton.Running = running;
             consoleBox.Enabled = !running;
-            foreach (Control c in new Control[] { gameDirBox, fps30, fps40, fps60, budgetDefault, introBox, clearCacheButton })
+            foreach (Control c in new Control[] { gameDirBox, fps30, fps40, fps60, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox })
                 if (c != null) c.Enabled = !running;
+            if (modList != null) foreach (Control c in modList.Controls) c.Enabled = !running;
             UpdateBudgetEnabled();
-            if (running) SetStatus("Running. The first runs translate shaders, so loading is slow at first.", Theme.Good);
+            UpdateShellState();
+            if (running) SetStatus(L.T("Running. The first runs translate shaders, so loading is slow at first."), Theme.Good);
         }
 
         void SetStatus(string text, Color color)
         {
             heroStatus.Text = text;
+            // The status sits on the picture: a light design's darker Good/Bad would not read there.
+            if (color == Theme.Good) color = Theme.PictureGood;
+            else if (color == Theme.Bad) color = Theme.PictureBad;
             heroStatus.ForeColor = color;
             LayoutHero();
         }
@@ -1727,7 +1961,7 @@ namespace Ignition
 
         void OpenPath(string path)
         {
-            if (!File.Exists(path)) { SetStatus("Not there yet: " + Path.GetFileName(path), Color.FromArgb(220, 220, 220)); return; }
+            if (!File.Exists(path)) { SetStatus(L.F("Not there yet: {0}", Path.GetFileName(path)), Color.FromArgb(220, 220, 220)); return; }
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
             catch { try { Process.Start("notepad.exe", Quote(path)); } catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); } }
         }
@@ -1801,19 +2035,21 @@ namespace Ignition
                 // versions say it better than dates; same version, same build
                 tNow = new DateTime(2000, 1, 1); tNew = tNow.Value.AddDays(vNew.CompareTo(vNow));
             }
-            string fmt(string line) => PackageUpdate.Describe(line) ?? (line.Length > 0 ? line : "unknown");
-            string versions = "Yours: " + fmt(now) + "\nIn the zip: " + fmt(u.BuildLine);
-            string keeps = "Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.";
+            string fmt(string line) => PackageUpdate.Describe(line) ?? (line.Length > 0 ? line : L.T("unknown"));
+            string versions = L.F("Yours: {0}\nIn the zip: {1}", fmt(now), fmt(u.BuildLine));
+            string keeps = L.T("Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.");
             if (u.IsPatch && !File.Exists(pkg.LarpExe)) { zipsAnswered.Add(ZipKey(u.ZipPath)); return; } // an update-only zip, with nothing to update
             string title, verb;
-            if (tNow.HasValue && tNew.HasValue && tNew.Value == tNow.Value) { title = "Same build"; verb = "Install anyway"; versions = zipName + " holds the build you already have.\n\n" + versions; }
-            else if (tNow.HasValue && tNew.HasValue && tNew.Value < tNow.Value) { title = "Older build"; verb = "Install older build"; versions = zipName + " holds an older build than yours.\n\n" + versions; }
-            else { title = "Update found"; verb = "Update"; versions = zipName + " holds a new build of larp.\n\n" + versions; }
+            if (tNow.HasValue && tNew.HasValue && tNew.Value == tNow.Value) { title = L.T("Same build"); verb = L.T("Install anyway"); versions = L.F("{0} holds the build you already have.", zipName) + "\n\n" + versions; }
+            else if (tNow.HasValue && tNew.HasValue && tNew.Value < tNow.Value) { title = L.T("Older build"); verb = L.T("Install older build"); versions = L.F("{0} holds an older build than yours.", zipName) + "\n\n" + versions; }
+            else { title = L.T("Update found"); verb = L.T("Update"); versions = L.F("{0} holds a new build of larp.", zipName) + "\n\n" + versions; }
 
-            int answer = Dialog.Show(this, title, versions + "\n\n" + keeps, new[] { "Not now", verb });
+            int answer = Dialog.Show(this, title, versions + "\n\n" + keeps, new[] { L.T("Not now"), verb });
             if (answer != 1) { zipsAnswered.Add(ZipKey(u.ZipPath)); return; }
             ApplyUpdate(u);
         }
+
+        string installingFrom; // the GitHub repository of the larp being installed, kept once it is in
 
         void ApplyUpdate(PackageUpdate u, Action done = null)
         {
@@ -1824,9 +2060,9 @@ namespace Ignition
             System.Threading.Tasks.Task.Run(() =>
             {
                 // the saves are never touched by an update, but a copy costs little and covers the unexpected
-                say("Backing up your saves…");
+                say(L.T("Backing up your saves…"));
                 try { Tools.BackupSaves(pkg); }
-                catch (Exception ex) { throw new IOException("Couldn't back up your saves first, so the update was not started. " + ex.Message, ex); }
+                catch (Exception ex) { throw new IOException(L.T("Couldn't back up your saves first, so the update was not started.") + " " + ex.Message, ex); }
                 return u.Apply(pkg, say);
             }).ContinueWith(t => BeginInvoke((Action)(() =>
             {
@@ -1834,25 +2070,32 @@ namespace Ignition
                 playButton.Enabled = true;
                 consoleBox.Enabled = true;
                 try { done?.Invoke(); } catch { }
+                if (t.IsFaulted) installingFrom = null;
                 UpdateBackupNote();
                 if (t.IsFaulted)
                 {
                     var ex = t.Exception.GetBaseException();
                     Log("update failed: " + ex);
-                    SetStatus("The update failed; nothing was changed.", Theme.Bad);
+                    SetStatus(L.T("The update failed; nothing was changed."), Theme.Bad);
                     zipsAnswered.Add(ZipKey(u.ZipPath));
-                    Dialog.Show(this, "Update failed", "Nothing was changed.\n\n" + ex.Message
-                        + (ex is IOException || ex is UnauthorizedAccessException ? "\n\nA file in bin\\ may be open in another program." : ""));
+                    Dialog.Show(this, L.T("Update failed"), L.T("Nothing was changed.") + "\n\n" + ex.Message
+                        + (ex is IOException || ex is UnauthorizedAccessException ? "\n\n" + L.T("A file in bin\\ may be open in another program.") : ""));
                     return;
                 }
                 var r = t.Result;
+                if (installingFrom != null)
+                {
+                    try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_repo_installed"] = installingFrom }); }
+                    catch (Exception ex2) { Log("launcher.ini: " + ex2.Message); }
+                    installingFrom = null;
+                }
                 string info = pkg.BuildInfo();
                 if (buildNote != null) buildNote.Text = info;
                 try { LoadSettings(); } catch { }
-                SetStatus("Updated larp to " + (PackageUpdate.Describe(info) ?? "the zip's build") + ".", Theme.Good);
+                SetStatus(L.F("Updated larp to {0}.", PackageUpdate.Describe(info) ?? L.T("the zip's build")), Theme.Good);
                 if (r.LauncherReplaced)
                 {
-                    if (Dialog.Show(this, "Updated", "The launcher was updated too. Restart it now to use the new one?", new[] { "Later", "Restart" }) == 1)
+                    if (Dialog.Show(this, L.T("Updated"), L.T("The launcher was updated too. Restart it now to use the new one?"), new[] { L.T("Later"), L.T("Restart") }) == 1)
                     {
                         try { Process.Start(new ProcessStartInfo(Path.Combine(pkg.Root, "Launcher.exe")) { WorkingDirectory = pkg.Root }); Close(); }
                         catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
@@ -1887,11 +2130,12 @@ namespace Ignition
             if (buildChoiceNote == null) return;
             string choice = LarpBuildChoice, card = GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA";
             string installed = PackageUpdate.LarpFlavour(pkg.BuildInfo());
-            string text = choice == "auto"
-                ? "Auto picks the build for your graphics card: " + card + "."
-                : "Updates use the " + (choice == "amd" ? "AMD (test)" : "NVIDIA") + " build" + (choice != card.ToLowerInvariant() ? ", not the one Auto would pick (" + card + ")" : "") + ".";
+            string chosen = choice == "amd" ? L.T("AMD (test)") : "NVIDIA";
+            string text = choice == "auto" ? L.F("Auto picks the build for your graphics card: {0}.", card)
+                : choice != card.ToLowerInvariant() ? L.F("Updates use the {0} build, not the one Auto would pick ({1}).", chosen, card)
+                : L.F("Updates use the {0} build.", chosen);
             if (installed != null && installed != GitHub.Flavour(choice))
-                text += " You have the " + (installed == "amd" ? "AMD" : "NVIDIA") + " build installed: Check now offers the other one.";
+                text += " " + L.F("You have the {0} build installed: Check now offers the other one.", installed == "amd" ? "AMD" : "NVIDIA");
             buildChoiceNote.Text = text;
         }
 
@@ -1903,11 +2147,11 @@ namespace Ignition
             {
                 if (!File.Exists(example))
                 {
-                    Dialog.Show(this, "Controls", "This larp build has no controls.example.ini, so it may not read controls.ini yet. Update larp to get it.");
+                    Dialog.Show(this, L.T("Controls"), L.T("This larp build has no controls.example.ini, so it may not read controls.ini yet. Update larp to get it."));
                     return;
                 }
                 try { File.Copy(example, ini); }
-                catch (Exception ex) { Dialog.Show(this, "Controls", "Couldn't make controls.ini.\n\n" + ex.Message); return; }
+                catch (Exception ex) { Dialog.Show(this, L.T("Controls"), "Couldn't make controls.ini.\n\n" + ex.Message); return; }
             }
             try { Process.Start(new ProcessStartInfo("notepad.exe", Quote(ini)) { UseShellExecute = true }); }
             catch { OpenPath(ini); }
@@ -1915,7 +2159,7 @@ namespace Ignition
 
         void BackupSavesNow()
         {
-            SetStatus("Backing up your saves…", Color.FromArgb(220, 220, 220));
+            SetStatus(L.T("Backing up your saves…"), Color.FromArgb(220, 220, 220));
             System.Threading.Tasks.Task.Run(() => Tools.BackupSaves(pkg)).ContinueWith(t =>
             {
                 try
@@ -1923,9 +2167,9 @@ namespace Ignition
                     BeginInvoke((Action)(() =>
                     {
                         UpdateBackupNote();
-                        if (t.IsFaulted) { SetStatus("The backup failed: " + t.Exception.GetBaseException().Message, Theme.Bad); return; }
-                        if (t.Result == null) { SetStatus("No saves to back up yet.", Color.FromArgb(220, 220, 220)); return; }
-                        SetStatus("Saves backed up to backups\\" + Path.GetFileName(t.Result) + ".", Theme.Good);
+                        if (t.IsFaulted) { SetStatus(L.T("The backup failed:") + " " + t.Exception.GetBaseException().Message, Theme.Bad); return; }
+                        if (t.Result == null) { SetStatus(L.T("No saves to back up yet."), Color.FromArgb(220, 220, 220)); return; }
+                        SetStatus(L.F("Saves backed up to {0}.", "backups\\" + Path.GetFileName(t.Result)), Theme.Good);
                     }));
                 }
                 catch { }
@@ -1936,8 +2180,8 @@ namespace Ignition
         {
             if (backupNote == null) return;
             var all = Tools.Backups(pkg);
-            backupNote.Text = "A copy of data\\ (the game's saves and settings) is zipped into backups\\ before each larp update; the newest 10 are kept. "
-                            + (all.Count == 0 ? "No backups yet." : "Newest: " + all[0].LastWriteTime.ToString("d MMM yyyy, HH:mm") + " (" + Tools.Size(all[0].Length) + ").");
+            backupNote.Text = L.T("A copy of data\\ (the game's saves and settings) is zipped into backups\\ before each larp update; the newest 10 are kept.") + " "
+                            + (all.Count == 0 ? L.T("No backups yet.") : L.F("Newest: {0}", all[0].LastWriteTime.ToString("d MMM yyyy, HH:mm") + " (" + Tools.Size(all[0].Length) + ")."));
         }
 
         void UpdateCacheNote()
@@ -1951,8 +2195,8 @@ namespace Ignition
                     BeginInvoke((Action)(() =>
                     {
                         countingCache = false;
-                        cacheNote.Text = "The translated shaders in cache\\: " + Tools.Size(t.Result) + ". Clearing it can help after a larp update or with "
-                                       + "broken graphics; the first loads are slow again while it is rebuilt.";
+                        cacheNote.Text = L.F("The translated shaders and compiled pipelines in cache\\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.", Tools.Size(t.Result))
+                                       + " " + L.T("Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.");
                     }));
                 }
                 catch { countingCache = false; }
@@ -1962,8 +2206,8 @@ namespace Ignition
         void ClearShaderCache()
         {
             if (game != null) return;
-            if (Dialog.Show(this, "Clear the shader cache?", "Everything in cache\\ is deleted. larp translates the shaders again as you play, so the first loads are slow again. "
-                    + "Your saves aren't touched.", new[] { "Cancel", "Clear cache" }) != 1) return;
+            if (Dialog.Show(this, L.T("Clear the shader cache?"), "Everything in cache\\ is deleted. larp translates the shaders again as you play, so the first loads are slow again. "
+                    + "Your saves aren't touched.", new[] { L.T("Cancel"), L.T("Clear cache") }) != 1) return;
             clearCacheButton.Enabled = false;
             System.Threading.Tasks.Task.Run(() => Tools.ClearCache(pkg.CacheDir)).ContinueWith(t =>
             {
@@ -1973,7 +2217,7 @@ namespace Ignition
                     {
                         clearCacheButton.Enabled = game == null;
                         UpdateCacheNote();
-                        SetStatus(t.IsFaulted ? "Couldn't clear the cache: " + t.Exception.GetBaseException().Message : "The shader cache is cleared.",
+                        SetStatus(t.IsFaulted ? L.T("Couldn't clear the cache:") + " " + t.Exception.GetBaseException().Message : L.T("The shader cache is cleared."),
                                   t.IsFaulted ? Theme.Bad : Theme.Good);
                     }));
                 }
@@ -1989,15 +2233,15 @@ namespace Ignition
             try
             {
                 Clipboard.SetText(report);
-                SetStatus("Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\\play.log for the whole log.", Theme.Good);
+                SetStatus(L.T("Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\\play.log for the whole log."), Theme.Good);
             }
-            catch (Exception ex) { SetStatus("Couldn't copy: " + ex.Message, Theme.Bad); }
+            catch (Exception ex) { SetStatus(L.T("Couldn't copy:") + " " + ex.Message, Theme.Bad); }
         }
 
         void MakeShortcut()
         {
-            try { Tools.CreateShortcut(); SetStatus("Made Ignition on the desktop.", Theme.Good); }
-            catch (Exception ex) { SetStatus("Couldn't make the shortcut: " + ex.Message, Theme.Bad); }
+            try { Tools.CreateShortcut(); SetStatus(L.T("Made Ignition on the desktop."), Theme.Good); }
+            catch (Exception ex) { SetStatus(L.T("Couldn't make the shortcut:") + " " + ex.Message, Theme.Bad); }
         }
 
         Timer shortcutRetry;
@@ -2012,7 +2256,7 @@ namespace Ignition
                 shortcutRetry.Start();
                 return;
             }
-            if (Dialog.Show(this, "Desktop shortcut", "larp is installed. Put a shortcut to Ignition on the desktop?", new[] { "No", "Add shortcut" }) == 1)
+            if (Dialog.Show(this, L.T("Desktop shortcut"), L.T("larp is installed. Put a shortcut to Ignition on the desktop?"), new[] { L.T("No"), L.T("Add shortcut") }) == 1)
                 MakeShortcut();
         }
 
@@ -2042,7 +2286,7 @@ namespace Ignition
         {
             var ini = Package.ReadIni(pkg.LauncherIni);
             long total = ini.TryGetValue("play_seconds", out string s) && long.TryParse(s, out long v) ? v : 0;
-            return total >= 60 ? "Ready. Played " + Tools.Duration(TimeSpan.FromSeconds(total)) + " in all." : "Ready.";
+            return L.T("Ready."); // the play time has its own place on the Play page
         }
 
         // ---------------------------------------------------------------- updates from GitHub
@@ -2064,9 +2308,11 @@ namespace Ignition
         {
             if (githubChecking) return;
             githubChecking = true;
-            if (manual && githubNote != null) { githubNote.Text = "Checking GitHub…"; githubNote.ForeColor = Theme.DialogText; }
+            if (manual && githubNote != null) { githubNote.Text = L.T("Checking GitHub…"); githubNote.ForeColor = Theme.DialogText; }
             string flavour = GitHub.Flavour(LarpBuildChoice);
             string build = pkg.BuildInfo();
+            string repo = LarpRepo;
+            bool sourceChanged = LarpSourceChanged;
             System.Threading.Tasks.Task.Run(() =>
             {
                 if (!manual) GitHub.ClearDownloads(); // what an earlier update left
@@ -2078,8 +2324,10 @@ namespace Ignition
                 try
                 {
                     Version mine = PackageUpdate.LarpVersion(build);
-                    larp = GitHub.FindLarp(GitHub.Releases(GitHub.LarpRepo), flavour, mine, PackageUpdate.LarpFlavour(build));
-                    if (larp != null)
+                    if (sourceChanged) mine = null; // another build of larp: its newest release, as a FULL install
+                    larp = GitHub.FindLarp(GitHub.Releases(repo), flavour, mine, sourceChanged ? null : PackageUpdate.LarpFlavour(build));
+                    if (larp != null) larp.Repo = repo;
+                    if (larp != null && !sourceChanged)
                     {
                         bool newer;
                         if (mine != null) newer = larp.Version > mine || larp.Version == mine && PackageUpdate.LarpFlavour(build) is string f && f != larp.Flavour;
@@ -2107,11 +2355,14 @@ namespace Ignition
                         var ini = Package.ReadIni(pkg.LauncherIni);
                         bool skipped(string key, Version v) => !manual && ini.TryGetValue(key, out string s) && s == v.ToString();
                         larpOffer = larp != null && !skipped("skip_larp", larp.Version) ? larp : null;
+                        lastLarpOffer = larpOffer;
+                        lastCheckOk = error == null || error.StartsWith("Ignition:") && larp != null;
+                        UpdateShellState();
                         if (ign != null && !skipped("skip_ignition", ignV)) { ignitionOffer = ign; ignitionAsset = ignAsset; ignitionVersion = ignV; }
                         else ignitionOffer = null;
                         if (manual && githubNote != null)
                         {
-                            if (error != null) { githubNote.Text = "Couldn't reach GitHub. " + error; githubNote.ForeColor = Theme.Bad; }
+                            if (error != null) { githubNote.Text = L.T("Couldn't reach GitHub.") + " " + error; githubNote.ForeColor = Theme.Bad; }
                             else if (larpOffer == null && ignitionOffer == null)
                             {
                                 githubNote.Text = "Up to date: Ignition " + GitHub.IgnitionVersion.ToString(3) + ", larp " + (PackageUpdate.Describe(build) ?? "(unknown build)") + ".";
@@ -2149,11 +2400,11 @@ namespace Ignition
                 var rel = ignitionOffer; var asset = ignitionAsset; var v = ignitionVersion;
                 ignitionOffer = null;
                 string notes = Tools.PlainNotes(rel.Body);
-                int a = Dialog.Show(this, "Ignition " + v.ToString(3) + " is out",
-                    "You have " + GitHub.IgnitionVersion.ToString(3) + ". The new launcher is downloaded from GitHub" + mb(asset.Size)
-                    + ", put in place of this one, and started. Your settings are kept."
-                    + (notes != null ? "\n\nWhat's new:\n" + notes : ""),
-                    new[] { "Skip this version", "Not now", "Update and restart" }, primary: 2, cancel: 1);
+                int a = Dialog.Show(this, L.F("Ignition {0} is out", v.ToString(3)),
+                    L.F("You have {0}. The new launcher is downloaded from GitHub{1}, put in place of this one, and started. Your settings are kept.",
+                        GitHub.IgnitionVersion.ToString(3), mb(asset.Size))
+                    + (notes != null ? "\n\n" + L.T("What's new:") + "\n" + notes : ""),
+                    new[] { L.T("Skip this version"), L.T("Not now"), L.T("Update and restart") }, primary: 2, cancel: 1);
                 if (a == 0) RememberSkip("skip_ignition", v);
                 if (a == 2) { UpdateIgnition(v, asset); return; }
             }
@@ -2161,17 +2412,17 @@ namespace Ignition
             {
                 var o = larpOffer;
                 larpOffer = null;
-                string mine = PackageUpdate.Describe(pkg.BuildInfo()) ?? "unknown";
+                string mine = PackageUpdate.Describe(pkg.BuildInfo()) ?? L.T("unknown");
                 string notes = Tools.PlainNotes(o.Release.Body);
                 bool chosen = LarpBuildChoice != "auto";
-                int a = Dialog.Show(this, "larp " + o.Describe + " is out",
-                    "Yours: " + mine + "\nNew: " + o.Describe + ", released " + o.Release.Published.ToLocalTime().ToString("d MMM yyyy")
-                    + (o.Flavour == "amd" ? (chosen ? "\n\nThis is larp's AMD build (chosen in Settings), which larp publishes as a test."
-                                                    : "\n\nYour PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.") : "")
-                    + (notes != null ? "\n\nWhat's new:\n" + notes : "")
-                    + "\n\n" + o.Asset.Name + mb(o.Asset.Size) + " is downloaded from larp's GitHub releases and installed. "
-                    + "Your saves are backed up first; your settings, options and game folder are kept.",
-                    new[] { "Skip this version", "Not now", "Download and update" }, primary: 2, cancel: 1);
+                int a = Dialog.Show(this, L.F("larp {0} is out", o.Describe),
+                    L.F("Yours: {0}\nNew: {1}, released {2}", mine, o.Describe, o.Release.Published.ToLocalTime().ToString("d MMM yyyy", L.Culture))
+                    + (o.Flavour == "amd" ? "\n\n" + (chosen ? L.T("This is larp's AMD build (chosen in Settings), which larp publishes as a test.")
+                                                             : L.T("Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.")) : "")
+                    + (notes != null ? "\n\n" + L.T("What's new:") + "\n" + notes : "")
+                    + "\n\n" + L.F("{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.",
+                        o.Asset.Name, mb(o.Asset.Size)),
+                    new[] { L.T("Skip this version"), L.T("Not now"), L.T("Download and update") }, primary: 2, cancel: 1);
                 if (a == 0) RememberSkip("skip_larp", o.Version);
                 if (a == 2) UpdateLarp(o);
             }
@@ -2190,8 +2441,8 @@ namespace Ignition
             updating = true;
             playButton.Enabled = false;
             consoleBox.Enabled = false;
-            SetStatus("Downloading " + what + "…", Color.FromArgb(220, 220, 220));
-            Action<double> progress = p => { try { BeginInvoke((Action)(() => SetStatus("Downloading " + what + "…  " + (int)(p * 100) + "%", Color.FromArgb(220, 220, 220)))); } catch { } };
+            SetStatus(L.F("Downloading {0}…", what), Color.FromArgb(220, 220, 220));
+            Action<double> progress = p => { try { BeginInvoke((Action)(() => SetStatus(L.F("Downloading {0}…", what) + "  " + (int)(p * 100) + "%", Color.FromArgb(220, 220, 220)))); } catch { } };
             System.Threading.Tasks.Task.Run(() => GitHub.Download(asset, progress, System.Threading.CancellationToken.None)).ContinueWith(t =>
             {
                 try
@@ -2205,8 +2456,8 @@ namespace Ignition
                         {
                             var ex = t.Exception.GetBaseException();
                             Log("download failed: " + ex);
-                            SetStatus("The download failed; nothing was changed.", Theme.Bad);
-                            Dialog.Show(this, "Download failed", "Nothing was changed.\n\n" + ex.Message);
+                            SetStatus(L.T("The download failed; nothing was changed."), Theme.Bad);
+                            Dialog.Show(this, L.T("Download failed"), "Nothing was changed.\n\n" + ex.Message);
                             return;
                         }
                         then(t.Result);
@@ -2218,6 +2469,8 @@ namespace Ignition
 
         void UpdateLarp(GitHub.LarpOffer o)
         {
+            lastLarpOffer = null;
+            UpdateShellState();
             DownloadAsset("larp " + o.Describe, o.Asset, file =>
             {
                 PackageUpdate u;
@@ -2226,10 +2479,11 @@ namespace Ignition
                 if (u == null)
                 {
                     try { File.Delete(file); } catch { }
-                    SetStatus("The download isn't a larp package; nothing was changed.", Theme.Bad);
+                    SetStatus(L.T("The download isn't a larp package; nothing was changed."), Theme.Bad);
                     return;
                 }
                 u.KeepZip = true; // it is in the downloads folder, deleted here instead of going to the Recycle Bin
+                installingFrom = o.Repo;
                 ApplyUpdate(u, () => { try { File.Delete(file); } catch { } });
             });
         }
@@ -2243,8 +2497,8 @@ namespace Ignition
                 catch (Exception ex)
                 {
                     Log("launcher update failed: " + ex);
-                    SetStatus("The launcher update failed; nothing was changed.", Theme.Bad);
-                    Dialog.Show(this, "Update failed", "Nothing was changed.\n\n" + ex.Message);
+                    SetStatus(L.T("The launcher update failed; nothing was changed."), Theme.Bad);
+                    Dialog.Show(this, L.T("Update failed"), "Nothing was changed.\n\n" + ex.Message);
                     return;
                 }
                 try { File.Delete(file); } catch { }
@@ -2263,14 +2517,20 @@ namespace Ignition
             if (game != null && !game.HasExited)
             {
                 // The game's output runs through the launcher, so it cannot outlive it.
-                if (Dialog.Show(this, "Close the launcher?", "The game is still running, and closing the launcher stops it. Progress since your last save is lost.",
-                        new[] { "Cancel", "Stop and close" }) != 1) { e.Cancel = true; return; }
-                try { game.Kill(); } catch { }
+                if (closeWhenGameEnds) { e.Cancel = true; return; } // already closing the game, then the launcher
+                if (Dialog.Show(this, L.T("Close the launcher?"), L.T("The game is still running, and closing the launcher stops it. Progress since your last save is lost."),
+                        new[] { L.T("Cancel"), L.T("Stop and close") }) != 1) { e.Cancel = true; return; }
+                // the game is closed gently first, so its compiled pipelines are kept; the launcher closes when it has ended
+                e.Cancel = true;
+                closeWhenGameEnds = true;
+                if (stopTimer == null) CloseGameGently();
+                return;
             }
             else
             {
                 try { if (Package.IsGameDir(gameDirBox.Text.Trim())) SaveSettings(); } catch { }
             }
+            presence?.Dispose(); presence = null;
             base.OnFormClosing(e);
         }
     }

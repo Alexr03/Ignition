@@ -271,11 +271,24 @@ namespace Ignition
             try
             {
                 var none = new HashSet<Control>();
-                p.Side = PaintTree(sidebar, none);
-                sidebar.HideMark = true;
-                try { p.SideBare = PaintTree(sidebar, none); } finally { sidebar.HideMark = false; }
-                p.MarkHome = sidebar.MarkBounds;
-                p.MarkHome.Offset(sidebar.Location);
+                if (sidebar.Visible)
+                {
+                    p.Side = PaintTree(sidebar, none);
+                    sidebar.HideMark = true;
+                    try { p.SideBare = PaintTree(sidebar, none); } finally { sidebar.HideMark = false; }
+                    p.MarkHome = sidebar.MarkBounds;
+                    p.MarkHome.Offset(sidebar.Location);
+                }
+                else
+                {
+                    // a design without the sidebar: the logo goes home to the brand in its bar (left out of the page's
+                    // pictures while it flies there)
+                    p.Side = new GdiBitmap(1, 1);
+                    p.SideBare = new GdiBitmap(1, 1);
+                    p.MarkHome = brand.MarkRect;
+                    p.MarkHome.Offset(brand.Left + hero.Left, brand.Top + hero.Top);
+                    brand.HideMark = style == Logo || style == LogoScene;
+                }
                 p.BigMark = Z(112);
                 using (var pieces = PieceHero())
                 {
@@ -305,10 +318,12 @@ namespace Ignition
                          : Math.Max(2150, OpeningPlayer.RiseEnd(p.Risers.Count, 1450));
                 p.Frame = new GdiBitmap(size.Width, size.Height);
                 p.Compose(0);
+                if (brand != null) brand.HideMark = false;
             }
             catch (Exception ex)
             {
                 Log("opening: " + ex.Message);
+                if (brand != null) brand.HideMark = false;
                 p.Dispose();
                 if (Opacity < 1) Anim.FadeForm(this, 1, 240);
                 return;

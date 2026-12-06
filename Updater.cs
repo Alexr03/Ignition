@@ -108,7 +108,7 @@ namespace Ignition
                 return "v" + v + (f == null ? "" : " (" + (f == "amd" ? "AMD" : f == "nvidia" ? "NVIDIA" : f) + ")");
             }
             var at = BuiltAt(buildLine);
-            return at.HasValue ? "the build of " + at.Value.ToString("d MMM yyyy, HH:mm") : null;
+            return at.HasValue ? L.F("the build of {0}", at.Value.ToString("d MMM yyyy, HH:mm", L.Culture)) : null;
         }
 
         /// <summary>Where a file of the package goes in the tidied folder (relative to it, with \), or null to leave

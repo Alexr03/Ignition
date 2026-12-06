@@ -13,23 +13,46 @@ namespace Ignition
 {
     static class Theme
     {
-        public static readonly Color Sidebar = Color.Black;
-        public static readonly Color Card = Color.FromArgb(14, 14, 14);
-        public static readonly Color CardBorder = Color.FromArgb(40, 40, 40);
-        public static readonly Color Field = Color.FromArgb(26, 26, 26);
-        public static readonly Color FieldHover = Color.FromArgb(38, 38, 38);
-        public static readonly Color Text = Color.White;
-        public static readonly Color TextSoft = Color.FromArgb(225, 225, 225);
-        public static readonly Color Muted = Color.FromArgb(135, 135, 135);
+        // The colors come from the design picked in Settings (Design.cs); the launcher's own is "Ignition".
+        static readonly Design D = Design.Current;
+        public static readonly Color Window = D.Window;
+        public static readonly Color Sidebar = D.Sidebar;
+        public static readonly Color SidebarIdle = D.SidebarIdle;
+        public static readonly Color SidebarLine = D.SidebarLine;
+        public static readonly Color Field = D.Control;
+        public static readonly Color FieldHover = D.ControlHover;
+        public static readonly Color FieldLine = D.ControlLine;
+        public static readonly Color FieldLineFocus = D.ControlLineFocus;
+        public static readonly Color FieldText = D.ControlText;
+        public static readonly Color Disabled = D.Disabled;
+        public static readonly Color Text = D.Text;
+        public static readonly Color Heading = D.Heading;
+        public static readonly Color Muted = D.Muted;
+        public static readonly Color Label = D.Label;
         // the popups and the Settings / Log cards
-        public static readonly Color Dialog = Color.FromArgb(22, 23, 27);
-        public static readonly Color DialogLine = Color.FromArgb(58, 59, 64);
-        public static readonly Color DialogText = Color.FromArgb(168, 170, 176);
-        public static readonly Color Accent = Color.FromArgb(245, 166, 35);
-        public static readonly Color AccentHover = Color.FromArgb(255, 189, 80);
-        public static readonly Color OnAccent = Color.Black;
-        public static readonly Color Good = Color.FromArgb(110, 231, 140);
-        public static readonly Color Bad = Color.FromArgb(255, 120, 110);
+        public static readonly Color Dialog = D.Surface;
+        public static readonly Color DialogLine = D.SurfaceLine;
+        public static readonly Color DialogText = D.Body;
+        public static readonly Color Primary = D.Primary;
+        public static readonly Color PrimaryHover = D.PrimaryHover;
+        public static readonly Color OnPrimary = D.OnPrimary;
+        public static readonly Color Accent = D.Accent;
+        public static readonly Color AccentHover = D.AccentHover;
+        public static readonly Color OnAccent = D.OnAccent;
+        public static readonly Color LogBack = D.LogBack;
+        public static readonly Color LogText = D.LogText;
+        public static readonly Color Menu = D.Menu;
+        public static readonly Color MenuHover = D.MenuHover;
+        public static readonly Color MenuLine = D.MenuLine;
+        public static readonly bool Light = D.Light;
+        // over the background picture: the same in every design, so it reads on any picture
+        public static readonly Color OnPicture = Color.White;
+        public static readonly Color OnPictureMuted = Color.FromArgb(135, 135, 135);
+        public static readonly Color Good = D.Light ? Color.FromArgb(22, 150, 70) : Color.FromArgb(110, 231, 140);
+        public static readonly Color Bad = D.Light ? Color.FromArgb(210, 50, 40) : Color.FromArgb(255, 120, 110);
+        public static readonly Color PictureGood = Color.FromArgb(110, 231, 140);
+        public static readonly Color PictureBad = Color.FromArgb(255, 120, 110);
+        public static readonly Color PictureWarn = D.Light ? Color.FromArgb(255, 190, 90) : D.Accent;
         public static readonly Color Stop = Color.FromArgb(200, 45, 45);
 
         // Helvetica Now (Text for reading sizes, Display for large and bold labels): from the fonts
@@ -136,6 +159,7 @@ namespace Ignition
         /// <summary>A Helvetica Now face ("Text Regular", "Display Bold" …), or Arial in the same weight.</summary>
         public static Font Pick(string face, float size)
         {
+            if (D.Font != null) return DesignFont(face, size);
             string family = "HelveticaNow" + face;
             if (ForceArial) family = null; // the Arial preview build: straight to the fallback
             if (family != null && BundledFamilies.TryGetValue(family, out var fam)) return new Font(fam, size);
@@ -143,6 +167,25 @@ namespace Ignition
             bool bold = face.EndsWith("Bold") || face.EndsWith("Black") || face.EndsWith("Medium");
             return face.EndsWith("Black") && IsInstalled("Arial Black") ? SystemFont("Arial Black", size)
                  : SystemFont("Arial", size, bold ? FontStyle.Bold : FontStyle.Regular);
+        }
+
+        /// <summary>The design's own font in the weight a Helvetica Now face ("Display Black" …) has.</summary>
+        static Font DesignFont(string face, float size)
+        {
+            bool black = face.EndsWith("Black"), bold = face.EndsWith("Bold"), medium = face.EndsWith("Medium"), thin = face.EndsWith("Thin") || face.EndsWith("Light");
+            switch (D.Font)
+            {
+                case "segoe":
+                    return black ? SystemFont("Segoe UI Black", size)
+                         : bold ? SystemFont("Segoe UI", size, FontStyle.Bold)
+                         : medium ? SystemFont("Segoe UI Semibold", size)
+                         : thin ? SystemFont("Segoe UI Light", size)
+                         : SystemFont("Segoe UI", size);
+                case "consolas":
+                    return SystemFont("Consolas", size * 0.95f, black || bold || medium ? FontStyle.Bold : FontStyle.Regular);
+                default: // bahnschrift
+                    return SystemFont("Bahnschrift", size, black || bold || medium ? FontStyle.Bold : FontStyle.Regular);
+            }
         }
 
         /// <summary>How much bigger than the design size the window is (1 = 1240 x 800); everything on the
@@ -172,10 +215,31 @@ namespace Ignition
         public static readonly Font MarkLarge = Pick("Display Black", 22f);
         public static readonly Font Mono = SystemFont("Consolas", 9f);
 
+        /// <summary>A label as the design writes it: in capitals (the classic design), else in sentence case.</summary>
+        public static string Case(string s) => s == null ? null : D.Caps ? s.ToUpper(L.Culture) : L.Sentence(s);
+
+        /// <summary>The design's big-heading face at <paramref name="size"/> (Impact for tall condensed headings).</summary>
+        public static Font Display(float size) => D.Display == "impact" ? SystemFont("Impact", size) : Pick("Display Black", size);
+
+        /// <summary>A rounded rectangle with exactly this radius, whatever the design's corners.</summary>
+        public static GraphicsPath RoundedExact(RectangleF r, float radius)
+        {
+            var p = new GraphicsPath();
+            float d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
+            if (d <= 0) { p.AddRectangle(r); return p; }
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        /// <summary>A rounded rectangle; the design makes its corners rounder or squarer.</summary>
         public static GraphicsPath Rounded(RectangleF r, float radius)
         {
             var p = new GraphicsPath();
-            float d = radius * 2;
+            float d = Math.Min(radius * D.Round * 2, Math.Min(r.Width, r.Height));
             if (d <= 0) { p.AddRectangle(r); return p; }
             p.AddArc(r.X, r.Y, d, d, 180, 90);
             p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
@@ -240,7 +304,7 @@ namespace Ignition
         Image picture;
         GdiBitmap cache, shade, next; // held as GDI bitmaps: copying those to the screen is fast
         GdiBitmap frame;              // what is on screen: the picture(s) with the shading, put together once per change
-        (GdiBitmap, GdiBitmap, GdiBitmap, int, int) frameKey;
+        (GdiBitmap, GdiBitmap, GdiBitmap, int, int, GdiBitmap) frameKey;
         Image nextPicture;
         float slide = -1; // 0..1 while the next picture slides in, -1 otherwise
 
@@ -487,12 +551,97 @@ namespace Ignition
             // the shading, like the picture, is laid out for the open-sidebar width and made wide enough for
             // the closed one, so opening and closing the sidebar needs no new one
             int forWidth = spanOpen > 0 ? spanOpen : size.Width, shadeW = Math.Max(size.Width, spanShut);
-            if (shade == null || shade.Height != size.Height || shade.Width < size.Width || shadeFor != forWidth)
+            if (shade == null || shade.Height != size.Height || shade.Width < size.Width || shadeFor != forWidth || shadeMade != shadeKind)
             {
                 shade?.Dispose();
-                using (var b = RenderShade(new Size(shadeW, size.Height), forWidth)) shade = new GdiBitmap(b);
+                using (var b = RenderShade(new Size(shadeW, size.Height), forWidth, shadeKind)) shade = new GdiBitmap(b);
                 shadeFor = forWidth;
+                shadeMade = shadeKind;
             }
+            if (plates.Count > 0 && (platesBmp == null || platesBmp.Width != size.Width || platesBmp.Height != size.Height))
+            {
+                platesBmp?.Dispose();
+                using (var b = RenderPlates(size, plates)) platesBmp = new GdiBitmap(b);
+            }
+        }
+
+        /// <summary>A panel drawn on the picture under the controls: a see-through card, a bar, or (Outside) the window's
+        /// own color everywhere but a rounded rectangle, so the picture shows as a card.</summary>
+        public sealed class Plate
+        {
+            public RectangleF R;
+            public float Radius;
+            public Color Fill, Line;
+            public bool Outside;
+            /// <summary>Darkening inside R, from its left edge and its bottom (0 to 255), so text reads on the picture.</summary>
+            public int ShadeLeft, ShadeBottom;
+
+            public override string ToString() =>
+                R + "|" + Radius + "|" + Fill.ToArgb() + "|" + Line.ToArgb() + "|" + Outside + "|" + ShadeLeft + "|" + ShadeBottom;
+        }
+
+        List<Plate> plates = new List<Plate>();
+        string platesSig = "";
+        GdiBitmap platesBmp;
+
+        /// <summary>The panels drawn on the picture (the designs with their own arrangement); the same ones again change nothing.</summary>
+        public void SetPlates(List<Plate> list)
+        {
+            string sig = string.Join(";", list) + "@" + ClientSize;
+            if (sig == platesSig) return;
+            platesSig = sig;
+            plates = list;
+            platesBmp?.Dispose();
+            platesBmp = null;
+            frameKey = default;
+            InvalidateWithOverlays();
+        }
+
+        static Bitmap RenderPlates(Size size, List<Plate> plates)
+        {
+            var bmp = new Bitmap(Math.Max(1, size.Width), Math.Max(1, size.Height), System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                foreach (var p in plates)
+                    using (var path = Theme.RoundedExact(p.R, p.Radius))
+                    {
+                        if (p.Outside)
+                        {
+                            using (var around = new GraphicsPath(FillMode.Alternate))
+                            using (var b = new SolidBrush(p.Fill))
+                            {
+                                around.AddRectangle(new RectangleF(-2, -2, size.Width + 4, size.Height + 4));
+                                if (p.R.Width > 0 && p.R.Height > 0) around.AddPath(path, false); // an empty R: all of it
+                                g.FillPath(b, around);
+                            }
+                        }
+                        else if (p.Fill.A > 0) using (var b = new SolidBrush(p.Fill)) g.FillPath(b, path);
+                        if (p.ShadeLeft > 0 || p.ShadeBottom > 0)
+                        {
+                            var state = g.Save();
+                            g.SetClip(path);
+                            if (p.ShadeLeft > 0)
+                            {
+                                var r = new RectangleF(p.R.X, p.R.Y, p.R.Width * 0.7f, p.R.Height);
+                                using (var b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y, r.Width + 2, r.Height), Color.FromArgb(p.ShadeLeft, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 0f) { WrapMode = WrapMode.TileFlipXY })
+                                    g.FillRectangle(b, r);
+                            }
+                            if (p.ShadeBottom > 0)
+                            {
+                                var r = new RectangleF(p.R.X, p.R.Bottom - p.R.Height * 0.55f, p.R.Width, p.R.Height * 0.55f);
+                                using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(p.ShadeBottom, 0, 0, 0), 90f) { WrapMode = WrapMode.TileFlipXY })
+                                    g.FillRectangle(b, r);
+                            }
+                            g.Restore(state);
+                        }
+                        if (p.Line.A > 0)
+                            using (var pen = new Pen(p.Line, 1f) { Alignment = PenAlignment.Inset })
+                                g.DrawPath(pen, path);
+                    }
+            }
+            return bmp;
         }
 
         static void Layer(IntPtr hdc, GdiBitmap bmp, int layerX, Rectangle area, int ox, int oy)
@@ -509,7 +658,7 @@ namespace Ignition
             var clip = Rectangle.Intersect(e.ClipRectangle, ClientRectangle);
             if (clip.Width <= 0 || clip.Height <= 0) return;
             int dx = slide >= 0 && next != null ? (int)Math.Round(Width * slide) : -1;
-            var key = (cache, dx >= 0 ? next : null, shade, dx, Width);
+            var key = (cache, dx >= 0 ? next : null, shade, dx, Width, platesBmp);
             if (frame == null || frame.Width != Width || frame.Height != Height || !key.Equals(frameKey))
             {
                 if (frame == null || frame.Width != Width || frame.Height != Height) { frame?.Dispose(); frame = new GdiBitmap(Width, Height); }
@@ -523,6 +672,7 @@ namespace Ignition
                 }
                 else Layer(fdc, cache, LayerX(cache), all, 0, 0);
                 shade.Blend(fdc, 0, 0, 0, 0, Width, Height);
+                platesBmp?.Blend(fdc, 0, 0, 0, 0, Width, Height);
                 frameKey = key;
             }
             GdiBitmap.WithHdc(e.Graphics, (hdc, ox, oy) => frame.Blit(hdc, clip.X + ox, clip.Y + oy, clip.X, clip.Y, clip.Width, clip.Height));
@@ -542,15 +692,52 @@ namespace Ignition
             return bmp;
         }
 
-        /// <summary>Shading on the left (title and Play), the top (tabs) and the bottom, so text reads on any picture.</summary>
-        static Bitmap RenderShade(Size size, int forWidth)
+        string shadeMade;
+        string shadeKind = "left";
+
+        /// <summary>Where the shading darkens the picture: "left" (the classic Play page), "middle" (its centred layout),
+        /// "showcase" (the left, the top and a deep bottom) or "none" (the designs that frame the picture shade their own).</summary>
+        public string ShadeKind
+        {
+            get => shadeKind;
+            set { if (shadeKind == value) return; shadeKind = value; frameKey = default; Invalidate(); }
+        }
+
+        /// <summary>Shading on the left (title and Play), the top (tabs) and the bottom, so text reads on any picture;
+        /// with <paramref name="middle"/>, a soft oval in the middle in place of the left.</summary>
+        static Bitmap RenderShade(Size size, int forWidth, string kind)
         {
             var bmp = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            if (kind == "none") return bmp;
             using (var g = Graphics.FromImage(bmp))
             {
-                var left = new Rectangle(0, 0, (int)(forWidth * 0.62f) + 1, size.Height);
-                using (var b = new LinearGradientBrush(left, Color.FromArgb(120, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 0f) { WrapMode = WrapMode.TileFlipXY })
-                    g.FillRectangle(b, left);
+                if (kind == "showcase")
+                {
+                    var left = new Rectangle(0, 0, (int)(forWidth * 0.55f) + 1, size.Height);
+                    using (var b = new LinearGradientBrush(left, Color.FromArgb(160, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 0f) { WrapMode = WrapMode.TileFlipXY })
+                        g.FillRectangle(b, left);
+                    int deep = Math.Max(1, (int)(size.Height * 0.45f));
+                    using (var b = new LinearGradientBrush(new Rectangle(0, size.Height - deep, size.Width, deep), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(215, 0, 0, 0), 90f) { WrapMode = WrapMode.TileFlipXY })
+                        g.FillRectangle(b, 0, size.Height - deep, size.Width, deep);
+                    return bmp;
+                }
+                bool middle = kind == "middle";
+                if (middle)
+                {
+                    var oval = new RectangleF(forWidth * 0.08f, size.Height * 0.02f, forWidth * 0.84f, size.Height * 1.0f);
+                    using (var path = new GraphicsPath())
+                    {
+                        path.AddEllipse(oval);
+                        using (var b = new PathGradientBrush(path) { CenterColor = Color.FromArgb(150, 0, 0, 0), SurroundColors = new[] { Color.FromArgb(0, 0, 0, 0) } })
+                            g.FillPath(b, path);
+                    }
+                }
+                else
+                {
+                    var left = new Rectangle(0, 0, (int)(forWidth * 0.62f) + 1, size.Height);
+                    using (var b = new LinearGradientBrush(left, Color.FromArgb(120, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 0f) { WrapMode = WrapMode.TileFlipXY })
+                        g.FillRectangle(b, left);
+                }
                 int topH = Math.Max(1, size.Height / 6);
                 using (var b = new LinearGradientBrush(new Rectangle(0, 0, size.Width, topH), Color.FromArgb(150, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 90f) { WrapMode = WrapMode.TileFlipXY })
                     g.FillRectangle(b, 0, 0, size.Width, topH);
@@ -665,12 +852,28 @@ namespace Ignition
         readonly Fader selF;
         public bool Selected { get => selected; set { if (selected == value) return; selected = value; if (IsHandleCreated && Visible) selF.To(value); else selF.Set(value); } }
 
+        /// <summary>How the tabs look: the classic letter-spaced capitals, a pill around the chosen one (showcase), bold
+        /// words underlined in the accent (dashboard), or an icon in a rail (library). Set before any tab is made.</summary>
+        public enum TabLook { Classic, Pill, Underline, Rail }
+        public static TabLook Look = TabLook.Classic;
+        static readonly Font PillFont = Theme.Pick("Text Medium", 9.75f);
+        static readonly Font UnderlineFont = Theme.Pick("Text Bold", 9.75f);
+        static readonly Font RailFont = Theme.SystemFont("Segoe MDL2 Assets", 15f);
+
+        /// <summary>The tab's name as given (the classic look shows it in capitals).</summary>
+        public string Label { get; }
+        /// <summary>Its icon in the rail (a Segoe MDL2 Assets character).</summary>
+        public string Glyph { get; set; }
+
         public TabButton(string text)
         {
             selF = new Fader(this, 200);
+            Label = text;
             Text = text.ToUpperInvariant();
             Cursor = Cursors.Hand;
         }
+
+        float K => DeviceDpi / 96f * Theme.Zoom;
 
         static readonly StringFormat Typo = StringFormat.GenericTypographic;
 
@@ -697,11 +900,21 @@ namespace Ignition
         public Size Preferred(Graphics g)
         {
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            switch (Look)
+            {
+                case TabLook.Pill:
+                    return new Size(TextRenderer.MeasureText(g, Label, Theme.Z(PillFont), Size.Empty, Flags).Width + (int)(30 * K), (int)(34 * K));
+                case TabLook.Underline:
+                    return new Size(TextRenderer.MeasureText(g, Label, Theme.Z(UnderlineFont), Size.Empty, Flags).Width + (int)(8 * K), (int)(34 * K));
+                case TabLook.Rail:
+                    return new Size((int)(44 * K), (int)(44 * K));
+            }
             return new Size((int)Math.Ceiling(AlphaWidth(g, Text, Theme.Z(Bold), Tracking)) + 8, (int)Math.Ceiling(Theme.Z(Bold).GetHeight(g)) + 10);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (Look != TabLook.Classic) { PaintLook(e.Graphics); return; }
             var g = e.Graphics;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var r = new RectangleF(0, 0, Width, Height);
@@ -712,6 +925,55 @@ namespace Ignition
             DrawAlpha(g, Text, f, new RectangleF(r.X + k, r.Y + k, r.Width, r.Height), Color.FromArgb((int)(45 + 45 * sv), 0, 0, 0), Tracking);
             var c = Anim.Mix(Anim.Mix(Color.FromArgb(175, 255, 255, 255), Color.FromArgb(235, 255, 255, 255), hoverF.Value), Color.White, sv);
             DrawAlpha(g, Text, f, r, c, Tracking);
+        }
+
+        void PaintLook(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float k = K, sv = selF.Value, hv = hoverF.Value;
+            var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
+            switch (Look)
+            {
+                case TabLook.Pill:
+                {
+                    int a = (int)(26 * hv * (1 - sv) + 40 * sv);
+                    if (a > 0)
+                        using (var path = Theme.RoundedExact(r, r.Height / 2))
+                        using (var b = new SolidBrush(Color.FromArgb(a, 255, 255, 255)))
+                            g.FillPath(b, path);
+                    var c = Anim.Mix(Anim.Mix(Color.FromArgb(178, 178, 182), Color.FromArgb(232, 232, 236), hv), Color.White, sv);
+                    TextRenderer.DrawText(g, Label, Theme.Z(PillFont), Rectangle.Round(r), c,
+                        Flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    break;
+                }
+                case TabLook.Underline:
+                {
+                    // drawn on the window's own color, so its inks come from the palette
+                    var c = Anim.Mix(Anim.Mix(Theme.Muted, Anim.Mix(Theme.Muted, Theme.Heading, 0.6f), hv), Theme.Heading, sv);
+                    TextRenderer.DrawText(g, Label, Theme.Z(UnderlineFont), Rectangle.Round(r), c,
+                        Flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    if (sv > 0.01f)
+                    {
+                        float w = (Width - 6 * k) * sv;
+                        using (var b = new SolidBrush(Theme.Accent))
+                            g.FillRectangle(b, (Width - w) / 2f, Height - 3 * k, w, 2 * k);
+                    }
+                    break;
+                }
+                case TabLook.Rail:
+                {
+                    var box = RectangleF.Inflate(r, -1 * k, -1 * k);
+                    var fill = Anim.Mix(Color.FromArgb((int)(34 * hv), 255, 255, 255), Theme.Accent, sv);
+                    if (fill.A > 0)
+                        using (var path = Theme.RoundedExact(box, 10 * k))
+                        using (var b = new SolidBrush(fill))
+                            g.FillPath(b, path);
+                    var c = Anim.Mix(Anim.Mix(Color.FromArgb(150, 150, 150), Color.White, hv), Theme.OnAccent, sv);
+                    TextRenderer.DrawText(g, Glyph ?? "", Theme.Z(RailFont), Rectangle.Round(r), c,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    break;
+                }
+            }
         }
     }
 
@@ -747,8 +1009,9 @@ namespace Ignition
 
             Color top, bottom, text, border;
             float h = hoverF.Value;
+            var d = Design.Current;
             if (running) { top = Anim.Mix(Color.FromArgb(220, 66, 66), Color.FromArgb(236, 88, 88), h); bottom = Color.FromArgb(158, 30, 30); text = Color.White; border = Color.FromArgb(110, 20, 20); }
-            else { top = Color.FromArgb(252, 252, 252); bottom = Anim.Mix(Color.FromArgb(204, 204, 204), Color.FromArgb(224, 224, 224), h); text = Color.FromArgb(26, 26, 26); border = Color.FromArgb(96, 96, 96); }
+            else { top = d.PlayTop; bottom = Anim.Mix(d.PlayBottom, d.PlayBottomHover, h); text = d.PlayText; border = d.PlayBorder; }
 
             using (var path = Theme.Rounded(face, rad))
             {
@@ -757,10 +1020,11 @@ namespace Ignition
             }
             var rim = RectangleF.Inflate(face, -1.5f * k, -1.5f * k);
             using (var path = Theme.Rounded(rim, Math.Max(0.5f, rad - 1.5f * k)))
-            using (var pen = new Pen(Color.FromArgb(running ? 90 : 230, 255, 255, 255), 1f * k))
-                g.DrawPath(pen, path);
+            if (running || d.PlayRim > 0)
+                using (var pen = new Pen(Color.FromArgb(running ? 90 : d.PlayRim, 255, 255, 255), 1f * k))
+                    g.DrawPath(pen, path);
 
-            string label = running ? "STOP" : needsFolder ? "CHOOSE A FOLDER" : "PLAY";
+            string label = Theme.Case(L.T(running ? "STOP" : needsFolder ? "CHOOSE A FOLDER" : "PLAY"));
             var font = Theme.Z(Label);
             float tracking = 0.8f * k;
             if (TabButton.SpacedWidth(g, label, font, tracking) > face.Width - 20 * k)
@@ -902,7 +1166,7 @@ namespace Ignition
 
         public DropdownBox(string caption, params string[] choices)
         {
-            this.caption = caption; this.choices = choices;
+            this.caption = Theme.Case(caption); this.choices = choices;
             Cursor = Cursors.Hand;
         }
 
@@ -1050,10 +1314,187 @@ namespace Ignition
 
         protected override void OnPaint(PaintEventArgs e) => PaintTo(e.Graphics);
 
+        // ---- the looks of the designs with their own arrangement: a card with a picture beside its text (showcase), or a
+        // poster with the picture above it (dashboard, on a card of its own; library, on the page)
+
+        public enum TileLook { Classic, Card, Poster }
+        TileLook look;
+        public TileLook Look
+        {
+            get => look;
+            set
+            {
+                look = value;
+                if (value != TileLook.Classic) { SetStyle(ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; }
+                Invalidate();
+            }
+        }
+        /// <summary>A poster drawn on a card of the design's surface color (else straight on the page).</summary>
+        public bool OnSurface { get; set; }
+        /// <summary>The small word over the title, in the accent (LAUNCHER, SAVES …).</summary>
+        public string Kicker { get; set; }
+        string sub;
+        /// <summary>A line under the title.</summary>
+        public string Sub { get => sub; set { sub = value; Invalidate(); } }
+        /// <summary>Which part of the background picture the tile's art shows: 0 its left, 1 its right.</summary>
+        public float Focus { get; set; } = 0.5f;
+        Image source;
+        Bitmap art;
+        Size artFor;
+
+        float zoom = 1.5f;
+        /// <summary>The tile's own picture, for the art of the card and poster looks (a crop of it, made when first drawn):
+        /// how far it is zoomed in, 1 for the whole height. The tile keeps it and disposes it.</summary>
+        public void SetPicture(Image img, float zoom)
+        {
+            var old = source;
+            source = img; this.zoom = zoom; art?.Dispose(); art = null;
+            if (old != null && old != img) old.Dispose();
+            if (look != TileLook.Classic) Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) { art?.Dispose(); source?.Dispose(); art = null; source = null; }
+            base.Dispose(disposing);
+        }
+
+        Bitmap Art(Size size)
+        {
+            if (source == null || size.Width <= 0 || size.Height <= 0) return null;
+            if (art != null && artFor == size) return art;
+            art?.Dispose();
+            art = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(art))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                try
+                {
+                    // a close-up: a part of the picture, a different one for each tile
+                    float aspect = size.Width / (float)size.Height;
+                    float sh = source.Height / zoom, sw = sh * aspect;
+                    if (sw > source.Width) { sw = source.Width; sh = sw / aspect; }
+                    var src = new RectangleF((source.Width - sw) * Focus, (source.Height - sh) * 0.45f, sw, sh);
+                    g.DrawImage(source, new Rectangle(Point.Empty, size), src, GraphicsUnit.Pixel);
+                }
+                catch { }
+            }
+            artFor = size;
+            return art;
+        }
+
+        static readonly Font KickerFont = Theme.Pick("Text Bold", 7.5f);
+        static readonly Font CardTitleFont = Theme.Pick("Text Bold", 10f);
+        static readonly Font SmallIcon = Theme.SystemFont("Segoe MDL2 Assets", 17f);
+        static readonly Font PosterIcon = Theme.SystemFont("Segoe MDL2 Assets", 26f);
+        const TextFormatFlags One = TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
+
+        /// <summary>The tile's art: a crop of the picture (or a dark gradient), darkened, with its icon in the middle.</summary>
+        void DrawArt(Graphics g, Rectangle r, float radius, Font icon, float hv)
+        {
+            using (var path = Theme.RoundedExact(r, radius))
+            {
+                var state = g.Save();
+                g.SetClip(path);
+                var pic = Art(r.Size);
+                if (pic != null) g.DrawImageUnscaled(pic, r.X, r.Y);
+                else using (var b = new LinearGradientBrush(r, Color.FromArgb(70, 70, 74), Color.FromArgb(24, 24, 26), 90f)) g.FillRectangle(b, r);
+                using (var b = new SolidBrush(Color.FromArgb((int)(96 - 50 * hv), 0, 0, 0))) g.FillRectangle(b, r);
+                g.Restore(state);
+            }
+            TextRenderer.DrawText(g, Glyph, Theme.Z(icon), r, Enabled ? Color.White : Color.FromArgb(150, 150, 150),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+
+        void PaintCard(Graphics g)
+        {
+            float k = DeviceDpi / 96f * Theme.Zoom, hv = Enabled ? hoverF.Value : 0;
+            var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
+            using (var path = Theme.RoundedExact(r, 12 * k))
+            using (var b = new SolidBrush(Anim.Mix(Color.FromArgb(205, 16, 16, 18), Color.FromArgb(228, 34, 34, 38), hv)))
+            using (var pen = new Pen(Anim.Mix(Color.FromArgb(36, 255, 255, 255), Color.FromArgb(96, 255, 255, 255), hv), 1f))
+            {
+                g.FillPath(b, path);
+                g.DrawPath(pen, path);
+            }
+            int pad = (int)(10 * k), th = Height - pad * 2, tw = (int)(th * 1.3f);
+            DrawArt(g, new Rectangle(pad, pad, tw, th), 8 * k, SmallIcon, hv);
+            int x = pad + tw + (int)(14 * k), w = Width - x - (int)(12 * k);
+            int y = pad + (int)(2 * k);
+            var kf = Theme.Z(KickerFont); var tf = Theme.Z(CardTitleFont); var sf = Theme.Z(Theme.Small);
+            if (!string.IsNullOrEmpty(Kicker))
+            {
+                TextRenderer.DrawText(g, Kicker, kf, new Rectangle(x, y, w, (int)(16 * k)), Theme.Accent, One);
+                y += TextRenderer.MeasureText(g, Kicker, kf, Size.Empty, TextFormatFlags.NoPadding).Height + (int)(4 * k);
+            }
+            int sh = string.IsNullOrEmpty(sub) ? 0 : TextRenderer.MeasureText(g, "Xg", sf, Size.Empty, TextFormatFlags.NoPadding).Height;
+            int bottom = Height - pad - (sh > 0 ? sh + (int)(4 * k) : 0);
+            TextRenderer.DrawText(g, title, tf, new Rectangle(x, y, w, Math.Max(0, bottom - y)), Enabled ? Color.White : Color.FromArgb(130, 130, 130),
+                TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+            if (sh > 0)
+                TextRenderer.DrawText(g, sub, sf, new Rectangle(x, Height - pad - sh, w, sh), Color.FromArgb(150, 150, 156), One);
+        }
+
+        void PaintPoster(Graphics g)
+        {
+            float k = DeviceDpi / 96f * Theme.Zoom, hv = Enabled ? hoverF.Value : 0;
+            var kf = Theme.Z(KickerFont); var tf = Theme.Z(CardTitleFont); var sf = Theme.Z(Theme.Small);
+            int lh(Font f) => TextRenderer.MeasureText(g, "Xg", f, Size.Empty, TextFormatFlags.NoPadding).Height;
+            int gap = (int)(4 * k);
+            int captionH = (OnSurface ? lh(kf) + gap + (int)(16 * k) : (int)(10 * k)) + lh(tf) + gap + lh(sf) + (int)(8 * k);
+            Rectangle art;
+            if (OnSurface)
+            {
+                var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
+                using (var path = Theme.RoundedExact(r, 12 * k))
+                using (var b = new SolidBrush(Anim.Mix(Theme.Dialog, Theme.FieldHover, hv * 0.6f)))
+                using (var pen = new Pen(Anim.Mix(Theme.DialogLine, Theme.Accent, hv * 0.7f), 1f))
+                {
+                    g.FillPath(b, path);
+                    g.DrawPath(pen, path);
+                }
+                int m = (int)(8 * k);
+                art = new Rectangle(m, m, Width - m * 2, Height - captionH - m);
+                DrawArt(g, art, 8 * k, PosterIcon, hv);
+            }
+            else
+            {
+                art = new Rectangle((int)(1.5f * k), (int)(1.5f * k), Width - (int)(3 * k), Height - captionH);
+                DrawArt(g, art, 14 * k, PosterIcon, hv);
+                if (hv > 0.01f)
+                    using (var path = Theme.RoundedExact(art, 14 * k))
+                    using (var pen = new Pen(Color.FromArgb((int)(255 * hv), Theme.Accent), 2.5f * k))
+                        g.DrawPath(pen, path);
+                if (!string.IsNullOrEmpty(Kicker))
+                {
+                    var ks = TextRenderer.MeasureText(g, Kicker, kf, Size.Empty, TextFormatFlags.NoPadding);
+                    var chip = new RectangleF(art.X + 10 * k, art.Y + 10 * k, ks.Width + 16 * k, ks.Height + 8 * k);
+                    using (var path = Theme.RoundedExact(chip, chip.Height / 2))
+                    using (var b = new SolidBrush(Color.White)) g.FillPath(b, path);
+                    TextRenderer.DrawText(g, Kicker, kf, Rectangle.Round(chip), Color.FromArgb(17, 17, 17),
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                }
+            }
+            int x = OnSurface ? (int)(14 * k) : art.X + (int)(2 * k), w = Width - x - (int)(10 * k);
+            int y = art.Bottom + (int)((OnSurface ? 12 : 10) * k);
+            if (OnSurface && !string.IsNullOrEmpty(Kicker))
+            {
+                TextRenderer.DrawText(g, Kicker, kf, new Rectangle(x, y, w, lh(kf)), Theme.Accent, One);
+                y += lh(kf) + gap;
+            }
+            TextRenderer.DrawText(g, title, tf, new Rectangle(x, y, w, lh(tf)), Enabled ? Theme.Heading : Theme.Disabled, One);
+            y += lh(tf) + gap;
+            if (!string.IsNullOrEmpty(sub))
+                TextRenderer.DrawText(g, sub, sf, new Rectangle(x, y, w, lh(sf)), Theme.Muted, One);
+        }
+
         /// <summary>Paints the tile (its top left at 0,0 of <paramref name="g"/>).</summary>
         public void PaintTo(Graphics g)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (look == TileLook.Card) { PaintCard(g); return; }
+            if (look == TileLook.Poster) { PaintPoster(g); return; }
             float k = DeviceDpi / 96f * Theme.Zoom;
             float hv = Enabled ? hoverF.Value : 0, sv = selF.Value, lv = Math.Max(hv, sv);
             using (var black = new SolidBrush(Color.Black)) g.FillRectangle(black, 0, 0, Width, Height);
@@ -1146,7 +1587,7 @@ namespace Ignition
 
         // Row 0 is the game; the others are quick links (icons from Segoe MDL2 Assets).
         static readonly string[] RowIcons = { null, "\uE74E", "\uE8A5", "\uE7FC", "\uE838" };
-        static readonly string[] RowTexts = { "Grand Theft Auto VI", "Saves folder", "Open log", "Game folder", "Package folder" };
+        static readonly string[] RowTexts = { "Grand Theft Auto VI", L.T("Saves folder"), L.T("Open log"), L.T("Game folder"), L.T("Package folder") };
 
         Bitmap thumb;
 
@@ -1284,12 +1725,12 @@ namespace Ignition
 
             if (!collapsed)
             {
-                TextRenderer.DrawText(g, "My library", Theme.Z(Header), new Point((int)S(36), (int)S(158)), Theme.Text);
-                TextRenderer.DrawText(g, "Shortcuts", Theme.Z(Header), new Point((int)S(36), (int)S(250)), Theme.Text);
+                TextRenderer.DrawText(g, L.T("My library"), Theme.Z(Header), new Point((int)S(36), (int)S(158)), Theme.Text);
+                TextRenderer.DrawText(g, L.T("Shortcuts"), Theme.Z(Header), new Point((int)S(36), (int)S(250)), Theme.Text);
             }
             // a thin line under the list
             float line = RowRect(RowTexts.Length - 1).Bottom + S(10);
-            using (var pen = new Pen(Color.FromArgb(48, 48, 48), S(1))) g.DrawLine(pen, S(14), line, Width - S(14), line);
+            using (var pen = new Pen(Theme.SidebarLine, S(1))) g.DrawLine(pen, S(14), line, Width - S(14), line);
 
             for (int i = 0; i < RowTexts.Length; i++)
             {
@@ -1318,18 +1759,18 @@ namespace Ignition
                         if (thumb != null) Theme.DrawCover(g, thumb, icon, 0.6f);
                         else using (var b = new SolidBrush(Color.FromArgb(232, 121, 43))) g.FillRectangle(b, icon);
                         g.Restore(state);
-                        using (var pen = new Pen(Color.White, S(1.3f))) g.DrawPath(pen, clip);
+                        using (var pen = new Pen(Theme.Text, S(1.3f))) g.DrawPath(pen, clip);
                     }
                 }
                 else
                 {
-                    var ic = Anim.Mix(Color.FromArgb(228, 228, 228), Color.White, rowF[i].Value);
+                    var ic = Anim.Mix(Anim.Mix(Theme.SidebarIdle, Theme.Text, 0.7f), Theme.Text, rowF[i].Value);
                     TextRenderer.DrawText(g, RowIcons[i], Theme.Z(IconFont), icon, ic,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
                 if (!collapsed)
                 {
-                    var tc = game ? Theme.Text : Anim.Mix(Color.FromArgb(172, 172, 172), Theme.Text, rowF[i].Value);
+                    var tc = game ? Theme.Text : Anim.Mix(Theme.SidebarIdle, Theme.Text, rowF[i].Value);
                     TextRenderer.DrawText(g, RowTexts[i], Theme.Z(RowFont),
                         new Rectangle((int)S(86), row.Y, Width - (int)S(96), row.Height), tc,
                         TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine); // cut off by the edge while the sidebar moves
@@ -1338,7 +1779,7 @@ namespace Ignition
 
             // collapse / expand
             var t = ToggleRect;
-            var c = Anim.Mix(Color.FromArgb(140, 140, 140), Color.White, toggleF.Value);
+            var c = Anim.Mix(Theme.Muted, Theme.Text, toggleF.Value);
             using (var pen = new Pen(c, S(1.5f)))
             {
                 g.DrawRectangle(pen, t.X, t.Y, t.Width, t.Height);
@@ -1363,15 +1804,19 @@ namespace Ignition
 
         public CaptionButton(Kind role) { Role = role; }
 
+        /// <summary>The lines' color: white on the picture, dark where the buttons sit on a light design's own background.</summary>
+        public static Color Ink = Color.White;
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             float hv = hoverF.Value;
             if (hv > 0.01f)
-                using (var b = new SolidBrush(Role == Kind.Close ? Color.FromArgb((int)(255 * hv), 220, 40, 40) : Color.FromArgb((int)(70 * hv), 255, 255, 255)))
+                using (var b = new SolidBrush(Role == Kind.Close ? Color.FromArgb((int)(255 * hv), 220, 40, 40)
+                                            : Ink.GetBrightness() < 0.5f ? Color.FromArgb((int)(28 * hv), 0, 0, 0) : Color.FromArgb((int)(70 * hv), 255, 255, 255)))
                     g.FillRectangle(b, ClientRectangle);
             float k = DeviceDpi / 96f * Theme.Zoom, s = 3.8f * k, cx = Width / 2f, cy = Height / 2f;
-            using (var pen = new Pen(Color.White, 1.2f * k))
+            using (var pen = new Pen(Role == Kind.Close && hv > 0.5f ? Color.White : Ink, 1.2f * k))
             {
                 switch (Role)
                 {
