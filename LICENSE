@@ -1,6 +1,4 @@
-What this license covers
-
-The MIT License below covers Ignition's own source code and build files: the .cs files, Launcher.csproj,
+MIT License below covers Ignition's own source code and build files: the .cs files, Launcher.csproj,
 app.manifest, build.ps1, and the launcher's own logo and icon (mark.png, icon.ico).
 
 It does not cover:
