@@ -1200,3 +1200,123 @@ Installiert ein Update
 
 Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
 Dein Discord-Profil zeigt, was du gerade machst (spielen oder wo du im Launcher bist), und deine Spielzeit in GTA VI. Nur die Discord-App auf diesem PC erfährt davon.
+
+Graphics
+Grafik
+
+GRAPHICS CARD
+GRAFIKKARTE
+
+UPSCALING AND FRAME GENERATION
+UPSCALING UND FRAME GENERATION
+
+The upscaler (DLSS or FSR), its mode and sharpening, frame generation and Reflex are set in the game: press F10 while it runs. A change there takes effect at once and is kept.
+Der Upscaler (DLSS oder FSR), sein Modus und die Schärfe, Frame Generation und Reflex werden im Spiel eingestellt: Drück F10, während es läuft. Eine Änderung dort wirkt sofort und bleibt gespeichert.
+
+RESOLUTION
+AUFLÖSUNG
+
+UPSCALER
+UPSCALER
+
+UPSCALER MODE
+UPSCALER-MODUS
+
+SHARPENING
+SCHÄRFE
+
+FRAME GENERATION
+FRAME GENERATION
+
+NVIDIA REFLEX
+NVIDIA REFLEX
+
+TEXTURE DETAIL
+TEXTURDETAILS
+
+SUN SHADOWS
+SONNENSCHATTEN
+
+LIGHT SHADOWS
+LICHTSCHATTEN
+
+RAY TRACING
+RAYTRACING
+
+REFLECTIONS
+SPIEGELUNGEN
+
+GLOBAL ILLUMINATION
+GLOBALE BELEUCHTUNG
+
+LIGHTING
+BELEUCHTUNG
+
+FOG AND LIGHT SHAFTS
+NEBEL UND LICHTSTRAHLEN
+
+WATER
+WASSER
+
+PARTICLES
+PARTIKEL
+
+Off
+Aus
+
+On
+An
+
+Boost
+Boost
+
+Quality
+Qualität
+
+Balanced
+Ausgewogen
+
+Performance
+Leistung
+
+Ultra perf.
+Ultra-Leist.
+
+Full
+Voll
+
+1 level down
+1 Stufe weniger
+
+2 levels down
+2 Stufen weniger
+
+Low
+Niedrig
+
+Medium
+Mittel
+
+High
+Hoch
+
+Ultra
+Ultra
+
+Default
+Standard
+
+Saved.
+Gespeichert.
+
+Saved. The game uses it the next time it starts.
+Gespeichert. Das Spiel nutzt es beim nächsten Start.
+
+These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.
+Diese landen in larps Einstellungsdatei, die larp beim ersten Spielstart anlegt: Starte das Spiel einmal und stell sie dann hier ein.
+
+Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.
+Wird beim Spielstart gelesen; das F10-Menü im Spiel ändert sie auch. Standard lässt die des Spiels.
+
+The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
+Die eigenen Qualitätseinstellungen des Spiels. larp gibt sie weiter, hat aber nicht getestet, was jede ändert: Manche ändern wenig oder nichts.

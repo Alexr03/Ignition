@@ -1200,3 +1200,123 @@ Güncelleme yüklüyor
 
 Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
 Discord profilin ne yaptığını (oynuyor musun, başlatıcıda nerede olduğun) ve GTA VI oynama süreni gösterir. Yalnızca bu PC'deki Discord uygulaması bilgilendirilir.
+
+Graphics
+Grafik
+
+GRAPHICS CARD
+EKRAN KARTI
+
+UPSCALING AND FRAME GENERATION
+ÖLÇEKLEME VE KARE OLUŞTURMA
+
+The upscaler (DLSS or FSR), its mode and sharpening, frame generation and Reflex are set in the game: press F10 while it runs. A change there takes effect at once and is kept.
+Ölçekleyici (DLSS veya FSR), modu ve keskinliği, kare oluşturma ve Reflex oyunda ayarlanır: oyun çalışırken F10'a bas. Oradaki bir değişiklik hemen etkili olur ve saklanır.
+
+RESOLUTION
+ÇÖZÜNÜRLÜK
+
+UPSCALER
+ÖLÇEKLEYİCİ
+
+UPSCALER MODE
+ÖLÇEKLEYİCİ MODU
+
+SHARPENING
+KESKİNLİK
+
+FRAME GENERATION
+KARE OLUŞTURMA
+
+NVIDIA REFLEX
+NVIDIA REFLEX
+
+TEXTURE DETAIL
+DOKU AYRINTISI
+
+SUN SHADOWS
+GÜNEŞ GÖLGELERİ
+
+LIGHT SHADOWS
+IŞIK GÖLGELERİ
+
+RAY TRACING
+IŞIN İZLEME
+
+REFLECTIONS
+YANSIMALAR
+
+GLOBAL ILLUMINATION
+GLOBAL AYDINLATMA
+
+LIGHTING
+AYDINLATMA
+
+FOG AND LIGHT SHAFTS
+SİS VE IŞIK HÜZMELERİ
+
+WATER
+SU
+
+PARTICLES
+PARÇACIKLAR
+
+Off
+Kapalı
+
+On
+Açık
+
+Boost
+Boost
+
+Quality
+Kalite
+
+Balanced
+Dengeli
+
+Performance
+Performans
+
+Ultra perf.
+Ultra perf.
+
+Full
+Tam
+
+1 level down
+1 seviye düşük
+
+2 levels down
+2 seviye düşük
+
+Low
+Düşük
+
+Medium
+Orta
+
+High
+Yüksek
+
+Ultra
+Ultra
+
+Default
+Varsayılan
+
+Saved.
+Kaydedildi.
+
+Saved. The game uses it the next time it starts.
+Kaydedildi. Oyun bir sonraki açılışta kullanır.
+
+These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.
+Bunlar larp'ın ayar dosyasına yazılır; larp bu dosyayı oyun ilk çalıştığında oluşturur: oyunu bir kez başlat, sonra burada ayarla.
+
+Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.
+Oyun başlarken okunur; oyundaki F10 menüsü de bunları değiştirir. Varsayılan oyunun kendi ayarını bırakır.
+
+The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
+Oyunun kendi kalite ayarları. larp bunları iletir ama her birinin neyi değiştirdiğini test etmedi: bazıları az ya da hiç değiştirmeyebilir.

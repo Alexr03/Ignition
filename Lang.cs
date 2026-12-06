@@ -81,7 +81,7 @@ namespace Ignition
         {
             ["fps"] = "FPS", ["amd"] = "AMD", ["nvidia"] = "NVIDIA", ["mb"] = "MB", ["gpu"] = "GPU", ["ok"] = "OK", ["pc"] = "PC",
             ["id"] = "ID", ["dlss"] = "DLSS", ["fsr"] = "FSR", ["readme"] = "README", ["xbox"] = "Xbox", ["discord"] = "Discord",
-            ["github"] = "GitHub", ["larp"] = "larp", ["ignition"] = "Ignition", ["dualsense"] = "DualSense", ["fluxer"] = "Fluxer",
+            ["github"] = "GitHub", ["larp"] = "larp", ["ignition"] = "Ignition", ["dualsense"] = "DualSense", ["fluxer"] = "Fluxer", ["reflex"] = "Reflex",
         };
 
         // German writes its nouns with a capital: those of the launcher's labels.
@@ -90,7 +90,7 @@ namespace Ignition
             "Stopp", "Ordner", "Tastatur", "Maus", "Controller", "Taste", "Spiel", "Bernstein", "Pink", "Weiß", "Weiss", "Fehlercode",
             "Spielzeit", "Mods", "Mod", "Sprache", "Layout", "Spielen", "Seite", "Quelle", "Standard", "Konsole", "Spielordner",
             "Steuerung", "Spielstände", "Sicherungen", "Shader", "Cache", "Bildrate", "Stream", "Budget", "Eröffnungsanimation",
-            "Hintergrundbild", "Bild", "Version", "Updates", "Build", "Grafik", "Schrift", "Haftungsausschluss", "Design",
+            "Hintergrundbild", "Bild", "Version", "Updates", "Build", "Grafik", "Beleuchtung", "Lichtstrahlen", "Modus", "Grafikkarte", "Frame", "Generation", "Schrift", "Haftungsausschluss", "Design",
             "Bibliothek", "Dateien", "Lauf", "Schnellzugriff", "Launcher", "Farben", "Klassisch", "Exit", "Rot", "Eigene",
         };
 

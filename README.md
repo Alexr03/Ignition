@@ -68,6 +68,8 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   from the backgrounds folder (or part of background.jpg); only the big picture changes.
 - Seven color sets, separate from the design (any colors go with any design): Ignition, Neon, Terminal,
   Daylight (light), Amber, Ember and Paper (light).
+- Graphics settings: frame rate, stream budget, resolution, upscaler, frame generation, Reflex, texture detail, and
+  the game's own quality settings (shadows, ray tracing, reflections, lighting …), written into larp's settings.ini.
 - Three Play page layouts for the Classic design: Classic, Minimal and Centered.
 - Can install larp from another GitHub repository (a fork) in place of larp's own releases.
 - Warns when the graphics driver is more than about nine months old.

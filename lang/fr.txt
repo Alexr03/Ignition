@@ -1200,3 +1200,123 @@ Installe une mise à jour
 
 Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
 Ton profil Discord montre ce que tu fais (tu joues, ou où tu es dans le launcher) et ton temps de jeu sur GTA VI. Seule l'application Discord de ce PC en est informée.
+
+Graphics
+Graphismes
+
+GRAPHICS CARD
+CARTE GRAPHIQUE
+
+UPSCALING AND FRAME GENERATION
+MISE À L'ÉCHELLE ET GÉNÉRATION D'IMAGES
+
+The upscaler (DLSS or FSR), its mode and sharpening, frame generation and Reflex are set in the game: press F10 while it runs. A change there takes effect at once and is kept.
+L'upscaler (DLSS ou FSR), son mode et sa netteté, la génération d'images et Reflex se règlent dans le jeu : appuie sur F10 pendant qu'il tourne. Un changement y prend effet tout de suite et est conservé.
+
+RESOLUTION
+RÉSOLUTION
+
+UPSCALER
+UPSCALER
+
+UPSCALER MODE
+MODE DE L'UPSCALER
+
+SHARPENING
+NETTETÉ
+
+FRAME GENERATION
+GÉNÉRATION D'IMAGES
+
+NVIDIA REFLEX
+NVIDIA REFLEX
+
+TEXTURE DETAIL
+DÉTAIL DES TEXTURES
+
+SUN SHADOWS
+OMBRES DU SOLEIL
+
+LIGHT SHADOWS
+OMBRES DES LUMIÈRES
+
+RAY TRACING
+RAY TRACING
+
+REFLECTIONS
+REFLETS
+
+GLOBAL ILLUMINATION
+ILLUMINATION GLOBALE
+
+LIGHTING
+ÉCLAIRAGE
+
+FOG AND LIGHT SHAFTS
+BROUILLARD ET RAYONS
+
+WATER
+EAU
+
+PARTICLES
+PARTICULES
+
+Off
+Non
+
+On
+Oui
+
+Boost
+Boost
+
+Quality
+Qualité
+
+Balanced
+Équilibré
+
+Performance
+Performance
+
+Ultra perf.
+Ultra perf.
+
+Full
+Complet
+
+1 level down
+1 niveau en moins
+
+2 levels down
+2 niveaux en moins
+
+Low
+Bas
+
+Medium
+Moyen
+
+High
+Élevé
+
+Ultra
+Ultra
+
+Default
+Par défaut
+
+Saved.
+Enregistré.
+
+Saved. The game uses it the next time it starts.
+Enregistré. Le jeu l'utilise au prochain démarrage.
+
+These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.
+Ils sont écrits dans le fichier de réglages de larp, que larp crée au premier lancement du jeu : lance le jeu une fois, puis règle-les ici.
+
+Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.
+Lu au démarrage du jeu ; le menu F10 du jeu les change aussi. Par défaut garde celui du jeu.
+
+The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
+Les réglages de qualité du jeu lui-même. larp les transmet sans avoir testé ce que chacun change : certains changent peu ou rien.

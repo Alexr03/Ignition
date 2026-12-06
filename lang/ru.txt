@@ -1200,3 +1200,123 @@ Installing an update
 
 Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
 Ваш профиль Discord показывает, чем вы заняты (игра или раздел лаунчера), и ваше время в GTA VI. Сообщается только приложению Discord на этом ПК.
+
+Graphics
+Графика
+
+GRAPHICS CARD
+ВИДЕОКАРТА
+
+UPSCALING AND FRAME GENERATION
+АПСКЕЙЛИНГ И ГЕНЕРАЦИЯ КАДРОВ
+
+The upscaler (DLSS or FSR), its mode and sharpening, frame generation and Reflex are set in the game: press F10 while it runs. A change there takes effect at once and is kept.
+Апскейлер (DLSS или FSR), его режим и резкость, генерация кадров и Reflex настраиваются в игре: нажмите F10, пока она запущена. Изменение там действует сразу и сохраняется.
+
+RESOLUTION
+РАЗРЕШЕНИЕ
+
+UPSCALER
+АПСКЕЙЛЕР
+
+UPSCALER MODE
+РЕЖИМ АПСКЕЙЛЕРА
+
+SHARPENING
+РЕЗКОСТЬ
+
+FRAME GENERATION
+ГЕНЕРАЦИЯ КАДРОВ
+
+NVIDIA REFLEX
+NVIDIA REFLEX
+
+TEXTURE DETAIL
+ДЕТАЛИЗАЦИЯ ТЕКСТУР
+
+SUN SHADOWS
+ТЕНИ ОТ СОЛНЦА
+
+LIGHT SHADOWS
+ТЕНИ ОТ ИСТОЧНИКОВ
+
+RAY TRACING
+ТРАССИРОВКА ЛУЧЕЙ
+
+REFLECTIONS
+ОТРАЖЕНИЯ
+
+GLOBAL ILLUMINATION
+ГЛОБАЛЬНОЕ ОСВЕЩЕНИЕ
+
+LIGHTING
+ОСВЕЩЕНИЕ
+
+FOG AND LIGHT SHAFTS
+ТУМАН И ЛУЧИ СВЕТА
+
+WATER
+ВОДА
+
+PARTICLES
+ЧАСТИЦЫ
+
+Off
+Выкл
+
+On
+Вкл
+
+Boost
+Boost
+
+Quality
+Качество
+
+Balanced
+Баланс
+
+Performance
+Производительность
+
+Ultra perf.
+Ультра произв.
+
+Full
+Полная
+
+1 level down
+На 1 ниже
+
+2 levels down
+На 2 ниже
+
+Low
+Низко
+
+Medium
+Средне
+
+High
+Высоко
+
+Ultra
+Ультра
+
+Default
+По умолчанию
+
+Saved.
+Сохранено.
+
+Saved. The game uses it the next time it starts.
+Сохранено. Игра применит это при следующем запуске.
+
+These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.
+Они записываются в файл настроек larp, который larp создаёт при первом запуске игры: запустите игру один раз, затем настройте их здесь.
+
+Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.
+Читаются при запуске игры; меню F10 в игре тоже их меняет. «По умолчанию» оставляет значение игры.
+
+The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
+Собственные настройки качества игры. larp передаёт их, но не проверял, что меняет каждая: некоторые могут почти ничего не менять.

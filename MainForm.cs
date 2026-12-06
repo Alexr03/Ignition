@@ -1058,16 +1058,8 @@ namespace Ignition
             Add(backupNote);
             UpdateBackupNote();
 
-            Add(SectionLabel(L.T("SHADER CACHE")));
-            clearCacheButton = Pill(L.T("CLEAR CACHE"));
-            clearCacheButton.Click += (s, e) => ClearShaderCache();
-            Add(clearCacheButton);
-            cacheNote = Note(L.T("Counting…"));
-            Add(cacheNote);
-            UpdateCacheNote();
-
-            // ---- Performance
-            Add(GroupHeading(L.T("Performance")));
+            // ---- Graphics
+            Add(GroupHeading(L.T("Graphics")));
             Add(SectionLabel(L.T("FRAME RATE")));
             fps30 = new PillRadio(L.T("30 FPS")); fps40 = new PillRadio(L.T("40 FPS")); fps60 = new PillRadio(L.T("60 FPS"));
             Add(SegmentRow(fps30, fps40, fps60));
@@ -1089,6 +1081,21 @@ namespace Ignition
             budgetRow.Controls.Add(mbLabel);
             Add(budgetRow);
             Add(Note(L.T("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.")));
+            AddGameGraphics(Add);
+            Add(SectionLabel(L.T("SHADER CACHE")));
+            clearCacheButton = Pill(L.T("CLEAR CACHE"));
+            clearCacheButton.Click += (s, e) => ClearShaderCache();
+            Add(clearCacheButton);
+            cacheNote = Note(L.T("Counting…"));
+            Add(cacheNote);
+            UpdateCacheNote();
+
+            Add(SectionLabel(L.T("GRAPHICS CARD")));
+            var gpus = Tools.Gpus();
+            var mainGpu = Tools.MainGpu(gpus);
+            Add(Note(gpus.Count == 0 ? L.T("No graphics card found.") : string.Join("\n", gpus.Select(g => g.Describe))));
+            string driverWarn = Tools.DriverWarning(mainGpu);
+            if (driverWarn != null) { var w = Note(driverWarn); w.ForeColor = Theme.Accent; Add(w); }
 
 
             // ---- Launcher
@@ -1187,12 +1194,6 @@ namespace Ignition
             buildNote = Note(pkg.BuildInfo());
             Add(buildNote);
             Add(Note(L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
-            Add(SectionLabel(L.T("GRAPHICS")));
-            var gpus = Tools.Gpus();
-            var mainGpu = Tools.MainGpu(gpus);
-            Add(Note(gpus.Count == 0 ? L.T("No graphics card found.") : string.Join("\n", gpus.Select(g => g.Describe))));
-            string driverWarn = Tools.DriverWarning(mainGpu);
-            if (driverWarn != null) { var w = Note(driverWarn); w.ForeColor = Theme.Accent; Add(w); }
             Add(SectionLabel(L.T("FONT")));
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
             Add(SectionLabel(L.T("DISCLAIMER")));
