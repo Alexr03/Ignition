@@ -1362,3 +1362,15 @@ Ignition yeniden başlatılsın mı?
 
 {0} cache files are in use and were left. Close what uses them and clear again.
 {0} önbellek dosyası kullanımda olduğu için kaldı. Onları kullananı kapat ve yeniden temizle.
+
+Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game at once, is in the ⋯ menu beside Play.
+Ignition'ı masaüstüne koyar. Oyunu hemen başlatan Grand Theft Auto VI kısayolu, Oyna'nın yanındaki ⋯ menüsündedir.
+
+Made Grand Theft Auto VI on the desktop. It starts the game through Ignition.
+Grand Theft Auto VI masaüstünde. Oyunu Ignition üzerinden başlatır.
+
+DESKTOP SHORTCUT
+MASAÜSTÜ KISAYOLU
+
+CREATE LAUNCHER SHORTCUT
+LAUNCHER KISAYOLU OLUŞTUR

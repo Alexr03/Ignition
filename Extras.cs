@@ -215,23 +215,86 @@ namespace Ignition
 
         // ---------------------------------------------------------------- desktop shortcut
 
-        public static string ShortcutPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Ignition.lnk");
+        static string Desktop => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        public static string ShortcutPath => Path.Combine(Desktop, "Ignition.lnk");
+        public static string GameShortcutPath => Path.Combine(Desktop, "Grand Theft Auto VI.lnk");
+
+        /// <summary>Ignition started with this starts the game at once (the Grand Theft Auto VI shortcut).</summary>
+        public const string PlayArg = "--play";
+
+        static string Exe => Path.GetFullPath(typeof(Tools).Assembly.Location);
 
         /// <summary>Makes (or remakes) Ignition.lnk on the desktop, pointing at this launcher.</summary>
-        public static void CreateShortcut()
+        public static void CreateShortcut() =>
+            WriteShortcut(ShortcutPath, "", Exe + ",0", "Ignition, a launcher for larp");
+
+        /// <summary>Makes (or remakes) "Grand Theft Auto VI" on the desktop: Ignition with --play, so the game starts
+        /// through it (play time, Discord), with the game's symbol logo as its icon.</summary>
+        public static void CreateGameShortcut(string logoPng)
         {
-            string exe = Path.GetFullPath(typeof(Tools).Assembly.Location);
+            string icon = Exe + ",0";
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ignition");
+                Directory.CreateDirectory(dir);
+                string ico = Path.Combine(dir, "gta6.ico");
+                using (var src = logoPng != null && File.Exists(logoPng) ? (System.Drawing.Image)System.Drawing.Image.FromFile(logoPng)
+                                 : System.Drawing.Image.FromStream(typeof(Tools).Assembly.GetManifestResourceStream("art/logos/symbol_logo.png")))
+                    WriteIcon(src, ico);
+                icon = ico + ",0";
+            }
+            catch { } // the launcher's own icon then
+            WriteShortcut(GameShortcutPath, PlayArg, icon, "Grand Theft Auto VI, started by Ignition");
+        }
+
+        /// <summary>An .ico of the picture at 256, 48, 32 and 16 pixels (PNG inside, as Windows Vista and later read).</summary>
+        static void WriteIcon(System.Drawing.Image src, string path)
+        {
+            int[] sizes = { 256, 48, 32, 16 };
+            var pngs = new List<byte[]>();
+            foreach (int n in sizes)
+                using (var bmp = new System.Drawing.Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+                {
+                    using (var g = System.Drawing.Graphics.FromImage(bmp))
+                    {
+                        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                        g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                        float f = Math.Min((float)n / src.Width, (float)n / src.Height);
+                        float w = src.Width * f, h = src.Height * f;
+                        g.DrawImage(src, (n - w) / 2, (n - h) / 2, w, h);
+                    }
+                    using (var ms = new MemoryStream()) { bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); pngs.Add(ms.ToArray()); }
+                }
+            using (var fs = File.Create(path))
+            using (var w = new BinaryWriter(fs))
+            {
+                w.Write((short)0); w.Write((short)1); w.Write((short)sizes.Length);
+                int offset = 6 + 16 * sizes.Length;
+                for (int i = 0; i < sizes.Length; i++)
+                {
+                    w.Write((byte)(sizes[i] >= 256 ? 0 : sizes[i])); w.Write((byte)(sizes[i] >= 256 ? 0 : sizes[i]));
+                    w.Write((byte)0); w.Write((byte)0); w.Write((short)1); w.Write((short)32);
+                    w.Write(pngs[i].Length); w.Write(offset);
+                    offset += pngs[i].Length;
+                }
+                foreach (var b in pngs) w.Write(b);
+            }
+        }
+
+        static void WriteShortcut(string path, string args, string icon, string description)
+        {
             var shellType = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("Windows Script Host isn't available.");
             object shell = Activator.CreateInstance(shellType);
             try
             {
-                object lnk = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { ShortcutPath });
+                object lnk = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { path });
                 var t = lnk.GetType();
                 void Set(string name, object value) => t.InvokeMember(name, System.Reflection.BindingFlags.SetProperty, null, lnk, new[] { value });
-                Set("TargetPath", exe);
-                Set("WorkingDirectory", Path.GetDirectoryName(exe));
-                Set("IconLocation", exe + ",0");
-                Set("Description", "Ignition, a launcher for larp");
+                Set("TargetPath", Exe);
+                Set("Arguments", args);
+                Set("WorkingDirectory", Path.GetDirectoryName(Exe));
+                Set("IconLocation", icon);
+                Set("Description", description);
                 t.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
                 System.Runtime.InteropServices.Marshal.FinalReleaseComObject(lnk);
             }

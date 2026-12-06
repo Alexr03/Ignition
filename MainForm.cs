@@ -535,6 +535,13 @@ namespace Ignition
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
+            if (Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase)))
+            {
+                // started from the Grand Theft Auto VI shortcut: start the game once the window is up
+                var go = new Timer { Interval = 600 };
+                go.Tick += (s, ev) => { go.Dispose(); if (game == null && !updating) Launch(); };
+                go.Start();
+            }
             UpdateCacheNote();
             UpdatePresence();
         }
@@ -1106,6 +1113,11 @@ namespace Ignition
             AddDesignSection(Add);
             AddLayoutSection(Add);
             AddDiscordSection(Add);
+            Add(SectionLabel(L.T("DESKTOP SHORTCUT")));
+            var launcherShortcut = Pill(L.T("CREATE LAUNCHER SHORTCUT"));
+            launcherShortcut.Click += (s, e) => MakeShortcut();
+            Add(launcherShortcut);
+            Add(Note(L.T("Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game at once, is in the ⋯ menu beside Play.")));
             Add(SectionLabel(L.T("OPENING ANIMATION")));
             var openGrid = new TableLayoutPanel { ColumnCount = 4, RowCount = 2, Dock = DockStyle.Top, Height = S(46) * 2 + S(10), Margin = new Padding(0, 0, 0, S(6)) };
             for (int c = 0; c < 4; c++) openGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
@@ -1825,7 +1837,7 @@ namespace Ignition
                 (L.T("Saves folder"), () => OpenFolder(pkg.DataDir)),
                 (L.T("Package folder"), () => OpenFolder(pkg.Root)),
                 (L.T("Copy bug report"), CopyBugReport),
-                (L.T(File.Exists(Tools.ShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut"), MakeShortcut),
+                (L.T(File.Exists(Tools.GameShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut"), MakeGameShortcut),
             };
             float k = DeviceDpi / 96f * Theme.Zoom;
             var font = Theme.Z(Theme.Pick("Text Medium", 9.75f));
@@ -2265,6 +2277,12 @@ namespace Ignition
         void MakeShortcut()
         {
             try { Tools.CreateShortcut(); SetStatus(L.T("Made Ignition on the desktop."), Theme.Good); }
+            catch (Exception ex) { SetStatus(L.T("Couldn't make the shortcut:") + " " + ex.Message, Theme.Bad); }
+        }
+
+        void MakeGameShortcut()
+        {
+            try { Tools.CreateGameShortcut(Package.Asset(pkg.Root, "logos", "symbol_logo.png")); SetStatus(L.T("Made Grand Theft Auto VI on the desktop. It starts the game through Ignition."), Theme.Good); }
             catch (Exception ex) { SetStatus(L.T("Couldn't make the shortcut:") + " " + ex.Message, Theme.Bad); }
         }
 

@@ -1362,3 +1362,15 @@ Uruchomić Ignition ponownie?
 
 {0} cache files are in use and were left. Close what uses them and clear again.
 {0} plików pamięci podręcznej jest w użyciu i zostało. Zamknij to, co ich używa, i wyczyść ponownie.
+
+Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game at once, is in the ⋯ menu beside Play.
+Umieszcza Ignition na pulpicie. Skrót Grand Theft Auto VI, który od razu uruchamia grę, jest w menu ⋯ obok Graj.
+
+Made Grand Theft Auto VI on the desktop. It starts the game through Ignition.
+Grand Theft Auto VI jest na pulpicie. Uruchamia grę przez Ignition.
+
+DESKTOP SHORTCUT
+SKRÓT NA PULPICIE
+
+CREATE LAUNCHER SHORTCUT
+UTWÓRZ SKRÓT LAUNCHERA

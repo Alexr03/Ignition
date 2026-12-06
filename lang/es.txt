@@ -1362,3 +1362,15 @@ Restart Ignition?
 
 {0} cache files are in use and were left. Close what uses them and clear again.
 {0} archivos de la caché están en uso y se quedaron. Cierra lo que los usa y vuelve a vaciarla.
+
+Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game at once, is in the ⋯ menu beside Play.
+Pone Ignition en el escritorio. El acceso directo de Grand Theft Auto VI, que inicia el juego al momento, está en el menú ⋯ junto a Jugar.
+
+Made Grand Theft Auto VI on the desktop. It starts the game through Ignition.
+Grand Theft Auto VI está en el escritorio. Inicia el juego a través de Ignition.
+
+DESKTOP SHORTCUT
+ACCESO DIRECTO
+
+CREATE LAUNCHER SHORTCUT
+CREAR ACCESO DIRECTO DEL LAUNCHER
