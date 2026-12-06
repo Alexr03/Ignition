@@ -499,8 +499,8 @@ Lancer le jeu sans aucun mod
 LANGUAGE
 LANGUE
 
-Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.
-Ignition redémarre dans la nouvelle langue. Les traductions sont nouvelles : dis-nous sur le serveur Fluxer où l'une sonne faux.
+Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.
+Ignition redémarre dans la nouvelle langue. Les traductions sont nouvelles : dis-moi sur le serveur Fluxer où l'une sonne faux.
 
 The new language is used the next time Ignition starts.
 La nouvelle langue sera utilisée au prochain lancement d'Ignition.

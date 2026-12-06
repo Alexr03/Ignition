@@ -329,7 +329,7 @@ namespace Ignition
                 grid.Controls.Add(pill, i % cols, i / cols);
             }
             add(grid);
-            add(Note(L.T("Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.")));
+            add(Note(L.T("Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.")));
         }
 
         void PickLanguage(string code)

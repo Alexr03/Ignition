@@ -499,7 +499,7 @@ Uruchom grę bez modów
 LANGUAGE
 JĘZYK
 
-Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.
+Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.
 Ignition uruchomi się ponownie w nowym języku. Tłumaczenia są nowe: daj znać na serwerze Fluxer, gdzie coś brzmi źle.
 
 The new language is used the next time Ignition starts.

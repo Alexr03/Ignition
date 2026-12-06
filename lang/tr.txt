@@ -499,8 +499,8 @@ Oyunu hiç mod olmadan başlat
 LANGUAGE
 DİL
 
-Ignition starts again in the new language. Translations are new: tell us in the Fluxer server where one reads wrong.
-Ignition yeni dilde yeniden başlar. Çeviriler yeni: yanlış görünen bir yer varsa Fluxer sunucusunda bize söyle.
+Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.
+Ignition yeni dilde yeniden başlar. Çeviriler yeni: yanlış görünen bir yer varsa Fluxer sunucusunda bana söyle.
 
 The new language is used the next time Ignition starts.
 Yeni dil, Ignition bir sonraki açılışında kullanılır.
