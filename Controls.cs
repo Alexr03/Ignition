@@ -1093,10 +1093,12 @@ namespace Ignition
         }
 
         float K => DeviceDpi / 96f * Theme.Zoom;
-        int RowH => (int)(44 * K);
+        /// <summary>Row height in 96-dpi pixels: 44 for a dropdown's choices, less for a menu's actions.</summary>
+        public int RowDip { get; set; } = 44;
+        int RowH => (int)(RowDip * K);
         int Pad => (int)(5 * K);
 
-        public int HeightFor(float k) => choices.Length * (int)(44 * k) + 2 * (int)(5 * k);
+        public int HeightFor(float k) => choices.Length * (int)(RowDip * k) + 2 * (int)(5 * k);
 
         Rectangle Row(int i) => new Rectangle(Pad, Pad + i * RowH, Width - 2 * Pad, RowH);
 

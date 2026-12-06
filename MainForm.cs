@@ -1808,30 +1808,39 @@ namespace Ignition
             UpdatePresence();
         }
 
-        ContextMenuStrip playMenu;
+        ToolStripDropDown playMenu;
+        double playMenuClosedAt = -1000;
 
+        /// <summary>The ⋯ menu beside Play: the same dark list as the console dropdown, of actions instead of choices.</summary>
         void ShowPlayMenu(Control at = null)
         {
             at = at ?? menuButton;
+            if (playMenu != null && playMenu.Visible) { playMenu.Close(); return; }
+            if (Anim.Now - playMenuClosedAt < 250) return; // this click is the one that just closed the menu
             playMenu?.Dispose();
+            var items = new List<(string Text, Action Do)>
             {
-                playMenu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), ShowImageMargin = false, Font = Theme.Z(Theme.Small), Padding = new Padding(0, Z(2), 0, Z(2)) };
-                void Item(string text, Action a)
-                {
-                    var it = new ToolStripMenuItem(text) { Padding = new Padding(0, Z(5), Z(40), Z(5)) };
-                    it.Click += (s, e) => a();
-                    playMenu.Items.Add(it);
-                }
-                Item(L.T("Settings"), () => ShowPage(tabSettings));
-                Item(L.T("Open game folder"), () => { if (Package.IsGameDir(gameDirBox.Text.Trim())) OpenFolder(gameDirBox.Text.Trim()); else ShowPage(tabSettings); });
-                Item(L.T("Open log"), () => OpenPath(pkg.LogFile));
-                Item(L.T("Saves folder"), () => OpenFolder(pkg.DataDir));
-                playMenu.Items.Add(new ToolStripSeparator());
-                Item(L.T("Copy bug report"), CopyBugReport);
-                Item(L.T(File.Exists(Tools.ShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut"), MakeShortcut);
-                Item(L.T("Package folder"), () => OpenFolder(pkg.Root));
-            }
-            playMenu.Show(at, new Point(0, at.Height));
+                (L.T("Open game folder"), () => { if (Package.IsGameDir(gameDirBox.Text.Trim())) OpenFolder(gameDirBox.Text.Trim()); else ShowPage(tabSettings); }),
+                (L.T("Open log"), () => OpenPath(pkg.LogFile)),
+                (L.T("Saves folder"), () => OpenFolder(pkg.DataDir)),
+                (L.T("Package folder"), () => OpenFolder(pkg.Root)),
+                (L.T("Copy bug report"), CopyBugReport),
+                (L.T(File.Exists(Tools.ShortcutPath) ? "Remake desktop shortcut" : "Create desktop shortcut"), MakeShortcut),
+            };
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            var font = Theme.Z(Theme.Pick("Text Medium", 9.75f));
+            var list = new ChoiceList(items.Select(x => x.Text).ToArray(), -1, (int)(16 * k)) { Font = font, RowDip = 36 };
+            int w = items.Max(x => TextRenderer.MeasureText(x.Text, font).Width) + (int)(48 * k);
+            list.Size = new Size(Math.Max(w, (int)(200 * k)), list.HeightFor(k));
+            var host = new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = list.Size };
+            playMenu = new ToolStripDropDown { Padding = Padding.Empty, Margin = Padding.Empty, DropShadowEnabled = false, AutoSize = false, Size = list.Size };
+            playMenu.Items.Add(host);
+            using (var path = Theme.Rounded(new RectangleF(0, 0, list.Width, list.Height), 4 * k))
+                playMenu.Region = new Region(path);
+            playMenu.Closed += (s, e) => playMenuClosedAt = Anim.Now;
+            list.Picked += i => { playMenu.Close(); BeginInvoke(items[i].Do); };
+            // under the button, right edges lined up so the menu stays over the window
+            playMenu.Show(at, new Point(at.Width - list.Width, at.Height + (int)(6 * k)));
         }
 
         void StopGame()
