@@ -1,0 +1,1773 @@
+// The launcher's window: a sidebar, and a big picture with three tabs over it (Play, Settings, Log).
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace LarpLauncher
+{
+    sealed partial class MainForm : Form
+    {
+        readonly Package pkg;
+
+        Sidebar sidebar;
+        HeroPanel hero;
+        TabButton tabPlay, tabSettings, tabLog;
+
+        // Play page
+        OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
+        PlayButton playButton;
+        DotsButton menuButton;
+        DropdownBox consoleBox;
+        Tile tileSettings, tileLog, tileSaves, tileGame;
+        Tile[] tiles;
+        ArrowButton arrowPrev, arrowNext;
+        int tileStart, tilesVisible = 3;
+        bool seriesS;
+
+        // Settings page
+        Panel settingsCard;
+        TextBox gameDirBox;
+        Label gameDirStatus;
+        PillRadio fps30, fps40, fps60;
+        BoxCheck budgetDefault;
+        NumericUpDown budgetMb;
+        Label mbLabel;
+        BoxCheck introBox;
+        Label backgroundStatus;
+
+        // Log page
+        Panel logCard;
+        TextBox logBox;
+
+        Process game;
+        StreamWriter logWriter;
+        readonly object logLock = new object();
+        readonly ConcurrentQueue<string> pending = new ConcurrentQueue<string>();
+        readonly Timer flushTimer = new Timer { Interval = 150 };
+
+        public MainForm(Package pkg)
+        {
+            this.pkg = pkg;
+            PreloadBackground();
+            BuildUi();
+            LoadSettings();
+            LoadBackground();
+            ShowPage(tabPlay);
+            flushTimer.Tick += (s, e) => FlushLog();
+            flushTimer.Start();
+        }
+
+        int S(float v) => (int)Math.Round(v * DeviceDpi / 96f);
+
+        // ---------------------------------------------------------------- layout
+
+        void BuildUi()
+        {
+            SuspendLayout();
+            AutoScaleMode = AutoScaleMode.None;
+            Text = "Ignition";
+            BackColor = Color.Black;
+            ForeColor = Theme.Text;
+            Font = Theme.Body;
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(S(1240), S(800));
+            MinimumSize = new Size(S(1040), S(620));
+            FormBorderStyle = FormBorderStyle.None;
+            try
+            {
+                // the whole icon (every size), so the taskbar and Alt+Tab get a sharp one, not a stretched 32px
+                using (var s = typeof(MainForm).Assembly.GetManifestResourceStream("icon.ico"))
+                    Icon = s != null ? new Icon(s) : Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch { }
+
+            hero = new HeroPanel { Dock = DockStyle.Fill };
+            sidebar = new Sidebar { Dock = DockStyle.Left, Width = S(278) };
+            string logo = Package.Asset(pkg.Root, "logos", "symbol_logo.png");
+            if (File.Exists(logo)) sidebar.Logo = Theme.LoadImage(logo);
+            sidebar.ToggleClicked += (s, e) => ToggleSidebar();
+            sidebar.RowClicked += row =>
+            {
+                switch (row)
+                {
+                    case 0: ShowPage(tabPlay); break;
+                    case 1: OpenFolder(pkg.DataDir); break;
+                    case 2: OpenPath(pkg.LogFile); break;
+                    case 3: OpenGameFolder(); break;
+                    case 4: OpenFolder(pkg.Root); break;
+                }
+            };
+            Controls.Add(hero);
+            Controls.Add(sidebar);
+
+            tabPlay = new TabButton("Play");
+            tabSettings = new TabButton("Settings");
+            tabLog = new TabButton("Log");
+            foreach (var t in new[] { tabPlay, tabSettings, tabLog })
+            {
+                var tab = t;
+                tab.Click += (s, e) => ShowPage(tab);
+                hero.Controls.Add(tab);
+            }
+
+            // Play page
+            heroTitle = new OverlayLabel(Theme.Hero, Theme.Text) { Text = "larp" };
+            string titleLogo = Package.Asset(pkg.Root, "logos", "full_size_logo.png");
+            if (File.Exists(titleLogo)) heroTitle.Picture = Theme.LoadImage(titleLogo); // the game's logo, if it is there
+            heroSub = new OverlayLabel(Theme.CardTitle, Color.FromArgb(240, 240, 240));
+            playButton = new PlayButton();
+            playButton.Click += (s, e) => { if (game == null) Launch(); else StopGame(); };
+            heroStatus = new OverlayLabel(Theme.Body, Color.FromArgb(220, 220, 220));
+            heroFolder = new OverlayLabel(Theme.Small, Theme.Muted) { Cursor = Cursors.Hand, Link = true };
+            heroFolder.Click += (s, e) => ShowPage(tabSettings);
+            // the console to pretend to be, picked under Play
+            consoleBox = new DropdownBox("CONSOLE", "Xbox Series X", "Xbox Series S");
+            consoleBox.SelectedChanged += (s, e) => SetConsole(consoleBox.SelectedIndex == 1);
+            // a row of shortcut tiles; the arrows page through them
+            tileSettings = new Tile("\uE713", "Settings", true);
+            tileLog = new Tile("\uE8A5", "Log: the game's output from the last run", true);
+            tileSaves = new Tile("\uE74E", "Saves: open the game's data folder", true);
+            tileGame = new Tile("\uE7FC", "Game folder: open it in Explorer", true);
+            tiles = new[] { tileSettings, tileLog, tileSaves, tileGame };
+            tileSettings.Click += (s, e) => ShowPage(tabSettings);
+            tileLog.Click += (s, e) => ShowPage(tabLog);
+            tileSaves.Click += (s, e) => OpenFolder(pkg.DataDir);
+            tileGame.Click += (s, e) => OpenGameFolder();
+            arrowPrev = new ArrowButton(true);
+            arrowNext = new ArrowButton(false);
+            arrowPrev.Click += (s, e) => { tileStart = Math.Max(0, tileStart - tilesVisible); LayoutHero(); SlideTiles(-1); };
+            arrowNext.Click += (s, e) => { tileStart += tilesVisible; LayoutHero(); SlideTiles(1); };
+            menuButton = new DotsButton();
+            menuButton.Click += (s, e) => ShowPlayMenu();
+            hero.Controls.AddRange(new Control[] { heroTitle, heroSub, playButton, menuButton, consoleBox, heroStatus, heroFolder, arrowPrev, arrowNext });
+            heroTitle.SendToBack(); // its see-through box reaches past the word: keep it behind Play and the ⋮ button
+            hero.Controls.AddRange(tiles);
+
+            settingsCard = BuildSettingsCard();
+            logCard = BuildLogCard();
+            hero.Controls.Add(settingsCard);
+            hero.Controls.Add(logCard);
+
+            // window buttons, top right
+            btnMin = new CaptionButton(CaptionButton.Kind.Minimize);
+            btnMax = new CaptionButton(CaptionButton.Kind.Maximize);
+            btnClose = new CaptionButton(CaptionButton.Kind.Close);
+            btnMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
+            btnMax.Click += (s, e) => ToggleMaximize();
+            btnClose.Click += (s, e) => Close();
+            hero.Controls.AddRange(new Control[] { btnMin, btnMax, btnClose });
+            hero.PictureChanged += img => sidebar.Thumb = img;
+            sidebar.BeforeThumb = hero.WaitPicture;
+            MakeWindowHandle(hero);
+            MakeWindowHandle(sidebar);
+
+            hero.Resize += (s, e) => LayoutHero();
+            ResumeLayout(true);
+            LayoutHero();
+        }
+
+        /// <summary>Scaled for the screen and for how much bigger than 1240 x 800 the window is.</summary>
+        int Z(float v) => S(v * Theme.Zoom);
+
+        readonly Dictionary<Control, Font> designFonts = new Dictionary<Control, Font>();
+        bool zooming;
+
+        /// <summary>Grows everything with the window: the hero, tiles, tabs and sidebar, and the Settings and
+        /// Log cards (their fonts and spacing).</summary>
+        void UpdateZoom()
+        {
+            if (zooming || WindowState == FormWindowState.Minimized) return;
+            var c = ClientSize;
+            if (c.Width <= 0 || c.Height <= 0) return;
+            float z = Math.Min(c.Width / (float)S(1240), c.Height / (float)S(800));
+            z = (float)Math.Round(Math.Max(1f, Math.Min(2.5f, z)) * 20) / 20f; // steps of 5%
+            if (Math.Abs(z - Theme.Zoom) < 0.001f) return;
+            zooming = true;
+            try
+            {
+                float ratio = z / Theme.Zoom;
+                Theme.Zoom = z;
+                SuspendLayout();
+                sidebar.Width = sidebarClosed ? Z(100) : Z(278);
+                foreach (var card in new[] { settingsCard, logCard }) CaptureFonts(card);
+                foreach (var card in new[] { settingsCard, logCard })
+                {
+                    card.SuspendLayout();
+                    card.Scale(new SizeF(ratio, ratio));
+                    ZoomFonts(card);
+                    card.ResumeLayout(true);
+                }
+                ResumeLayout(true);
+                InvalidateAll(this);
+            }
+            finally { zooming = false; }
+        }
+
+        void CaptureFonts(Control parent)
+        {
+            foreach (Control ch in parent.Controls)
+            {
+                if (!designFonts.ContainsKey(ch)) designFonts[ch] = ch.Font;
+                CaptureFonts(ch);
+            }
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            FinishSidebar();
+            FinishCardSlide();
+            UpdateZoom(); // before the base lays out the docked sidebar and picture
+            base.OnResize(e);
+        }
+
+        void ZoomFonts(Control parent)
+        {
+            foreach (Control ch in parent.Controls)
+            {
+                if (!designFonts.TryGetValue(ch, out var f)) designFonts[ch] = f = ch.Font;
+                ch.Font = Theme.Z(f);
+                ZoomFonts(ch);
+            }
+        }
+
+        static void InvalidateAll(Control c) { c.Invalidate(); foreach (Control ch in c.Controls) InvalidateAll(ch); }
+
+        void LayoutHero()
+        {
+            Anim.FinishAll(); // anything still sliding goes home first, so the layout starts from rest
+            int W = hero.ClientSize.Width, H = hero.ClientSize.Height;
+            if (W <= 0 || H <= 0) return;
+            hero.SetPictureSpan(ClientSize.Width - Z(278), ClientSize.Width - Z(100));
+
+            using (var g = hero.CreateGraphics())
+            {
+                // small window buttons in the corner, tabs below them
+                int bw = Z(30), bh = Z(26);
+                btnClose.Bounds = new Rectangle(W - bw, 0, bw, bh);
+                btnMax.Bounds = new Rectangle(W - bw * 2, 0, bw, bh);
+                btnMin.Bounds = new Rectangle(W - bw * 3, 0, bw, bh);
+                int x = W - Z(56);
+                foreach (var t in new[] { tabLog, tabSettings, tabPlay })
+                {
+                    var sz = t.Preferred(g);
+                    x -= sz.Width;
+                    t.Bounds = new Rectangle(x, Z(65) - sz.Height / 2, sz.Width, sz.Height);
+                    x -= Z(44);
+                }
+
+                // Play page: the title with Play under it on the left, and the row of tiles beside them
+                int left = Z(58), top = Z(161);
+                playButton.Bounds = new Rectangle(left, Z(359), Z(207), Z(63));
+                menuButton.Bounds = new Rectangle(playButton.Right + Z(5), playButton.Top, Z(49), Z(63));
+                menuButton.Visible = tabPlay.Selected;
+                if (heroTitle.Picture != null)
+                {
+                    var ps = heroTitle.PictureSize(Z(200));
+                    heroTitle.Bounds = new Rectangle(left - Z(4), playButton.Top - ps.Height - Z(20), ps.Width, ps.Height);
+                }
+                else
+                {
+                    var ts = heroTitle.Measure(g, W);
+                    heroTitle.Bounds = new Rectangle(left - Z(6), playButton.Top - ts.Height + Z(8), ts.Width, ts.Height);
+                }
+                consoleBox.Bounds = new Rectangle(left, playButton.Bottom + Z(12), menuButton.Right - left, Z(54));
+                int y = consoleBox.Bottom + Z(14);
+                int x0 = Math.Max(heroTitle.Right, menuButton.Right) + Z(58);
+                int textW = x0 - left - Z(20);
+                var ss = heroSub.Measure(g, textW);
+                heroSub.Bounds = new Rectangle(left + Z(1), y, textW, ss.Height);
+                y = heroSub.Bottom + Z(4);
+                var st = heroStatus.Measure(g, textW);
+                heroStatus.Bounds = new Rectangle(left + Z(1), y, textW, st.Height);
+                y = heroStatus.Bottom + Z(3);
+                var fs = heroFolder.Measure(g, textW);
+                heroFolder.Bounds = new Rectangle(left + Z(1), y, Math.Min(fs.Width, textW), fs.Height);
+
+                int tw = Z(441), th = Z(275), gap = Z(25);
+                int count = Math.Max(1, (W - x0 + gap) / (tw + gap)); // whole tiles; the next one shows cut off
+                LayoutTiles(W, x0, top, tw, th, gap, count);
+            }
+
+            // Settings and Log: a dark card over the picture
+            int cardTop = Z(110);
+            var settingsBounds = new Rectangle(Z(40), cardTop, Math.Min(Z(940), W - Z(80)), H - cardTop - Z(40));
+            // The cards stay shown, parked out of sight when not on screen: hiding and showing them made them
+            // lay out all their controls again, a visible pause before each slide.
+            var logBounds = new Rectangle(Z(40), cardTop, W - Z(80), H - cardTop - Z(40));
+            // parked cards keep their size: resizing one lays out every control on it, which is slow
+            Rectangle Parked(Panel card, Rectangle r) => CardOnScreen(card) ? r : new Rectangle(-card.Width - Z(200), card.Top, card.Width, card.Height);
+            settingsBounds = Parked(settingsCard, settingsBounds);
+            logBounds = Parked(logCard, logBounds);
+            if (settingsCard.Bounds != settingsBounds) settingsCard.Bounds = settingsBounds;
+            if (logCard.Bounds != logBounds) logCard.Bounds = logBounds;
+        }
+
+        /// <summary>Shows <paramref name="count"/> tiles from tileStart on, and the arrows when there are more.</summary>
+        void LayoutTiles(int W, int x0, int y0, int tw, int th, int gap, int count)
+        {
+            tilesVisible = count;
+            tileStart = Math.Max(0, Math.Min(tileStart, tiles.Length - count));
+            bool play = tabPlay.Selected;
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                bool show = play && i >= tileStart && i <= tileStart + count && x0 + (i - tileStart) * (tw + gap) < W;
+                tiles[i].Visible = show;
+                if (show) tiles[i].Bounds = new Rectangle(x0 + (i - tileStart) * (tw + gap), y0, tw, th);
+            }
+            int a = Z(40), ay = y0 + (th - Z(40)) / 2 - a / 2; // middle of the tile's picture
+            arrowPrev.Bounds = new Rectangle(x0 - a - Z(9), ay, a, a);
+            arrowNext.Bounds = new Rectangle(W - a - Z(3), ay, a, a);
+            arrowPrev.BringToFront(); arrowNext.BringToFront();
+            arrowPrev.Visible = play && tileStart > 0;
+            arrowNext.Visible = play && tileStart + count < tiles.Length;
+        }
+
+        void OpenGameFolder()
+        {
+            string dir = gameDirBox.Text.Trim();
+            if (Package.IsGameDir(dir)) OpenFolder(dir); else ShowPage(tabSettings);
+        }
+
+        CaptionButton btnMin, btnMax, btnClose;
+
+        void ToggleMaximize()
+        {
+            if (WindowState == FormWindowState.Maximized) WindowState = FormWindowState.Normal;
+            else
+            {
+                MaximizedBounds = Screen.FromHandle(Handle).WorkingArea; // keep the taskbar visible
+                WindowState = FormWindowState.Maximized;
+            }
+            btnMax.Maximized = WindowState == FormWindowState.Maximized;
+            btnMax.Invalidate();
+        }
+
+        // Without a title bar, the window is moved by dragging the top of the picture and
+        // resized by dragging its edges.
+        [DllImport("user32.dll")] static extern bool ReleaseCapture();
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr w, IntPtr l);
+        const int WM_NCLBUTTONDOWN = 0xA1, HTCAPTION = 2, HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13,
+                  HTTOPRIGHT = 14, HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
+
+        int HitTest(Control c, Point p)
+        {
+            if (WindowState == FormWindowState.Maximized) return c == hero && p.Y < S(40) ? HTCAPTION : 0;
+            var f = PointToClient(c.PointToScreen(p));
+            int m = S(6);
+            bool l = f.X < m, r = f.X >= ClientSize.Width - m, t = f.Y < m, b = f.Y >= ClientSize.Height - m;
+            if (t && l) return HTTOPLEFT;
+            if (t && r) return HTTOPRIGHT;
+            if (b && l) return HTBOTTOMLEFT;
+            if (b && r) return HTBOTTOMRIGHT;
+            if (l) return HTLEFT;
+            if (r) return HTRIGHT;
+            if (t) return HTTOP;
+            if (b) return HTBOTTOM;
+            return c == hero && p.Y < S(40) ? HTCAPTION : 0;
+        }
+
+        void MakeWindowHandle(Control c)
+        {
+            c.MouseMove += (s, e) =>
+            {
+                switch (HitTest(c, e.Location))
+                {
+                    case HTLEFT: case HTRIGHT: c.Cursor = Cursors.SizeWE; break;
+                    case HTTOP: case HTBOTTOM: c.Cursor = Cursors.SizeNS; break;
+                    case HTTOPLEFT: case HTBOTTOMRIGHT: c.Cursor = Cursors.SizeNWSE; break;
+                    case HTTOPRIGHT: case HTBOTTOMLEFT: c.Cursor = Cursors.SizeNESW; break;
+                    default: c.Cursor = Cursors.Default; break;
+                }
+            };
+            c.MouseDown += (s, e) =>
+            {
+                if (e.Button != MouseButtons.Left) return;
+                int hit = HitTest(c, e.Location);
+                if (hit == 0) return;
+                if (hit == HTCAPTION && e.Clicks == 2) { ToggleMaximize(); return; }
+                ReleaseCapture();
+                SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)hit, IntPtr.Zero);
+            };
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.Style |= 0x00020000 | 0x00080000; // WS_MINIMIZEBOX, WS_SYSMENU: minimize from the taskbar
+                cp.ClassStyle |= 0x20000;            // CS_DROPSHADOW
+                return cp;
+            }
+        }
+
+        Control[] PlayControls => new Control[] { heroTitle, heroSub, playButton, consoleBox, heroStatus, heroFolder };
+
+        TabButton currentPage;
+
+        void ShowPage(TabButton tab)
+        {
+            FinishCardSlide();
+            bool changed = currentPage != tab;
+            // To a card: everything changes with drawing switched off (else the card, moved into place, flashed
+            // in full for an instant before its picture covered it and faded it in); then only the picture shows.
+            bool quiet = changed && Visible && tab != tabPlay && WindowState != FormWindowState.Minimized;
+            if (quiet) SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+            // from one card to the other: the one going stays in the picture under the one coming, so the page
+            // doesn't show through between them
+            if (quiet && currentPage != tabPlay)
+            {
+                var from = currentPage == tabSettings ? settingsCard : logCard;
+                try { outgoing = (PaintTree(from, new HashSet<Control>()), from.Location); } catch { outgoing = null; }
+            }
+            try { SwitchPage(tab, changed); }
+            finally
+            {
+                if (quiet)
+                {
+                    SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+                    // the window as it was stays on screen until the picture covers the page
+                    RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, RDW_VALIDATE | RDW_ALLCHILDREN);
+                    outgoing?.pic.Dispose(); outgoing = null;
+                    if (cardMotion != null) { cardMotion.View.Invalidate(); cardMotion.View.Update(); }
+                    else RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+                }
+            }
+        }
+
+        (GdiBitmap pic, Point at)? outgoing; // the card being left, for the next card's motion
+
+        void SwitchPage(TabButton tab, bool changed)
+        {
+            currentPage = tab;
+            tabPlay.Selected = tab == tabPlay;
+            tabSettings.Selected = tab == tabSettings;
+            tabLog.Selected = tab == tabLog;
+            foreach (var c in PlayControls) c.Visible = tab == tabPlay;
+            foreach (var card in new[] { settingsCard, logCard })
+                if (card.ContainsFocus && !(tab == (card == settingsCard ? tabSettings : tabLog))) ActiveControl = null;
+            if (tab == tabLog) { logBox.SelectionStart = logBox.TextLength; logBox.ScrollToCaret(); }
+            LayoutHero(); // the tiles and arrows show on the Play page only
+            if (changed && Visible) AnimatePage(tab);
+        }
+
+        // ---------------------------------------------------------------- animation (the layout is untouched:
+        // each piece eases in from a small offset to the place LayoutHero gave it)
+
+        // not quite 0: a window with no opacity at all lets clicks through to the window behind it
+        protected override void OnLoad(EventArgs e) { Opacity = 1 / 255.0; base.OnLoad(e); }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            PlayOpening(opening);
+            ComeForward();
+            // once the opening animation is over, draw the sidebar's pictures once and throw them away, so the
+            // first click on its toggle doesn't wait for the drawing code to load
+            var warm = new Timer { Interval = 1500 };
+            warm.Tick += (s, ev) =>
+            {
+                if (intro != null) return; // after the opening
+                warm.Dispose();
+                if (IsDisposed || sidebarMotion != null) return;
+                using (var a = PaintTree(sidebar, new HashSet<Control>())) a.Fade(a.Hdc, 0, 0, 0, 0, 1, 1, 128);
+                using (var b = Sprite(tabPlay)) { }
+                using (var p = PieceHero()) using (var c = p.Compose(new HashSet<Control>())) { }
+                WarmSettingsPage();
+            };
+            warm.Start();
+            StartUpdateWatch();
+        }
+
+        /// <summary>Puts the window in front and gives it the focus. The window starts clear (Opacity 0) and a clear
+        /// window lets clicks through: a click while it starts (the end of a double-click, say) went to the window
+        /// behind, which then kept the focus and covered the launcher, so it seemed not to open at all.</summary>
+        void ComeForward()
+        {
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            TopMost = true;  // raises it above the others even when Windows won't hand over the focus
+            TopMost = false;
+            Activate();
+        }
+
+        /// <summary>Lays out and draws the Settings page once, unseen (drawing switched off, then the window marked
+        /// as drawn: it looks the same before and after), so the first time it is opened isn't slowed by work
+        /// done only the first time (~100 ms).</summary>
+        void WarmSettingsPage()
+        {
+            if (currentPage != tabPlay || cardMotion != null || intro != null) return;
+            SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+            try
+            {
+                currentPage = tabSettings;
+                foreach (var c in PlayControls) c.Visible = false;
+                LayoutHero();
+                using (var sc = PaintTree(settingsCard, new HashSet<Control>())) { }
+                using (var pg = PaintAlone(hero)) { }
+            }
+            catch { }
+            finally
+            {
+                currentPage = tabPlay;
+                foreach (var c in PlayControls) c.Visible = true;
+                LayoutHero();
+                SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+                RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, RDW_VALIDATE | RDW_ALLCHILDREN);
+            }
+        }
+
+        void AnimatePage(TabButton tab)
+        {
+            if (tab == tabPlay)
+            {
+                int i = 0;
+                foreach (var c in new Control[] { heroTitle, playButton, menuButton, consoleBox, heroSub, heroStatus, heroFolder })
+                    if (c.Visible) Anim.Slide(c, -Z(22), 0, 340, i++ * 30);
+                int j = 0;
+                foreach (var t in tiles)
+                    if (t.Visible) Anim.Slide(t, 0, Z(28), 380, 70 + j++ * 60);
+            }
+            else SlideCard(tab == tabSettings ? settingsCard : logCard);
+        }
+
+        bool sidebarClosed;
+        SidebarMotion sidebarMotion;
+        int sidebarMoves;
+
+        /// <summary>The sidebar and the page beside it, pictured at both widths and eased between, so every frame
+        /// is a few copies of finished pictures (laying the page out again each frame was too slow to be smooth).</summary>
+        sealed class SidebarMotion
+        {
+            public FrameView View;
+            public GdiBitmap Frame, SideOpen, SideShut, HeroOpen, HeroShut;
+            public readonly List<(GdiBitmap pic, Point at)> Fixed = new List<(GdiBitmap, Point)>();
+            public int Open, Shut;
+
+            public void Compose(int w)
+            {
+                int H = Frame.Height;
+                float f = Math.Max(0f, Math.Min(1f, (w - Shut) / (float)(Open - Shut))); // 1 = open
+                IntPtr hdc = Frame.Hdc;
+                // the page: its left edge follows the sidebar's, cross-faded between its two layouts
+                HeroShut.Blit(hdc, w, 0, 0, 0, HeroShut.Width, H);
+                HeroOpen.Fade(hdc, w, 0, 0, 0, HeroOpen.Width, H, (byte)Math.Round(255 * f));
+                // the sidebar: the open one cut at the edge, the closed one fading over it
+                SideOpen.Blit(hdc, 0, 0, 0, 0, w, H);
+                SideShut.Fade(hdc, 0, 0, 0, 0, Math.Min(w, SideShut.Width), H, (byte)Math.Round(255 * (1 - f)));
+                // what stays put (the tabs and the window buttons by the right edge)
+                foreach (var (pic, at) in Fixed) pic.Blend(hdc, at.X, at.Y, 0, 0, pic.Width, pic.Height);
+            }
+
+            public void Dispose()
+            {
+                foreach (var b in new[] { Frame, SideOpen, SideShut, HeroOpen, HeroShut }) b?.Dispose();
+                foreach (var (pic, _) in Fixed) pic.Dispose();
+            }
+        }
+
+        /// <summary>The picture panel drawn in pieces: itself, and each control on it (bottom of the z-order first),
+        /// so it can be put together again leaving some of them out.</summary>
+        sealed class PagePieces : IDisposable
+        {
+            public GdiBitmap Back;
+            public readonly List<(Control c, GdiBitmap pic, Point at)> Kids = new List<(Control, GdiBitmap, Point)>();
+
+            public GdiBitmap Compose(ICollection<Control> skip)
+            {
+                var b = new GdiBitmap(Back.Width, Back.Height);
+                Back.Blit(b.Hdc, 0, 0, 0, 0, Back.Width, Back.Height);
+                foreach (var (c, pic, at) in Kids)
+                    if (!skip.Contains(c)) pic.Blit(b.Hdc, at.X, at.Y, 0, 0, pic.Width, pic.Height);
+                return b;
+            }
+
+            public void Dispose() { Back.Dispose(); foreach (var k in Kids) k.pic.Dispose(); }
+        }
+
+        void SetSidebar(bool closed)
+        {
+            sidebarClosed = closed;
+            sidebar.ArrowRight = closed;
+            sidebar.Collapsed = closed;
+            sidebar.Width = closed ? Z(100) : Z(278);
+            PerformLayout();
+        }
+
+        /// <summary>Opens or closes the sidebar, easing its width; the page beside it follows.</summary>
+        void ToggleSidebar()
+        {
+            FinishSidebar();
+            Anim.FinishAll();
+            var size = ClientSize;
+            bool closing = !sidebarClosed;
+            if (size.Width <= 0 || size.Height <= 0 || WindowState == FormWindowState.Minimized) { SetSidebar(closing); return; }
+
+            var m = new SidebarMotion { Open = Z(278), Shut = Z(100) };
+            var none = new HashSet<Control>();
+            // the window as it is now: pictured, then shown over everything while the layout changes below it
+            var before = HeroBounds();
+            var side0 = PaintTree(sidebar, none);
+            var page0 = PieceHero();
+            m.Frame = new GdiBitmap(size.Width, size.Height);
+            side0.Blit(m.Frame.Hdc, 0, 0, 0, 0, side0.Width, side0.Height);
+            using (var all = page0.Compose(none)) all.Blit(m.Frame.Hdc, hero.Left, hero.Top, 0, 0, all.Width, all.Height);
+            m.View = new FrameView { Bounds = new Rectangle(Point.Empty, size), Frame = m.Frame };
+            Controls.Add(m.View);
+            m.View.BringToFront();
+            m.View.Update();
+
+            // the window as it will be
+            SetSidebar(closing);
+            var after = HeroBounds();
+            var side1 = PaintTree(sidebar, none);
+            // controls that sit in the same place either way are drawn once, on top, and do not move
+            var still = new HashSet<Control>();
+            foreach (var kv in after)
+                if (kv.Key is OverlayControl && before.TryGetValue(kv.Key, out var r) && r == kv.Value) still.Add(kv.Key);
+            foreach (var c in still) m.Fixed.Add((Sprite(c), after[c].Location));
+            GdiBitmap hero0, hero1;
+            using (page0) hero0 = page0.Compose(still);
+            using (var page1 = PieceHero()) hero1 = page1.Compose(still);
+            if (closing) { m.SideShut = side1; m.HeroShut = hero1; m.SideOpen = side0; m.HeroOpen = hero0; }
+            else { m.SideOpen = side1; m.HeroOpen = hero1; m.SideShut = side0; m.HeroShut = hero0; }
+
+            // the live window is hidden under the picture until the end: no need to paint it before then
+            RedrawWindow(sidebar.Handle, IntPtr.Zero, IntPtr.Zero, RDW_VALIDATE | RDW_ALLCHILDREN);
+            RedrawWindow(hero.Handle, IntPtr.Zero, IntPtr.Zero, RDW_VALIDATE | RDW_ALLCHILDREN);
+
+            int from = closing ? m.Open : m.Shut, to = closing ? m.Shut : m.Open;
+            sidebarMotion = m;
+            double start = -1;
+            const int ms = 300;
+            Anim.Run(() =>
+            {
+                if (sidebarMotion != m || IsDisposed) return false;
+                if (start < 0) start = Anim.Now; // from the first frame shown, so none of the motion is skipped
+                float t = (float)Math.Min(1, (Anim.Now - start) / ms);
+                float e = t < 0.5f ? 4 * t * t * t : 1 - (float)Math.Pow(-2 * t + 2, 3) / 2;
+                m.Compose(from + (int)Math.Round((to - from) * e));
+                m.View.Invalidate();
+                m.View.Update();
+                if (t < 1) return true;
+                FinishSidebar();
+                return false;
+            });
+        }
+
+        /// <summary>Ends the sidebar's motion at once: the real controls (already in their new places) show.</summary>
+        void FinishSidebar()
+        {
+            var m = sidebarMotion;
+            if (m == null) return;
+            sidebarMotion = null;
+            // swap the picture for the live window without a blank frame between: the last picture is what
+            // the live window paints, so drawing it over the old pixels shows no change
+            SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+            Controls.Remove(m.View);
+            SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+            RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+            m.View.Dispose();
+            m.Dispose();
+        }
+
+        const int WM_SETREDRAW = 0x000B, RDW_INVALIDATE = 0x1, RDW_ERASE = 0x4, RDW_VALIDATE = 0x8, RDW_NOCHILDREN = 0x40,
+                  RDW_ALLCHILDREN = 0x80, RDW_UPDATENOW = 0x100, RDW_FRAME = 0x400;
+        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr hwnd, IntPtr rect, IntPtr region, int flags);
+
+        /// <summary>Where each control on the picture is, in the window.</summary>
+        Dictionary<Control, Rectangle> HeroBounds()
+        {
+            var d = new Dictionary<Control, Rectangle>();
+            var area = new Rectangle(Point.Empty, hero.ClientSize);
+            foreach (Control c in hero.Controls)
+                if (c.Visible && c.Bounds.IntersectsWith(area))
+                    d[c] = new Rectangle(c.Left + hero.Left, c.Top + hero.Top, c.Width, c.Height);
+            return d;
+        }
+
+        PagePieces PieceHero()
+        {
+            var p = new PagePieces { Back = PaintAlone(hero) };
+            var area = new Rectangle(Point.Empty, hero.ClientSize);
+            for (int i = hero.Controls.Count - 1; i >= 0; i--)
+            {
+                var ch = hero.Controls[i];
+                if (ch.Visible && ch.Bounds.IntersectsWith(area)) p.Kids.Add((ch, PaintTree(ch, new HashSet<Control>()), ch.Location));
+            }
+            return p;
+        }
+
+        static bool IsNative(Control c) =>
+            c is TextBoxBase || c is UpDownBase || c is ListControl || c is ScrollBar || c is ProgressBar || c is TrackBar;
+
+        /// <summary>A control as it shows on screen (without the controls on it), drawn into a picture of its own.</summary>
+        GdiBitmap PaintAlone(Control c, Color? on = null)
+        {
+            var b = new GdiBitmap(Math.Max(1, c.Width), Math.Max(1, c.Height));
+            if (IsNative(c))
+            {
+                using (var bmp = new Bitmap(b.Width, b.Height))
+                {
+                    c.DrawToBitmap(bmp, new Rectangle(0, 0, b.Width, b.Height));
+                    using (var g = Graphics.FromHdc(b.Hdc)) g.DrawImageUnscaled(bmp, 0, 0);
+                }
+                return b;
+            }
+            // a scroll bar (outside the client area, so not drawn below) is left in the control's colour, not black
+            if (c.ClientSize != c.Size && c.BackColor.A == 255) b.Fill(0, 0, b.Width, b.Height, c.BackColor);
+            using (var g = Graphics.FromHdc(b.Hdc))
+            using (var pe = new PaintEventArgs(g, new Rectangle(Point.Empty, c.ClientSize)))
+            {
+                if (on is Color bg) g.Clear(bg); // a see-through control's own drawing only, on a plain colour
+                else InvokePaintBackground(c, pe);
+                InvokePaint(c, pe);
+            }
+            return b;
+        }
+
+        /// <summary>A control with the controls on it, as the screen stacks them, leaving out <paramref name="skip"/>.</summary>
+        GdiBitmap PaintTree(Control c, ICollection<Control> skip)
+        {
+            var b = PaintAlone(c);
+            if (IsNative(c)) return b;
+            var area = new Rectangle(Point.Empty, c.ClientSize);
+            for (int i = c.Controls.Count - 1; i >= 0; i--) // bottom of the z-order first
+            {
+                var ch = c.Controls[i];
+                if (!ch.Visible || skip.Contains(ch) || !ch.Bounds.IntersectsWith(area)) continue;
+                using (var cb = PaintTree(ch, skip)) cb.Blit(b.Hdc, ch.Left, ch.Top, 0, 0, cb.Width, cb.Height);
+            }
+            return b;
+        }
+
+        /// <summary>A see-through control's own drawing, with its see-through parts clear: painted once on black
+        /// and once on white, how much the two differ is how clear each pixel is.</summary>
+        GdiBitmap Sprite(Control c)
+        {
+            using (var black = PaintAlone(c, Color.Black))
+            using (var white = PaintAlone(c, Color.White))
+            {
+                int n = black.Width * black.Height * 4;
+                var k = new byte[n]; var w = new byte[n];
+                Marshal.Copy(black.Bits, k, 0, n);
+                Marshal.Copy(white.Bits, w, 0, n);
+                for (int i = 0; i < n; i += 4)
+                {
+                    int diff = (w[i] - k[i] + w[i + 1] - k[i + 1] + w[i + 2] - k[i + 2]) / 3;
+                    int a = Math.Max(0, Math.Min(255, 255 - diff));
+                    k[i] = (byte)Math.Min(a, (int)k[i]); // on black, the colour is already multiplied by its alpha
+                    k[i + 1] = (byte)Math.Min(a, (int)k[i + 1]);
+                    k[i + 2] = (byte)Math.Min(a, (int)k[i + 2]);
+                    k[i + 3] = (byte)a;
+                }
+                var s = new GdiBitmap(black.Width, black.Height);
+                Marshal.Copy(k, 0, s.Bits, n);
+                return s;
+            }
+        }
+
+
+        /// <summary>Whether a card belongs where the layout puts it (its page is shown and it isn't mid-slide).</summary>
+        bool CardOnScreen(Panel card) => currentPage == (card == settingsCard ? tabSettings : tabLog);
+
+        /// <summary>Slides a picture of the card up into place, then puts the real card back.</summary>
+        /// <summary>Brings a card in: a picture of it eases up a little and fades in over the page, the way the
+        /// sidebar and the opening move (moving the live card, a few dozen windows, stuttered, and they all
+        /// painted at once at the end). The real card is in its place all along, under the picture.</summary>
+        void SlideCard(Panel card)
+        {
+            FinishCardSlide();
+            var home = card.Bounds;
+            if (home.Width <= 0 || home.Height <= 0 || home.X < 0 || !hero.IsHandleCreated) return;
+            GdiBitmap page, pic;
+            try
+            {
+                // the page under the card: the picture and what is on it, without the card
+                page = PaintAlone(hero);
+                var area = new Rectangle(Point.Empty, hero.ClientSize);
+                for (int i = hero.Controls.Count - 1; i >= 0; i--)
+                {
+                    var c = hero.Controls[i];
+                    if (c == card || !c.Visible || !c.Bounds.IntersectsWith(area)) continue;
+                    using (var cp = PaintTree(c, new HashSet<Control>())) cp.Blit(page.Hdc, c.Left, c.Top, 0, 0, cp.Width, cp.Height);
+                }
+                pic = PaintTree(card, new HashSet<Control>());
+            }
+            catch (Exception ex) { Log("card slide: " + ex.Message); return; }
+
+            var m = new CardMotion { Page = page, Card = pic, Home = home.Location, Rise = Z(24), Live = card };
+            if (outgoing is var o && o.HasValue) { m.Old = o.Value.pic; m.OldAt = o.Value.at; outgoing = null; }
+            m.Frame = new GdiBitmap(page.Width, page.Height);
+            m.Compose(0);
+            m.View = new FrameView { Bounds = hero.Bounds, Frame = m.Frame };
+            Controls.Add(m.View);
+            m.View.BringToFront();
+            cardMotion = m;
+            // shown by ShowPage once drawing is back on; the live page under it isn't painted before the end
+
+            double start = -1;
+            const int ms = 280;
+            Anim.Run(() =>
+            {
+                if (cardMotion != m || IsDisposed) return false;
+                if (start < 0) start = Anim.Now;
+                float t = (float)Math.Min(1, (Anim.Now - start) / ms);
+                m.Compose(Anim.Ease(t));
+                m.View.Invalidate();
+                m.View.Update();
+                if (t < 1) return true;
+                m.Finished = true;
+                FinishCardSlide();
+                return false;
+            });
+        }
+
+        /// <summary>Repaints the Windows-drawn controls in <paramref name="c"/> (text and number boxes) and the scroll
+        /// bars of scrolling panels, leaving the rest as it is on screen.</summary>
+        void RedrawNative(Control c)
+        {
+            foreach (Control ch in c.Controls)
+            {
+                if (!ch.Visible || !ch.IsHandleCreated) continue;
+                if (IsNative(ch)) { RedrawWindow(ch.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN); continue; }
+                if (ch is ScrollableControl sc && sc.AutoScroll && ch.ClientSize != ch.Size)
+                    RedrawWindow(ch.Handle, IntPtr.Zero, IntPtr.Zero, RDW_FRAME | RDW_INVALIDATE | RDW_NOCHILDREN);
+                RedrawNative(ch);
+            }
+        }
+
+        sealed class CardMotion : IDisposable
+        {
+            public FrameView View;
+            public GdiBitmap Frame, Page, Card;
+            public Point Home;
+            public int Rise;
+            public bool Finished; // shown to the end (its last frame is the finished page)
+            public Panel Live;    // the card itself
+
+            /// <summary>The card <paramref name="e"/> of the way in (0 = not shown, 1 = in place).</summary>
+            public GdiBitmap Old;   // the card being left, if any: it fades out under the new one
+            public Point OldAt;
+
+            public void Compose(float e)
+            {
+                Page.Blit(Frame.Hdc, 0, 0, 0, 0, Page.Width, Page.Height);
+                if (Old != null)
+                    Old.Fade(Frame.Hdc, OldAt.X, OldAt.Y, 0, 0, Old.Width, Old.Height, (byte)Math.Round(255 * Math.Min(1f, Math.Max(0f, 2 - 2 * e))));
+                Card.Fade(Frame.Hdc, Home.X, Home.Y + (int)Math.Round(Rise * (1 - e)), 0, 0, Card.Width, Card.Height,
+                          (byte)Math.Round(255 * Math.Min(1f, e * 1.6f)));
+            }
+
+            public void Dispose() { Frame?.Dispose(); Page?.Dispose(); Card?.Dispose(); Old?.Dispose(); }
+        }
+
+        CardMotion cardMotion;
+
+        /// <summary>Ends a card's motion at once: the picture goes and the live page (just like it) shows.</summary>
+        void FinishCardSlide()
+        {
+            var m = cardMotion;
+            if (m == null) return;
+            cardMotion = null;
+            // The card isn't repainted: the last frame shows it as its live controls would draw it, and painting its
+            // few dozen controls took ~50 ms, a hitch just as the motion ended. The page around it (the picture,
+            // the tabs, which changed during the motion) is redrawn, which is quick.
+            SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+            Controls.Remove(m.View);
+            SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+            RedrawWindow(hero.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
+            if (m.Finished && m.Live != null && !m.Live.IsDisposed)
+            {
+                RedrawWindow(m.Live.Handle, IntPtr.Zero, IntPtr.Zero, RDW_VALIDATE | RDW_ALLCHILDREN);
+                // what the picture can't show right (Windows' own text and number boxes came out black, and
+                // scroll bars): those few are drawn for real
+                RedrawNative(m.Live);
+            }
+            hero.Update();
+            m.View.Dispose();
+            m.Dispose();
+        }
+
+        /// <summary>After paging with the arrows: the new tiles come in from the side they were behind.</summary>
+        void SlideTiles(int dir)
+        {
+            int j = 0;
+            foreach (var t in tiles)
+                if (t.Visible) Anim.Slide(t, dir * Z(80), 0, 320, j++ * 40);
+        }
+
+        /// <summary>A card over the picture styled like the popups: the header with the mark, a title and a
+        /// line, and under it the body, lined up with the title.</summary>
+        Panel DarkCard(string title, out Panel body, bool scroll)
+        {
+            var card = new Panel { BackColor = Theme.Dialog };
+            card.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(Theme.DialogLine))
+                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            };
+            var header = new DialogHeader(title) { Dock = DockStyle.Top };
+            header.Height = header.PreferredHeight;
+            header.CloseClicked += (s, e) => ShowPage(tabPlay);
+            body = new Panel
+            {
+                Dock = DockStyle.Fill, BackColor = Theme.Dialog, AutoScroll = scroll,
+                Padding = new Padding(header.TextLeft, S(12), S(44), S(26)),
+            };
+            var bodyRef = body;
+            bodyRef.HandleCreated += (s, e) => DarkScrollbars(bodyRef);
+            card.Controls.Add(body);   // fill first, then the header docks above it
+            card.Controls.Add(header);
+            return card;
+        }
+
+        Panel BuildSettingsCard()
+        {
+            var card = DarkCard("Settings", out var body, scroll: true);
+            var t = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, BackColor = Theme.Dialog };
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            body.Controls.Add(t);
+            void Add(Control c) { t.RowStyles.Add(new RowStyle(SizeType.AutoSize)); t.Controls.Add(c); }
+
+            // ---- Game
+            Add(GroupHeading("Game", first: true));
+            Add(SectionLabel("GAME FOLDER"));
+            var dirRow = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
+            dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            gameDirBox = new TextBox
+            {
+                Dock = DockStyle.Fill, BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.None,
+                Margin = new Padding(0),
+            };
+            gameDirBox.Leave += (s, e) => CommitGameDir(gameDirBox.Text, quiet: true);
+            gameDirBox.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; CommitGameDir(gameDirBox.Text, quiet: false); } };
+            var browse = Pill("BROWSE…");
+            browse.Click += (s, e) => BrowseGameDir();
+            dirRow.Controls.Add(Field(gameDirBox, browse.Height), 0, 0);
+            dirRow.Controls.Add(browse, 1, 0);
+            Add(dirRow);
+            gameDirStatus = new Label { AutoSize = true, Font = Theme.Body, Margin = new Padding(S(1), S(8), 0, S(8)) };
+            Add(gameDirStatus);
+
+            introBox = new BoxCheck("Play the intro video") { Margin = new Padding(0, S(6), 0, S(4)) };
+            Add(introBox);
+
+            // ---- Performance
+            Add(GroupHeading("Performance"));
+            Add(SectionLabel("FRAME RATE"));
+            fps30 = new PillRadio("30 FPS"); fps40 = new PillRadio("40 FPS"); fps60 = new PillRadio("60 FPS");
+            Add(SegmentRow(fps30, fps40, fps60));
+
+
+            Add(SectionLabel("STREAM BUDGET"));
+            var budgetRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            budgetDefault = new BoxCheck("Game default") { Margin = new Padding(0, S(4), S(20), 0) };
+            budgetMb = new NumericUpDown
+            {
+                Minimum = 500, Maximum = 9999999, Increment = 250, Value = 2000, Width = S(110),
+                BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle,
+                Margin = new Padding(0, S(5), S(8), 0), TextAlign = HorizontalAlignment.Right,
+            };
+            mbLabel = new Label { Text = "MB", AutoSize = true, ForeColor = Theme.DialogText, Margin = new Padding(0, S(8), 0, 0) };
+            budgetDefault.CheckedChanged += (s, e) => UpdateBudgetEnabled();
+            budgetRow.Controls.Add(budgetDefault);
+            budgetRow.Controls.Add(budgetMb);
+            budgetRow.Controls.Add(mbLabel);
+            Add(budgetRow);
+            Add(Note("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing."));
+
+
+            // ---- Launcher
+            Add(GroupHeading("Launcher"));
+            Add(SectionLabel("OPENING ANIMATION"));
+            var openGrid = new TableLayoutPanel { ColumnCount = 4, RowCount = 2, Dock = DockStyle.Top, Height = S(46) * 2 + S(10), Margin = new Padding(0, 0, 0, S(6)) };
+            for (int c = 0; c < 4; c++) openGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
+            openGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 50)); openGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            openingPills = new PillRadio[OpeningNames.Length];
+            for (int i = 0; i < OpeningNames.Length; i++)
+            {
+                int style = i;
+                var pill = new PillRadio(OpeningNames[i].ToUpperInvariant(), 8.5f) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, i % 4 == 3 ? 0 : S(10), i < 4 ? S(10) : 0) };
+                pill.Click += (s, e) =>
+                {
+                    opening = style;
+                    try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["opening"] = OpeningKey(style) }); }
+                    catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                    ReplayOpening(style);
+                };
+                openingPills[i] = pill;
+                openGrid.Controls.Add(pill, i % 4, i / 4);
+            }
+            var replay = new PillButton("REPLAY", false, 8.5f) { Dock = DockStyle.Fill, Margin = new Padding(0) };
+            replay.Click += (s, e) => ReplayOpening(opening);
+            openGrid.Controls.Add(replay, 3, 1);
+            Add(openGrid);
+            Add(Note("Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere."));
+
+
+            Add(SectionLabel("BACKGROUND PICTURE"));
+            var bgRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            var choose = Pill("CHOOSE PICTURE…");
+            choose.Click += (s, e) => ChooseBackground();
+            var remove = Pill("USE THE DEFAULT");
+            remove.Margin = new Padding(S(12), 0, 0, 0);
+            remove.Click += (s, e) => RemoveBackground();
+            bgRow.Controls.Add(choose);
+            bgRow.Controls.Add(remove);
+            Add(bgRow);
+            backgroundStatus = Note("");
+            Add(backgroundStatus);
+
+
+            // ---- About
+            Add(GroupHeading("About"));
+            Add(SectionLabel("BUILD"));
+            buildNote = Note(pkg.BuildInfo());
+            Add(buildNote);
+            Add(Note("To update, put the new larp.zip next to Launcher.exe: the launcher finds it and asks."));
+            Add(SectionLabel("FONT"));
+            Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
+            Add(SectionLabel("DISCLAIMER"));
+            Add(Note("Ignition is an unofficial, fan-made launcher. It is not affiliated with, endorsed, sponsored "
+                   + "or approved by Rockstar Games, Take-Two Interactive or Microsoft. Grand Theft Auto, its names, logos and "
+                   + "artwork, Xbox and all other trademarks and copyrighted material belong to their respective owners and "
+                   + "are used here only to identify the game. The launcher does not include the game: it needs your own copy. "
+                   + "Ignition is only a front end, made separately: its author made the launcher and nothing else, and is "
+                   + "not affiliated with the makers of larp, its translation layers or any other tools and components it "
+                   + "starts. Those belong to their respective authors."));
+            return card;
+        }
+
+        Panel BuildLogCard()
+        {
+            var card = DarkCard("Log", out var body, scroll: false);
+            logBox = new TextBox
+            {
+                Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, WordWrap = false,
+                Dock = DockStyle.Fill, BackColor = Color.FromArgb(12, 13, 16), ForeColor = Color.FromArgb(200, 200, 204),
+                Font = Theme.Mono, BorderStyle = BorderStyle.None,
+            };
+            logBox.HandleCreated += (s, e) => DarkScrollbars(logBox);
+            var footer = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(0, S(14), 0, S(4)), BackColor = Theme.Dialog };
+            footer.Controls.Add(Link("Open play.log", () => OpenPath(pkg.LogFile)));
+            footer.Controls.Add(Link("Saves (data)", () => OpenFolder(pkg.DataDir)));
+            footer.Controls.Add(Link("Package folder", () => OpenFolder(pkg.Root)));
+            footer.Controls.Add(Link("options.ini", () => OpenPath(pkg.OptionsIni)));
+            footer.Controls.Add(Link("README", () => OpenPath(pkg.ReadmeFile)));
+            body.Controls.Add(logBox);
+            body.Controls.Add(footer);
+            return card;
+        }
+
+        static string ShortBuild(string build)
+        {
+            // "larp.exe built 2026-12-05 05:57:42; checkout at commit 57b0877 ..." -> "build 2026-12-05 05:57 · 57b0877"
+            var date = Regex.Match(build ?? "", @"built (\d{4}-\d\d-\d\d \d\d:\d\d)");
+            var commit = Regex.Match(build ?? "", @"commit ([0-9a-f]{6,})");
+            if (!date.Success) return build ?? "";
+            return "build " + date.Groups[1].Value + (commit.Success ? "\n" + commit.Groups[1].Value : "");
+        }
+
+        /// <summary>A group's title on the Settings card (Game, Performance …), with a line above all but the first.</summary>
+        Control GroupHeading(string text, bool first = false) => new GroupTitle(text, first)
+        {
+            Dock = DockStyle.Top, Height = first ? S(34) : S(64), Margin = new Padding(0, 0, 0, S(2)),
+        };
+
+        sealed class GroupTitle : Control
+        {
+            static readonly Font TitleFont = Theme.Pick("Display Medium", 15f);
+            readonly bool first;
+
+            public GroupTitle(string text, bool first)
+            {
+                Text = text; this.first = first;
+                SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+                BackColor = Theme.Dialog;
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                float k = DeviceDpi / 96f;
+                if (!first)
+                    using (var pen = new Pen(Theme.DialogLine, Math.Max(1f, k)))
+                        e.Graphics.DrawLine(pen, 0, k * 14, Width, k * 14);
+                var size = TextRenderer.MeasureText(e.Graphics, Text, TitleFont, Size, TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(e.Graphics, Text, TitleFont, new Point(0, Height - size.Height - (int)(k * 2)), Color.White, TextFormatFlags.NoPadding);
+            }
+        }
+
+        Label SectionLabel(string text) => new Label
+        {
+            Text = text, Font = Theme.Section, ForeColor = Color.FromArgb(138, 140, 146), AutoSize = true, Margin = new Padding(S(1), S(14), 0, S(8)),
+        };
+
+        Label Note(string text) => new Label
+        {
+            Text = text, Font = Theme.Body, ForeColor = Theme.DialogText, AutoSize = true,
+            MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(8), 0, S(8)),
+        };
+
+        PillButton Pill(string text)
+        {
+            var b = new PillButton(text, false, 9.75f) { Margin = new Padding(0) };
+            b.Size = new Size(b.TextWidth + S(52), S(44));
+            return b;
+        }
+
+        /// <summary>A text box in a dark rounded field with a grey outline, as tall as the buttons beside it.</summary>
+        Control Field(TextBox box, int height)
+        {
+            var p = new Panel { Dock = DockStyle.Fill, Height = height, BackColor = Theme.Dialog, Margin = new Padding(0, 0, S(12), 0) };
+            p.Padding = new Padding(S(18), 0, S(18), 0);
+            box.Dock = DockStyle.None;
+            box.BackColor = Color.FromArgb(17, 18, 21);
+            p.Controls.Add(box);
+            void Place() { box.Width = p.ClientSize.Width - p.Padding.Horizontal; box.Location = new Point(p.Padding.Left, (p.Height - box.Height) / 2); }
+            p.Resize += (s, e) => Place();
+            box.FontChanged += (s, e) => Place();
+            p.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                var r = new RectangleF(1, 1, p.Width - 3, p.Height - 3);
+                using (var path = Theme.Rounded(r, r.Height / 2))
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(17, 18, 21))) g.FillPath(b, path);
+                    using (var pen = new Pen(box.Focused ? Color.FromArgb(120, 120, 126) : Theme.DialogLine, 1.2f)) g.DrawPath(pen, path);
+                }
+            };
+            box.GotFocus += (s, e) => p.Invalidate();
+            box.LostFocus += (s, e) => p.Invalidate();
+            return p;
+        }
+
+        TableLayoutPanel SegmentRow(params PillRadio[] buttons)
+        {
+            var p = new TableLayoutPanel { ColumnCount = buttons.Length, RowCount = 1, Dock = DockStyle.Top, Height = S(46), Margin = new Padding(0, 0, 0, S(6)) };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / buttons.Length));
+                buttons[i].Dock = DockStyle.Fill;
+                buttons[i].Margin = new Padding(0, 0, i == buttons.Length - 1 ? 0 : S(12), 0);
+                p.Controls.Add(buttons[i], i, 0);
+            }
+            p.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            return p;
+        }
+
+        LinkLabel Link(string text, Action onClick)
+        {
+            var l = new LinkLabel
+            {
+                Text = text, AutoSize = true, Font = Theme.Small, LinkColor = Theme.Muted, ActiveLinkColor = Theme.Accent,
+                VisitedLinkColor = Theme.Muted, LinkBehavior = LinkBehavior.HoverUnderline, Margin = new Padding(0, 0, S(16), 0),
+            };
+            l.LinkClicked += (s, e) => onClick();
+            return l;
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            // Dark title bar on Windows 10 20H1+ and 11.
+            int on = 1;
+            if (DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int)) != 0)
+                DwmSetWindowAttribute(Handle, 19, ref on, sizeof(int));
+            Native.RoundCorners(Handle);
+            if (Icon != null)
+            {
+                bigIcon = bigIcon ?? new Icon(Icon, SystemInformation.IconSize);
+                smallIcon = smallIcon ?? new Icon(Icon, SystemInformation.SmallIconSize);
+                Native.ClassIcon(Handle, bigIcon, smallIcon);
+            }
+            Native.SetTaskbarIdentity(Handle, "Ignition", TaskbarIconFile(), Application.ExecutablePath);
+        }
+
+        /// <summary>The launcher's icon as a file of its own (assets\launcher.ico), for the taskbar: a path it has
+        /// never seen, so nothing old is cached for it. Written from the copy inside the exe when missing or changed.</summary>
+        string TaskbarIconFile()
+        {
+            try
+            {
+                byte[] ico;
+                using (var s = typeof(MainForm).Assembly.GetManifestResourceStream("icon.ico"))
+                using (var ms = new MemoryStream()) { if (s == null) return null; s.CopyTo(ms); ico = ms.ToArray(); }
+                string path = Path.Combine(pkg.AssetsDir, "launcher.ico");
+                if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(ico))
+                {
+                    Directory.CreateDirectory(pkg.AssetsDir);
+                    File.WriteAllBytes(path, ico);
+                }
+                return path + ",0";
+            }
+            catch { return null; }
+        }
+
+        Icon bigIcon, smallIcon; // kept alive: the window class holds their handles
+
+        /// <summary>Windows 10/11's dark scroll bars on a control.</summary>
+        static void DarkScrollbars(Control c)
+        {
+            try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { }
+        }
+
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
+
+        [DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        // ---------------------------------------------------------------- settings
+
+        void LoadSettings()
+        {
+            string dir = pkg.ReadGameDir();
+            gameDirBox.Text = dir;
+            ShowGameDirStatus(dir);
+
+            Dictionary<string, string> opt;
+            try { opt = Package.ReadIni(pkg.OptionsIni); }
+            catch (Exception ex) { opt = new Dictionary<string, string>(); Log("options.ini: " + ex.Message); }
+            opt.TryGetValue("frame_rate", out string fps);
+            (fps == "30" ? fps30 : fps == "40" ? fps40 : fps60).Checked = true;
+
+            opt.TryGetValue("stream_budget", out string budget);
+            if (int.TryParse(budget, out int mb) && mb > 0)
+            {
+                budgetMb.Value = Math.Max(budgetMb.Minimum, Math.Min(budgetMb.Maximum, mb));
+                budgetDefault.Checked = false;
+            }
+            else budgetDefault.Checked = true;
+            UpdateBudgetEnabled();
+
+            var mine = Package.ReadIni(pkg.LauncherIni);
+            SetConsole(mine.TryGetValue("console", out string c) && c.Equals("series-s", StringComparison.OrdinalIgnoreCase));
+            introBox.Checked = mine.TryGetValue("intro", out string introValue) && introValue == "1";
+            opening = OpeningFromKey(mine.TryGetValue("opening", out string op) ? op : null);
+            if (openingPills != null) openingPills[opening].Checked = true;
+
+            foreach (var r in new[] { fps30, fps40, fps60 }) r.CheckedChanged += (s, e) => UpdateHeroText();
+            budgetDefault.CheckedChanged += (s, e) => UpdateHeroText();
+            budgetMb.ValueChanged += (s, e) => UpdateHeroText();
+            introBox.CheckedChanged += (s, e) => UpdateHeroText();
+            heroStatus.Text = "Ready.";
+            UpdateHeroText();
+        }
+
+        void SaveSettings()
+        {
+            Package.WriteIni(pkg.OptionsIni, new Dictionary<string, string>
+            {
+                ["frame_rate"] = FrameRate,
+                ["stream_budget"] = StreamBudget,
+            });
+            Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>
+            {
+                ["console"] = seriesS ? "series-s" : "series-x",
+                ["intro"] = introBox.Checked ? "1" : "0",
+                ["opening"] = OpeningKey(opening),
+            });
+        }
+
+        string FrameRate => fps30.Checked ? "30" : fps40.Checked ? "40" : "60";
+        string StreamBudget => budgetDefault.Checked ? "default" : ((int)budgetMb.Value).ToString();
+
+        void UpdateBudgetEnabled()
+        {
+            budgetMb.Enabled = !budgetDefault.Checked && game == null;
+            mbLabel.ForeColor = budgetDefault.Checked ? Theme.Muted : Theme.Text;
+        }
+
+        void SetConsole(bool s)
+        {
+            if (game != null) return;
+            seriesS = s;
+            consoleBox.SelectedIndex = s ? 1 : 0;
+            UpdateHeroText();
+        }
+
+        /// <summary>The line under the title: what Play will start.</summary>
+        void UpdateHeroText()
+        {
+            if (heroSub == null || fps30 == null) return;
+            string budgetText = budgetDefault.Checked ? "default budget" : StreamBudget + " MB budget";
+            heroSub.Text = FrameRate + " fps  ·  " + budgetText +
+                           (introBox.Checked ? "  ·  intro" : "");
+            tileSettings.Title = "Settings: " + FrameRate + " fps, " + budgetText + (introBox.Checked ? ", intro" : "");
+            string dir = gameDirBox.Text.Trim();
+            heroFolder.Text = Package.IsGameDir(dir) ? "Game: " + dir : "No game folder yet. Set it in Settings.";
+            heroFolder.ForeColor = Package.IsGameDir(dir) ? Theme.Muted : Theme.Accent;
+            LayoutHero();
+        }
+
+        void BrowseGameDir()
+        {
+            using (var dlg = new FolderBrowserDialog
+            {
+                Description = "The game's folder: the one with " + Package.GameExeName,
+                ShowNewFolderButton = false,
+            })
+            {
+                string current = gameDirBox.Text.Trim().Trim('"');
+                if (Directory.Exists(current)) dlg.SelectedPath = current;
+                if (dlg.ShowDialog(this) == DialogResult.OK) CommitGameDir(dlg.SelectedPath, quiet: false);
+            }
+        }
+
+        /// <summary>Saves the folder to game-dir.txt when it holds the game; shows whether it does.</summary>
+        bool CommitGameDir(string dir, bool quiet)
+        {
+            dir = (dir ?? "").Trim().Trim('"');
+            gameDirBox.Text = dir;
+            ShowGameDirStatus(dir);
+            UpdateHeroText();
+            if (!Package.IsGameDir(dir))
+            {
+                if (!quiet && dir.Length > 0)
+                    Dialog.Show(this, "Game folder", "There is no " + Package.GameExeName + " in\n" + dir + "\n\nPick the folder that holds it.");
+                return false;
+            }
+            dir = Path.GetFullPath(dir);
+            gameDirBox.Text = dir;
+            if (!string.Equals(pkg.ReadGameDir(), dir, StringComparison.OrdinalIgnoreCase))
+            {
+                try { pkg.WriteGameDir(dir); }
+                catch (Exception ex) { Dialog.Show(this, "Error", "Couldn't save game-dir.txt.\n\n" + ex.Message); return false; }
+            }
+            UpdateHeroText();
+            return true;
+        }
+
+        void ShowGameDirStatus(string dir)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+            {
+                gameDirStatus.Text = "Pick the folder that holds " + Package.GameExeName + ".";
+                gameDirStatus.ForeColor = Theme.Muted;
+            }
+            else if (Package.IsGameDir(dir))
+            {
+                gameDirStatus.Text = "✓  " + Package.GameExeName + " found";
+                gameDirStatus.ForeColor = Theme.Good;
+            }
+            else
+            {
+                gameDirStatus.Text = "✗  No " + Package.GameExeName + " in this folder";
+                gameDirStatus.ForeColor = Theme.Bad;
+            }
+        }
+
+        // ---------------------------------------------------------------- background picture
+
+        // The first picture, read and decoded on another thread while the window is built (it took a quarter of a
+        // second, before the window could show): the slideshow's first pick, or background.jpg.
+        System.Threading.Tasks.Task<KeyValuePair<string, Image>> preload;
+
+        void PreloadBackground()
+        {
+            var slides = pkg.SlideshowFiles();
+            string file = slides.Length > 0 ? slides[new Random().Next(slides.Length)] : pkg.BackgroundFile;
+            if (file != null) preload = System.Threading.Tasks.Task.Run(() => new KeyValuePair<string, Image>(file, Theme.LoadImage(file)));
+        }
+
+        /// <summary>The preloaded picture if it is <paramref name="file"/> (once); otherwise it is let go.</summary>
+        bool TakePreloaded(string file, out Image img)
+        {
+            img = null;
+            var p = preload;
+            preload = null;
+            if (p == null) return false;
+            KeyValuePair<string, Image> r;
+            try { r = p.Result; } catch { return false; }
+            if (r.Key == file) { img = r.Value; return true; }
+            r.Value?.Dispose();
+            return false;
+        }
+
+        void LoadBackground()
+        {
+            var slides = pkg.SlideshowFiles();
+            if (slides.Length > 0)
+            {
+                string first = preload?.Result.Key;
+                if (first != null && Array.IndexOf(slides, first) >= 0 && TakePreloaded(first, out Image firstImg))
+                    hero.SetSlideshow(slides, first, firstImg);
+                else { TakePreloaded(null, out _); hero.SetSlideshow(slides); }
+                backgroundStatus.Text = slides.Length == 1
+                    ? "Showing the one picture in the backgrounds folder."
+                    : "A slideshow of the " + slides.Length + " pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.";
+                return;
+            }
+            string file = pkg.BackgroundFile;
+            if (!TakePreloaded(file, out Image img) || file == null) img = Theme.LoadImage(file);
+            hero.SetPicture(img);
+            backgroundStatus.Text = img != null
+                ? "Showing " + Path.GetFileName(file) + " from the package's folder."
+                : file != null ? Path.GetFileName(file) + " could not be read; showing the default."
+                : "Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.";
+        }
+
+        void ChooseBackground()
+        {
+            using (var dlg = new OpenFileDialog
+            {
+                Title = "Background picture",
+                Filter = "Pictures (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp",
+            })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (Theme.LoadImage(dlg.FileName) is Image test) test.Dispose();
+                else { Dialog.Show(this, "Background", "That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp."); return; }
+                try { pkg.SetBackground(dlg.FileName); }
+                catch (Exception ex) { Dialog.Show(this, "Error", "Couldn't copy the picture.\n\n" + ex.Message); return; }
+                LoadBackground();
+            }
+        }
+
+        void RemoveBackground()
+        {
+            try { pkg.RemoveBackground(); }
+            catch (Exception ex) { Dialog.Show(this, "Error", "Couldn't remove the picture.\n\n" + ex.Message); }
+            LoadBackground();
+        }
+
+        // ---------------------------------------------------------------- running the game
+
+        void Launch()
+        {
+            if (!CommitGameDir(gameDirBox.Text, quiet: false))
+            {
+                ShowPage(tabSettings);
+                if (string.IsNullOrWhiteSpace(gameDirBox.Text)) BrowseGameDir();
+                return;
+            }
+            if (!File.Exists(pkg.LarpExe))
+            {
+                Dialog.Show(this, "Error", "bin\\larp.exe is missing. Unpack the package again.");
+                return;
+            }
+            try { SaveSettings(); }
+            catch (Exception ex) { Log("could not save settings: " + ex.Message); }
+
+            string title = Path.Combine(gameDirBox.Text, Package.GameExeName);
+            string budget = StreamBudget;
+
+            // The same command line as bin\launch.ps1.
+            var args = new List<string> { "run", Quote(title), "--execute" };
+            if (seriesS) args.AddRange(new[] { "--console", "series-s" });
+            if (budget != "default") args.AddRange(new[] { "--stream-budget", budget });
+            args.Add("--");
+            if (!introBox.Checked) args.Add("-skipToIIS");
+
+            var psi = new ProcessStartInfo(pkg.LarpExe, string.Join(" ", args))
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+                WorkingDirectory = pkg.Root,
+            };
+            // Only these switches: none taken over from the environment the launcher runs in.
+            foreach (string k in psi.EnvironmentVariables.Keys.Cast<string>().ToList())
+                if (k.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)) psi.EnvironmentVariables.Remove(k);
+            psi.EnvironmentVariables["LARP_CACHE_DIR"] = pkg.CacheDir;
+            psi.EnvironmentVariables["LARP_DATA_DIR"] = pkg.DataDir;
+            psi.EnvironmentVariables["LARP_FRAME_RATE"] = FrameRate;
+            psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
+            psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
+
+            try
+            {
+                Directory.CreateDirectory(pkg.CacheDir);
+                Directory.CreateDirectory(pkg.DataDir);
+                Directory.CreateDirectory(pkg.LogsDir);
+                logWriter = new StreamWriter(pkg.LogFile, false, new UTF8Encoding(false)) { AutoFlush = true };
+            }
+            catch (Exception ex)
+            {
+                Dialog.Show(this, "Error", "Couldn't open logs\\play.log.\n\n" + ex.Message);
+                return;
+            }
+
+            logBox.Clear();
+            Log("game: " + title + ", as an Xbox Series " + (seriesS ? "S" : "X"));
+            Log("options: " + FrameRate + " frames a second, stream budget " + budget);
+            Log("log:  " + pkg.LogFile);
+
+            var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
+            p.OutputDataReceived += (s, e) => { if (e.Data != null) GameLine(e.Data); };
+            p.ErrorDataReceived += (s, e) => { if (e.Data != null) GameLine(e.Data); };
+            p.Exited += (s, e) =>
+            {
+                p.WaitForExit(); // until both output streams are read to their end
+                int code = p.ExitCode;
+                lock (logLock) { logWriter?.Dispose(); logWriter = null; }
+                BeginInvoke((Action)(() => OnGameExited(code)));
+            };
+            try
+            {
+                p.Start();
+            }
+            catch (Exception ex)
+            {
+                lock (logLock) { logWriter?.Dispose(); logWriter = null; }
+                Log("could not start bin\\larp.exe: " + ex.Message);
+                SetStatus("Could not start the game. See the Log tab.", Theme.Bad);
+                return;
+            }
+            p.BeginOutputReadLine();
+            p.BeginErrorReadLine();
+            game = p;
+            SetRunning(true);
+        }
+
+        ContextMenuStrip playMenu;
+
+        void ShowPlayMenu()
+        {
+            playMenu?.Dispose();
+            {
+                playMenu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), ShowImageMargin = false, Font = Theme.Z(Theme.Small), Padding = new Padding(0, Z(2), 0, Z(2)) };
+                void Item(string text, Action a)
+                {
+                    var it = new ToolStripMenuItem(text) { Padding = new Padding(0, Z(5), Z(40), Z(5)) };
+                    it.Click += (s, e) => a();
+                    playMenu.Items.Add(it);
+                }
+                Item("Settings", () => ShowPage(tabSettings));
+                Item("Open game folder", () => { if (Package.IsGameDir(gameDirBox.Text.Trim())) OpenFolder(gameDirBox.Text.Trim()); else ShowPage(tabSettings); });
+                Item("Open log", () => OpenPath(pkg.LogFile));
+                Item("Saves folder", () => OpenFolder(pkg.DataDir));
+                playMenu.Items.Add(new ToolStripSeparator());
+                Item("Package folder", () => OpenFolder(pkg.Root));
+            }
+            playMenu.Show(menuButton, new Point(0, menuButton.Height));
+        }
+
+        void StopGame()
+        {
+            if (game == null) return;
+            if (Dialog.Show(this, "Stop the game?", "Progress since your last save is lost.", new[] { "Cancel", "Stop game" }) != 1)
+                return;
+            try { game.Kill(); } catch (Exception ex) { Log("stop: " + ex.Message); }
+        }
+
+        void OnGameExited(int code)
+        {
+            FlushLog();
+            Log("exit " + code);
+            game?.Dispose();
+            game = null;
+            SetRunning(false);
+            zipDelay?.Start();
+            if (code == 0) SetStatus("The game ended.", Color.FromArgb(220, 220, 220));
+            else SetStatus("The game ended with code " + code + ". The Log tab has the details; to hand on a problem, send logs\\play.log.", Theme.Bad);
+        }
+
+        void SetRunning(bool running)
+        {
+            playButton.Running = running;
+            consoleBox.Enabled = !running;
+            foreach (Control c in new Control[] { gameDirBox, fps30, fps40, fps60, budgetDefault, introBox })
+                c.Enabled = !running;
+            UpdateBudgetEnabled();
+            if (running) SetStatus("Running. The first runs translate shaders, so loading is slow at first.", Theme.Good);
+        }
+
+        void SetStatus(string text, Color color)
+        {
+            heroStatus.Text = text;
+            heroStatus.ForeColor = color;
+            LayoutHero();
+        }
+
+        static string Quote(string s) => "\"" + s.Replace("\"", "\\\"") + "\"";
+
+        // ---------------------------------------------------------------- log view
+
+        /// <summary>A line from the game: into play.log at once, into the window at the next tick.</summary>
+        void GameLine(string line)
+        {
+            lock (logLock) { try { logWriter?.WriteLine(line); } catch { } }
+            pending.Enqueue(line);
+        }
+
+        /// <summary>A line of the launcher's own: in the window, and in play.log while it is open.</summary>
+        void Log(string line)
+        {
+            lock (logLock) { try { logWriter?.WriteLine(line); } catch { } }
+            pending.Enqueue(line);
+            FlushLog();
+        }
+
+        const int MaxLogChars = 200_000;
+
+        void FlushLog()
+        {
+            if (pending.IsEmpty || logBox == null) return;
+            var sb = new StringBuilder();
+            int n = 0;
+            while (n++ < 5000 && pending.TryDequeue(out string l)) sb.Append(l).Append("\r\n");
+            if (logBox.TextLength + sb.Length > MaxLogChars)
+            {
+                string all = logBox.Text + sb;
+                int cut = all.IndexOf('\n', all.Length - MaxLogChars / 2);
+                logBox.Text = cut >= 0 ? all.Substring(cut + 1) : all;
+            }
+            else logBox.AppendText(sb.ToString());
+            logBox.SelectionStart = logBox.TextLength;
+            logBox.ScrollToCaret();
+        }
+
+        // ---------------------------------------------------------------- helpers
+
+        void OpenPath(string path)
+        {
+            if (!File.Exists(path)) { SetStatus("Not there yet: " + Path.GetFileName(path), Color.FromArgb(220, 220, 220)); return; }
+            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            catch { try { Process.Start("notepad.exe", Quote(path)); } catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); } }
+        }
+
+        void OpenFolder(string dir)
+        {
+            try
+            {
+                Directory.CreateDirectory(dir);
+                Process.Start(new ProcessStartInfo("explorer.exe", Quote(dir)) { UseShellExecute = true });
+            }
+            catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
+        }
+
+        // ---------------------------------------------------------------- updating from a dropped-in larp.zip
+
+        Label buildNote;
+        PillRadio[] openingPills;
+        FileSystemWatcher zipWatch;
+        Timer zipDelay;
+        bool updating;
+        readonly HashSet<string> zipsAnswered = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // "path|time" said no to
+
+        void StartUpdateWatch()
+        {
+            PackageUpdate.Cleanup(pkg.Root); // what an earlier update left (the old Launcher.exe, once it has quit)
+            zipDelay = new Timer { Interval = 1500 };
+            zipDelay.Tick += (s, e) => { zipDelay.Stop(); CheckForUpdate(); };
+            try
+            {
+                zipWatch = new FileSystemWatcher(pkg.Root, "*.zip") { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
+                FileSystemEventHandler poke = (s, e) => { try { BeginInvoke((Action)(() => { zipDelay.Stop(); zipDelay.Start(); })); } catch { } };
+                zipWatch.Created += poke; zipWatch.Changed += poke;
+                zipWatch.Renamed += (s, e) => poke(s, e);
+                zipWatch.EnableRaisingEvents = true;
+            }
+            catch (Exception ex) { Log("can't watch the folder for updates: " + ex.Message); }
+            zipDelay.Start(); // a zip that is there already
+        }
+
+        static string ZipKey(string path) { try { return path + "|" + File.GetLastWriteTimeUtc(path).Ticks; } catch { return path; } }
+
+        void CheckForUpdate()
+        {
+            if (updating || IsDisposed) return;
+            if (intro != null) { zipDelay.Start(); return; } // after the opening
+            if (game != null && !game.HasExited) return; // asked again when the game ends
+            if (OwnedForms.Length > 0 || !ContainsFocus && Form.ActiveForm != null && Form.ActiveForm != this && Form.ActiveForm.Modal) { zipDelay.Start(); return; }
+            PackageUpdate u = null;
+            try
+            {
+                foreach (string z in Directory.GetFiles(pkg.Root, "*.zip").OrderByDescending(File.GetLastWriteTimeUtc))
+                {
+                    if (zipsAnswered.Contains(ZipKey(z))) continue;
+                    try { u = PackageUpdate.Read(z); }
+                    catch (IOException) { zipDelay.Start(); return; } // still being copied in: try again shortly
+                    catch (InvalidDataException) { zipsAnswered.Add(ZipKey(z)); continue; } // not a zip after all
+                    if (u != null) break;
+                    zipsAnswered.Add(ZipKey(z)); // a zip, but not a larp package
+                }
+            }
+            catch (Exception ex) { Log("update check: " + ex.Message); return; }
+            if (u == null) return;
+
+            string zipName = Path.GetFileName(u.ZipPath);
+            string now = pkg.BuildInfo();
+            DateTime? tNow = PackageUpdate.BuiltAt(now), tNew = PackageUpdate.BuiltAt(u.BuildLine);
+            string fmt(DateTime? t, string line) => t.HasValue ? t.Value.ToString("d MMM yyyy, HH:mm") : (line.Length > 0 ? line : "unknown");
+            string versions = "Yours: " + fmt(tNow, now) + "\nIn the zip: " + fmt(tNew, u.BuildLine);
+            string keeps = "Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.";
+            string title, verb;
+            if (tNow.HasValue && tNew.HasValue && tNew.Value == tNow.Value) { title = "Same build"; verb = "Install anyway"; versions = zipName + " holds the build you already have.\n\n" + versions; }
+            else if (tNow.HasValue && tNew.HasValue && tNew.Value < tNow.Value) { title = "Older build"; verb = "Install older build"; versions = zipName + " holds an older build than yours.\n\n" + versions; }
+            else { title = "Update found"; verb = "Update"; versions = zipName + " holds a new build of larp.\n\n" + versions; }
+
+            int answer = Dialog.Show(this, title, versions + "\n\n" + keeps, new[] { "Not now", verb });
+            if (answer != 1) { zipsAnswered.Add(ZipKey(u.ZipPath)); return; }
+            ApplyUpdate(u);
+        }
+
+        void ApplyUpdate(PackageUpdate u)
+        {
+            updating = true;
+            playButton.Enabled = false;
+            consoleBox.Enabled = false;
+            Action<string> say = text => { try { BeginInvoke((Action)(() => SetStatus(text, Color.FromArgb(220, 220, 220)))); } catch { } };
+            System.Threading.Tasks.Task.Run(() => u.Apply(pkg, say)).ContinueWith(t => BeginInvoke((Action)(() =>
+            {
+                updating = false;
+                playButton.Enabled = true;
+                consoleBox.Enabled = true;
+                if (t.IsFaulted)
+                {
+                    var ex = t.Exception.GetBaseException();
+                    Log("update failed: " + ex);
+                    SetStatus("The update failed; nothing was changed.", Theme.Bad);
+                    zipsAnswered.Add(ZipKey(u.ZipPath));
+                    Dialog.Show(this, "Update failed", "Nothing was changed.\n\n" + ex.Message
+                        + (ex is IOException || ex is UnauthorizedAccessException ? "\n\nA file in bin\\ may be open in another program." : ""));
+                    return;
+                }
+                var r = t.Result;
+                string info = pkg.BuildInfo();
+                if (buildNote != null) buildNote.Text = info;
+                try { LoadSettings(); } catch { }
+                var at = PackageUpdate.BuiltAt(info);
+                SetStatus("Updated to the build of " + (at.HasValue ? at.Value.ToString("d MMM yyyy, HH:mm") : "the zip") + ".", Theme.Good);
+                if (r.LauncherReplaced)
+                {
+                    if (Dialog.Show(this, "Updated", "The launcher was updated too. Restart it now to use the new one?", new[] { "Later", "Restart" }) == 1)
+                    {
+                        try { Process.Start(new ProcessStartInfo(Path.Combine(pkg.Root, "Launcher.exe")) { WorkingDirectory = pkg.Root }); Close(); }
+                        catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
+                    }
+                }
+            })));
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (game != null && !game.HasExited)
+            {
+                // The game's output runs through the launcher, so it cannot outlive it.
+                if (Dialog.Show(this, "Close the launcher?", "The game is still running, and closing the launcher stops it. Progress since your last save is lost.",
+                        new[] { "Cancel", "Stop and close" }) != 1) { e.Cancel = true; return; }
+                try { game.Kill(); } catch { }
+            }
+            else
+            {
+                try { if (Package.IsGameDir(gameDirBox.Text.Trim())) SaveSettings(); } catch { }
+            }
+            base.OnFormClosing(e);
+        }
+    }
+}

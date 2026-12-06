@@ -1,0 +1,1358 @@
+// The launcher's look: colors, fonts and the custom-drawn parts of the window.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace LarpLauncher
+{
+    static class Theme
+    {
+        public static readonly Color Sidebar = Color.Black;
+        public static readonly Color Card = Color.FromArgb(14, 14, 14);
+        public static readonly Color CardBorder = Color.FromArgb(40, 40, 40);
+        public static readonly Color Field = Color.FromArgb(26, 26, 26);
+        public static readonly Color FieldHover = Color.FromArgb(38, 38, 38);
+        public static readonly Color Text = Color.White;
+        public static readonly Color TextSoft = Color.FromArgb(225, 225, 225);
+        public static readonly Color Muted = Color.FromArgb(135, 135, 135);
+        // the popups and the Settings / Log cards
+        public static readonly Color Dialog = Color.FromArgb(22, 23, 27);
+        public static readonly Color DialogLine = Color.FromArgb(58, 59, 64);
+        public static readonly Color DialogText = Color.FromArgb(168, 170, 176);
+        public static readonly Color Accent = Color.FromArgb(245, 166, 35);
+        public static readonly Color AccentHover = Color.FromArgb(255, 189, 80);
+        public static readonly Color OnAccent = Color.Black;
+        public static readonly Color Good = Color.FromArgb(110, 231, 140);
+        public static readonly Color Bad = Color.FromArgb(255, 120, 110);
+        public static readonly Color Stop = Color.FromArgb(200, 45, 45);
+
+        // Helvetica Now (Text for reading sizes, Display for large and bold labels): from the fonts
+        // folder next to Launcher.exe first, then from the fonts installed on this PC; Arial otherwise.
+        // Fonts in the folder are loaded for the launcher only, not installed in Windows.
+        // Installed fonts are found through the registry's list of font files and loaded from their files, like the
+        // bundled ones. Asking System.Drawing for an installed font by name makes it list every font on the PC
+        // first, which took over 3 seconds on a PC with thousands of fonts, and the window waited for it.
+        static readonly PrivateFontCollection WindowsFonts = new PrivateFontCollection();
+        static readonly System.Collections.Generic.HashSet<string> windowsFilesLoaded = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        static System.Collections.Generic.Dictionary<string, string> fontFiles;
+
+        /// <summary>"Arial Black (TrueType)" → "arialblack": how the registry's font names are compared.</summary>
+        static string FontKey(string name) =>
+            System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(name.ToLowerInvariant(), @"\(.*?\)", ""), "[^a-z0-9]", "");
+
+        /// <summary>The installed fonts' files, by name (from HKLM and HKCU ...\Windows NT\CurrentVersion\Fonts).</summary>
+        static System.Collections.Generic.Dictionary<string, string> FontFiles()
+        {
+            if (fontFiles != null) return fontFiles;
+            fontFiles = new System.Collections.Generic.Dictionary<string, string>();
+            string winFonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            foreach (var hive in new[] { Microsoft.Win32.Registry.LocalMachine, Microsoft.Win32.Registry.CurrentUser })
+                try
+                {
+                    using (var k = hive.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"))
+                        if (k != null)
+                            foreach (string n in k.GetValueNames())
+                                if (k.GetValue(n) is string file && file.Length > 0)
+                                {
+                                    string path = Path.IsPathRooted(file) ? file : Path.Combine(winFonts, file);
+                                    string key = FontKey(n);
+                                    if (!fontFiles.ContainsKey(key)) fontFiles[key] = path;
+                                }
+                }
+                catch { }
+            return fontFiles;
+        }
+
+        static bool IsInstalled(string family) => FontFiles().ContainsKey(FontKey(family));
+
+        /// <summary>An installed font, loaded from its file (its bold file too, for bold).</summary>
+        public static Font SystemFont(string family, float size, FontStyle style = FontStyle.Regular)
+        {
+            try
+            {
+                var files = FontFiles();
+                foreach (string face in new[] { family, family + " Regular", family + " Bold" })
+                    if (files.TryGetValue(FontKey(face), out string path) && File.Exists(path) && windowsFilesLoaded.Add(path))
+                        WindowsFonts.AddFontFile(path);
+                var fam = WindowsFonts.Families.FirstOrDefault(f => f.Name.Equals(family, StringComparison.OrdinalIgnoreCase));
+                if (fam != null && fam.IsStyleAvailable(style)) return new Font(fam, size, style);
+            }
+            catch { }
+            return new Font(family, size, style); // not found that way: by name (slower, the first time)
+        }
+
+        static readonly PrivateFontCollection Bundled = new PrivateFontCollection();
+        static readonly System.Collections.Generic.Dictionary<string, FontFamily> BundledFamilies = LoadBundled();
+
+        [System.Runtime.InteropServices.DllImport("gdi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern int AddFontResourceEx(string file, uint flags, IntPtr reserved);
+        const uint FR_PRIVATE = 0x10;
+
+        static System.Collections.Generic.Dictionary<string, FontFamily> LoadBundled()
+        {
+            var d = new System.Collections.Generic.Dictionary<string, FontFamily>(StringComparer.OrdinalIgnoreCase);
+            string root = Package.FindRoot();
+            string dir = Package.Asset(root, "fonts");
+            if (dir == null || !Directory.Exists(dir)) return d;
+            // Italic files are left out: the launcher uses none, and they share family names with the upright ones.
+            foreach (string file in Directory.GetFiles(dir).Where(f => (f.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".otf", StringComparison.OrdinalIgnoreCase))
+                                                                       && Path.GetFileNameWithoutExtension(f).IndexOf("Ita", StringComparison.OrdinalIgnoreCase) < 0
+                                                                       && !Path.GetFileNameWithoutExtension(f).EndsWith("I", StringComparison.Ordinal)))
+            {
+                try
+                {
+                    Bundled.AddFontFile(file);            // for System.Drawing (font objects, measuring)
+                    AddFontResourceEx(file, FR_PRIVATE, IntPtr.Zero); // for GDI, which draws the text
+                }
+                catch { } // a file System.Drawing cannot read (as a PostScript-flavoured .otf) is skipped
+            }
+            foreach (var f in Bundled.Families) d[f.Name] = f;
+            return d;
+        }
+
+        /// <summary>Where the launcher's font comes from, for the Settings page.</summary>
+        public static string FontSource =>
+#if FORCE_ARIAL
+            ForceArial ? "Arial (a preview build that always uses it)" :
+#endif
+            BundledFamilies.ContainsKey("HelveticaNowText Regular") ? "Helvetica Now, from the fonts folder"
+            : IsInstalled("HelveticaNowText Regular") ? "Helvetica Now, installed on this PC"
+            : "Arial (Helvetica Now isn't included with the launcher)";
+
+        /// <summary>Built with FORCE_ARIAL (build.ps1 -Arial): Arial always, to see the launcher as it looks on a PC
+        /// without Helvetica Now.</summary>
+#if FORCE_ARIAL
+        const bool ForceArial = true;
+#else
+        const bool ForceArial = false;
+#endif
+
+        /// <summary>A Helvetica Now face ("Text Regular", "Display Bold" …), or Arial in the same weight.</summary>
+        public static Font Pick(string face, float size)
+        {
+            string family = "HelveticaNow" + face;
+            if (ForceArial) family = null; // the Arial preview build: straight to the fallback
+            if (family != null && BundledFamilies.TryGetValue(family, out var fam)) return new Font(fam, size);
+            if (family != null && IsInstalled(family)) return SystemFont(family, size);
+            bool bold = face.EndsWith("Bold") || face.EndsWith("Black") || face.EndsWith("Medium");
+            return face.EndsWith("Black") && IsInstalled("Arial Black") ? SystemFont("Arial Black", size)
+                 : SystemFont("Arial", size, bold ? FontStyle.Bold : FontStyle.Regular);
+        }
+
+        /// <summary>How much bigger than the design size the window is (1 = 1240 x 800); everything on the
+        /// main window grows by this.</summary>
+        public static float Zoom = 1f;
+        static readonly System.Collections.Generic.Dictionary<(Font, int), Font> zoomed = new System.Collections.Generic.Dictionary<(Font, int), Font>();
+
+        /// <summary>The font at the current zoom.</summary>
+        public static Font Z(Font f)
+        {
+            int key = (int)Math.Round(Zoom * 100);
+            if (key == 100) return f;
+            if (!zoomed.TryGetValue((f, key), out var z))
+                zoomed[(f, key)] = z = new Font(f.FontFamily, f.Size * key / 100f, f.Style, f.Unit);
+            return z;
+        }
+
+        public static readonly Font Body = Pick("Text Regular", 9.75f);
+        public static readonly Font BodyBold = Pick("Text Bold", 9.75f);
+        public static readonly Font Small = Pick("Text Regular", 8.25f);
+        public static readonly Font Section = Pick("Text Bold", 8.25f);
+        public static readonly Font Hero = Pick("Display Black", 70f);
+        public static readonly Font HeroSub = Pick("Text Medium", 11f);
+        public static readonly Font CardGlyph = Pick("Display Thin", 64f);
+        public static readonly Font CardTitle = Pick("Text Bold", 9.75f);
+        public static readonly Font Mark = Pick("Display Black", 15f);
+        public static readonly Font MarkLarge = Pick("Display Black", 22f);
+        public static readonly Font Mono = SystemFont("Consolas", 9f);
+
+        public static GraphicsPath Rounded(RectangleF r, float radius)
+        {
+            var p = new GraphicsPath();
+            float d = radius * 2;
+            if (d <= 0) { p.AddRectangle(r); return p; }
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        /// <summary>Draws an image to fill a rectangle, cropping what overflows (CSS's object-fit: cover).</summary>
+        public static void DrawCover(Graphics g, Image img, Rectangle dest, float focusX = 0.5f)
+        {
+            float scale = Math.Max(dest.Width / (float)img.Width, dest.Height / (float)img.Height);
+            float w = dest.Width / scale, h = dest.Height / scale;
+            float x = (img.Width - w) * focusX, y = (img.Height - h) / 2f;
+            g.DrawImage(img, dest, new RectangleF(x, y, w, h), GraphicsUnit.Pixel);
+        }
+
+        /// <summary>Loads a picture without keeping its file open.</summary>
+        static Image mark;
+
+        /// <summary>The launcher's own logo (mark.png, built into the exe), fitted and centred in <paramref name="r"/>.</summary>
+        public static void DrawMark(Graphics g, RectangleF r, float opacity = 1f)
+        {
+            if (mark == null)
+                using (var s = typeof(Theme).Assembly.GetManifestResourceStream("mark.png"))
+                    if (s != null) using (var tmp = Image.FromStream(s)) mark = new Bitmap(tmp);
+            if (mark == null || opacity <= 0) return;
+            var im = g.InterpolationMode; var po = g.PixelOffsetMode;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            float sc = Math.Min(r.Width / mark.Width, r.Height / mark.Height), w = mark.Width * sc, h = mark.Height * sc;
+            var dest = new RectangleF(r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
+            if (opacity >= 1f) g.DrawImage(mark, dest);
+            else
+                using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                {
+                    ia.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = opacity });
+                    var pts = new[] { dest.Location, new PointF(dest.Right, dest.Top), new PointF(dest.Left, dest.Bottom) };
+                    g.DrawImage(mark, pts, new RectangleF(0, 0, mark.Width, mark.Height), GraphicsUnit.Pixel, ia);
+                }
+            g.InterpolationMode = im; g.PixelOffsetMode = po;
+        }
+
+        public static Image LoadImage(string path)
+        {
+            if (path == null) return null;
+            try
+            {
+                using (var ms = new MemoryStream(File.ReadAllBytes(path)))
+                using (var tmp = Image.FromStream(ms))
+                    return new Bitmap(tmp);
+            }
+            catch { return null; }
+        }
+    }
+
+    /// <summary>The big picture behind the Play page, darkened where text sits on it.</summary>
+    sealed class HeroPanel : Panel
+    {
+        // The picture (scaled to fill, cached at the panel's size) and, drawn over it and never moving, the
+        // shading that keeps the text readable. A slideshow slides the next picture in from the right.
+        Image picture;
+        GdiBitmap cache, shade, next; // held as GDI bitmaps: copying those to the screen is fast
+        GdiBitmap frame;              // what is on screen: the picture(s) with the shading, put together once per change
+        (GdiBitmap, GdiBitmap, GdiBitmap, int, int) frameKey;
+        Image nextPicture;
+        float slide = -1; // 0..1 while the next picture slides in, -1 otherwise
+
+        readonly Timer slideTimer = new Timer { Interval = 15000 };
+        List<string> slideFiles;
+        readonly List<string> bag = new List<string>();
+        readonly Random random = new Random();
+        string current;
+        bool loading;
+
+        /// <summary>Raised when the shown picture changes (for the sidebar's thumbnail).</summary>
+        public event Action<Image> PictureChanged;
+
+        public HeroPanel()
+        {
+            // no double buffering: the background is one copy of a finished frame, so it cannot flicker, and
+            // a full-size buffer for every repaint was what made the picture slow to animate
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.Black;
+            slideTimer.Tick += (s, e) => NextSlide();
+        }
+
+        /// <summary>One picture (or null for the default), no slideshow.</summary>
+        public void SetPicture(Image img)
+        {
+            StopSlideshow();
+            Show(img);
+            StartPrerender();
+        }
+
+        /// <summary>Shows the pictures in a random order, sliding to a new one every 15 seconds.</summary>
+        public void SetSlideshow(IList<string> files, string first = null, Image firstImage = null)
+        {
+            StopSlideshow();
+            slideFiles = new List<string>(files);
+            bag.Clear();
+            if (first != null)
+            {
+                // picked at random already (and loaded): the same as TakeRandom's first pick
+                bag.AddRange(slideFiles);
+                bag.Remove(first);
+                current = first;
+                Show(firstImage);
+            }
+            else
+            {
+                current = TakeRandom();
+                Show(Theme.LoadImage(current));
+            }
+            StartPrerender();
+            slideTimer.Start();
+        }
+
+        public bool HasPicture => picture != null;
+
+        void StopSlideshow()
+        {
+            slideTimer.Stop();
+            slideFiles = null;
+            FinishSlide();
+        }
+
+        // A new picture is scaled to the panel's size on another thread as soon as it is set (it took a fifth of a
+        // second, and the window waited for it before it could show); the first paint takes the result. Until
+        // then nothing else may use the picture: WaitPicture first.
+        Task<Bitmap> prerender;
+        Size prerenderSize;
+
+        void StartPrerender()
+        {
+            DropPrerender();
+            if (picture == null || Width <= 0 || Height <= 0 || slide >= 0) return;
+            var img = picture;
+            var size = ClientSize;
+            int lw = LayerWidth(img, size, spanOpen, spanShut);
+            prerenderSize = size;
+            prerender = Task.Run(() => RenderPicture(img, size, lw));
+        }
+
+        /// <summary>Waits until the picture is no longer being scaled on another thread.</summary>
+        public void WaitPicture()
+        {
+            try { prerender?.Wait(); } catch { }
+        }
+
+        /// <summary>Takes the scaled picture made on another thread (null if there is none, or it failed).</summary>
+        Bitmap TakePrerender()
+        {
+            var t = prerender;
+            prerender = null;
+            if (t == null) return null;
+            try { return t.Result; } catch { return null; }
+        }
+
+        void DropPrerender() => TakePrerender()?.Dispose();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) DropPrerender();
+            base.Dispose(disposing);
+        }
+
+        void Show(Image img)
+        {
+            DropPrerender();
+            var old = picture;
+            picture = img;
+            cache?.Dispose();
+            cache = null;
+            PictureChanged?.Invoke(img);
+            old?.Dispose();
+            InvalidateWithOverlays();
+        }
+
+        /// <summary>A random picture, each one once before any repeats, and never the one just shown.</summary>
+        string TakeRandom()
+        {
+            if (bag.Count == 0)
+            {
+                bag.AddRange(slideFiles);
+                if (bag.Count > 1) bag.Remove(current);
+            }
+            int i = random.Next(bag.Count);
+            string f = bag[i];
+            bag.RemoveAt(i);
+            return f;
+        }
+
+        void NextSlide()
+        {
+            if (slideFiles == null || slideFiles.Count < 2 || loading || slide >= 0) return;
+            if (FindForm() is Form f && (f.WindowState == FormWindowState.Minimized || !f.Visible)) return;
+            if (Width <= 0 || Height <= 0) return;
+            string file = TakeRandom();
+            var size = ClientSize;
+            var span = (spanOpen, spanShut);
+            loading = true;
+            // decode and scale off the UI thread, so the slide starts without a hitch
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                Image img = Theme.LoadImage(file);
+                Bitmap bmp = img != null ? RenderPicture(img, size, LayerWidth(img, size, span.spanOpen, span.spanShut)) : null;
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        loading = false;
+                        if (bmp == null || slideFiles == null || ClientSize != size || span != (spanOpen, spanShut)) { bmp?.Dispose(); img?.Dispose(); return; }
+                        current = file;
+                        StartSlide(img, bmp);
+                    }));
+                }
+                catch { loading = false; bmp?.Dispose(); img?.Dispose(); }
+            });
+        }
+
+        void StartSlide(Image img, Bitmap bmp)
+        {
+            nextPicture = img;
+            next = new GdiBitmap(bmp);
+            bmp.Dispose();
+            slide = 0;
+            double start = Anim.Now;
+            const int ms = 1100;
+            Anim.Run(() =>
+            {
+                if (slide < 0 || IsDisposed) return false;
+                float t = (float)Math.Min(1, (Anim.Now - start) / ms);
+                slide = t < 0.5f ? 4 * t * t * t : 1 - (float)Math.Pow(-2 * t + 2, 3) / 2; // ease in and out
+                InvalidateWithOverlays();
+                if (t < 1) return true;
+                FinishSlide();
+                return false;
+            });
+        }
+
+        /// <summary>Ends a slide at once: the next picture becomes the picture.</summary>
+        void FinishSlide()
+        {
+            if (slide < 0) return;
+            DropPrerender();
+            slide = -1;
+            var old = picture;
+            picture = nextPicture;
+            cache?.Dispose();
+            cache = next;
+            next = null; nextPicture = null;
+            PictureChanged?.Invoke(picture);
+            old?.Dispose();
+            InvalidateWithOverlays();
+        }
+
+        /// <summary>Repaints the picture and the see-through controls on it (the tiles and cards cover theirs).</summary>
+        void InvalidateWithOverlays()
+        {
+            Invalidate(false);
+            foreach (Control c in Controls)
+                if (c.Visible && c.BackColor.A < 255) c.Invalidate();
+        }
+
+        int spanOpen, spanShut; // the picture's width with the sidebar open and closed
+
+        /// <summary>The widths this panel has with the sidebar open and closed. The picture is placed from the
+        /// panel's left edge the same way at both, so opening the sidebar moves the picture with the page
+        /// (rather than sliding it under the page).</summary>
+        public void SetPictureSpan(int open, int shut)
+        {
+            if (open == spanOpen && shut == spanShut) return;
+            FinishSlide();
+            spanOpen = open; spanShut = shut;
+            InvalidateWithOverlays();
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            FinishSlide();
+            base.OnResize(e);
+        }
+
+        // The picture is kept scaled to the panel's height (or wider, so it covers the panel at either width)
+        // and placed by its left edge, so a change of width alone needs no new scaling.
+        static int LayerWidth(Image p, Size size, int open, int shut)
+        {
+            int need = size.Width;
+            if (open > 0 && shut >= open) need = Math.Max(need, shut + (int)Math.Ceiling((shut - open) * 1.5f));
+            return p == null ? need : Math.Max(need, (int)Math.Ceiling(p.Width * (size.Height / (float)p.Height)));
+        }
+
+        int LayerX(GdiBitmap layer) => (int)(((spanOpen > 0 ? spanOpen : Width) - layer.Width) * 0.6f);
+
+        int shadeFor; // the width the shading was laid out for
+
+        void EnsureLayers()
+        {
+            var size = ClientSize;
+            using (var made = TakePrerender())
+                if (made != null && cache == null && size == prerenderSize) cache = new GdiBitmap(made);
+            int lw = LayerWidth(picture, size, spanOpen, spanShut);
+            if (cache == null || cache.Height != size.Height || cache.Width != lw)
+            {
+                cache?.Dispose();
+                using (var b = RenderPicture(picture, size, lw)) cache = new GdiBitmap(b);
+            }
+            // the shading, like the picture, is laid out for the open-sidebar width and made wide enough for
+            // the closed one, so opening and closing the sidebar needs no new one
+            int forWidth = spanOpen > 0 ? spanOpen : size.Width, shadeW = Math.Max(size.Width, spanShut);
+            if (shade == null || shade.Height != size.Height || shade.Width < size.Width || shadeFor != forWidth)
+            {
+                shade?.Dispose();
+                using (var b = RenderShade(new Size(shadeW, size.Height), forWidth)) shade = new GdiBitmap(b);
+                shadeFor = forWidth;
+            }
+        }
+
+        static void Layer(IntPtr hdc, GdiBitmap bmp, int layerX, Rectangle area, int ox, int oy)
+        {
+            if (area.Width > 0 && area.Height > 0)
+                bmp.Blit(hdc, area.X + ox, area.Y + oy, area.X - layerX, area.Y, area.Width, area.Height);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            if (Width <= 0 || Height <= 0) return;
+            EnsureLayers();
+            // Draw only the part asked for: see-through controls on the picture each ask for their own piece.
+            var clip = Rectangle.Intersect(e.ClipRectangle, ClientRectangle);
+            if (clip.Width <= 0 || clip.Height <= 0) return;
+            int dx = slide >= 0 && next != null ? (int)Math.Round(Width * slide) : -1;
+            var key = (cache, dx >= 0 ? next : null, shade, dx, Width);
+            if (frame == null || frame.Width != Width || frame.Height != Height || !key.Equals(frameKey))
+            {
+                if (frame == null || frame.Width != Width || frame.Height != Height) { frame?.Dispose(); frame = new GdiBitmap(Width, Height); }
+                var all = ClientRectangle;
+                IntPtr fdc = frame.Hdc;
+                if (dx >= 0)
+                {
+                    int split = Width - dx;
+                    Layer(fdc, cache, LayerX(cache) - dx, Rectangle.FromLTRB(0, 0, split, Height), 0, 0);
+                    Layer(fdc, next, LayerX(next) + split, Rectangle.FromLTRB(split, 0, Width, Height), 0, 0);
+                }
+                else Layer(fdc, cache, LayerX(cache), all, 0, 0);
+                shade.Blend(fdc, 0, 0, 0, 0, Width, Height);
+                frameKey = key;
+            }
+            GdiBitmap.WithHdc(e.Graphics, (hdc, ox, oy) => frame.Blit(hdc, clip.X + ox, clip.Y + oy, clip.X, clip.Y, clip.Width, clip.Height));
+        }
+
+        static Bitmap RenderPicture(Image picture, Size size, int layerWidth)
+        {
+            var layer = new Size(layerWidth, size.Height);
+            var bmp = new Bitmap(layer.Width, layer.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                if (picture != null) Theme.DrawCover(g, picture, new Rectangle(Point.Empty, layer), 0.6f);
+                else DrawSunset(g, layer);
+            }
+            return bmp;
+        }
+
+        /// <summary>Shading on the left (title and Play), the top (tabs) and the bottom, so text reads on any picture.</summary>
+        static Bitmap RenderShade(Size size, int forWidth)
+        {
+            var bmp = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                var left = new Rectangle(0, 0, (int)(forWidth * 0.62f) + 1, size.Height);
+                using (var b = new LinearGradientBrush(left, Color.FromArgb(120, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 0f) { WrapMode = WrapMode.TileFlipXY })
+                    g.FillRectangle(b, left);
+                int topH = Math.Max(1, size.Height / 6);
+                using (var b = new LinearGradientBrush(new Rectangle(0, 0, size.Width, topH), Color.FromArgb(150, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), 90f) { WrapMode = WrapMode.TileFlipXY })
+                    g.FillRectangle(b, 0, 0, size.Width, topH);
+                int botH = Math.Max(1, size.Height / 4);
+                using (var b = new LinearGradientBrush(new Rectangle(0, size.Height - botH, size.Width, botH), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(170, 0, 0, 0), 90f) { WrapMode = WrapMode.TileFlipXY })
+                    g.FillRectangle(b, 0, size.Height - botH, size.Width, botH);
+            }
+            return bmp;
+        }
+
+        /// <summary>The picture when there is no background file: a dusk skyline with a pylon.</summary>
+        static void DrawSunset(Graphics g, Size s)
+        {
+            float W = s.Width, H = s.Height;
+            using (var sky = new LinearGradientBrush(new RectangleF(0, 0, W, H), Color.FromArgb(242, 150, 60), Color.FromArgb(200, 86, 38), 90f))
+                g.FillRectangle(sky, 0, 0, W, H);
+            using (var sun = new SolidBrush(Color.FromArgb(150, 255, 200, 110)))
+                g.FillEllipse(sun, W * 0.70f, H * 0.18f, H * 0.32f, H * 0.32f);
+
+            var dark = Color.FromArgb(120, 52, 20);
+            var darker = Color.FromArgb(74, 32, 12);
+            // skyline
+            var rnd = new Random(7);
+            using (var b = new SolidBrush(dark))
+            {
+                float x = 0;
+                while (x < W)
+                {
+                    float w = 30 + (float)rnd.NextDouble() * 70;
+                    float h = H * (0.12f + (float)rnd.NextDouble() * 0.28f);
+                    if (x > W * 0.45f) // the left side stays clear for the title and Play
+                        g.FillRectangle(b, x, H * 0.78f - h, w + 1, h + 1);
+                    x += w;
+                }
+                g.FillRectangle(b, 0, H * 0.78f, W, H * 0.22f);
+            }
+            using (var b = new SolidBrush(darker))
+                g.FillRectangle(b, 0, H * 0.86f, W, H * 0.14f);
+
+            // pylon and wires
+            using (var pen = new Pen(darker, Math.Max(3, W / 220f)))
+            {
+                float px = W * 0.12f, top = H * 0.12f, bot = H * 0.95f, half = W * 0.06f;
+                g.DrawLine(pen, px, top, px - half, bot);
+                g.DrawLine(pen, px, top, px + half, bot);
+                for (int i = 1; i <= 4; i++)
+                {
+                    float y = top + (bot - top) * i / 5f;
+                    float hw = half * i / 5f;
+                    g.DrawLine(pen, px - hw - W * 0.03f, y, px + hw + W * 0.03f, y);
+                }
+                pen.Width = 1.5f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float y0 = top + (bot - top) * (i + 1) / 5f;
+                    g.DrawBezier(pen, px, y0, W * 0.4f, y0 + H * 0.12f, W * 0.7f, y0 + H * 0.06f, W, y0 - H * 0.04f);
+                }
+            }
+        }
+    }
+
+    /// <summary>A text-only control drawn over the hero picture (transparent background).</summary>
+    abstract class OverlayControl : Control
+    {
+        protected bool hover;
+        protected readonly Fader hoverF;
+
+        protected OverlayControl()
+        {
+            hoverF = new Fader(this);
+            SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; hoverF.To(true); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; hoverF.To(false); base.OnMouseLeave(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+    }
+
+
+    /// <summary>A tab at the top right: upper-case, bold white when selected, light grey otherwise.</summary>
+    sealed class TabButton : OverlayControl
+    {
+        static readonly Font Bold = Theme.Pick("Display Bold", 13f);
+        static readonly Font Plain = Theme.Pick("Display Medium", 13f);
+        const TextFormatFlags Flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+
+        /// <summary>Width of the text drawn one letter at a time with extra space between letters.</summary>
+        internal static int SpacedWidth(Graphics g, string text, Font f, float tracking)
+        {
+            int w = 0;
+            foreach (char ch in text) w += TextRenderer.MeasureText(g, ch.ToString(), f, Size.Empty, Flags).Width;
+            return w + (int)Math.Round(tracking * (text.Length - 1));
+        }
+
+        internal static void DrawSpaced(Graphics g, string text, Font f, Rectangle r, Color c, float tracking)
+        {
+            int w = SpacedWidth(g, text, f, tracking);
+            int h = TextRenderer.MeasureText(g, text, f, Size.Empty, Flags).Height;
+            float x = r.X + (r.Width - w) / 2f;
+            int y = r.Y + (r.Height - h) / 2;
+            foreach (char ch in text)
+            {
+                TextRenderer.DrawText(g, ch.ToString(), f, new Point((int)Math.Round(x), y), c, Flags);
+                x += TextRenderer.MeasureText(g, ch.ToString(), f, Size.Empty, Flags).Width + tracking;
+            }
+        }
+
+        float Tracking => 0.8f * DeviceDpi / 96f * Theme.Zoom;
+        bool selected;
+        readonly Fader selF;
+        public bool Selected { get => selected; set { if (selected == value) return; selected = value; if (IsHandleCreated && Visible) selF.To(value); else selF.Set(value); } }
+
+        public TabButton(string text)
+        {
+            selF = new Fader(this, 200);
+            Text = text.ToUpperInvariant();
+            Cursor = Cursors.Hand;
+        }
+
+        static readonly StringFormat Typo = StringFormat.GenericTypographic;
+
+        /// <summary>Width of the text drawn one letter at a time with GDI+ (which, unlike GDI, draws see-through text).</summary>
+        static float AlphaWidth(Graphics g, string text, Font f, float tracking)
+        {
+            float w = 0;
+            foreach (char ch in text) w += g.MeasureString(ch.ToString(), f, PointF.Empty, Typo).Width;
+            return w + tracking * (text.Length - 1);
+        }
+
+        static void DrawAlpha(Graphics g, string text, Font f, RectangleF r, Color c, float tracking)
+        {
+            float x = r.X + (r.Width - AlphaWidth(g, text, f, tracking)) / 2f;
+            float y = r.Y + (r.Height - f.GetHeight(g)) / 2f;
+            using (var b = new SolidBrush(c))
+                foreach (char ch in text)
+                {
+                    g.DrawString(ch.ToString(), f, b, x, y, Typo);
+                    x += g.MeasureString(ch.ToString(), f, PointF.Empty, Typo).Width + tracking;
+                }
+        }
+
+        public Size Preferred(Graphics g)
+        {
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            return new Size((int)Math.Ceiling(AlphaWidth(g, Text, Theme.Z(Bold), Tracking)) + 8, (int)Math.Ceiling(Theme.Z(Bold).GetHeight(g)) + 10);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            var r = new RectangleF(0, 0, Width, Height);
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            // a faint shadow, then the text: white when selected, see-through white otherwise
+            var f = Theme.Z(selected ? Bold : Plain);
+            float sv = selF.Value;
+            DrawAlpha(g, Text, f, new RectangleF(r.X + k, r.Y + k, r.Width, r.Height), Color.FromArgb((int)(45 + 45 * sv), 0, 0, 0), Tracking);
+            var c = Anim.Mix(Anim.Mix(Color.FromArgb(175, 255, 255, 255), Color.FromArgb(235, 255, 255, 255), hoverF.Value), Color.White, sv);
+            DrawAlpha(g, Text, f, r, c, Tracking);
+        }
+    }
+
+    /// <summary>The Play / Stop button: white fading to light grey, a black outline with a thin white rim
+    /// inside it, a solid black shadow offset to the bottom right, and a heavy letter-spaced label.</summary>
+    sealed class PlayButton : OverlayControl
+    {
+        static readonly Font Label = Theme.Pick("Display Bold", 14f);
+        bool running;
+        readonly Fader pressF;
+        public bool Running { get => running; set { running = value; Invalidate(); } }
+
+        public PlayButton() { Cursor = Cursors.Hand; pressF = new Fader(this, 90); }
+
+        protected override void OnMouseDown(MouseEventArgs e) { pressF.To(true); base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { pressF.To(false); base.OnMouseUp(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            float rad = 4 * k, sh = 3 * k;
+            var face = new RectangleF(1.5f * k, 1 + 1.5f * k * pressF.Value, Width - 3 * k, Height - sh - 2);
+
+            // soft shadow under the button
+            for (int i = 3; i >= 1; i--)
+                using (var path = Theme.Rounded(RectangleF.Inflate(new RectangleF(face.X, face.Y + sh, face.Width, face.Height), i * 0.6f * k, i * 0.4f * k), rad + i * k))
+                using (var b = new SolidBrush(Color.FromArgb(34, 0, 0, 0)))
+                    g.FillPath(b, path);
+
+            Color top, bottom, text, border;
+            float h = hoverF.Value;
+            if (running) { top = Anim.Mix(Color.FromArgb(220, 66, 66), Color.FromArgb(236, 88, 88), h); bottom = Color.FromArgb(158, 30, 30); text = Color.White; border = Color.FromArgb(110, 20, 20); }
+            else { top = Color.FromArgb(252, 252, 252); bottom = Anim.Mix(Color.FromArgb(204, 204, 204), Color.FromArgb(224, 224, 224), h); text = Color.FromArgb(26, 26, 26); border = Color.FromArgb(96, 96, 96); }
+
+            using (var path = Theme.Rounded(face, rad))
+            {
+                using (var b = new LinearGradientBrush(face, top, bottom, 90f) { WrapMode = WrapMode.TileFlipXY }) g.FillPath(b, path);
+                using (var pen = new Pen(border, 1f * k) { Alignment = PenAlignment.Inset }) g.DrawPath(pen, path);
+            }
+            var rim = RectangleF.Inflate(face, -1.5f * k, -1.5f * k);
+            using (var path = Theme.Rounded(rim, Math.Max(0.5f, rad - 1.5f * k)))
+            using (var pen = new Pen(Color.FromArgb(running ? 90 : 230, 255, 255, 255), 1f * k))
+                g.DrawPath(pen, path);
+
+            TabButton.DrawSpaced(g, running ? "STOP" : "PLAY", Theme.Z(Label), Rectangle.Round(face), text, 0.8f * k);
+        }
+    }
+
+    /// <summary>The square ⋮ button beside Play that opens its menu.</summary>
+    sealed class DotsButton : OverlayControl
+    {
+        public DotsButton() { Cursor = Cursors.Hand; }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            var r = new RectangleF(1.5f * k, 1 + 0, Width - 3 * k, Height - 3 * k - 2);
+            using (var path = Theme.Rounded(r, 4 * k))
+            using (var b = new SolidBrush(Anim.Mix(Color.FromArgb(8, 8, 8), Color.FromArgb(36, 36, 36), hoverF.Value)))
+            using (var pen = new Pen(Color.FromArgb(235, 235, 235), 1.5f * k) { Alignment = PenAlignment.Inset })
+            {
+                g.FillPath(b, path);
+                g.DrawPath(pen, path);
+            }
+            float d = 3.2f * k, cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
+            using (var b = new SolidBrush(Color.White))
+                for (int i = -1; i <= 1; i++)
+                    g.FillEllipse(b, cx - d / 2, cy + i * d * 2.1f - d / 2, d, d);
+        }
+    }
+
+    /// <summary>The open list of a <see cref="DropdownBox"/>: dark rows with a soft highlight under the mouse,
+    /// the chosen one marked with an orange tick.</summary>
+    sealed class ChoiceList : Control
+    {
+        readonly string[] choices;
+        readonly int chosen, textX;
+        readonly Fader[] rowF;
+        int hot = -1;
+
+        public event Action<int> Picked;
+
+        public ChoiceList(string[] choices, int chosen, int textX)
+        {
+            this.choices = choices; this.chosen = chosen; this.textX = textX;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+            rowF = new Fader[choices.Length];
+            for (int i = 0; i < choices.Length; i++) { int r = i; rowF[i] = new Fader(this, () => Row(r), 120); }
+        }
+
+        float K => DeviceDpi / 96f * Theme.Zoom;
+        int RowH => (int)(44 * K);
+        int Pad => (int)(5 * K);
+
+        public int HeightFor(float k) => choices.Length * (int)(44 * k) + 2 * (int)(5 * k);
+
+        Rectangle Row(int i) => new Rectangle(Pad, Pad + i * RowH, Width - 2 * Pad, RowH);
+
+        int At(Point p) { for (int i = 0; i < choices.Length; i++) if (Row(i).Contains(p)) return i; return -1; }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            int h = At(e.Location);
+            if (h != hot) { if (hot >= 0) rowF[hot].To(false); hot = h; if (hot >= 0) rowF[hot].To(true); }
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e) { if (hot >= 0) rowF[hot].To(false); hot = -1; base.OnMouseLeave(e); }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            int i = At(e.Location);
+            if (i >= 0 && e.Button == MouseButtons.Left) Picked?.Invoke(i);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            float k = K;
+            g.Clear(Color.FromArgb(24, 24, 27));
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            for (int i = 0; i < choices.Length; i++)
+            {
+                var r = Row(i);
+                float v = rowF[i].Value;
+                if (v > 0)
+                    using (var path = Theme.Rounded(new RectangleF(r.X, r.Y, r.Width, r.Height), 3 * k))
+                    using (var b = new SolidBrush(Color.FromArgb((int)(255 * v), 44, 44, 48)))
+                        g.FillPath(b, path);
+                var c = i == chosen ? Color.White : Anim.Mix(Color.FromArgb(190, 190, 194), Color.White, v);
+                TextRenderer.DrawText(g, choices[i], Font, new Rectangle(textX, r.Y, r.Right - textX, r.Height), c,
+                                      TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                if (i == chosen)
+                {
+                    // a tick at the right, where the box has its chevron
+                    float cx = Width - 22 * k, cy = r.Y + r.Height / 2f, a = 4.5f * k;
+                    using (var pen = new Pen(Theme.Accent, 1.8f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                        g.DrawLines(pen, new[] { new PointF(cx - a, cy), new PointF(cx - a / 3, cy + a * 0.7f), new PointF(cx + a, cy - a * 0.7f) });
+                }
+            }
+            using (var path = Theme.Rounded(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 4 * k))
+            using (var pen = new Pen(Color.FromArgb(64, 64, 68), 1f))
+                g.DrawPath(pen, path);
+        }
+    }
+
+    /// <summary>A dropdown under Play: a small caption ("CONSOLE"), the choice under it, and a chevron.
+    /// Clicking it opens a dark menu of the choices.</summary>
+    sealed class DropdownBox : OverlayControl
+    {
+        static readonly Font CaptionFont = Theme.Pick("Text Bold", 6.75f);
+        static readonly Font ValueFont = Theme.Pick("Text Medium", 9.75f);
+        readonly string caption;
+        readonly string[] choices;
+        int index;
+        ToolStripDropDown popup;
+        bool open;
+        double closedAt = -1000;
+
+        public event EventHandler SelectedChanged;
+
+        public DropdownBox(string caption, params string[] choices)
+        {
+            this.caption = caption; this.choices = choices;
+            Cursor = Cursors.Hand;
+        }
+
+        public int SelectedIndex
+        {
+            get => index;
+            set { if (value == index) return; index = value; Invalidate(); }
+        }
+
+        protected override void OnEnabledChanged(EventArgs e) { Cursor = Enabled ? Cursors.Hand : Cursors.Default; base.OnEnabledChanged(e); }
+
+        protected override void OnClick(EventArgs e)
+        {
+            base.OnClick(e);
+            if (!Enabled) return;
+            if (open) { popup?.Close(); return; }
+            if (Anim.Now - closedAt < 250) return; // this click is the one that just closed the list
+            popup?.Dispose();
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            var list = new ChoiceList(choices, index, (int)(16 * k)) { Font = Theme.Z(ValueFont) };
+            list.Size = new Size(Width, list.HeightFor(k));
+            list.Picked += i =>
+            {
+                popup.Close();
+                if (i != index) { index = i; Invalidate(); SelectedChanged?.Invoke(this, EventArgs.Empty); }
+            };
+            var host = new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = list.Size };
+            popup = new ToolStripDropDown { Padding = Padding.Empty, Margin = Padding.Empty, DropShadowEnabled = false, AutoSize = false, Size = list.Size };
+            popup.Items.Add(host);
+            using (var path = Theme.Rounded(new RectangleF(0, 0, list.Width, list.Height), 4 * k))
+                popup.Region = new Region(path); // the same rounded corners as the box
+            popup.Closed += (s, ev) => { open = false; closedAt = Anim.Now; Invalidate(); };
+            open = true; Invalidate();
+            popup.Show(this, new Point(0, Height + (int)(6 * k)));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            var r = new RectangleF(0.75f * k, 0.75f * k, Width - 1.5f * k - 1, Height - 1.5f * k - 1);
+            float hv = Math.Max(hoverF.Value, open ? 1 : 0);
+            using (var path = Theme.Rounded(r, 4 * k))
+            using (var b = new SolidBrush(Anim.Mix(Color.FromArgb(185, 8, 8, 8), Color.FromArgb(215, 30, 30, 30), hv)))
+            using (var pen = new Pen(Anim.Mix(Color.FromArgb(70, 255, 255, 255), Color.FromArgb(150, 255, 255, 255), hv), 1f * k))
+            {
+                g.FillPath(b, path);
+                g.DrawPath(pen, path);
+            }
+            int x = (int)(16 * k);
+            var muted = Enabled ? Color.FromArgb(150, 150, 154) : Color.FromArgb(100, 100, 104);
+            var cf = Theme.Z(CaptionFont); var vf = Theme.Z(ValueFont);
+            int ch = TextRenderer.MeasureText(g, caption, cf, Size.Empty, TextFormatFlags.NoPadding).Height;
+            int vh = TextRenderer.MeasureText(g, "Xg", vf, Size.Empty, TextFormatFlags.NoPadding).Height;
+            int y = (Height - ch - vh - (int)(3 * k)) / 2;
+            TextRenderer.DrawText(g, caption, cf, new Point(x, y), muted, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, choices[index], vf, new Point(x, y + ch + (int)(3 * k)),
+                                  Enabled ? Color.White : Color.FromArgb(150, 150, 154), TextFormatFlags.NoPadding);
+            // chevron
+            float cx = Width - 22 * k, cy = Height / 2f + (open ? -1.5f : 1.5f) * k, a = 4.5f * k;
+            using (var pen = new Pen(Enabled ? Color.White : muted, 1.6f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            {
+                if (open) g.DrawLines(pen, new[] { new PointF(cx - a, cy + a / 2), new PointF(cx, cy - a / 2), new PointF(cx + a, cy + a / 2) });
+                else g.DrawLines(pen, new[] { new PointF(cx - a, cy - a / 2), new PointF(cx, cy + a / 2), new PointF(cx + a, cy - a / 2) });
+            }
+        }
+    }
+
+    /// <summary>Plain text over the hero picture.</summary>
+    sealed class OverlayLabel : OverlayControl
+    {
+        public OverlayLabel(Font font, Color color) { Font = font; ForeColor = color; }
+
+        public bool Link { get; set; }
+
+        protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+
+        public Size Measure(Graphics g, int maxWidth) =>
+            TextRenderer.MeasureText(g, Text, Theme.Z(Font), new Size(maxWidth, 0), TextFormatFlags.WordBreak);
+
+        /// <summary>A picture shown instead of the text (the game's logo), fitted into the label.</summary>
+        public Image Picture { get; set; }
+        Bitmap scaled; // the picture at the label's size, made once per size
+
+        /// <summary>The label's size for the picture at <paramref name="height"/>.</summary>
+        public Size PictureSize(int height) =>
+            new Size((int)Math.Round(Picture.Width * height / (float)Picture.Height), height);
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Picture != null)
+            {
+                if (scaled == null || scaled.Size != ClientSize)
+                {
+                    scaled?.Dispose();
+                    scaled = new Bitmap(Math.Max(1, Width), Math.Max(1, Height), System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                    using (var g = Graphics.FromImage(scaled))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        float sc = Math.Min(Width / (float)Picture.Width, Height / (float)Picture.Height);
+                        g.DrawImage(Picture, 0, 0, Picture.Width * sc, Picture.Height * sc);
+                    }
+                }
+                e.Graphics.DrawImageUnscaled(scaled, 0, 0);
+                return;
+            }
+            var zf = Theme.Z(Font);
+            var f = Link && hover ? new Font(zf, FontStyle.Underline) : zf;
+            TextRenderer.DrawText(e.Graphics, Text, f, ClientRectangle, ForeColor, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            if (!ReferenceEquals(f, zf)) f.Dispose();
+        }
+    }
+
+    /// <summary>A tile on the Play page: a black frame, the art (a big letter or icon) and a caption of up to two
+    /// lines. Console tiles can be selected (a check mark); shortcut tiles open something.</summary>
+    sealed class Tile : Control
+    {
+        static readonly Font Caption = Theme.Pick("Text Bold", 9f);
+        static readonly Font OverlineFont = Theme.Pick("Text Regular", 10f);
+        static readonly Font IconFont = Theme.SystemFont("Segoe MDL2 Assets", 40f);
+        bool selected, hover;
+        string title;
+        readonly Fader hoverF, selF;
+        public bool Selected { get => selected; set { if (selected == value) return; selected = value; if (IsHandleCreated && Visible) selF.To(value); else selF.Set(value); } }
+        public string Title { get => title; set { title = value; Invalidate(); } }
+        public string Glyph { get; }
+        public bool IsIcon { get; }
+        public string Overline { get; }
+
+        public Tile(string glyph, string title, bool isIcon, string overline = null)
+        {
+            Glyph = glyph; this.title = title; IsIcon = isIcon; Overline = overline;
+            hoverF = new Fader(this); selF = new Fader(this, 220);
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.Black;
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; hoverF.To(true); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; hoverF.To(false); base.OnMouseLeave(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+
+        protected override void OnPaint(PaintEventArgs e) => PaintTo(e.Graphics);
+
+        /// <summary>Paints the tile (its top left at 0,0 of <paramref name="g"/>).</summary>
+        public void PaintTo(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float k = DeviceDpi / 96f * Theme.Zoom;
+            float hv = Enabled ? hoverF.Value : 0, sv = selF.Value, lv = Math.Max(hv, sv);
+            using (var black = new SolidBrush(Color.Black)) g.FillRectangle(black, 0, 0, Width, Height);
+            int frame = (int)Math.Round(3 * k);
+            int captionH = (int)Math.Round(40 * k);
+            var art = new Rectangle(frame, frame, Width - frame * 2, Height - frame - captionH);
+            using (var b = new LinearGradientBrush(art, Anim.Mix(Color.FromArgb(42, 42, 42), Color.FromArgb(64, 64, 64), lv),
+                                                   Anim.Mix(Color.FromArgb(16, 16, 16), Color.FromArgb(24, 24, 24), lv), 90f))
+                g.FillRectangle(b, art);
+
+            var glyphColor = !Enabled ? Color.FromArgb(80, 80, 80)
+                           : Anim.Mix(Anim.Mix(Color.FromArgb(160, 160, 160), Color.FromArgb(225, 225, 225), hv), Theme.Accent, sv);
+            TextRenderer.DrawText(g, Glyph, IsIcon ? Theme.Z(IconFont) : Theme.Z(Theme.CardGlyph), art, glyphColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            if (Overline != null)
+                TextRenderer.DrawText(g, Overline, Theme.Z(OverlineFont), new Rectangle(art.X, art.Bottom - (int)(30 * k), art.Width, (int)(20 * k)),
+                    Color.FromArgb(120, 120, 120), TextFormatFlags.HorizontalCenter);
+
+            if (sv > 0.01f)
+            {
+                float d = 24 * k * (0.6f + 0.4f * sv); // the check grows in
+                var badge = new RectangleF(art.Right - d - 9 * k, art.Y + 9 * k, d, d);
+                using (var b = new SolidBrush(Color.FromArgb((int)(255 * sv), Theme.Accent))) g.FillEllipse(b, badge);
+                using (var pen = new Pen(Color.FromArgb((int)(255 * sv), Color.Black), 2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                    g.DrawLines(pen, new[]
+                    {
+                        new PointF(badge.X + d * 0.27f, badge.Y + d * 0.52f),
+                        new PointF(badge.X + d * 0.44f, badge.Y + d * 0.68f),
+                        new PointF(badge.X + d * 0.74f, badge.Y + d * 0.34f),
+                    });
+            }
+
+            TextRenderer.DrawText(g, title, Theme.Z(Caption),
+                new Rectangle((int)(12 * k), art.Bottom, Width - (int)(24 * k), captionH - frame),
+                Enabled ? Color.White : Color.FromArgb(130, 130, 130),
+                TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+
+            float border = hv * (1 - sv);
+            if (border > 0.01f)
+                using (var pen = new Pen(Color.FromArgb((int)(255 * border), 110, 110, 110), 2f) { Alignment = PenAlignment.Inset })
+                    g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+        }
+    }
+
+    /// <summary>A round, dark button with a chevron, to page through the tiles.</summary>
+    sealed class ArrowButton : OverlayControl
+    {
+        public bool PointsLeft { get; }
+
+        public ArrowButton(bool left) { PointsLeft = left; Cursor = Cursors.Hand; }
+
+        /// <summary>See-through controls only show the parent through them, so the arrow over a cut-off tile
+        /// would punch a hole in it: draw the tiles under the arrow first.</summary>
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            base.OnPaintBackground(e);
+            if (Parent == null) return;
+            foreach (Control c in Parent.Controls)
+            {
+                if (c == this || !c.Visible || !(c is Tile tile) || !c.Bounds.IntersectsWith(Bounds)) continue;
+                var state = e.Graphics.Save();
+                e.Graphics.TranslateTransform(c.Left - Left, c.Top - Top);
+                tile.PaintTo(e.Graphics);
+                e.Graphics.Restore(state);
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float k = DeviceDpi / 96f * Theme.Zoom, cx = Width / 2f, cy = Height / 2f, a = Width * 0.13f;
+            using (var path = Theme.Rounded(new RectangleF(0, 0, Width - 1, Height - 1), 3 * k))
+            using (var b = new SolidBrush(Anim.Mix(Color.FromArgb(165, 20, 20, 20), Color.FromArgb(220, 20, 20, 20), hoverF.Value)))
+                g.FillPath(b, path);
+            using (var pen = new Pen(Color.White, 2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                g.DrawLines(pen, PointsLeft
+                    ? new[] { new PointF(cx + a / 2, cy - a), new PointF(cx - a / 2, cy), new PointF(cx + a / 2, cy + a) }
+                    : new[] { new PointF(cx - a / 2, cy - a), new PointF(cx + a / 2, cy), new PointF(cx - a / 2, cy + a) });
+        }
+    }
+
+    /// <summary>The black column on the left: the mark, "My library" with the game and quick links, and the
+    /// collapse button.</summary>
+    sealed class Sidebar : Control
+    {
+        static readonly Font Header = Theme.Pick("Display Bold", 11f);
+        static readonly Font RowFont = Theme.Pick("Text Regular", 9f);
+        static readonly Font IconFont = Theme.SystemFont("Segoe MDL2 Assets", 15f);
+
+        // Row 0 is the game; the others are quick links (icons from Segoe MDL2 Assets).
+        static readonly string[] RowIcons = { null, "\uE74E", "\uE8A5", "\uE7FC", "\uE838" };
+        static readonly string[] RowTexts = { "Grand Theft Auto VI", "Saves folder", "Open log", "Game folder", "Package folder" };
+
+        Bitmap thumb;
+
+        /// <summary>The game's own icon (symbol_logo.png in the larp folder); shown in place of the picture
+        /// thumbnail when there is one.</summary>
+        public Image Logo { get; set; }
+
+        /// <summary>The game's picture. A small copy is kept, so painting never scales the full-size picture.</summary>
+        public Image Thumb
+        {
+            set
+            {
+                thumb?.Dispose();
+                thumb = null;
+                thumbSource = value;
+                Invalidate(RowRect(0));
+            }
+        }
+
+        // The thumbnail is made from the picture when it is first drawn: the game's own icon is shown in its place
+        // when there is one, and then it never is. Making it took a tenth of a second before the window showed.
+        Image thumbSource;
+
+        /// <summary>Called before the picture is read for the thumbnail (the picture may be busy on another thread).</summary>
+        public Action BeforeThumb;
+
+        void MakeThumb()
+        {
+            var value = thumbSource;
+            thumbSource = null;
+            if (value == null) return;
+            BeforeThumb?.Invoke();
+            float scale = 128f / Math.Min(value.Width, value.Height);
+            var size = new Size(Math.Max(1, (int)(value.Width * scale)), Math.Max(1, (int)(value.Height * scale)));
+            thumb = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(thumb))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(value, new Rectangle(Point.Empty, size));
+            }
+        }
+
+        bool collapsed, toggleHover;
+        int hoverRow = -1;
+        readonly Fader[] rowF;
+        readonly Fader toggleF;
+        public bool Collapsed { get => collapsed; set { collapsed = value; Invalidate(); } }
+
+        /// <summary>Which way the collapse button's arrow points: right (to open) when closed or closing.</summary>
+        public bool ArrowRight { get; set; }
+        public event EventHandler ToggleClicked;
+        public event Action<int> RowClicked;
+
+        public Sidebar()
+        {
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = Theme.Sidebar;
+            rowF = new Fader[RowTexts.Length];
+            for (int i = 0; i < rowF.Length; i++) { int row = i; rowF[i] = new Fader(this, () => RowRect(row)); }
+            toggleF = new Fader(this, () => Rectangle.Inflate(ToggleRect, 4, 4));
+        }
+
+        void SetHover(int row, bool toggle)
+        {
+            for (int i = 0; i < rowF.Length; i++) rowF[i].To(i == row);
+            toggleF.To(toggle);
+            toggleHover = toggle; hoverRow = row;
+        }
+
+        float S(float v) => v * DeviceDpi / 96f * Theme.Zoom;
+
+        /// <summary>Where the logo sits (in the sidebar, which is at the window's top left).</summary>
+        public RectangleF MarkBounds => new RectangleF(S(36), S(43), S(40), S(40));
+
+        /// <summary>Leaves the logo out (while the opening draws it on its way to that place).</summary>
+        public bool HideMark { get; set; }
+
+        Rectangle ToggleRect => new Rectangle((int)S(36), Height - (int)S(62), (int)S(30), (int)S(30));
+        // "My library" (the game) at 160, "Shortcuts" (the rest) at 252
+        Rectangle RowRect(int i) => new Rectangle(0, (int)(i == 0 ? S(186) : S(278) + (i - 1) * S(50)), Width, (int)S(50));
+
+        int RowAt(Point p)
+        {
+            for (int i = 0; i < RowTexts.Length; i++) if (RowRect(i).Contains(p)) return i;
+            return -1;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            bool over = ToggleRect.Contains(e.Location);
+            int row = RowAt(e.Location);
+            if (over != toggleHover || row != hoverRow) SetHover(row, over);
+            Cursor = over || row >= 0 ? Cursors.Hand : Cursors.Default;
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e) { SetHover(-1, false); Cursor = Cursors.Default; base.OnMouseLeave(e); }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                if (ToggleRect.Contains(e.Location)) ToggleClicked?.Invoke(this, EventArgs.Empty);
+                else { int row = RowAt(e.Location); if (row >= 0) RowClicked?.Invoke(row); }
+            }
+            base.OnMouseClick(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+
+            // mark
+            if (!HideMark) Theme.DrawMark(g, MarkBounds);
+
+            if (!collapsed)
+            {
+                TextRenderer.DrawText(g, "My library", Theme.Z(Header), new Point((int)S(36), (int)S(158)), Theme.Text);
+                TextRenderer.DrawText(g, "Shortcuts", Theme.Z(Header), new Point((int)S(36), (int)S(250)), Theme.Text);
+            }
+            // a thin line under the list
+            float line = RowRect(RowTexts.Length - 1).Bottom + S(10);
+            using (var pen = new Pen(Color.FromArgb(48, 48, 48), S(1))) g.DrawLine(pen, S(14), line, Width - S(14), line);
+
+            for (int i = 0; i < RowTexts.Length; i++)
+            {
+                var row = RowRect(i);
+                var icon = new Rectangle((int)S(36), row.Y + (int)S(9), (int)S(32), (int)S(32));
+                bool game = i == 0;
+                if (game)
+                {
+                    // the game: selected, with an accent bar and its picture
+                    using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, 0, row.Y + S(8), S(3), row.Height - S(16));
+                    if (Logo != null)
+                    {
+                        // fitted whole into the square, centred
+                        float sc = Math.Min(icon.Width / (float)Logo.Width, icon.Height / (float)Logo.Height);
+                        float lw = Logo.Width * sc, lh = Logo.Height * sc;
+                        var mode = g.InterpolationMode;
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(Logo, icon.X + (icon.Width - lw) / 2, icon.Y + (icon.Height - lh) / 2, lw, lh);
+                        g.InterpolationMode = mode;
+                    }
+                    else using (var clip = Theme.Rounded(icon, S(4)))
+                    {
+                        var state = g.Save();
+                        g.SetClip(clip);
+                        if (thumbSource != null) MakeThumb();
+                        if (thumb != null) Theme.DrawCover(g, thumb, icon, 0.6f);
+                        else using (var b = new SolidBrush(Color.FromArgb(232, 121, 43))) g.FillRectangle(b, icon);
+                        g.Restore(state);
+                        using (var pen = new Pen(Color.White, S(1.3f))) g.DrawPath(pen, clip);
+                    }
+                }
+                else
+                {
+                    var ic = Anim.Mix(Color.FromArgb(228, 228, 228), Color.White, rowF[i].Value);
+                    TextRenderer.DrawText(g, RowIcons[i], Theme.Z(IconFont), icon, ic,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                }
+                if (!collapsed)
+                {
+                    var tc = game ? Theme.Text : Anim.Mix(Color.FromArgb(172, 172, 172), Theme.Text, rowF[i].Value);
+                    TextRenderer.DrawText(g, RowTexts[i], Theme.Z(RowFont),
+                        new Rectangle((int)S(86), row.Y, Width - (int)S(96), row.Height), tc,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine); // cut off by the edge while the sidebar moves
+                }
+            }
+
+            // collapse / expand
+            var t = ToggleRect;
+            var c = Anim.Mix(Color.FromArgb(140, 140, 140), Color.White, toggleF.Value);
+            using (var pen = new Pen(c, S(1.5f)))
+            {
+                g.DrawRectangle(pen, t.X, t.Y, t.Width, t.Height);
+                float bar = t.X + t.Width * 0.30f;
+                g.DrawLine(pen, bar, t.Y, bar, t.Bottom);
+                float mx = t.X + t.Width * 0.66f, my = t.Y + t.Height / 2f, a = t.Width * 0.14f;
+                if (ArrowRight) { g.DrawLine(pen, mx - a / 2, my - a, mx + a / 2, my); g.DrawLine(pen, mx + a / 2, my, mx - a / 2, my + a); }
+                else { g.DrawLine(pen, mx + a / 2, my - a, mx - a / 2, my); g.DrawLine(pen, mx - a / 2, my, mx + a / 2, my + a); }
+            }
+        }
+    }
+}
+
+namespace LarpLauncher
+{
+    /// <summary>Minimize, maximize and close, drawn over the picture (the window has no title bar).</summary>
+    sealed class CaptionButton : OverlayControl
+    {
+        public enum Kind { Minimize, Maximize, Close }
+        public Kind Role { get; }
+        public bool Maximized { get; set; }
+
+        public CaptionButton(Kind role) { Role = role; }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            float hv = hoverF.Value;
+            if (hv > 0.01f)
+                using (var b = new SolidBrush(Role == Kind.Close ? Color.FromArgb((int)(255 * hv), 220, 40, 40) : Color.FromArgb((int)(70 * hv), 255, 255, 255)))
+                    g.FillRectangle(b, ClientRectangle);
+            float k = DeviceDpi / 96f * Theme.Zoom, s = 3.8f * k, cx = Width / 2f, cy = Height / 2f;
+            using (var pen = new Pen(Color.White, 1.2f * k))
+            {
+                switch (Role)
+                {
+                    case Kind.Minimize: g.DrawLine(pen, cx - s, cy, cx + s, cy); break;
+                    case Kind.Maximize:
+                        if (Maximized)
+                        {
+                            g.DrawRectangle(pen, cx - s, cy - s + 3 * k, 2 * s - 3 * k, 2 * s - 3 * k);
+                            g.DrawLines(pen, new[] { new PointF(cx - s + 3 * k, cy - s + 3 * k), new PointF(cx - s + 3 * k, cy - s), new PointF(cx + s, cy - s), new PointF(cx + s, cy + s - 3 * k), new PointF(cx + s - 3 * k, cy + s - 3 * k) });
+                        }
+                        else g.DrawRectangle(pen, cx - s, cy - s, 2 * s, 2 * s);
+                        break;
+                    case Kind.Close:
+                        g.SmoothingMode = SmoothingMode.AntiAlias;
+                        g.DrawLine(pen, cx - s, cy - s, cx + s, cy + s);
+                        g.DrawLine(pen, cx + s, cy - s, cx - s, cy + s);
+                        break;
+                }
+            }
+        }
+    }
+}
