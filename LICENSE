@@ -1,18 +1,3 @@
-MIT License below covers Ignition's own source code and build files: the .cs files, Launcher.csproj,
-app.manifest, build.ps1, and the launcher's own logo and icon (mark.png, icon.ico).
-
-It does not cover:
-
-- The artwork in art\ (the backgrounds and the game logos). It is Grand Theft Auto VI artwork, owned by
-  Rockstar Games / Take-Two Interactive, and is included only to identify the game.
-- The screenshots in docs\, as far as they show that artwork.
-- larp, VIctory, the translation layers, upscalers and any other software the launcher installs or
-  starts. They are separate projects under their own licenses.
-- The game itself, which is not included.
-- Fonts. None are included; Helvetica Now, if you add it, is licensed by its owner.
-
--------------------------------------------------------------------------------
-
 MIT License
 
 Copyright (c) 2026 the Ignition authors
