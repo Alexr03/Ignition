@@ -52,6 +52,8 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Backs up your saves before every larp update, or whenever you ask.
 - A save manager on the **Saves** tab: rename a save, play from it, export it to a zip and import it
   on another PC, restore a backup, open its folder, or delete it (to the Recycle Bin, after a backup).
+  Coming from another launcher? **Transfer saves** finds the saves it kept (larp's own folder, Darner, or a
+  folder you pick) and copies them in. The other launcher keeps its copies.
 - All of larp's graphics settings in Settings, written into larp's `settings.ini`, in larp's own two parts:
   - **What larp confirms works:** resolution, upscaler and mode, sharpening, frame generation, Reflex, texture
     detail, motion blur, HUD and the like.

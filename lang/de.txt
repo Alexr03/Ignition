@@ -3195,3 +3195,51 @@ Nebel und Lichtstrahlen in voller Auflösung.
 
 Smooth edges on the map.
 Glatte Kanten auf der Karte.
+
+larp's own folder
+larps eigener Ordner
+
+Transfer saves…
+Spielstände übertragen…
+
+Looking for saves from other launchers…
+Suche Spielstände anderer Launcher…
+
+Transfer saves
+Spielstände übertragen
+
+Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.
+Spielstände eines anderen Launchers:\n{0}\n\nÜbertragen kopiert sie hierher; dort bleiben sie auch. Hat dein anderer Launcher sie woanders, wähle seinen Ordner.
+
+Pick a folder…
+Ordner wählen…
+
+Transfer
+Übertragen
+
+No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.
+An den üblichen Orten wurden keine Spielstände anderer Launcher gefunden. Wähle den Ordner des anderen Launchers oder den Ordner seiner Spielstände.
+
+The other launcher's folder, or the folder its saves are in
+Der Ordner des anderen Launchers oder der Ordner seiner Spielstände
+
+Those are the saves this launcher already has.
+Das sind die Spielstände, die dieser Launcher schon hat.
+
+No saves in that folder.
+In diesem Ordner sind keine Spielstände.
+
+You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.
+{0} dieser Spielstände hast du hier schon: {1}. Durch die Kopien des anderen Launchers ersetzen? Vorher wird jeder Spielstand gesichert.
+
+Keep mine
+Meine behalten
+
+Transferred 1 save.
+1 Spielstand übertragen.
+
+Transferred {0} saves.
+{0} Spielstände übertragen.
+
+{0} couldn't be copied: the Log tab says why.
+{0} konnten nicht kopiert werden: Der Log-Tab sagt, warum.

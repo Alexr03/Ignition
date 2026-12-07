@@ -1,6 +1,6 @@
 // The Saves tab, the save manager: the game's saves as cards (the picture a save keeps, when it has one; its name, when
 // it was saved and its size), with Back up now, Restore (the saves from a backup), Import (an exported save), Open folder
-// and Refresh. A card opens the save's own window (SaveWindow): rename, play from it, export, delete. Nothing changes a
+// Transfer saves (copies them in from another launcher) and Refresh. A card opens the save's own window (SaveWindow): rename, play from it, export, delete. Nothing changes a
 // save while the game runs, and every change that replaces or removes one backs every save up first.
 using System;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Ignition
         readonly Package pkg;
         readonly Action<string> log;
         readonly Label summary, empty;
-        readonly PillButton backup, restore, import, openFolder, refresh;
+        readonly PillButton backup, restore, import, transfer, openFolder, refresh;
         readonly Func<bool> gameRunning;
         readonly Action play;
         readonly StayPanel host;
@@ -41,9 +41,11 @@ namespace Ignition
             refresh = new PillButton(L.T("Refresh"), false, 9.75f);
             restore = new PillButton(L.T("Restore…"), false, 9.75f);
             import = new PillButton(L.T("Import…"), false, 9.75f);
+            transfer = new PillButton(L.T("Transfer saves…"), false, 9.75f);
             backup.Click += (s, e) => BackUp();
             restore.Click += (s, e) => Restore();
             import.Click += (s, e) => Import();
+            transfer.Click += (s, e) => Transfer();
             openFolder.Click += (s, e) => Open(System.IO.Directory.Exists(pkg.DataDir) ? pkg.DataDir : pkg.Root);
             refresh.Click += (s, e) => Reload();
             cards = new SaveCards(id => pictures.TryGetValue(id, out var p) ? p : null);
@@ -51,7 +53,7 @@ namespace Ignition
             host = new StayPanel { AutoScroll = true, BackColor = Theme.Dialog };
             host.HandleCreated += (s, e) => { try { SetWindowTheme(host.Handle, Theme.Light ? "Explorer" : "DarkMode_Explorer", null); } catch { } };
             host.Controls.Add(cards);
-            Controls.AddRange(new Control[] { summary, backup, restore, import, openFolder, refresh, host, empty });
+            Controls.AddRange(new Control[] { summary, backup, restore, import, transfer, openFolder, refresh, host, empty });
             // the summary sizes itself to its text: the row is placed again then
             summary.SizeChanged += (s, e) => Arrange();
         }
@@ -64,7 +66,7 @@ namespace Ignition
         /// <summary>Each time the tab is shown: the saves as they are now.</summary>
         public void Opened() => Reload();
 
-        void Reload()
+        void Reload(string note = null)
         {
             if (loading || IsDisposed) return;
             if (!IsHandleCreated) CreateHandle();
@@ -79,7 +81,7 @@ namespace Ignition
                     refresh.Enabled = true;
                     var list = t.IsFaulted ? new List<SaveInfo>() : t.Result;
                     cards.Items = list;
-                    summary.Text = list.Count == 0 ? "" : (list.Count == 1 ? L.T("1 save") : L.F("{0} saves", list.Count)) + "  ·  " + Tools.Size(list.Sum(s => s.Size));
+                    summary.Text = note ?? (list.Count == 0 ? "" : (list.Count == 1 ? L.T("1 save") : L.F("{0} saves", list.Count)) + "  ·  " + Tools.Size(list.Sum(s => s.Size)));
                     empty.Text = list.Count > 0 ? "" : L.T("No saves yet. They show here once the game has saved.");
                     Arrange();
                     // the pictures the saves keep, one by one
@@ -219,6 +221,107 @@ namespace Ignition
             Reload();
         }
 
+        /// <summary>Brings in the saves another launcher keeps: the ones found in the usual places, or in a folder
+        /// picked by hand. They are copied (the other launcher keeps its own) to the same place under data\. A save
+        /// already here of the same name is replaced only when asked, after every save is backed up.</summary>
+        void Transfer()
+        {
+            if (Refused()) return;
+            transfer.Enabled = false;
+            Say(L.T("Looking for saves from other launchers…"));
+            Task.Run(() => Saves.OtherPlaces(pkg)).ContinueWith(t =>
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                BeginInvoke((Action)(() =>
+                {
+                    transfer.Enabled = true;
+                    var found = t.IsFaulted ? new List<Saves.Place>() : t.Result;
+                    if (found.Count > 0)
+                    {
+                        string list = string.Join("\n", found.Select(p => "•  " + p.Name + ": " + (p.Saves.Count == 1 ? L.T("1 save") : L.F("{0} saves", p.Saves.Count))));
+                        int pick = Dialog.Show(FindForm(), L.T("Transfer saves"),
+                            L.F("Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.", list),
+                            new[] { L.T("Cancel"), L.T("Pick a folder…"), L.T("Transfer") }, 2, 0);
+                        if (pick == 2) { Bring(found); return; }
+                        if (pick != 1) { Reload(); return; }
+                    }
+                    PickPlace(found.Count == 0);
+                }));
+            });
+        }
+
+        /// <summary>The other launcher's folder, picked by hand; its saves are then brought in.</summary>
+        void PickPlace(bool noneFound)
+        {
+            string folder;
+            using (var dlg = new FolderBrowserDialog
+            {
+                Description = noneFound ? L.T("No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.")
+                                        : L.T("The other launcher's folder, or the folder its saves are in"),
+                ShowNewFolderButton = false,
+            })
+            {
+                if (dlg.ShowDialog(FindForm()) != DialogResult.OK) { Reload(); return; }
+                folder = dlg.SelectedPath;
+            }
+            if (Saves.Same(folder, pkg.DataDir) || Saves.Same(folder, pkg.Root)) { Say(L.T("Those are the saves this launcher already has.")); return; }
+            transfer.Enabled = false;
+            Say(L.T("Looking for saves…"));
+            Task.Run(() => Saves.PlaceIn(folder)).ContinueWith(t =>
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                BeginInvoke((Action)(() =>
+                {
+                    transfer.Enabled = true;
+                    var place = t.IsFaulted ? null : t.Result;
+                    if (place == null) { Say(L.T("No saves in that folder.")); return; }
+                    if (Saves.Same(place.Dir, pkg.DataDir)) { Say(L.T("Those are the saves this launcher already has.")); return; }
+                    Bring(new List<Saves.Place> { place });
+                }));
+            });
+        }
+
+        void Bring(List<Saves.Place> places)
+        {
+            if (Refused()) return;
+            // where each one goes; when two places hold the same save, the newer one
+            var plan = new Dictionary<string, (SaveInfo Save, string Dest)>(StringComparer.OrdinalIgnoreCase);
+            int nowhere = 0;
+            foreach (var s in places.SelectMany(p => p.Saves))
+            {
+                string dest = Saves.Destination(pkg, s);
+                if (dest == null) { nowhere++; log?.Invoke("saves transfer: " + s.FolderName + ": no place for it under data\\ (" + s.Folder + ")"); continue; }
+                string target = System.IO.Path.Combine(dest, s.FolderName);
+                if (!plan.TryGetValue(target, out var had) || had.Save.Modified < s.Modified) plan[target] = (s, dest);
+            }
+            if (plan.Count == 0) { Say(L.T("The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder.")); return; }
+            var clash = plan.Where(kv => System.IO.Directory.Exists(kv.Key)).ToList();
+            if (clash.Count > 0)
+            {
+                int pick = Dialog.Show(FindForm(), L.T("Replace saves?"),
+                    L.F("You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.",
+                        clash.Count, string.Join(", ", clash.Select(kv => kv.Value.Save.Title))),
+                    new[] { L.T("Cancel"), L.T("Keep mine"), L.T("Replace") }, 2, 0);
+                if (pick == 0) { Reload(); return; }
+                if (pick == 1) foreach (var kv in clash) plan.Remove(kv.Key);
+            }
+            int done = 0, failed = 0;
+            try
+            {
+                if (plan.Keys.Any(System.IO.Directory.Exists)) Tools.BackupSaves(pkg);
+                foreach (var item in plan.Values)
+                {
+                    try { Saves.CopyIn(item.Save, item.Dest); done++; }
+                    catch (Exception ex) { failed++; log?.Invoke("saves transfer: " + item.Save.FolderName + ": " + ex.Message); }
+                }
+            }
+            catch (Exception ex) { Say(L.T("Couldn't back up:") + " " + ex.Message); log?.Invoke("saves transfer backup: " + ex.Message); return; }
+            log?.Invoke("saves: transferred " + done + " from " + string.Join(", ", places.Select(p => p.Dir)));
+            string note = done == 1 ? L.T("Transferred 1 save.") : L.F("Transferred {0} saves.", done);
+            if (failed + nowhere > 0) note += "  " + L.F("{0} couldn't be copied: the Log tab says why.", failed + nowhere);
+            Reload(note);
+        }
+
         protected override void OnResize(EventArgs e) { base.OnResize(e); Arrange(); }
 
         bool arranging;
@@ -234,14 +337,23 @@ namespace Ignition
         {
             int W = Width, H = Height;
             if (W <= 0) return;
-            foreach (var b in new[] { backup, restore, import, openFolder, refresh }) b.Size = new Size(b.TextWidth + S(48), S(38)); // as the Mods tab's buttons
-            // the buttons in a row at the right; the summary beside them when it fits, else on its own line under them
-            int bh = backup.Height, x = W;
-            foreach (var b in new[] { refresh, openFolder, import, restore, backup }) { x -= b.Width; b.Location = new Point(x, 0); x -= S(10); }
+            var row = new[] { refresh, openFolder, transfer, import, restore, backup };
+            foreach (var b in row) b.Size = new Size(b.TextWidth + S(48), S(38)); // as the Mods tab's buttons
+            // the buttons in a row at the right (a second row above when they don't fit in one); the summary beside the
+            // top row when it fits, else on its own line under the buttons
+            int bh = backup.Height, gap = S(10);
+            bool two = row.Sum(b => b.Width) + gap * (row.Length - 1) > W;
+            int x = W, y = two ? bh + gap : 0;
+            for (int i = 0; i < row.Length; i++)
+            {
+                if (two && i == 3) { x = W; y = 0; } // Import, Restore and Back up on the top row
+                x -= row[i].Width; row[i].Location = new Point(x, y); x -= gap;
+            }
+            int buttonsBottom = two ? 2 * bh + gap : bh;
             summary.MaximumSize = new Size(W, 0);
             int top;
-            if (summary.PreferredWidth <= x - S(10)) { summary.Location = new Point(0, (bh - summary.Height) / 2); top = bh + S(16); }
-            else { summary.Location = new Point(0, bh + S(12)); top = summary.Text.Length > 0 ? summary.Bottom + S(14) : bh + S(16); }
+            if (summary.PreferredWidth <= x - gap) { summary.Location = new Point(0, (bh - summary.Height) / 2); top = buttonsBottom + S(16); }
+            else { summary.Location = new Point(0, buttonsBottom + S(12)); top = summary.Text.Length > 0 ? summary.Bottom + S(14) : buttonsBottom + S(16); }
             host.Bounds = new Rectangle(0, top, W, Math.Max(S(60), H - top));
             int needed = cards.HeightFor(host.ClientSize.Width);
             int cw = host.ClientSize.Width - (needed > host.ClientSize.Height ? SystemInformation.VerticalScrollBarWidth : 0);

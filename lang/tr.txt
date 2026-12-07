@@ -3195,3 +3195,51 @@ Sis ve ışık huzmeleri tam çözünürlükte.
 
 Smooth edges on the map.
 Haritada yumuşak kenarlar.
+
+larp's own folder
+larp'ın kendi klasörü
+
+Transfer saves…
+Kayıtları aktar…
+
+Looking for saves from other launchers…
+Diğer başlatıcıların kayıtları aranıyor…
+
+Transfer saves
+Kayıtları aktar
+
+Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.
+Başka bir başlatıcının kayıtları:\n{0}\n\nAktar onları buraya kopyalar; oldukları yerde de kalırlar. Diğer başlatıcın onları başka yerde tutuyorsa klasörünü seç.
+
+Pick a folder…
+Klasör seç…
+
+Transfer
+Aktar
+
+No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.
+Olağan yerlerde başka başlatıcıların kaydı bulunamadı. Diğer başlatıcının klasörünü ya da kayıtlarının olduğu klasörü seç.
+
+The other launcher's folder, or the folder its saves are in
+Diğer başlatıcının klasörü ya da kayıtlarının olduğu klasör
+
+Those are the saves this launcher already has.
+Bunlar bu başlatıcıda zaten olan kayıtlar.
+
+No saves in that folder.
+O klasörde kayıt yok.
+
+You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.
+Bu kayıtlardan {0} tanesi zaten burada: {1}. Diğer başlatıcının kopyalarıyla değiştirilsin mi? Önce tüm kayıtlar yedeklenir.
+
+Keep mine
+Benimkileri tut
+
+Transferred 1 save.
+1 kayıt aktarıldı.
+
+Transferred {0} saves.
+{0} kayıt aktarıldı.
+
+{0} couldn't be copied: the Log tab says why.
+{0} kopyalanamadı: nedeni Log sekmesinde.

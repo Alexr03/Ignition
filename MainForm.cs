@@ -1478,6 +1478,9 @@ namespace Ignition
         {
             var b = new PillButton(text, false, 9.75f) { Margin = new Padding(0) };
             b.Size = new Size(b.TextWidth + S(52), S(44));
+            // its own size as the least: a table it sits in squeezes it to the column while the card is narrow (Classic's
+            // hidden cards, when the window grows), and Scale grows the least with it
+            b.MinimumSize = b.Size;
             return b;
         }
 

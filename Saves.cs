@@ -34,12 +34,15 @@ namespace Ignition
         static readonly Regex VersionDir = new Regex(@"^v(\d+)$", RegexOptions.IgnoreCase);
 
         /// <summary>Every save under data\, newest first. Empty when the game hasn't saved yet.</summary>
-        public static List<SaveInfo> Find(Package pkg)
+        public static List<SaveInfo> Find(Package pkg) => Find(pkg.DataDir);
+
+        /// <summary>Every save under the folder <paramref name="dir"/>, newest first.</summary>
+        public static List<SaveInfo> Find(string dir)
         {
             var found = new List<SaveInfo>();
-            if (!Directory.Exists(pkg.DataDir)) return found;
+            if (!Directory.Exists(dir)) return found;
             IEnumerable<string> manifests;
-            try { manifests = Directory.EnumerateFiles(pkg.DataDir, "manifest", SearchOption.AllDirectories).ToList(); }
+            try { manifests = Directory.EnumerateFiles(dir, "manifest", SearchOption.AllDirectories).ToList(); }
             catch { return found; }
             // the highest committed version of each save
             foreach (var group in manifests.Where(m => VersionDir.IsMatch(Path.GetFileName(Path.GetDirectoryName(m))))
@@ -222,6 +225,87 @@ namespace Ignition
                 }
                 if (Directory.Exists(gone)) Directory.Delete(gone, true);
                 if (Directory.Exists(target)) Directory.Move(target, gone); // larp also deletes a .gone folder it finds
+                Directory.Move(staged, target);
+                try { Directory.Delete(gone, true); } catch { }
+            }
+            catch { try { Directory.Delete(staged, true); } catch { } throw; }
+        }
+
+        // ---------------------------------------------------------------- saves from another launcher
+
+        /// <summary>A folder another launcher (or larp on its own) keeps the game's saves in, and the saves in it.</summary>
+        public sealed class Place
+        {
+            public string Name, Dir;
+            public List<SaveInfo> Saves;
+        }
+
+        static string Full(string dir) { try { return Path.GetFullPath(dir).TrimEnd('\\'); } catch { return dir; } }
+
+        /// <summary>The places other launchers keep saves, that hold any and aren't this package's own: larp's own
+        /// folder (%LOCALAPPDATA%\larp\data, where larp keeps them when the launcher that starts it doesn't say where),
+        /// a LARP_DATA_DIR set in Windows, and Darner's data folder.</summary>
+        public static List<Place> OtherPlaces(Package pkg)
+        {
+            var places = new List<Place>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Full(pkg.DataDir) };
+            void add(string name, Func<string> dir)
+            {
+                string d;
+                try { d = dir(); } catch { return; }
+                if (string.IsNullOrWhiteSpace(d) || !seen.Add(Full(d))) return;
+                var saves = Find(d);
+                if (saves.Count > 0) places.Add(new Place { Name = name, Dir = d, Saves = saves });
+            }
+            string local = Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            add(L.T("larp's own folder"), () => Path.Combine(local, "larp", "data"));
+            add("LARP_DATA_DIR", () => Environment.GetEnvironmentVariable("LARP_DATA_DIR", EnvironmentVariableTarget.User)
+                                       ?? Environment.GetEnvironmentVariable("LARP_DATA_DIR", EnvironmentVariableTarget.Machine));
+            add("Darner", Darner.DataDir);
+            return places;
+        }
+
+        /// <summary>The saves in a folder picked by hand: another launcher's folder (its data\ folder, when it has one
+        /// with saves) or the folder the saves are in. Null when it holds none.</summary>
+        public static Place PlaceIn(string folder)
+        {
+            string data = Path.Combine(folder, "data");
+            var saves = Directory.Exists(data) ? Find(data) : new List<SaveInfo>();
+            if (saves.Count == 0) { data = folder; saves = Find(folder); }
+            return saves.Count == 0 ? null : new Place { Name = Path.GetFileName(Full(folder)), Dir = data, Saves = saves };
+        }
+
+        /// <summary>Whether two folders are the same one.</summary>
+        public static bool Same(string a, string b) => string.Equals(Full(a), Full(b), StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Where a save from elsewhere goes in this package: the same place under data\ (from the title's
+        /// folder on: &lt;title&gt;\saves\&lt;user&gt;\&lt;configuration&gt;), else the folder the saves here are in, else null.</summary>
+        public static string Destination(Package pkg, SaveInfo s)
+        {
+            var parts = Path.GetDirectoryName(s.Folder).Split('\\');
+            int at = Array.FindLastIndex(parts, p => p.Equals("saves", StringComparison.OrdinalIgnoreCase));
+            if (at >= 1) return Path.Combine(new[] { pkg.DataDir }.Concat(parts.Skip(at - 1)).ToArray());
+            return Home(pkg);
+        }
+
+        /// <summary>Copies a save (its current version) into the folder <paramref name="dest"/>, in place of the save
+        /// there of the same name. The copy is written whole beside it first; the save it was copied from stays.</summary>
+        public static void CopyIn(SaveInfo s, string dest)
+        {
+            if (s.Files.Count != s.Blobs.Count) throw new IOException(L.T("Some of the save's data files are missing."));
+            Directory.CreateDirectory(dest);
+            string target = Path.Combine(dest, s.FolderName), staged = target + ".ignition-new", gone = target + ".gone";
+            if (Directory.Exists(staged)) Directory.Delete(staged, true);
+            string v = Path.Combine(staged, "v1");
+            Directory.CreateDirectory(v);
+            try
+            {
+                for (int i = 0; i < s.Blobs.Count; i++) File.Copy(Path.Combine(s.Version, i.ToString()), Path.Combine(v, i.ToString()));
+                string manifest = Path.Combine(v, "manifest");
+                File.Copy(Path.Combine(s.Version, "manifest"), manifest);
+                File.SetLastWriteTime(manifest, s.Modified); // when it was saved stays as it was
+                if (Directory.Exists(gone)) Directory.Delete(gone, true);
+                if (Directory.Exists(target)) Directory.Move(target, gone);
                 Directory.Move(staged, target);
                 try { Directory.Delete(gone, true); } catch { }
             }

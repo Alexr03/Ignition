@@ -3195,3 +3195,51 @@ Nebbia e raggi di luce a piena risoluzione.
 
 Smooth edges on the map.
 Bordi smussati sulla mappa.
+
+larp's own folder
+La cartella di larp
+
+Transfer saves…
+Trasferisci salvataggi…
+
+Looking for saves from other launchers…
+Cerco salvataggi di altri launcher…
+
+Transfer saves
+Trasferisci salvataggi
+
+Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.
+Salvataggi di un altro launcher:\n{0}\n\nTrasferisci li copia qui; restano anche dove sono. Se l'altro launcher li tiene altrove, scegli la sua cartella.
+
+Pick a folder…
+Scegli una cartella…
+
+Transfer
+Trasferisci
+
+No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.
+Nessun salvataggio di altri launcher nei posti soliti. Scegli la cartella dell'altro launcher o quella dei suoi salvataggi.
+
+The other launcher's folder, or the folder its saves are in
+La cartella dell'altro launcher o quella dei suoi salvataggi
+
+Those are the saves this launcher already has.
+Sono i salvataggi che questo launcher ha già.
+
+No saves in that folder.
+Nessun salvataggio in quella cartella.
+
+You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.
+Hai già {0} di questi salvataggi qui: {1}. Sostituirli con le copie dell'altro launcher? Prima viene fatto un backup di tutti.
+
+Keep mine
+Tieni i miei
+
+Transferred 1 save.
+1 salvataggio trasferito.
+
+Transferred {0} saves.
+{0} salvataggi trasferiti.
+
+{0} couldn't be copied: the Log tab says why.
+{0} non sono stati copiati: la scheda Log dice perché.

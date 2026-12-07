@@ -3195,3 +3195,51 @@ Mgła i smugi światła w pełnej rozdzielczości.
 
 Smooth edges on the map.
 Gładkie krawędzie na mapie.
+
+larp's own folder
+Folder larpa
+
+Transfer saves…
+Przenieś zapisy…
+
+Looking for saves from other launchers…
+Szukam zapisów z innych launcherów…
+
+Transfer saves
+Przenieś zapisy
+
+Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.
+Zapisy z innego launchera:\n{0}\n\nPrzeniesienie kopiuje je tutaj; zostają też tam, gdzie są. Jeśli inny launcher trzyma je gdzie indziej, wybierz jego folder.
+
+Pick a folder…
+Wybierz folder…
+
+Transfer
+Przenieś
+
+No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.
+W zwykłych miejscach nie znaleziono zapisów innych launcherów. Wybierz folder innego launchera albo folder z jego zapisami.
+
+The other launcher's folder, or the folder its saves are in
+Folder innego launchera albo folder z jego zapisami
+
+Those are the saves this launcher already has.
+To zapisy, które ten launcher już ma.
+
+No saves in that folder.
+W tym folderze nie ma zapisów.
+
+You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.
+Masz już tu {0} z tych zapisów: {1}. Zastąpić je kopiami z innego launchera? Najpierw powstaje kopia zapasowa wszystkich.
+
+Keep mine
+Zostaw moje
+
+Transferred 1 save.
+Przeniesiono 1 zapis.
+
+Transferred {0} saves.
+Przeniesiono zapisy: {0}.
+
+{0} couldn't be copied: the Log tab says why.
+Nie skopiowano: {0}. Karta Log mówi dlaczego.
