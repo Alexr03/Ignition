@@ -47,7 +47,7 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Checks GitHub at start for new versions of larp and of Ignition itself, and installs them when you
   agree. The larp build is matched to your graphics card (NVIDIA, or larp's AMD test build on Radeon
   cards). A failed update is rolled back.
-- A background slideshow, or a single picture of your choice.
+- A background slideshow, or a single picture of your choice. The slideshow stops while the game runs.
 - Seven opening animations, picked in Settings or replayed with Ctrl+1 to Ctrl+7.
 - Backs up your saves before every larp update, or whenever you ask.
 - A save manager on the **Saves** tab: rename a save, play from it, export it to a zip and import it
@@ -67,11 +67,20 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   upscalers and frame generators this PC can use (by the card and the files in `bin\`), and the upscaler and frame
   generator lists mark the ones it can't with "not on this PC".
 - The game's window is called **Grand Theft Auto VI** in place of the game's code name, with its logo as the window
-  and taskbar icon.
+  and taskbar icon. `larp.exe` itself gets the same name and logo in its file details, so Task Manager lists it as
+  Grand Theft Auto VI too; the file keeps its name, because the graphics driver's settings for larp go by it.
 - **Copy bug report** puts your versions, graphics card, driver, settings and the end of the log on
   the clipboard, sized for one Discord message.
-- Shows the size of the shader cache and clears it when needed.
-- A controls window with **Keyboard & mouse** and **Controller** tabs: rebind keys by clicking them,
+- Shows the size of the shader cache and clears it when needed. **Prepare shaders** compiles the shaders without
+  playing and then says how many were new. After the first full compile there is nothing left to do until a larp or
+  driver update or a cleared cache, so it tells you that before it starts.
+- A controls window with **Keyboard & mouse** and **Controller** tabs. Each key row says what it does in the game
+  and which controller button it stands for. The keys come in three layouts:
+  - **PC**: Space jumps, Shift runs, Ctrl crouches, R reloads, for the game's own Default control scheme.
+  - **larp's default**: for the game's Classic control scheme.
+  - **Custom**: whatever you change.
+
+  Ignition moves an untouched `controls.ini` to the PC layout once. Click a key to rebind it. The window also has
   mouse sensitivity, the mouse camera (direct, or as a stick), VISE's own mouse and keyboard plugin on or off,
   and the controller's input mode, button prompts and DualSense triggers and light
   bar. Saved to `controls.ini`.
@@ -339,6 +348,7 @@ first, since a running exe can't be replaced.
 | `Lang.cs`, `lang\*.txt` | The languages: each file pairs the English text with its translation (embedded in the exe) |
 | `Hardware.cs`, `MainForm.Hardware.cs` | The graphics cards and what larp can use on them, Windows' per-app graphics preference and sound output, and their Settings rows |
 | `GameWindow.cs` | Names the game's window Grand Theft Auto VI and gives it the game's icon and taskbar identity |
+| `ExeIdentity.cs` | Writes the name Grand Theft Auto VI and the game's logo into `larp.exe`'s file details, for Task Manager |
 | `Native.cs` | Windows details: rounded corners, window and taskbar icons, app identity |
 | `mark.png`, `icon.ico` | The launcher's logo and the app icon (both embedded in the exe) |
 | `art\backgrounds`, `art\logos` | The default artwork, embedded in the exe and written into `assets\` on first start |

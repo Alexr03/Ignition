@@ -2916,3 +2916,93 @@ evet, 2x (larp'ın MFG kilit açıcısıyla 3x ile 6x arası)
 
 yes: larp's own, any card
 evet: larp'ın kendisi, her kart
+
+PC
+PC
+
+LARP'S DEFAULT
+LARP VARSAYILANI
+
+CUSTOM
+ÖZEL
+
+PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.
+PC: Boşluk zıplar, Shift koşar, Ctrl çömelir, R şarjör değiştirir, F ve E etkileşir, PC oyunlarındaki gibi, oyunun Varsayılan kontrol şeması için. larp varsayılanı, oyunun kontrol şeması Klasik değilse zıplamayı Shift'e, şarjörü Boşluk'a koyar: onu yalnızca o zaman seçin. Bir tuşu değiştirmek onu Özel yapar.
+
+Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.
+Bir tuşa tıklayın, sonra yeni tuşa veya fare düğmesine basın. Sağ tık PC düzeninin tuşunu geri koyar.
+
+Stopped before the shaders were done.
+Gölgelendiriciler bitmeden durduruldu.
+
+Compiled {0} new shaders; {1} were compiled already.
+{0} yeni gölgelendirici derlendi; {1} zaten derlenmişti.
+
+Nothing new to compile: all {0} shaders were compiled already.
+Derlenecek yeni bir şey yok: {0} gölgelendiricinin hepsi zaten derlenmişti.
+
+The shaders are compiled already
+Gölgelendiriciler zaten derlendi
+
+The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.
+Son başlatma, oyunun {0} gölgelendiricisinin hepsini bu larp ve bu ekran kartı sürücüsü için önbellekte buldu, yani derlenecek bir şey yok: her başlatma onları önbellekten yükler. larp veya sürücü güncellemesinden ya da önbellek temizlendikten sonra yeniden derlenirler.
+
+Run it anyway
+Yine de çalıştır
+
+Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.
+Oyunun yüklenirken oluşturduğu her gölgelendiriciyi oynamadan derler, sonra kapanır. Yalnızca larp veya ekran kartı sürücüsü güncellemesinden ya da önbellek temizlendikten sonra yapılacak iş vardır: aksi halde her başlatma hepsini önbellekten yükler, bu da öyle.
+
+Jump / climb (A)
+Zıpla / tırman (A)
+
+Sprint (left stick click)
+Koş (sol çubuğa bas)
+
+Crouch (B)
+Çömel (B)
+
+Reload / melee (X)
+Şarjör / yakın dövüş (X)
+
+Reload / melee, more keys (X)
+Şarjör / yakın dövüş, ek tuşlar (X)
+
+Interact / enter vehicle (Y)
+Etkileşim / araca bin (Y)
+
+Handbrake at the wheel (A)
+Direksiyondayken el freni (A)
+
+Weapon wheel / loadout (LB)
+Silah çarkı / teçhizat (LB)
+
+Look behind (right stick click)
+Arkaya bak (sağ çubuğa bas)
+
+Aim (LT), besides the right mouse button
+Nişan al (LT), sağ fare düğmesine ek olarak
+
+Shoot (RT), besides the left mouse button
+Ateş et (RT), sol fare düğmesine ek olarak
+
+Map (View)
+Harita (Görünüm)
+
+Pause menu, another key
+Duraklatma menüsü, başka bir tuş
+
+Pause menu, a third key
+Duraklatma menüsü, üçüncü bir tuş
+
+Confirm in menus (A)
+Menülerde onayla (A)
+
+Back in menus (B)
+Menülerde geri (B)
+
+Phone (D-pad up)
+Telefon (yön tuşu yukarı)
+
+D-pad right, another key
+Yön tuşu sağ, başka bir tuş

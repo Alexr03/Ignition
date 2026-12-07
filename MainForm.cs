@@ -1874,6 +1874,13 @@ namespace Ignition
                 args.Add("--");
                 if (!introBox.Checked) args.Add("-skipToIIS");
 
+                // larp.exe carries the game's name and logo, for Task Manager and the taskbar
+                if (!ExeIdentity.Has(pkg.LarpExe))
+                {
+                    string why = ExeIdentity.Ensure(pkg.LarpExe, Tools.GameIcon(Package.Asset(pkg.Root, "logos", "symbol_logo.png")));
+                    Log(why == null ? "larp.exe now shows as " + ExeIdentity.Description + ", with the game's logo" : "couldn't give larp.exe the game's name and logo: " + why);
+                }
+
                 psi = new ProcessStartInfo(pkg.LarpExe, string.Join(" ", args))
                 {
                     UseShellExecute = false,
@@ -2146,7 +2153,7 @@ namespace Ignition
         /// <summary>The game's window named Grand Theft Auto VI, with the game's logo, in place of "Americas".</summary>
         void WatchGameWindow(Process p)
         {
-            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath,
+            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath, taskbarIdentity: darner,
                 line => { try { BeginInvoke((Action)(() => Log(line))); } catch { } });
             ApplyGameAudio(p);
         }
@@ -2170,7 +2177,11 @@ namespace Ignition
                 SetRunning(false);
                 UpdatePresence();
                 UpdateCacheNote();
-                SetStatus(code == 0 || stoppedByUser ? L.T("Shaders prepared.") : L.F("Preparing shaders ended with code {0}. The Log tab has the details.", code), code == 0 || stoppedByUser ? Theme.Good : Theme.Bad);
+                var sum = lastShaderSummary;
+                if (code != 0 && !stoppedByUser) SetStatus(L.F("Preparing shaders ended with code {0}. The Log tab has the details.", code), Theme.Bad);
+                else if (sum == null) SetStatus(stoppedByUser ? L.T("Stopped before the shaders were done.") : L.T("Shaders prepared."), stoppedByUser ? Theme.Bad : Theme.Good);
+                else if (sum.Value.Compiled > 0) SetStatus(L.F("Compiled {0} new shaders; {1} were compiled already.", sum.Value.Compiled.ToString("N0"), sum.Value.Loaded.ToString("N0")), Theme.Good);
+                else SetStatus(L.F("Nothing new to compile: all {0} shaders were compiled already.", sum.Value.Made.ToString("N0")), Theme.Good);
                 return;
             }
             if (GitHubChecksOn && !darner) { modsPage.CheckVise(); modsPage.Scan(false); } // a VISE update found while the game ran goes in now; mods updated meanwhile
@@ -2201,6 +2212,7 @@ namespace Ignition
 
         void SetRunning(bool running)
         {
+            HeroPanel.GameRunning = running;
             playButton.Running = running;
             consoleBox.Enabled = !running;
             foreach (Control c in new Control[] { gameDirBox, fpsSlider, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox, prepareButton, smoothBox })
@@ -2230,6 +2242,7 @@ namespace Ignition
         /// <summary>A line from the game: into play.log at once, into the window at the next tick.</summary>
         void GameLine(string line)
         {
+            if (line.IndexOf("every queued one is made", StringComparison.Ordinal) >= 0) NoteShaderSummary(line);
             lock (logLock) { try { logWriter?.WriteLine(line); } catch { } }
             pending.Enqueue(line);
         }
@@ -2613,6 +2626,7 @@ namespace Ignition
                         if (t.IsFaulted) SetStatus(L.T("Couldn't clear the cache:") + " " + t.Exception.GetBaseException().Message, Theme.Bad);
                         else if (t.Result > 0) SetStatus(L.F("{0} cache files are in use and were left. Close what uses them and clear again.", t.Result), Theme.Bad);
                         else SetStatus(L.T("The shader cache is cleared."), Theme.Good);
+                        ForgetShaderSummary();
                     }));
                 }
                 catch { }

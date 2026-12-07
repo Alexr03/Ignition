@@ -630,6 +630,13 @@ namespace Ignition
         /// <summary>The LARP_* switches for controls, prompts, DualSense and mods, from launcher.ini.</summary>
         void AddExtraEnvironment(ProcessStartInfo psi)
         {
+            // once: larp's built-in keys put Shift on jump and Space on reload in GTA VI's Default control scheme
+            try
+            {
+                if (ControlsWindow.MoveToPcLayoutOnce(pkg))
+                    Log("controls: the PC layout is in controls.ini now (Space jumps, Shift runs, Ctrl crouches, R reloads), in place of larp's default keys. Settings > Edit controls changes it.");
+            }
+            catch (Exception ex) { Log("controls.ini: " + ex.Message); }
             var ini = Package.ReadIni(pkg.LauncherIni);
             foreach (var kv in ControlsWindow.Environment(ini)) psi.EnvironmentVariables[kv.Key] = kv.Value;
             if (ini.TryGetValue("no_mods", out string nm) && nm == "1") psi.EnvironmentVariables["LARP_NO_MODS"] = "1";
@@ -692,6 +699,65 @@ namespace Ignition
         // ---------------------------------------------------------------- shader stutter
 
         BoxCheck smoothBox;
+
+        /// <summary>larp's count at the end of its shader hold ("pipelines: every queued one is made"): how many it
+        /// made, how many came from the cache, and how many it compiled anew.</summary>
+        (long Made, long Loaded, long Compiled)? lastShaderSummary;
+
+        static long Field(string line, string name)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(line, @"\b" + name + @"=(\d+)");
+            return m.Success && long.TryParse(m.Groups[1].Value, out long v) ? v : -1;
+        }
+
+        /// <summary>Takes larp's count from its log line (off the UI thread), and keeps it with the larp build and the
+        /// driver it was made for.</summary>
+        void NoteShaderSummary(string line)
+        {
+            line = System.Text.RegularExpressions.Regex.Replace(line, "\u001b\\[[0-9;]*m", ""); // the log's colors
+            long made = Field(line, "made"), loaded = Field(line, "loaded_with_blob"), compiled = Field(line, "created_without_blob");
+            if (made < 0 || loaded < 0 || compiled < 0) return;
+            lastShaderSummary = (made, loaded, compiled);
+            try
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    try
+                    {
+                        Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>
+                        {
+                            ["shaders_made"] = made.ToString(),
+                            ["shaders_for"] = ShaderKey(),
+                        });
+                    }
+                    catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                }));
+            }
+            catch { }
+        }
+
+        /// <summary>What a compiled cache is good for: this larp build and this graphics driver.</summary>
+        string ShaderKey() => pkg.BuildInfo() + " | " + (Tools.MainGpu(Tools.Gpus())?.DriverVersion ?? "");
+
+        void ForgetShaderSummary()
+        {
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["shaders_made"] = "", ["shaders_for"] = "" }); }
+            catch { }
+        }
+
+        /// <summary>Before Prepare shaders: when the last start already had every shader in the cache, for this larp and
+        /// driver, there is nothing to compile, and this says so first.</summary>
+        bool AskPrepareShaders()
+        {
+            lastShaderSummary = null;
+            var ini = Package.ReadIni(pkg.LauncherIni);
+            if (!ini.TryGetValue("shaders_made", out string m) || !long.TryParse(m, out long made) || made <= 0) return true;
+            if (!ini.TryGetValue("shaders_for", out string key) || key != ShaderKey()) return true;
+            if (!Directory.Exists(pkg.CacheDir)) return true;
+            return Dialog.Show(this, L.T("The shaders are compiled already"),
+                L.F("The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.", made.ToString("N0")),
+                new[] { L.T("Cancel"), L.T("Run it anyway") }) == 1;
+        }
         PillButton prepareButton;
         bool preloading; // the game is running only to compile its shaders (LARP_PRELOAD)
 
@@ -713,9 +779,9 @@ namespace Ignition
             }
             add(SectionLabel(L.T("STUTTERING")));
             prepareButton = Pill(L.T("PREPARE SHADERS"));
-            prepareButton.Click += (s, e) => { if (game == null) Launch(preload: true); };
+            prepareButton.Click += (s, e) => { if (game == null && AskPrepareShaders()) Launch(preload: true); };
             add(prepareButton);
-            add(Note(L.T("Compiles the shaders the cache already knows before you play, so they don't freeze the game the first time they're needed. larp ends by itself when it's done; do it after a driver or larp update.")));
+            add(Note(L.T("Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.")));
             smoothBox = new BoxCheck(L.T("Smoother shader loading")) { Margin = new Padding(0, S(10), 0, S(4)) };
             smoothBox.Checked = Package.ReadIni(pkg.LauncherIni).TryGetValue("smooth_shaders", out string v) && v == "1";
             smoothBox.CheckedChanged += (s, e) =>

@@ -13,38 +13,161 @@ namespace Ignition
 {
     sealed class ControlsWindow : Form
     {
-        /// <summary>controls.ini's keys: the key, what it does, and larp's default.</summary>
+        /// <summary>controls.ini's keys: the key, what it does in GTA VI, and larp's built-in default (Modern PC).
+        /// controls.ini names larp's keys after the Xbox buttons they press, as GTA V used them (sprint is A, jump is
+        /// X, reload is B, crouch is the left stick); GTA VI's Default control scheme gives those buttons other jobs (A
+        /// jumps, X reloads and hits, B crouches, the left stick runs), so the labels say what the game does with the
+        /// button, and the button.</summary>
         public static readonly (string Key, string Label, string Default)[] Bindings =
         {
             ("move_up", "Move forward / Gas", "W"),
             ("move_down", "Move back / Brake", "S"),
             ("move_left", "Move left / Steer left", "A"),
             ("move_right", "Move right / Steer right", "D"),
-            ("sprint", "Sprint (A)", "SHIFT"),
-            ("jump", "Jump (X)", "SPACE"),
-            ("melee", "Melee (X)", ""),
-            ("handbrake", "Handbrake", "SPACE"),
-            ("reload", "Reload (B)", "R"),
-            ("enter_vehicle", "Enter / leave vehicle (Y)", "F"),
-            ("interact", "Interact (D-pad right)", "E"),
-            ("weapon_wheel", "Weapon wheel (LB)", "TAB"),
+            ("sprint", "Jump / climb (A)", "SHIFT"),
+            ("crouch", "Sprint (left stick click)", "CTRL"),
+            ("reload", "Crouch (B)", "R"),
+            ("jump", "Reload / melee (X)", "SPACE"),
+            ("melee", "Reload / melee, more keys (X)", ""),
+            ("enter_vehicle", "Interact / enter vehicle (Y)", "F"),
+            ("handbrake", "Handbrake at the wheel (A)", "SPACE"),
+            ("weapon_wheel", "Weapon wheel / loadout (LB)", "TAB"),
             ("cover", "Cover (RB)", "Q"),
-            ("crouch", "Crouch (left stick)", "CTRL"),
-            ("look_behind", "Look behind (right stick)", "C"),
+            ("look_behind", "Look behind (right stick click)", "C"),
             ("focus", "Focus / special (both sticks)", "CAPSLOCK"),
-            ("aim_key", "Aim / brake (LT)", "Z"),
-            ("shoot_key", "Shoot / gas (RT)", "X"),
-            ("view", "Camera view (View)", "V"),
+            ("aim_key", "Aim (LT), besides the right mouse button", "Z"),
+            ("shoot_key", "Shoot (RT), besides the left mouse button", "X"),
+            ("view", "Map (View)", "V"),
             ("menu", "Pause menu (Menu)", "ESC"),
-            ("pause", "Pause", "P"),
-            ("map", "Map", "M"),
-            ("confirm", "Confirm (A)", "ENTER"),
-            ("cancel", "Back (B)", "BACKSPACE"),
-            ("dpad_up", "D-pad up / phone", "UP"),
+            ("pause", "Pause menu, another key", "P"),
+            ("map", "Pause menu, a third key", "M"),
+            ("confirm", "Confirm in menus (A)", "ENTER"),
+            ("cancel", "Back in menus (B)", "BACKSPACE"),
+            ("dpad_up", "Phone (D-pad up)", "UP"),
             ("dpad_down", "D-pad down", "DOWN"),
             ("dpad_left", "D-pad left", "LEFT"),
             ("dpad_right", "D-pad right", "RIGHT"),
+            ("interact", "D-pad right, another key", "E"),
         };
+
+        /// <summary>Ignition's PC layout: larp's own Classic PC preset (larp's mouse.rs, CLASSIC_PRESET: PC keys on the
+        /// buttons that do those things in GTA VI's Default scheme, so Space jumps, Shift runs and Ctrl crouches), with R
+        /// added for reload (the X button), which that preset leaves without a key.</summary>
+        public static readonly (string Key, string Value)[] PcLayout =
+        {
+            ("move_up", "W"), ("move_down", "S"), ("move_left", "A"), ("move_right", "D"),
+            ("walk", "G"),
+            ("sprint", "SPACE"),
+            ("jump", "R, MOUSE3, B"),
+            ("crouch", "SHIFT"),
+            ("reload", "CTRL"),
+            ("enter_vehicle", "F, E"),
+            ("interact", "none"),
+            ("weapon_wheel", "TAB"),
+            ("cover", "Q"),
+            ("look_behind", "C"),
+            ("focus", "CAPSLOCK"),
+            ("confirm", "ENTER"),
+            ("cancel", "BACKSPACE"),
+            ("view", "V, M"),
+            ("menu", "ESC"),
+            ("pause", "P"),
+            ("map", "none"),
+            ("dpad_up", "UP, T"),
+            ("dpad_down", "DOWN"),
+            ("dpad_left", "LEFT"),
+            ("dpad_right", "RIGHT"),
+            ("aim_key", "Z"),
+            ("shoot_key", "X"),
+            ("handbrake", "SPACE"),
+            ("right_stick_mouse", "ALT"),
+            ("horn", "G"),
+            ("radio_wheel", "Q"),
+            ("headlights", "H"),
+            ("left_stick_drag", "MOUSE4"),
+            ("right_stick_drag", "MOUSE5"),
+            ("flight_throttle_up", "NUMADD"),
+            ("flight_throttle_down", "NUMSUBTRACT"),
+            ("flight_yaw_left", "Q, NUM7"),
+            ("flight_yaw_right", "E, NUM9"),
+            ("flight_pitch_down", "W, NUM8"),
+            ("flight_pitch_up", "S, NUM5"),
+            ("flight_roll_left", "A, NUM4"),
+            ("flight_roll_right", "D, NUM6"),
+            ("flight_fire", "SPACE, NUM0"),
+            ("flight_gear", "G"),
+        };
+
+        /// <summary>Every controls.ini key that binds a key or mouse button (larp's binding_key_names, with the old
+        /// names): what a layout replaces.</summary>
+        static IEnumerable<string> BindingNames =>
+            Bindings.Select(b => b.Key).Concat(PcLayout.Select(p => p.Key)).Concat(OldNames)
+                .Concat(new[] { "rightstickmouse", "flightthrottleup", "flightthrottledown", "flightyawleft", "flightyawright",
+                                "flightpitchdown", "flightpitchup", "flightrollleft", "flightrollright", "flightfire", "flightgear" })
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+
+        public enum Layout { Pc, Modern, Custom }
+
+        static string Norm(string v) => string.Join(",", (v ?? "").Split(',').Select(p => p.Trim().ToUpperInvariant()).Where(p => p.Length > 0));
+
+        /// <summary>Which layout a controls.ini holds: no bindings, or only larp's defaults, is Modern; exactly the PC
+        /// layout is Pc; anything else is Custom.</summary>
+        public static Layout LayoutOf(Dictionary<string, string> ini)
+        {
+            var bound = BindingNames.Where(ini.ContainsKey).ToList();
+            if (bound.Count == 0) return Layout.Modern;
+            if (ini.TryGetValue("profile", out string prof) && prof.Trim().Equals("custom", StringComparison.OrdinalIgnoreCase)
+                && !(ini.TryGetValue("layout", out string lay) && lay.Trim().Equals("pc", StringComparison.OrdinalIgnoreCase)))
+                return Layout.Custom;
+            if (PcLayout.All(p => ini.TryGetValue(p.Key, out string v) && Norm(v) == Norm(p.Value))
+                && bound.All(k => PcLayout.Any(p => p.Key.Equals(k, StringComparison.OrdinalIgnoreCase))))
+                return Layout.Pc;
+            bool modern = bound.All(k =>
+            {
+                var b = Bindings.FirstOrDefault(x => x.Key.Equals(k, StringComparison.OrdinalIgnoreCase));
+                if (b.Key == null) return false; // an old name, or a key only a preset binds
+                string v = Norm(ini[k]);
+                return v == Norm(b.Default) || (b.Default.Length == 0 && v == "NONE");
+            });
+            return modern ? Layout.Modern : Layout.Custom;
+        }
+
+        /// <summary>Writes a layout's bindings into controls.ini (the other settings stay): Pc every key of it, Modern
+        /// none (larp's defaults).</summary>
+        public static void WriteLayout(string controlsIni, Layout layout, Dictionary<string, string> more = null)
+        {
+            EnsureFile(controlsIni);
+            RemoveIniKeys(controlsIni, BindingNames.Append("profile").Append("layout"));
+            var values = more != null ? new Dictionary<string, string>(more) : new Dictionary<string, string>();
+            if (layout == Layout.Pc) foreach (var (k, v) in PcLayout) values[k] = v;
+            // larp's F10 shows the profile: Modern for its defaults; the PC layout is larp's Classic PC with a key added,
+            // which larp calls Custom ("layout = pc" tells Ignition which it is)
+            values["profile"] = layout == Layout.Modern ? "modern" : "custom";
+            if (layout == Layout.Pc) values["layout"] = "pc";
+            Package.WriteIni(controlsIni, values);
+        }
+
+        static void EnsureFile(string controlsIni)
+        {
+            if (File.Exists(controlsIni)) return;
+            File.WriteAllText(controlsIni, "; Keyboard and mouse controls for larp, written by Ignition (Settings > Edit controls).\r\n; Read when the game starts; larp's F10 > Controls edits it too.\r\n");
+        }
+
+        /// <summary>Once: a controls.ini with larp's built-in layout (or none) gets the PC layout, whose keys do in GTA VI
+        /// what their names say. Returns true when it was changed.</summary>
+        public static bool MoveToPcLayoutOnce(Package pkg)
+        {
+            var mine = Package.ReadIni(pkg.LauncherIni);
+            if (mine.TryGetValue("controls_layout_checked", out string done) && done == "1") return false;
+            string controlsIni = Path.Combine(pkg.Root, "controls.ini");
+            var ini = File.Exists(controlsIni) ? Package.ReadIni(controlsIni) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // larp's defaults, unless picked in larp's F10 (which writes "profile = modern"): that one is a choice
+            bool picked = ini.TryGetValue("profile", out string prof) && prof.Trim().Equals("modern", StringComparison.OrdinalIgnoreCase);
+            bool change = LayoutOf(ini) == Layout.Modern && !picked;
+            if (change) WriteLayout(controlsIni, Layout.Pc);
+            Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["controls_layout_checked"] = "1" });
+            return change;
+        }
 
         /// <summary>The other names larp takes for a binding (Darner's bindings.ini names, as larp's mouse.rs lists them).
         /// larp reads the old name first, so one left in the file would win over Ignition's.</summary>
@@ -83,6 +206,8 @@ namespace Ignition
         PillButton capturing;
         NumericUpDown sensitivity;
         BoxCheck invertY, invertWheel, keyboardDriving, autoCenter, dsTriggers, dsRumble, viseMnk;
+        PillRadio layoutPc, layoutModern, layoutCustom;
+        bool applyingLayout;
         PillRadio modeAuto, modeMnk, modePad, promptAuto, promptKeys, promptXbox, promptPs, camDirect, camStick;
         PillRadio[] lightPills;
         string customLight;
@@ -238,7 +363,12 @@ namespace Ignition
             autoCenter = Check(L.T("The vehicle camera turns back behind the vehicle by itself")); Add(t, autoCenter);
 
             Add(t, Section(L.T("Keys")));
-            Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click puts back larp's default.")));
+            layoutPc = new PillRadio(L.T("PC")); layoutModern = new PillRadio(L.T("LARP'S DEFAULT")); layoutCustom = new PillRadio(L.T("CUSTOM"));
+            Add(t, Segments(layoutPc, layoutModern, layoutCustom));
+            layoutPc.Click += (s, e) => ApplyLayout(Layout.Pc);
+            layoutModern.Click += (s, e) => ApplyLayout(Layout.Modern);
+            Add(t, Note(L.T("PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.")));
+            Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.")));
             var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0) };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(190)));
@@ -268,7 +398,7 @@ namespace Ignition
                 return;
             }
             EndCapture();
-            if (e.Button == MouseButtons.Right) { SetKey(key, Bindings.First(x => x.Key == key).Default); return; }
+            if (e.Button == MouseButtons.Right) { SetKey(key, PcKey(key)); return; }
             if (e.Button != MouseButtons.Left) return;
             capturing = b;
             b.Text = L.T("PRESS A KEY…");
@@ -284,7 +414,36 @@ namespace Ignition
             ShowKey(key);
         }
 
-        void SetKey(string key, string value) { keys[key] = value; ShowKey(key); }
+        /// <summary>The PC layout's key for a row ("" when it has none).</summary>
+        static string PcKey(string key)
+        {
+            var p = PcLayout.FirstOrDefault(x => x.Key == key);
+            return p.Key == null || p.Value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : p.Value;
+        }
+
+        void SetKey(string key, string value)
+        {
+            keys[key] = value;
+            ShowKey(key);
+            if (!applyingLayout && layoutCustom != null) layoutCustom.Checked = true;
+        }
+
+        /// <summary>Puts a layout's keys in the rows (saved with Save).</summary>
+        void ApplyLayout(Layout layout)
+        {
+            applyingLayout = true;
+            try
+            {
+                foreach (var (key, _, def) in Bindings)
+                {
+                    string v = def;
+                    if (layout == Layout.Pc) v = PcKey(key);
+                    SetKey(key, v);
+                }
+            }
+            finally { applyingLayout = false; }
+            (layout == Layout.Pc ? layoutPc : layoutModern).Checked = true;
+        }
 
         void ShowKey(string key)
         {
@@ -418,8 +577,11 @@ namespace Ignition
                 foreach (string old in OldNamesOf(key)) if (ini.TryGetValue(old, out string ov)) { v = ov; break; }
                 keys[key] = v.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : v.Trim();
             }
-            // "jump = SPACE, G": the first key jumps, a second one is melee (they share the X button)
-            if (!ini.ContainsKey("melee") && keys["jump"].Contains(","))
+            var layout = LayoutOf(ini);
+            (layout == Layout.Pc ? layoutPc : layout == Layout.Modern ? layoutModern : layoutCustom).Checked = true;
+            // "jump = SPACE, G" written by an older Ignition: the first key on jump's line, the second on melee's (both
+            // press the X button). The PC layout's list stays whole.
+            if (layout == Layout.Custom && !ini.ContainsKey("melee") && keys["jump"].Contains(","))
             {
                 var parts = keys["jump"].Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
                 keys["jump"] = parts.FirstOrDefault() ?? "";
@@ -449,7 +611,7 @@ namespace Ignition
             {
                 sensitivity.Value = 1m; invertY.Checked = false; invertWheel.Checked = false; keyboardDriving.Checked = false; autoCenter.Checked = true;
                 camDirect.Checked = true; viseMnk.Checked = false;
-                foreach (var (key, _, def) in Bindings) SetKey(key, def);
+                ApplyLayout(Layout.Pc);
             }
             else
             {
@@ -462,12 +624,7 @@ namespace Ignition
             EndCapture();
             try
             {
-                if (!File.Exists(controlsIni))
-                {
-                    string example = Path.Combine(pkg.Root, "controls.example.ini");
-                    if (File.Exists(example)) File.Copy(example, controlsIni);
-                    else File.WriteAllText(controlsIni, "; Keyboard and mouse controls for larp, written by Ignition (Settings > Edit controls).\r\n; Read when the game starts.\r\n");
-                }
+                EnsureFile(controlsIni);
                 var values = new Dictionary<string, string>
                 {
                     ["sensitivity"] = sensitivity.Value.ToString("0.0#", CultureInfo.InvariantCulture),
@@ -476,15 +633,21 @@ namespace Ignition
                     ["vehicle_auto_center"] = autoCenter.Checked ? "1" : "0",
                     ["keyboard_driving"] = keyboardDriving.Checked ? "1" : "0",
                 };
-                foreach (var (key, _, _) in Bindings)
-                    if (key != "melee" && key != "jump") values[key] = keys.TryGetValue(key, out string v) && v.Length > 0 ? v : "none";
-                // larp has one key list for the X button: jump, then melee, read only when jump isn't set. So melee
-                // goes on jump's line, after jump's key ("jump = SPACE, G"), and its own line goes
-                string jump = keys.TryGetValue("jump", out string jv) ? jv : "", melee = keys.TryGetValue("melee", out string mv) ? mv : "";
-                var x = new[] { jump, melee }.Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                values["jump"] = x.Count > 0 ? string.Join(", ", x) : "none";
-                RemoveIniKeys(controlsIni, OldNames.Append("melee"));
-                Package.WriteIni(controlsIni, values);
+                if (layoutPc.Checked) WriteLayout(controlsIni, Layout.Pc, values);
+                else if (layoutModern.Checked) WriteLayout(controlsIni, Layout.Modern, values);
+                else
+                {
+                    foreach (var (key, _, _) in Bindings)
+                        if (key != "melee" && key != "jump") values[key] = keys.TryGetValue(key, out string v) && v.Length > 0 ? v : "none";
+                    // older larp builds have one key list for the X button: jump, then melee, read only when jump isn't
+                    // set. So melee goes on jump's line, after jump's keys ("jump = R, G"), and its own line goes
+                    string jump = keys.TryGetValue("jump", out string jv) ? jv : "", melee = keys.TryGetValue("melee", out string mv) ? mv : "";
+                    var x = jump.Split(',').Concat(melee.Split(',')).Select(k => k.Trim()).Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                    values["jump"] = x.Count > 0 ? string.Join(", ", x) : "none";
+                    values["profile"] = "custom";
+                    RemoveIniKeys(controlsIni, OldNames.Append("melee").Append("layout"));
+                    Package.WriteIni(controlsIni, values);
+                }
 
                 int li = Array.FindIndex(lightPills, p => p.Checked);
                 Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>

@@ -309,6 +309,9 @@ namespace Ignition
         float slide = -1; // 0..1 while the next picture slides in, -1 otherwise
 
         readonly Timer slideTimer = new Timer { Interval = 15000 };
+        /// <summary>While the game runs the slideshow waits: a slide is a window-sized animation, and drawn behind the
+        /// game it takes time the game's frames could use (a hitch every 15 seconds).</summary>
+        public static bool GameRunning;
         List<string> slideFiles;
         readonly List<string> bag = new List<string>();
         readonly Random random = new Random();
@@ -435,7 +438,7 @@ namespace Ignition
 
         void NextSlide()
         {
-            if (slideFiles == null || slideFiles.Count < 2 || loading || slide >= 0) return;
+            if (slideFiles == null || slideFiles.Count < 2 || loading || slide >= 0 || GameRunning) return;
             if (FindForm() is Form f && (f.WindowState == FormWindowState.Minimized || !f.Visible)) return;
             if (Width <= 0 || Height <= 0) return;
             string file = TakeRandom();

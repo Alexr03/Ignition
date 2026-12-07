@@ -2916,3 +2916,93 @@ sì, 2x (da 3x a 6x con lo sblocco MFG di larp)
 
 yes: larp's own, any card
 sì: quella di larp, qualsiasi scheda
+
+PC
+PC
+
+LARP'S DEFAULT
+PREDEFINITO DI LARP
+
+CUSTOM
+PERSONALIZZATO
+
+PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.
+PC: Spazio salta, Maiusc corre, Ctrl si accovaccia, R ricarica, F ed E interagiscono, come nei giochi PC, per lo schema di controllo Predefinito del gioco. Il predefinito di larp mette il salto su Maiusc e la ricarica su Spazio, a meno che lo schema del gioco sia Classico: sceglilo solo allora. Cambiare un tasto lo rende Personalizzato.
+
+Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.
+Fai clic su un tasto, poi premi il nuovo tasto o pulsante del mouse. Il clic destro rimette il tasto del layout PC.
+
+Stopped before the shaders were done.
+Fermato prima che gli shader fossero pronti.
+
+Compiled {0} new shaders; {1} were compiled already.
+Compilati {0} nuovi shader; {1} erano già compilati.
+
+Nothing new to compile: all {0} shaders were compiled already.
+Niente di nuovo da compilare: tutti i {0} shader erano già compilati.
+
+The shaders are compiled already
+Gli shader sono già compilati
+
+The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.
+L'ultimo avvio ha trovato tutti i {0} shader del gioco nella cache, per questo larp e questo driver grafico, quindi non c'è nulla da compilare: ogni avvio li carica dalla cache. Vengono ricompilati dopo un aggiornamento di larp o del driver, o dopo aver svuotato la cache.
+
+Run it anyway
+Esegui comunque
+
+Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.
+Compila ogni shader che il gioco crea durante il caricamento, senza giocare, poi termina. C'è lavoro da fare solo dopo un aggiornamento di larp o del driver grafico, o dopo aver svuotato la cache: altrimenti ogni avvio li carica tutti dalla cache, e anche questo.
+
+Jump / climb (A)
+Salta / arrampicati (A)
+
+Sprint (left stick click)
+Scatto (clic levetta sinistra)
+
+Crouch (B)
+Accovacciati (B)
+
+Reload / melee (X)
+Ricarica / corpo a corpo (X)
+
+Reload / melee, more keys (X)
+Ricarica / corpo a corpo, altri tasti (X)
+
+Interact / enter vehicle (Y)
+Interagisci / sali sul veicolo (Y)
+
+Handbrake at the wheel (A)
+Freno a mano alla guida (A)
+
+Weapon wheel / loadout (LB)
+Ruota delle armi / equipaggiamento (LB)
+
+Look behind (right stick click)
+Guarda dietro (clic levetta destra)
+
+Aim (LT), besides the right mouse button
+Mira (LT), oltre al tasto destro del mouse
+
+Shoot (RT), besides the left mouse button
+Spara (RT), oltre al tasto sinistro del mouse
+
+Map (View)
+Mappa (Visualizza)
+
+Pause menu, another key
+Menu di pausa, altro tasto
+
+Pause menu, a third key
+Menu di pausa, un terzo tasto
+
+Confirm in menus (A)
+Conferma nei menu (A)
+
+Back in menus (B)
+Indietro nei menu (B)
+
+Phone (D-pad up)
+Telefono (croce su)
+
+D-pad right, another key
+Croce destra, altro tasto

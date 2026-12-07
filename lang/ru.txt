@@ -2916,3 +2916,93 @@ yes, 2x (3x to 6x with larp's MFG unlocker)
 
 yes: larp's own, any card
 да: собственная larp, любая карта
+
+PC
+ПК
+
+LARP'S DEFAULT
+ПО УМОЛЧАНИЮ LARP
+
+CUSTOM
+СВОЯ
+
+PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.
+ПК: Пробел — прыжок, Shift — бег, Ctrl — присесть, R — перезарядка, F и E — взаимодействие, как в играх на ПК, для стандартной схемы управления игры. По умолчанию larp ставит прыжок на Shift, а перезарядку на Пробел, если только в игре не выбрана классическая схема: выбирайте его только тогда. Изменение клавиши делает раскладку своей.
+
+Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.
+Нажмите на клавишу, затем новую клавишу или кнопку мыши. Правый щелчок возвращает клавишу раскладки ПК.
+
+Stopped before the shaders were done.
+Остановлено до завершения шейдеров.
+
+Compiled {0} new shaders; {1} were compiled already.
+Скомпилировано новых шейдеров: {0}; уже были скомпилированы: {1}.
+
+Nothing new to compile: all {0} shaders were compiled already.
+Нечего компилировать: все {0} шейдеров уже скомпилированы.
+
+The shaders are compiled already
+Шейдеры уже скомпилированы
+
+The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.
+При последнем запуске все {0} шейдеров игры нашлись в кэше для этого larp и этого видеодрайвера, так что компилировать нечего: каждый запуск загружает их из кэша. Они компилируются заново после обновления larp или драйвера либо после очистки кэша.
+
+Run it anyway
+Всё равно запустить
+
+Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.
+Компилирует все шейдеры, которые игра создаёт при загрузке, без игры, и завершается. Работа есть только после обновления larp или видеодрайвера либо после очистки кэша: иначе каждый запуск загружает их все из кэша, и это тоже.
+
+Jump / climb (A)
+Прыжок / подъём (A)
+
+Sprint (left stick click)
+Бег (нажатие левого стика)
+
+Crouch (B)
+Присесть (B)
+
+Reload / melee (X)
+Перезарядка / ближний бой (X)
+
+Reload / melee, more keys (X)
+Перезарядка / ближний бой, ещё клавиши (X)
+
+Interact / enter vehicle (Y)
+Взаимодействие / сесть в транспорт (Y)
+
+Handbrake at the wheel (A)
+Ручной тормоз за рулём (A)
+
+Weapon wheel / loadout (LB)
+Колесо оружия / снаряжение (LB)
+
+Look behind (right stick click)
+Взгляд назад (нажатие правого стика)
+
+Aim (LT), besides the right mouse button
+Прицел (LT), помимо правой кнопки мыши
+
+Shoot (RT), besides the left mouse button
+Выстрел (RT), помимо левой кнопки мыши
+
+Map (View)
+Карта (Просмотр)
+
+Pause menu, another key
+Меню паузы, ещё клавиша
+
+Pause menu, a third key
+Меню паузы, третья клавиша
+
+Confirm in menus (A)
+Подтвердить в меню (A)
+
+Back in menus (B)
+Назад в меню (B)
+
+Phone (D-pad up)
+Телефон (крестовина вверх)
+
+D-pad right, another key
+Крестовина вправо, ещё клавиша

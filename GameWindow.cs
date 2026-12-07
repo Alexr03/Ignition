@@ -1,7 +1,9 @@
 // The game's window as Windows shows it. The game names its window after its codename, "Americas", and larp's and
 // Darner's exes carry no icon, so the taskbar and Alt+Tab showed "Americas" with a blank icon. While the game runs,
 // this gives the window the game's name (keeping what follows the codename: larp adds its frame rate to the title
-// it first read, and keeps doing so), the game's symbol logo as its icon, and a taskbar identity of its own.
+// it first read, and keeps doing so) and the game's symbol logo as its icon. larp.exe itself carries the game's name and
+// icon (ExeIdentity.cs), which the taskbar and Task Manager read; Darner's exe doesn't, so its window is also given a
+// taskbar identity of its own.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -20,15 +22,15 @@ namespace Ignition
 
         /// <summary>Watches the windows of <paramref name="game"/> and of the processes it starts, on a thread of its own,
         /// until it ends. <paramref name="log"/> is called once, off the UI thread, when a window was renamed.</summary>
-        public static void Watch(Process game, string logoPng, string launcherExe, Action<string> log)
+        public static void Watch(Process game, string logoPng, string launcherExe, bool taskbarIdentity, Action<string> log)
         {
             int root;
             try { root = game.Id; } catch { return; }
-            var t = new Thread(() => Run(game, root, logoPng, launcherExe, log)) { IsBackground = true, Name = "game window", Priority = ThreadPriority.BelowNormal };
+            var t = new Thread(() => Run(game, root, logoPng, launcherExe, taskbarIdentity, log)) { IsBackground = true, Name = "game window", Priority = ThreadPriority.BelowNormal };
             t.Start();
         }
 
-        static void Run(Process game, int root, string logoPng, string launcherExe, Action<string> log)
+        static void Run(Process game, int root, string logoPng, string launcherExe, bool taskbarIdentity, Action<string> log)
         {
             Icon big = null, small = null;
             string ico = null;
@@ -59,12 +61,20 @@ namespace Ignition
                         {
                             if (big != null) SendMessageTimeout(hwnd, WM_SETICON, (IntPtr)1, big.Handle, SMTO_ABORTIFHUNG, 250, out _);
                             if (small != null) SendMessageTimeout(hwnd, WM_SETICON, IntPtr.Zero, small.Handle, SMTO_ABORTIFHUNG, 250, out _);
-                            // no relaunch icon: the taskbar then shows the window's own (an .ico path there came out blank)
-                            Native.SetTaskbarIdentity(hwnd, Name, null, launcherExe, AppId, Tools.PlayArg);
-                            // the taskbar reads a window's identity as the window is shown: one shown already is shown
-                            // again (once, as it first appears), so it gets a button of its own with the game's logo
-                            // rather than larp's blank exe icon
-                            if (IsWindowVisible(hwnd)) { ShowWindowAsync(hwnd, 0); ShowWindowAsync(hwnd, 8); } // SW_HIDE, SW_SHOWNA
+                            if (taskbarIdentity)
+                            {
+                                // no relaunch icon: the taskbar then shows the window's own (an .ico path there came out blank)
+                                Native.SetTaskbarIdentity(hwnd, Name, null, launcherExe, AppId, Tools.PlayArg);
+                                // the taskbar reads a window's identity as the window is shown: one shown already is shown
+                                // again (once, as it first appears). A window in front stays in front (SW_SHOW activates
+                                // it; SW_SHOWNA would leave it behind, without the keyboard and mouse)
+                                if (IsWindowVisible(hwnd))
+                                {
+                                    bool front = GetForegroundWindow() == hwnd;
+                                    ShowWindowAsync(hwnd, 0); // SW_HIDE
+                                    ShowWindowAsync(hwnd, front ? 5 : 8); // SW_SHOW, SW_SHOWNA
+                                }
+                            }
                             if (!said) { said = true; log?.Invoke("game window: \"" + title + "\" shown as " + Name + (ico != null ? ", with its logo" : "")); }
                         }
                     }
@@ -138,6 +148,7 @@ namespace Ignition
         [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr hwnd, uint cmd);
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd, int cmd);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int InternalGetWindowText(IntPtr hwnd, StringBuilder text, int max);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr SendMessageTimeout(IntPtr hwnd, int msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr result);
