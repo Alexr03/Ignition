@@ -52,10 +52,16 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Backs up your saves before every larp update, or whenever you ask.
 - A save manager on the **Saves** tab: rename a save, play from it, export it to a zip and import it
   on another PC, restore a backup, open its folder, or delete it (to the Recycle Bin, after a backup).
-- All of larp's graphics settings in Settings, grouped as picture, frame generation, render distance,
-  quality, shadows and ray tracing, reflections, water and fog, screen effects, textures, memory and
-  display, each group with a **Lowest** button, plus presets and **Auto-detect for this PC** (by graphics card and
-  video memory). They are written into larp's `settings.ini`.
+- All of larp's graphics settings in Settings, written into larp's `settings.ini`, in larp's own two parts:
+  - **What larp confirms works:** resolution, upscaler and mode, sharpening, frame generation, Reflex, texture
+    detail, motion blur, HUD and the like.
+  - **Untested game settings:** render distance, quality levels, shadows and ray tracing, reflections, water and
+    the rest. larp passes these to the game, but its authors haven't confirmed the game uses them, so many may
+    change nothing.
+
+  Groups have a **Lowest** button, and there are presets and **Auto-detect for this PC** (by graphics card,
+  video memory and screen). They are locked while the game runs, because larp's F10 menu would overwrite a change
+  made meanwhile; what F10 saved shows in Ignition after the game closes.
 - **Copy bug report** puts your versions, graphics card, driver, settings and the end of the log on
   the clipboard, sized for one Discord message.
 - Shows the size of the shader cache and clears it when needed.

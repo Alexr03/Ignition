@@ -2787,3 +2787,30 @@ Ortada
 
 Screen edges
 Ekran kenarları
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Oyun başlarken okunur. Oyun çalışırken burada kilitlidir: oyunun F10 menüsünden değiştirin, o da kaydeder. Varsayılan oyunun kendi değerini bırakır.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Bir hazır ayar doku ayrıntısını ve oyunun kalite seviyelerini ayarlar; bunlar aşağıdaki test edilmemiş ayarlar arasındadır.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition bu bilgisayara (ekran kartı, video belleği, ekran) bakar ve çözünürlüğü, yükselticiyi ve modunu, Reflex'i, doku ayrıntısını ve bir hazır ayarı seçer. Bunlar kendi ayarlarınız dahil ayarlarınızın yerine geçer.
+
+UNTESTED GAME SETTINGS
+TEST EDİLMEMİŞ OYUN AYARLARI
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp bunları oyun başlarken oyunun kendi ayarlarına koyar, ancak larp'ın yazarları oyunun bunları kullandığını doğrulamadı: çoğu hiçbir şeyi değiştirmeyebilir, görüş mesafesi ve gölgeler dahil. Daha fazla kare için yukarıdan çözünürlüğü, yükseltici modunu veya doku ayrıntısını düşürün.
+
+How far away things keep their detail, as a part of the game's own distance.
+Nesnelerin ne kadar uzakta ayrıntılarını koruduğu, oyunun kendi mesafesinin bir oranı olarak.
+
+The game's own quality levels.
+Oyunun kendi kalite seviyeleri.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+Doku ayrıntısı, larp'ın karttan istediğini azaltır: daha az video belleği, daha yumuşak dokular.
+
+The game's own texture settings.
+Oyunun kendi doku ayarları.

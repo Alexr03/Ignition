@@ -29,6 +29,8 @@ namespace Ignition
         };
 
         readonly List<Control> gameOptionRows = new List<Control>();
+        /// <summary>Locks larp's graphics settings while the game runs, and reads them again after (null without them).</summary>
+        Action<bool> gameGraphicsRunning;
 
         /// <summary>larp's settings file: data\&lt;title id&gt;\settings.ini, or where it will be (null before the first run).</summary>
         string GameSettingsFile()
@@ -108,18 +110,18 @@ namespace Ignition
         }
 
         /// <summary>The notes under a group's title.</summary>
-        static string GroupNote(string group)
+        static string GroupNote(string group, bool tested)
         {
             switch (group)
             {
                 case "picture": return "Options larp knows work. Default leaves the game's own.";
                 case "framegen": return "Frame generation adds frames between the game's own: smoother, with a little more delay.";
-                case "distance": return "Render distance: how far away things keep their detail, as a part of the game's own distance. Lower is faster; the presets leave it as it is.";
-                case "quality": return "The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.";
+                case "distance": return "How far away things keep their detail, as a part of the game's own distance.";
+                case "quality": return "The game's own quality levels.";
                 case "shadows": return "The game itself has no Off for sun shadows, light shadows and ray tracing: Low is the least it does. Lowest sets every one of them to Low and switches the others off.";
                 case "reflections": return "The game has no Off for reflections and mirrors either: Low is the least. Water reflections can be switched off.";
-                case "effects": return "Motion blur is the game's own.";
-                case "textures": return "Texture detail lowers what larp asks the card for; the rest are the game's own texture settings.";
+                case "effects": return tested ? "Motion blur is the game's own." : null;
+                case "textures": return tested ? "Texture detail lowers what larp asks the card for: less video memory, softer textures." : "The game's own texture settings.";
                 default: return null;
             }
         }
@@ -176,23 +178,30 @@ namespace Ignition
                 return true;
             }
 
+            // every control of this section, locked while the game runs: larp's F10 menu saves the file as it read it at
+            // start (crates/larp-hle/src/settings/menu.rs), which would undo a change made here meanwhile
+            var locked = new List<Control>();
+            void Lockable(Control c) { c.Enabled = file != null; locked.Add(c); }
+
             add(SectionLabel(L.T("PRESET")));
             add(Note(file == null
                 ? L.T("These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.")
-                : L.T("Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.")));
+                : L.T("Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.")));
             presetSeg.Changed += (s, e) =>
             {
                 if (presetSeg.Index >= presets.Length) { ShowPreset(); return; } // Custom: what the options below say
                 string preset = presets[presetSeg.Index];
                 if (SetMany(LarpSettings.Options.Select(o => new KeyValuePair<string, string>(o.Key, LarpSettings.PresetValue(preset, o))).Where(kv => kv.Value != null))) Saved();
             };
+            Lockable(presetSeg);
             add(OptionRow(L.T("Preset"), presetSeg));
+            add(Note(L.T("A preset sets texture detail and the game's quality levels, which are among the untested settings below.")));
             var auto = Pill(L.T("AUTO-DETECT FOR THIS PC"));
-            auto.Enabled = file != null;
+            Lockable(auto);
             auto.Click += (s, e) =>
             {
                 if (Dialog.Show(this, L.T("Auto-detect larp's settings?"),
-                        L.T("Ignition looks at this PC (graphics card, video memory, screen) and picks a preset, the upscaler, render distance and resolution for it. They replace the settings you set, your own included."),
+                        L.T("Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included."),
                         new[] { L.T("Cancel"), L.T("Auto-detect") }) != 1) return;
                 var screen = System.Windows.Forms.Screen.FromControl(this).Bounds;
                 var (values, why) = LarpSettings.Detect(LarpSettings.DetectCard(), screen.Width, screen.Height);
@@ -201,48 +210,81 @@ namespace Ignition
             };
             add(auto);
 
-            foreach (var (group, title) in LarpSettings.Groups)
+            // larp's own split: the options whose effect it read in the game's code first, then those it passes on
+            // untested (larp_game::settings, Page::Picture and Page::Untested)
+            foreach (bool tested in new[] { true, false })
             {
-                add(SectionLabel(L.T(title)));
-                string note = GroupNote(group);
-                if (note != null) add(Note(L.T(note)));
-                if (LarpSettings.LowestGroups.Contains(group))
+                if (!tested)
                 {
-                    var lowest = Pill(group == "shadows" ? L.T("OFF / LOWEST") : L.T("LOWEST"));
-                    lowest.Enabled = file != null;
-                    string g = group;
-                    lowest.Click += (s, e) =>
-                    {
-                        if (SetMany(LarpSettings.Options.Where(o => o.Group == g).Select(o => new KeyValuePair<string, string>(o.Key, LarpSettings.Lowest(o))).Where(kv => kv.Value != null))) Saved();
-                    };
-                    add(lowest);
+                    add(SectionLabel(L.T("UNTESTED GAME SETTINGS")));
+                    add(Note(L.T("larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.")));
                 }
-                foreach (var o in LarpSettings.Options.Where(x => x.Group == group))
+                foreach (var (group, title) in LarpSettings.Groups)
                 {
-                    var values = new[] { "default" }.Concat(o.Values).ToArray();
-                    var names = values.Select(v => ValueName(o, v)).ToArray();
-                    // a switch for a few short values, a dropdown for the rest
-                    IChoice seg = values.Length > 5 || o.Key == "upscaler_mode" || o.Key == "upscaler_sharpening"
-                        ? (IChoice)new Picker(names) : new Segments(names);
-                    string cur = now.TryGetValue(o.Section + "/" + o.Key, out string c) ? c : "default";
-                    int sel = Array.FindIndex(values, v => v.Equals(cur, StringComparison.OrdinalIgnoreCase));
-                    seg.Index = sel < 0 ? 0 : sel;
-                    ((Control)seg).Enabled = file != null;
-                    var opt = o;
-                    segs[o.Key] = (seg, values);
-                    seg.Changed += (s, e) =>
+                    var mine = LarpSettings.Options.Where(x => x.Group == group && (x.Section == "picture") == tested).ToList();
+                    if (mine.Count == 0) continue;
+                    add(SectionLabel(L.T(title)));
+                    string note = GroupNote(group, tested);
+                    if (note != null) add(Note(L.T(note)));
+                    var lowered = mine.Select(o => new KeyValuePair<string, string>(o.Key, LarpSettings.Lowest(o))).Where(kv => kv.Value != null).ToList();
+                    if (LarpSettings.LowestGroups.Contains(group) && lowered.Count > 0)
                     {
-                        if (showing) return;
-                        ShowPreset();
-                        try { WriteSectioned(GameSettingsFile() ?? file, opt.Section, opt.Key, values[seg.Index]); }
-                        catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return; }
-                        Saved();
-                    };
-                    var row = OptionRow(L.Sentence(L.T(o.Caption)), (Control)seg);
-                    gameOptionRows.Add(row);
-                    add(row);
+                        var lowest = Pill(group == "shadows" ? L.T("OFF / LOWEST") : L.T("LOWEST"));
+                        Lockable(lowest);
+                        lowest.Click += (s, e) => { if (SetMany(lowered)) Saved(); };
+                        add(lowest);
+                    }
+                    foreach (var o in mine)
+                    {
+                        var values = new[] { "default" }.Concat(o.Values).ToArray();
+                        var names = values.Select(v => ValueName(o, v)).ToArray();
+                        // a switch for a few short values, a dropdown for the rest
+                        IChoice seg = values.Length > 5 || o.Key == "upscaler_mode" || o.Key == "upscaler_sharpening"
+                            ? (IChoice)new Picker(names) : new Segments(names);
+                        string cur = now.TryGetValue(o.Section + "/" + o.Key, out string c) ? c : "default";
+                        int sel = Array.FindIndex(values, v => v.Equals(cur, StringComparison.OrdinalIgnoreCase));
+                        seg.Index = sel < 0 ? 0 : sel;
+                        Lockable((Control)seg);
+                        var opt = o;
+                        segs[o.Key] = (seg, values);
+                        seg.Changed += (s, e) =>
+                        {
+                            if (showing) return;
+                            ShowPreset();
+                            try { WriteSectioned(GameSettingsFile() ?? file, opt.Section, opt.Key, values[seg.Index]); }
+                            catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return; }
+                            Saved();
+                        };
+                        var row = OptionRow(L.Sentence(L.T(o.Caption)), (Control)seg);
+                        gameOptionRows.Add(row);
+                        add(row);
+                    }
                 }
             }
+
+            // locked while the game runs; after it, what F10 saved meanwhile shows here
+            gameGraphicsRunning = running =>
+            {
+                string f = GameSettingsFile();
+                foreach (var c in locked) c.Enabled = !running && f != null;
+                if (running || f == null) return;
+                var read = ReadSectioned(f);
+                showing = true;
+                try
+                {
+                    foreach (var o in LarpSettings.Options)
+                    {
+                        var x = segs[o.Key];
+                        string cur = read.TryGetValue(o.Section + "/" + o.Key, out string v) ? v : "default";
+                        int i = Array.FindIndex(x.Values, val => val.Equals(cur, StringComparison.OrdinalIgnoreCase));
+                        x.Seg.Index = i < 0 ? 0 : i;
+                        ((Control)x.Seg).Invalidate();
+                    }
+                }
+                finally { showing = false; }
+                ShowPreset();
+            };
+            if (game != null) gameGraphicsRunning(true);
             ShowPreset();
         }
     }

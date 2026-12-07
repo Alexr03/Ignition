@@ -2787,3 +2787,30 @@ Wyśrodkowany
 
 Screen edges
 Krawędzie ekranu
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Odczytywane przy starcie gry. Gdy gra działa, są tu zablokowane: zmieniaj je w jej menu F10, które też je zapisuje. Domyślne zostawia ustawienia gry.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Ustawienie wstępne ustawia szczegółowość tekstur i poziomy jakości gry, które należą do nieprzetestowanych ustawień poniżej.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition sprawdza ten komputer (kartę graficzną, pamięć wideo, ekran) i dobiera rozdzielczość, upscaler i jego tryb, Reflex, szczegółowość tekstur oraz ustawienie wstępne. Zastępują one twoje ustawienia, także własne.
+
+UNTESTED GAME SETTINGS
+NIEPRZETESTOWANE USTAWIENIA GRY
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp wpisuje je przy starcie do ustawień gry, ale jego autorzy nie potwierdzili, że gra z nich korzysta: wiele może nic nie zmieniać, w tym zasięg rysowania i cienie. Aby mieć więcej klatek, obniż wyżej rozdzielczość, tryb upscalera lub szczegółowość tekstur.
+
+How far away things keep their detail, as a part of the game's own distance.
+Jak daleko obiekty zachowują szczegóły, jako część odległości samej gry.
+
+The game's own quality levels.
+Poziomy jakości samej gry.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+Szczegółowość tekstur zmniejsza to, o co larp prosi kartę: mniej pamięci wideo, łagodniejsze tekstury.
+
+The game's own texture settings.
+Ustawienia tekstur samej gry.

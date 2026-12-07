@@ -2787,3 +2787,30 @@ Centered
 
 Screen edges
 Края экрана
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Читаются при запуске игры. Пока она запущена, здесь они заблокированы: меняйте их в её меню F10, которое тоже их сохраняет. «По умолчанию» оставляет значения игры.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Пресет задаёт детализацию текстур и уровни качества игры, которые входят в непроверенные настройки ниже.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition смотрит на этот ПК (видеокарта, видеопамять, экран) и подбирает разрешение, апскейлер и его режим, Reflex, детализацию текстур и пресет. Они заменят ваши настройки, включая собственные.
+
+UNTESTED GAME SETTINGS
+НЕПРОВЕРЕННЫЕ НАСТРОЙКИ ИГРЫ
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp передаёт их в собственные настройки игры при запуске, но авторы larp не подтвердили, что игра их использует: многие могут ничего не менять, включая дальность прорисовки и тени. Для большего FPS снизьте выше разрешение, режим апскейлера или детализацию текстур.
+
+How far away things keep their detail, as a part of the game's own distance.
+На каком расстоянии объекты сохраняют детали, как доля собственной дальности игры.
+
+The game's own quality levels.
+Собственные уровни качества игры.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+Детализация текстур снижает то, что larp запрашивает у видеокарты: меньше видеопамяти, мягче текстуры.
+
+The game's own texture settings.
+Собственные настройки текстур игры.

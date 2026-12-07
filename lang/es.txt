@@ -2787,3 +2787,30 @@ Centrado
 
 Screen edges
 Bordes de la pantalla
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Se leen al iniciar el juego. Mientras se ejecuta están bloqueados aquí: cámbialos en su menú F10, que también los guarda. Predeterminado deja los del juego.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Un preajuste fija el detalle de texturas y los niveles de calidad del juego, que están entre los ajustes no probados de abajo.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition examina este PC (tarjeta gráfica, memoria de vídeo, pantalla) y elige la resolución, el escalador y su modo, Reflex, el detalle de texturas y un preajuste. Sustituyen tus ajustes, incluidos los tuyos propios.
+
+UNTESTED GAME SETTINGS
+AJUSTES DEL JUEGO NO PROBADOS
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp los pone en los ajustes del propio juego al iniciarlo, pero sus autores no han confirmado que el juego los use: muchos quizá no cambien nada, incluidas la distancia de dibujado y las sombras. Para más FPS, baja arriba la resolución, el modo del escalador o el detalle de texturas.
+
+How far away things keep their detail, as a part of the game's own distance.
+Hasta qué distancia conservan su detalle las cosas, como parte de la distancia propia del juego.
+
+The game's own quality levels.
+Los niveles de calidad del propio juego.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+El detalle de texturas reduce lo que larp pide a la tarjeta: menos memoria de vídeo, texturas más suaves.
+
+The game's own texture settings.
+Los ajustes de texturas del propio juego.

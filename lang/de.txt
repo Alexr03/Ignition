@@ -2787,3 +2787,30 @@ Mittig
 
 Screen edges
 Bildschirmränder
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Werden beim Spielstart gelesen. Während das Spiel läuft, sind sie hier gesperrt: Ändere sie im F10-Menü, das sie ebenfalls speichert. Standard behält die Werte des Spiels.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Eine Voreinstellung setzt die Texturdetails und die Qualitätsstufen des Spiels, die zu den ungetesteten Einstellungen unten gehören.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition prüft diesen PC (Grafikkarte, Grafikspeicher, Bildschirm) und wählt dafür Auflösung, Upscaler und dessen Modus, Reflex, Texturdetails und eine Voreinstellung. Sie ersetzen deine Einstellungen, auch die eigenen.
+
+UNTESTED GAME SETTINGS
+UNGETESTETE SPIELEINSTELLUNGEN
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp überträgt sie beim Start in die Einstellungen des Spiels, doch larps Autoren haben nicht bestätigt, dass das Spiel sie nutzt: Viele ändern womöglich nichts, auch Sichtweite und Schatten. Für mehr Bilder pro Sekunde senke oben die Auflösung, den Upscaler-Modus oder die Texturdetails.
+
+How far away things keep their detail, as a part of the game's own distance.
+Wie weit entfernt Dinge ihre Details behalten, als Anteil an der Distanz des Spiels.
+
+The game's own quality levels.
+Die Qualitätsstufen des Spiels.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+Texturdetails senken, was larp von der Grafikkarte anfordert: weniger Grafikspeicher, weichere Texturen.
+
+The game's own texture settings.
+Die Textureinstellungen des Spiels.

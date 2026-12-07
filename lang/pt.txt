@@ -2787,3 +2787,30 @@ Centralizado
 
 Screen edges
 Bordas da tela
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Lidas quando o jogo inicia. Enquanto ele roda, ficam bloqueadas aqui: altere-as no menu F10 dele, que também as salva. Padrão mantém as do jogo.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Uma predefinição ajusta o detalhe das texturas e os níveis de qualidade do jogo, que estão entre as configurações não testadas abaixo.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+O Ignition analisa este PC (placa de vídeo, memória de vídeo, tela) e escolhe a resolução, o upscaler e seu modo, o Reflex, o detalhe das texturas e uma predefinição. Elas substituem suas configurações, incluindo as suas próprias.
+
+UNTESTED GAME SETTINGS
+CONFIGURAÇÕES DO JOGO NÃO TESTADAS
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+O larp coloca estas nas configurações do próprio jogo ao iniciar, mas os autores do larp não confirmaram que o jogo as usa: muitas podem não mudar nada, incluindo distância de renderização e sombras. Para mais quadros, reduza acima a resolução, o modo do upscaler ou o detalhe das texturas.
+
+How far away things keep their detail, as a part of the game's own distance.
+Até que distância as coisas mantêm o detalhe, como parte da distância do próprio jogo.
+
+The game's own quality levels.
+Os níveis de qualidade do próprio jogo.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+O detalhe das texturas reduz o que o larp pede à placa: menos memória de vídeo, texturas mais suaves.
+
+The game's own texture settings.
+As configurações de textura do próprio jogo.

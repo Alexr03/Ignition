@@ -221,7 +221,7 @@ namespace Ignition
         }
 
         /// <summary>Settings for this PC: a preset by video memory, the upscaler the card has (DLSS on an RTX card, else
-        /// FSR), its mode by memory, Reflex on NVIDIA, texture detail and render distance lowered on small cards, and the
+        /// FSR), its mode by memory, Reflex on NVIDIA, texture detail by the preset, and the
         /// largest resolution larp offers that fits the screen. Returns the values and a line on why.</summary>
         public static (Dictionary<string, string> Values, string Why) Detect(Card card, int screenW, int screenH)
         {
@@ -234,8 +234,6 @@ namespace Ignition
             v["upscaler_mode"] = gb >= 12 ? "quality" : gb >= 8 ? "balanced" : "performance";
             v["reflex"] = card != null && card.Nvidia ? "on" : "off";
             v["frame_generation"] = "off";
-            v["lod_scale"] = gb >= 12 ? "1" : gb >= 8 ? "1" : "0.75";
-            v["grass_lod"] = gb >= 8 ? "1" : "0.5";
             var res = Options.First(o => o.Key == "resolution").Values
                 .Select(r => { var p = r.Split('x'); return (Text: r, W: int.Parse(p[0]), H: int.Parse(p[1])); })
                 .Where(r => r.W <= screenW && r.H <= screenH && Math.Abs((double)r.W / r.H - (double)screenW / screenH) < 0.05)

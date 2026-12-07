@@ -2787,3 +2787,30 @@ Centrato
 
 Screen edges
 Bordi dello schermo
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Letti all'avvio del gioco. Mentre è in esecuzione sono bloccati qui: cambiali nel suo menu F10, che li salva anche lui. Predefinito lascia quelli del gioco.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Un preset imposta il dettaglio delle texture e i livelli di qualità del gioco, che sono tra le impostazioni non testate qui sotto.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition esamina questo PC (scheda grafica, memoria video, schermo) e sceglie risoluzione, upscaler e la sua modalità, Reflex, dettaglio texture e un preset. Sostituiscono le impostazioni, anche le tue.
+
+UNTESTED GAME SETTINGS
+IMPOSTAZIONI DI GIOCO NON TESTATE
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp li inserisce nelle impostazioni del gioco all'avvio, ma i suoi autori non hanno confermato che il gioco li usi: molti potrebbero non cambiare nulla, distanza visiva e ombre comprese. Per più FPS, abbassa sopra la risoluzione, la modalità dell'upscaler o il dettaglio texture.
+
+How far away things keep their detail, as a part of the game's own distance.
+Fino a che distanza le cose mantengono il dettaglio, come parte della distanza del gioco.
+
+The game's own quality levels.
+I livelli di qualità del gioco.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+Il dettaglio texture riduce ciò che larp chiede alla scheda: meno memoria video, texture più morbide.
+
+The game's own texture settings.
+Le impostazioni texture del gioco.

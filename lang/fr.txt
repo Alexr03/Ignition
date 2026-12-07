@@ -2787,3 +2787,30 @@ Centré
 
 Screen edges
 Bords de l'écran
+
+Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+Lus au démarrage du jeu. Pendant qu'il tourne, ils sont verrouillés ici : changez-les dans son menu F10, qui les enregistre aussi. Par défaut garde ceux du jeu.
+
+A preset sets texture detail and the game's quality levels, which are among the untested settings below.
+Un préréglage fixe le détail des textures et les niveaux de qualité du jeu, qui font partie des réglages non testés ci-dessous.
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition examine ce PC (carte graphique, mémoire vidéo, écran) et choisit la résolution, l'upscaler et son mode, Reflex, le détail des textures et un préréglage. Ils remplacent vos réglages, y compris les vôtres.
+
+UNTESTED GAME SETTINGS
+RÉGLAGES DU JEU NON TESTÉS
+
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp les place dans les réglages du jeu au démarrage, mais ses auteurs n'ont pas confirmé que le jeu les utilise : beaucoup ne changent peut-être rien, distance d'affichage et ombres comprises. Pour plus d'images par seconde, baissez plus haut la résolution, le mode de l'upscaler ou le détail des textures.
+
+How far away things keep their detail, as a part of the game's own distance.
+Jusqu'à quelle distance les objets gardent leurs détails, en part de la distance du jeu.
+
+The game's own quality levels.
+Les niveaux de qualité du jeu.
+
+Texture detail lowers what larp asks the card for: less video memory, softer textures.
+Le détail des textures réduit ce que larp demande à la carte : moins de mémoire vidéo, textures plus douces.
+
+The game's own texture settings.
+Les réglages de textures du jeu.

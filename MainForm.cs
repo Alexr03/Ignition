@@ -1897,6 +1897,9 @@ namespace Ignition
                 psi.EnvironmentVariables["LARP_FRAME_RATE"] = FrameRate;
                 psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
                 psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
+                // the intro, said both ways, so no default of larp's decides it (crates/larp-hle/src/modules/bink.rs)
+                psi.EnvironmentVariables["LARP_SKIP_INTRO"] = introBox.Checked ? "0" : "1";
+                psi.EnvironmentVariables["LARP_SKIP_BINK"] = "0";
                 AddExtraEnvironment(psi);
                 if (preload) psi.EnvironmentVariables["LARP_PRELOAD"] = "1"; // compiles the cache's pipelines, then ends
             }
@@ -1926,7 +1929,7 @@ namespace Ignition
                 Log("options: " + FrameRate + " frames a second" + (introBox.Checked ? "" : ", no intro video") + "; Darner's settings: " + Darner.SettingsFile());
                 if (darnerNote != null) Log(darnerNote);
             }
-            else Log("options: " + FrameRate + " frames a second, stream budget " + budget);
+            else Log("options: " + FrameRate + " frames a second, stream budget " + budget + (introBox.Checked ? ", intro video plays" : ", no intro video (-skipToIIS, LARP_SKIP_INTRO=1)"));
             Log("log:  " + pkg.LogFile);
 
             var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
@@ -2198,6 +2201,7 @@ namespace Ignition
             foreach (Control c in new Control[] { gameDirBox, fpsSlider, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox, prepareButton, smoothBox })
                 if (c != null) c.Enabled = !running;
             if (modList != null) foreach (Control c in modList.Controls) c.Enabled = !running;
+            gameGraphicsRunning?.Invoke(running);
             UpdateBudgetEnabled();
             UpdateShellState();
             if (running) SetStatus(darner ? L.T("Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.")

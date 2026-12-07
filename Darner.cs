@@ -25,7 +25,8 @@ namespace Ignition
         const string SettingsName = "darner-settings.txt";
 
         // the F1 menu's keys Ignition sets (apps/darner/src/play.rs, crates/darner-gpu/src/host/menu.rs)
-        public const string ConsoleKey = "DARNER_MENU_CONSOLE", FpsKey = "DARNER_MENU_FPS", SkipIntroKey = "DARNER_SKIP_BINK";
+        public const string ConsoleKey = "DARNER_MENU_CONSOLE", FpsKey = "DARNER_MENU_FPS", SkipIntroKey = "DARNER_SKIP_BINK",
+            SkipScenesKey = "DARNER_SKIP_TO_IIS";
         const string PresetKey = "DARNER_MENU_PRESET", UltraKey = "DARNER_MENU_ULTRA";
         static readonly string[] Presets = { "custom", "ultra", "low", "medium", "high", "veryhigh", "max" };
 
@@ -149,7 +150,10 @@ namespace Ignition
             if (c.Ultra) c.SeriesS = true;
             else if (s.TryGetValue(ConsoleKey, out string con)) c.SeriesS = con == "series-s"; // an empty one reads as Series X
             if (s.TryGetValue(FpsKey, out string f) && int.TryParse(f, out int fps) && fps >= 1 && fps <= 1000) c.Fps = fps;
-            if (s.TryGetValue(SkipIntroKey, out string b)) c.SkipIntro = b == "1";
+            // Darner skips the opening movies for DARNER_SKIP_BINK=1 or all, and the opening scenes for DARNER_SKIP_TO_IIS=1
+            // or all (darner-hle bink.rs, darner-loader scenes.rs): either one means the intro doesn't play
+            bool skips(string k) => s.TryGetValue(k, out string v) && (v.Trim() == "1" || v.Trim().Equals("all", StringComparison.OrdinalIgnoreCase));
+            if (s.ContainsKey(SkipIntroKey) || s.ContainsKey(SkipScenesKey)) c.SkipIntro = skips(SkipIntroKey) || skips(SkipScenesKey);
             return c;
         }
 
@@ -160,7 +164,11 @@ namespace Ignition
             var set = new List<KeyValuePair<string, string>>();
             if (seriesS.HasValue) set.AddRange(DarnerSettings.ChangeConsole(seriesS.Value, ReadSettings()));
             if (fps.HasValue) set.Add(new KeyValuePair<string, string>(FpsKey, Math.Max(1, Math.Min(1000, fps.Value)).ToString()));
-            if (skipIntro.HasValue) set.Add(new KeyValuePair<string, string>(SkipIntroKey, skipIntro.Value ? "1" : null)); // no line: the intro plays
+            if (skipIntro.HasValue)
+            {
+                set.Add(new KeyValuePair<string, string>(SkipIntroKey, skipIntro.Value ? "1" : null)); // no line: the intro plays
+                if (!skipIntro.Value) set.Add(new KeyValuePair<string, string>(SkipScenesKey, null)); // nor one that skips the scenes
+            }
             if (set.Count == 0) return;
             WriteSettings(set);
         }
@@ -251,16 +259,40 @@ namespace Ignition
             return best;
         }
 
-        /// <summary>The release tag of the darner.exe Ignition installed, or null when it didn't (or there is none).</summary>
+        /// <summary>The release tag of the installed darner.exe, read from the exe itself (each build carries its tag,
+        /// "v2026.12.04.01", in its overlay text), so it is known however darner.exe got there; else the tag Ignition
+        /// wrote when it installed it; else null.</summary>
         public static string InstalledTag(Package pkg)
         {
             try
             {
-                if (!File.Exists(pkg.DarnerExe) || !File.Exists(pkg.DarnerVersionFile)) return null;
+                if (!File.Exists(pkg.DarnerExe)) return null;
+                string own = ExeTag(pkg.DarnerExe);
+                if (own != null) return own;
+                if (!File.Exists(pkg.DarnerVersionFile)) return null;
                 string t = (File.ReadAllLines(pkg.DarnerVersionFile).FirstOrDefault() ?? "").Trim();
                 return TagVersion(t) != null ? t : null;
             }
             catch { return null; }
+        }
+
+        static readonly Regex EmbeddedTag = new Regex(@"v(\d{4}\.\d{1,2}\.\d{1,2}\.\d{1,3})\n \| Darner", RegexOptions.CultureInvariant);
+        static string exeTagFor; static DateTime exeTagTime; static long exeTagSize; static string exeTag;
+
+        /// <summary>The tag inside darner.exe ("v2026.12.04.01"), or null. Read once for each version of the file.</summary>
+        static string ExeTag(string exe)
+        {
+            var fi = new FileInfo(exe);
+            lock (EmbeddedTag)
+            {
+                if (exeTagFor == exe && exeTagTime == fi.LastWriteTimeUtc && exeTagSize == fi.Length) return exeTag;
+                string found = null;
+                // Latin-1 keeps one character per byte, so the regex sees the exe's text as it is
+                var m = EmbeddedTag.Match(Encoding.GetEncoding(28591).GetString(File.ReadAllBytes(exe)));
+                if (m.Success && TagVersion(m.Groups[1].Value) != null) found = "v" + m.Groups[1].Value;
+                exeTagFor = exe; exeTagTime = fi.LastWriteTimeUtc; exeTagSize = fi.Length; exeTag = found;
+                return found;
+            }
         }
 
         /// <summary>"Darner v2026.12.04.01", or "Darner" for a darner.exe of unknown version.</summary>
