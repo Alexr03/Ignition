@@ -309,6 +309,7 @@ namespace Ignition
                 : currentPage == tabLog ? L.T("Reading the game's log")
                 : currentPage == tabCrash ? L.T("Looking up a crash")
                 : currentPage == tabMods ? L.T("Browsing mods")
+                : currentPage == tabSaves ? L.T("Looking at saves")
                 : lastSession != null && DateTime.Now - lastSessionEnd < TimeSpan.FromMinutes(30) ? L.F("Just played for {0}", lastSession)
                 : L.T("In the launcher"));
             presence.Set(doing, played, launcherOpened);
@@ -604,6 +605,87 @@ namespace Ignition
             if (ini.TryGetValue("no_mods", out string nm) && nm == "1") psi.EnvironmentVariables["LARP_NO_MODS"] = "1";
             string controls = Path.Combine(pkg.Root, "controls.ini");
             if (File.Exists(controls)) psi.EnvironmentVariables["LARP_CONTROLS_INI"] = controls;
+            // a frame waits a few milliseconds for a pipeline being compiled instead of going on without it, then
+            // drawing it with a hitch later
+            if (ini.TryGetValue("smooth_shaders", out string sm) && sm == "1") psi.EnvironmentVariables["LARP_PIPELINE_WAIT_MS"] = "8";
+        }
+
+        // ---------------------------------------------------------------- the quit hotkey
+
+        HotkeyButton quitKeyButton;
+
+        /// <summary>The keys that close the game from inside it: launcher.ini's quit_hotkey, Alt+F4 when not set.</summary>
+        Keys QuitKeys => QuitHotkey.Parse(Package.ReadIni(pkg.LauncherIni).TryGetValue("quit_hotkey", out string v) ? v : QuitHotkey.Default);
+
+        void AddQuitHotkeySection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("QUIT HOTKEY")));
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            quitKeyButton = new HotkeyButton(QuitKeys) { Margin = new Padding(0) };
+            quitKeyButton.Fit = text => new Size(TextRenderer.MeasureText(text, Theme.Z(Theme.Pick("Display Bold", 9.75f))).Width + S(52), S(44));
+            quitKeyButton.Keys = quitKeyButton.Keys; // sized by Fit
+            void Keep(Keys k)
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["quit_hotkey"] = QuitHotkey.Format(k) }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                if (game != null) WatchQuitKeys(); // the new keys from now on
+            }
+            quitKeyButton.Changed += (s, e) => Keep(quitKeyButton.Keys);
+            var reset = Pill(L.T("DEFAULT"));
+            reset.Margin = new Padding(S(12), 0, 0, 0);
+            reset.Click += (s, e) => { quitKeyButton.Keys = QuitHotkey.Parse(QuitHotkey.Default); Keep(quitKeyButton.Keys); };
+            row.Controls.Add(quitKeyButton);
+            row.Controls.Add(reset);
+            add(row);
+            add(Note(L.T("Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")));
+        }
+
+        /// <summary>While the game runs: its quit keys, pressed in its window, close it gently.</summary>
+        void WatchQuitKeys()
+        {
+            try
+            {
+                QuitHotkey.Start(QuitKeys, () => game, () =>
+                {
+                    if (game == null || stopTimer != null) return; // already closing
+                    Log("stop: the quit hotkey (" + QuitHotkey.Format(QuitKeys) + ") was pressed in the game");
+                    CloseGameGently();
+                }, this);
+            }
+            catch (Exception ex) { Log("quit hotkey: " + ex.Message); }
+        }
+
+        // ---------------------------------------------------------------- shader stutter
+
+        BoxCheck smoothBox;
+        PillButton prepareButton;
+        bool preloading; // the game is running only to compile its shaders (LARP_PRELOAD)
+
+        /// <summary>Under SHADER CACHE: Prepare shaders (compiles what cache\ knows ahead, then ends), the smoother
+        /// loading switch, and a warning when cache\ is on a hard disk.</summary>
+        void AddStutterSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("STUTTERING")));
+            prepareButton = Pill(L.T("PREPARE SHADERS"));
+            prepareButton.Click += (s, e) => { if (game == null) Launch(preload: true); };
+            add(prepareButton);
+            add(Note(L.T("Compiles the shaders the cache already knows before you play, so they don't freeze the game the first time they're needed. larp ends by itself when it's done; do it after a driver or larp update.")));
+            smoothBox = new BoxCheck(L.T("Smoother shader loading")) { Margin = new Padding(0, S(10), 0, S(4)) };
+            smoothBox.Checked = Package.ReadIni(pkg.LauncherIni).TryGetValue("smooth_shaders", out string v) && v == "1";
+            smoothBox.CheckedChanged += (s, e) =>
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["smooth_shaders"] = smoothBox.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                NoteGameRestart();
+            };
+            add(smoothBox);
+            add(Note(L.T("A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.")));
+            if (Tools.OnHardDisk(pkg.CacheDir) == true)
+            {
+                var w = Note(L.T("The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD."));
+                w.ForeColor = Theme.Accent;
+                add(w);
+            }
         }
 
         void OpenControlsWindow()

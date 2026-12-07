@@ -1671,3 +1671,96 @@ NVIDIA: sürücünün gölgelendirici yığını çok küçük. NVIDIA Profile I
 
 Download NVIDIA Profile Inspector
 NVIDIA Profile Inspector'ı indir
+
+Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.
+Oyunun gösterdiği tuşlar, başlarken seçilir. Otomatik, yalnızca hiçbir kumanda bağlı değilken klavye tuşlarını gösterir; takılı bir kumanda, Steam Input, DS4Windows veya vJoy kumanda tuşlarını göstermesine yol açar: tuşlarını her zaman görmek için Klavye'yi ya da yukarıda Klavye ve fare'yi seç.
+
+Looking at saves
+Kayıtlara bakıyor
+
+Smoother shader loading
+Daha akıcı shader yükleme
+
+{0} mods you use have updates: open Mods to get them.
+Kullandığın {0} modun güncellemesi var: almak için Modlar'ı aç.
+
+Mod list checked.
+Mod listesi kontrol edildi.
+
+Nothing to back up yet.
+Henüz yedeklenecek bir şey yok.
+
+Back up now
+Şimdi yedekle
+
+A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.
+Bir kare, hâlâ derlenen bir shader'ı atlamak yerine kısa bir süre bekler: daha az uzun donma, onun yerine birkaç kısa takılma.
+
+Backed up to {0}
+{0} konumuna yedeklendi
+
+1 save
+1 kayıt
+
+Refresh
+Yenile
+
+Shaders prepared.
+Shader'lar hazırlandı.
+
+Looking for saves…
+Kayıtlar aranıyor…
+
+Start the game and save once first: this mod goes beside your saves.
+Önce oyunu başlatıp bir kez kaydet: bu mod kayıtlarının yanına konur.
+
+Preparing shaders ended with code {0}. The Log tab has the details.
+Shader hazırlama {0} koduyla bitti. Ayrıntılar Günlük sekmesinde.
+
+Preparing shaders. larp ends by itself when they're done.
+Shader'lar hazırlanıyor. larp bitince kendiliğinden kapanır.
+
+Saves: your saves, with their pictures
+Kayıtlar: resimleriyle birlikte kayıtların
+
+PREPARE SHADERS
+SHADER'LARI HAZIRLA
+
+{0} saves
+{0} kayıt
+
+A mod you use has an update: open Mods to get it.
+Kullandığın bir modun güncellemesi var: almak için Modlar'ı aç.
+
+No saves yet. They show here once the game has saved.
+Henüz kayıt yok. Oyun kaydettiğinde burada görünürler.
+
+The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD.
+larp klasörü SSD'de değil, sabit diskte: shader'ları oradan yüklemek çok daha fazla takılır. larp klasörünü (cache ve data ile) bir SSD'ye taşı.
+
+Preparing shaders
+Shader'ları hazırlıyor
+
+Save files
+Kayıt dosyaları
+
+Compiles the shaders the cache already knows before you play, so they don't freeze the game the first time they're needed. larp ends by itself when it's done; do it after a driver or larp update.
+Oynamadan önce önbelleğin zaten bildiği shader'ları derler, böylece ilk gerektiklerinde oyunu dondurmazlar. larp bitince kendiliğinden kapanır; sürücü veya larp güncellemesinden sonra yap.
+
+Open folder
+Klasörü aç
+
+Couldn't back up:
+Yedeklenemedi:
+
+STUTTERING
+TAKILMA
+
+Press the keys…
+Tuşlara bas…
+
+Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Oyunda basıldığında oyunu Durdur gibi kapatır, böylece larp derlediği shader'ları saklar ve sonraki açılış daha hızlı olur. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır. Son kayıttan beri olan ilerleme kaybolur.
+
+QUIT HOTKEY
+ÇIKIŞ KISAYOLU

@@ -61,7 +61,7 @@ namespace Ignition
 
         /// <summary>The mods in the catalog (a fresh copy each time: the list is small). IGNITION_MODS_URL names another
         /// list, a URL or a file on this PC, to try a list before it is published.</summary>
-        public static List<ModInfo> Load()
+        public static List<ModInfo> Load(bool fresh = false)
         {
             string other = Environment.GetEnvironmentVariable("IGNITION_MODS_URL")?.Trim();
             bool local = !string.IsNullOrEmpty(other) && File.Exists(other);
@@ -91,16 +91,16 @@ namespace Ignition
                     { if (m.Name == null) m.Name = m.Id; list.Add(m); }
             }
             foreach (var m in list.Where(x => x.Repo != null))
-                try { FromReleases(m); } catch { } // keeps the list's own version and download, if it has them
+                try { FromReleases(m, fresh); } catch { } // keeps the list's own version and download, if it has them
             return list;
         }
 
         /// <summary>A mod with "github": its newest release with a file matching "asset" gives the version (the tag,
         /// without a leading v) and the download. Pre-releases count only when there is nothing else.</summary>
-        static void FromReleases(ModInfo m)
+        static void FromReleases(ModInfo m, bool fresh)
         {
             var rx = new Regex(string.IsNullOrEmpty(m.AssetPattern) ? @"\.zip$" : m.AssetPattern, RegexOptions.IgnoreCase);
-            var releases = GitHub.Releases(m.Repo, false);
+            var releases = GitHub.Releases(m.Repo, fresh);
             foreach (bool pre in new[] { false, true })
                 foreach (var r in releases.Where(x => x.Prerelease == pre))
                 {
@@ -275,8 +275,10 @@ namespace Ignition
         /// <summary>The installed version of a mod ("" when the catalog gave none), or null when it isn't installed.</summary>
         public string Installed(string id) => ReadRecords().TryGetValue(id, out var r) ? r.Version ?? "" : null;
 
-        /// <summary>A step's folder: "mods", "bin", "root" (the package folder) or "game" (the game folder), then a path
+        /// <summary>A step's folder: "mods", "bin", "root" (the package folder), "saves" (the game's saves) or "game" (the game folder), then a path
         /// under it ("mods/textures"). Never a path that leaves it.</summary>
+        bool savesBackedUp; // once per install
+
         string Target(string to)
         {
             to = (to ?? "mods").Replace('\\', '/').Trim('/');
@@ -290,6 +292,11 @@ namespace Ignition
                 case "mods": baseDir = Path.Combine(pkg.Root, "mods"); break;        // larp's own mods\ folder
                 case "bin": baseDir = pkg.Bin; break;
                 case "root": baseDir = pkg.Root; break;
+                case "saves":                                                         // the game's saves (a save mod); every save is backed up first
+                    baseDir = Saves.Home(pkg);
+                    if (baseDir == null) throw new InvalidOperationException(L.T("Start the game and save once first: this mod goes beside your saves."));
+                    if (!savesBackedUp) { Tools.BackupSaves(pkg); savesBackedUp = true; }
+                    break;
                 case "game":
                     baseDir = gameDir();
                     if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir)) throw new InvalidOperationException(L.T("Choose the game folder first: this mod installs into it."));
@@ -347,6 +354,7 @@ namespace Ignition
         /// <summary>Follows the mod's steps with its downloaded file (a zip, or the one file named <paramref name="name"/>).</summary>
         void InstallFrom(ModInfo mod, string file, string name, int order, CancellationToken cancel)
         {
+            savesBackedUp = false;
             var rec = new Record { Version = mod.Version, Name = mod.Name, Order = order };
             string plugins = Path.GetFullPath(Path.Combine(pkg.Bin, "plugins")).TrimEnd('\\');
             // writes one file of the mod, keeping a copy of the file it replaces

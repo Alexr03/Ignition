@@ -46,6 +46,36 @@ namespace Ignition
             ("dpad_right", "D-pad right", "RIGHT"),
         };
 
+        /// <summary>The other names larp takes for a binding (Darner's bindings.ini names, as larp's mouse.rs lists them).
+        /// larp reads the old name first, so one left in the file would win over Ignition's.</summary>
+        static readonly Dictionary<string, string[]> Aliases = new Dictionary<string, string[]>
+        {
+            ["move_up"] = new[] { "moveup" }, ["move_down"] = new[] { "movedown" }, ["move_left"] = new[] { "moveleft" }, ["move_right"] = new[] { "moveright" },
+            ["sprint"] = new[] { "a" }, ["jump"] = new[] { "x" }, ["reload"] = new[] { "b" }, ["enter_vehicle"] = new[] { "y" },
+            ["weapon_wheel"] = new[] { "lb" }, ["cover"] = new[] { "rb" }, ["crouch"] = new[] { "ls" }, ["look_behind"] = new[] { "rs" },
+            ["menu"] = new[] { "start" }, ["view"] = new[] { "back", "select" },
+            ["dpad_up"] = new[] { "dpadup" }, ["dpad_down"] = new[] { "dpaddown" }, ["dpad_left"] = new[] { "dpadleft" }, ["dpad_right"] = new[] { "dpadright" },
+            ["shoot_key"] = new[] { "rt" }, ["aim_key"] = new[] { "lt" },
+        };
+        static IEnumerable<string> OldNamesOf(string key) => Aliases.TryGetValue(key, out var a) ? a : Enumerable.Empty<string>();
+        static IEnumerable<string> OldNames => Aliases.Values.SelectMany(a => a);
+
+        /// <summary>Takes the lines that set any of <paramref name="names"/> out of an ini file (comments stay).</summary>
+        static void RemoveIniKeys(string path, IEnumerable<string> names)
+        {
+            if (!File.Exists(path)) return;
+            var set = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
+            var lines = File.ReadAllLines(path).ToList();
+            int before = lines.Count;
+            lines.RemoveAll(l =>
+            {
+                string code = l.Split(';', '#')[0];
+                int eq = code.IndexOf('=');
+                return eq > 0 && set.Contains(code.Substring(0, eq).Trim());
+            });
+            if (lines.Count != before) File.WriteAllText(path, string.Join("\r\n", lines) + "\r\n", new System.Text.UTF8Encoding(false));
+        }
+
         readonly Package pkg;
         readonly string controlsIni;
         readonly Dictionary<string, PillButton> keyButtons = new Dictionary<string, PillButton>();
@@ -81,7 +111,9 @@ namespace Ignition
 
             var header = new DialogHeader(L.T("Controls")) { Dock = DockStyle.Top };
             header.Height = header.PreferredHeight;
-            header.CloseClicked += (s, e) => CloseWith(false);
+            // closing the window keeps what was changed (only Cancel throws it away): a change that waits for Save was
+            // easily lost, and the game then started with the old controls
+            header.CloseClicked += (s, e) => { if (Save()) CloseWith(true); };
             Drag(header);
             int left = header.TextLeft;
 
@@ -268,7 +300,7 @@ namespace Ignition
                 }
                 return true; // the key is taken, not used by the window
             }
-            if (keyData == Keys.Escape) { CloseWith(false); return true; }
+            if (keyData == Keys.Escape) { if (Save()) CloseWith(true); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -330,7 +362,7 @@ namespace Ignition
             Add(t, Section(L.T("Button prompts")));
             promptAuto = new PillRadio(L.T("AUTO")); promptKeys = new PillRadio(L.T("KEYBOARD")); promptXbox = new PillRadio(L.T("XBOX"));
             Add(t, Segments(promptAuto, promptKeys, promptXbox));
-            Add(t, Note(L.T("Which buttons the game shows. Auto shows keys without a pad, PlayStation buttons with a DualSense or DualShock 4, and Xbox buttons otherwise.")));
+            Add(t, Note(L.T("Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.")));
 
             Add(t, Section(L.T("DualSense")));
             dsTriggers = Check(L.T("Adaptive triggers")); Add(t, dsTriggers);
@@ -373,7 +405,21 @@ namespace Ignition
             invertWheel.Checked = Get("wheel_invert", "0") == "1";
             keyboardDriving.Checked = Get("keyboard_driving", "0") == "1";
             autoCenter.Checked = Get("vehicle_auto_center", "1") != "0";
-            foreach (var (key, _, def) in Bindings) { keys[key] = Get(key, def); ShowKey(key); }
+            foreach (var (key, _, def) in Bindings)
+            {
+                // an old-style name (a, x, lt, …) is what larp reads first, so it is what the game uses
+                string v = Get(key, def);
+                foreach (string old in OldNamesOf(key)) if (ini.TryGetValue(old, out string ov)) { v = ov; break; }
+                keys[key] = v.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : v.Trim();
+            }
+            // "jump = SPACE, G": the first key jumps, a second one is melee (they share the X button)
+            if (!ini.ContainsKey("melee") && keys["jump"].Contains(","))
+            {
+                var parts = keys["jump"].Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
+                keys["jump"] = parts.FirstOrDefault() ?? "";
+                keys["melee"] = parts.Length > 1 ? parts[1] : "";
+            }
+            foreach (var (key, _, _) in Bindings) ShowKey(key);
 
             var mine = Package.ReadIni(pkg.LauncherIni);
             string M(string k, string d) => mine.TryGetValue(k, out string v) ? v.ToLowerInvariant() : d;
@@ -422,7 +468,13 @@ namespace Ignition
                     ["keyboard_driving"] = keyboardDriving.Checked ? "1" : "0",
                 };
                 foreach (var (key, _, _) in Bindings)
-                    if (keys.TryGetValue(key, out string v) && v.Length > 0) values[key] = v;
+                    if (key != "melee" && key != "jump") values[key] = keys.TryGetValue(key, out string v) && v.Length > 0 ? v : "none";
+                // larp has one key list for the X button: jump, then melee, read only when jump isn't set. So melee
+                // goes on jump's line, after jump's key ("jump = SPACE, G"), and its own line goes
+                string jump = keys.TryGetValue("jump", out string jv) ? jv : "", melee = keys.TryGetValue("melee", out string mv) ? mv : "";
+                var x = new[] { jump, melee }.Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                values["jump"] = x.Count > 0 ? string.Join(", ", x) : "none";
+                RemoveIniKeys(controlsIni, OldNames.Append("melee"));
                 Package.WriteIni(controlsIni, values);
 
                 int li = Array.FindIndex(lightPills, p => p.Checked);

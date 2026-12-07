@@ -865,6 +865,47 @@ namespace Ignition
         /// <summary>Its icon in the rail (a Segoe MDL2 Assets character).</summary>
         public string Glyph { get; set; }
 
+        /// <summary>A soft blue that fades in and out (and a dot that stays), to say the tab has something new: the Mods
+        /// tab when an installed mod has an update.</summary>
+        public bool Glow
+        {
+            get => glow;
+            set
+            {
+                if (glow == value) return;
+                glow = value; glowFrom = Anim.Now; Invalidate();
+                if (glow && !glowing) { glowing = true; Anim.Run(GlowStep); }
+            }
+        }
+        bool glow, glowing;
+        double glowFrom, glowPainted;
+        public static readonly Color GlowBlue = Color.FromArgb(64, 140, 255);
+
+        /// <summary>0 to 1 and back, every 1.8 s.</summary>
+        float Pulse => glow ? (float)(0.5 - 0.5 * Math.Cos((Anim.Now - glowFrom) / 1800.0 * 2 * Math.PI)) : 0f;
+
+        bool GlowStep()
+        {
+            if (IsDisposed || !glow) { glowing = false; if (!IsDisposed) Invalidate(); return false; }
+            if (Visible && Anim.Now - glowPainted >= 33) { glowPainted = Anim.Now; Invalidate(); } // 30 frames a second is smooth enough
+            return true;
+        }
+
+        void PaintGlow(Graphics g)
+        {
+            if (!glow) return;
+            float k = K, p = Pulse;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
+            if (p > 0.01f)
+                using (var path = Theme.RoundedExact(r, Look == TabLook.Rail ? 10 * k : Math.Min(r.Height / 2, 8 * k)))
+                using (var b = new SolidBrush(Color.FromArgb((int)(90 * p), GlowBlue)))
+                    g.FillPath(b, path);
+            float d = 6 * k;
+            using (var b = new SolidBrush(GlowBlue))
+                g.FillEllipse(b, Width - d - 2 * k, 2 * k, d, d);
+        }
+
         public TabButton(string text)
         {
             selF = new Fader(this, 200);
@@ -914,6 +955,7 @@ namespace Ignition
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            PaintGlow(e.Graphics);
             if (Look != TabLook.Classic) { PaintLook(e.Graphics); return; }
             var g = e.Graphics;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;

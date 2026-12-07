@@ -19,7 +19,7 @@ namespace Ignition
 
         Sidebar sidebar;
         HeroPanel hero;
-        TabButton tabPlay, tabMods, tabSettings, tabLog, tabCrash;
+        TabButton tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash;
 
         // Play page
         OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
@@ -49,8 +49,9 @@ namespace Ignition
         Panel logCard;
 
         // Crash page
-        Panel crashCard, modsCard;
+        Panel crashCard, modsCard, savesCard;
         ModsPage modsPage;
+        SavesPage savesPage;
         TextBox logBox;
 
         Process game;
@@ -118,10 +119,11 @@ namespace Ignition
 
             tabPlay = new TabButton(L.T("Play"));
             tabMods = new TabButton(L.T("Mods"));
+            tabSaves = new TabButton(L.T("Saves"));
             tabSettings = new TabButton(L.T("Settings"));
             tabLog = new TabButton(L.T("Log"));
             tabCrash = new TabButton(L.T("Crash"));
-            foreach (var t in new[] { tabPlay, tabMods, tabSettings, tabLog, tabCrash })
+            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
             {
                 var tab = t;
                 tab.Click += (s, e) => ShowPage(tab);
@@ -144,12 +146,12 @@ namespace Ignition
             // a row of shortcut tiles; the arrows page through them
             tileSettings = new Tile("\uE713", L.T("Settings"), true);
             tileLog = new Tile("\uE8A5", L.T("Log: the game's output from the last run"), true);
-            tileSaves = new Tile("\uE74E", L.T("Saves: open the game's data folder"), true);
+            tileSaves = new Tile("\uE74E", L.T("Saves: your saves, with their pictures"), true);
             tileGame = new Tile("\uE7FC", L.T("Game folder: open it in Explorer"), true);
             tiles = new[] { tileSettings, tileLog, tileSaves, tileGame };
             tileSettings.Click += (s, e) => ShowPage(tabSettings);
             tileLog.Click += (s, e) => ShowPage(tabLog);
-            tileSaves.Click += (s, e) => OpenFolder(pkg.DataDir);
+            tileSaves.Click += (s, e) => ShowPage(tabSaves);
             tileGame.Click += (s, e) => OpenGameFolder();
             arrowPrev = new ArrowButton(true);
             arrowNext = new ArrowButton(false);
@@ -168,6 +170,8 @@ namespace Ignition
             crashCard = BuildCrashCard();
             modsCard = BuildModsCard();
             hero.Controls.Add(modsCard);
+            savesCard = BuildSavesCard();
+            hero.Controls.Add(savesCard);
             hero.Controls.Add(settingsCard);
             hero.Controls.Add(logCard);
             hero.Controls.Add(crashCard);
@@ -275,7 +279,7 @@ namespace Ignition
                 btnMax.Bounds = new Rectangle(W - bw * 2, 0, bw, bh);
                 btnMin.Bounds = new Rectangle(W - bw * 3, 0, bw, bh);
                 int x = W - Z(56);
-                foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabMods, tabPlay })
+                foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabSaves, tabMods, tabPlay })
                 {
                     var sz = t.Preferred(g);
                     x -= sz.Width;
@@ -350,12 +354,14 @@ namespace Ignition
             Rectangle Parked(Panel card, Rectangle r) => CardOnScreen(card) ? r : new Rectangle(-card.Width - Z(200), card.Top, card.Width, card.Height);
             var crashBounds = Parked(crashCard, settingsBounds);
             var modsBounds = Parked(modsCard, area);
+            var savesBounds = Parked(savesCard, area);
             settingsBounds = Parked(settingsCard, settingsBounds);
             logBounds = Parked(logCard, logBounds);
             if (settingsCard.Bounds != settingsBounds) settingsCard.Bounds = settingsBounds;
             if (logCard.Bounds != logBounds) logCard.Bounds = logBounds;
             if (crashCard.Bounds != crashBounds) crashCard.Bounds = crashBounds;
             if (modsCard.Bounds != modsBounds) modsCard.Bounds = modsBounds;
+            if (savesCard.Bounds != savesBounds) savesCard.Bounds = savesBounds;
         }
 
         /// <summary>Shows <paramref name="count"/> tiles from tileStart on, and the arrows when there are more.</summary>
@@ -463,6 +469,8 @@ namespace Ignition
 
         TabButton currentPage;
 
+        int modUpdatesSaid; // how many mod updates the Play page has told about
+
         void ShowPage(TabButton tab)
         {
             FinishCardSlide();
@@ -504,6 +512,8 @@ namespace Ignition
             tabCrash.Selected = tab == tabCrash;
             tabMods.Selected = tab == tabMods;
             if (tab == tabMods) modsPage.Opened();
+            tabSaves.Selected = tab == tabSaves;
+            if (tab == tabSaves) savesPage.Opened();
             foreach (var c in PlayControls) c.Visible = tab == tabPlay;
             foreach (var card in Cards)
                 if (card.ContainsFocus && CardOf(tab) != card) ActiveControl = null;
@@ -539,7 +549,7 @@ namespace Ignition
             };
             warm.Start();
             StartUpdateWatch();
-            if (GitHubChecksOn) { StartGitHubCheck(manual: false); modsPage.CheckVise(); }
+            if (GitHubChecksOn) { StartGitHubCheck(manual: false); modsPage.CheckVise(); modsPage.Scan(false); }
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
@@ -839,8 +849,8 @@ namespace Ignition
         bool CardOnScreen(Panel card) => card != null && CardOf(currentPage) == card;
 
         /// <summary>The card a tab shows (null for Play).</summary>
-        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : tab == tabMods ? modsCard : null;
-        Panel[] Cards => new[] { settingsCard, logCard, crashCard, modsCard };
+        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : tab == tabMods ? modsCard : tab == tabSaves ? savesCard : null;
+        Panel[] Cards => new[] { settingsCard, logCard, crashCard, modsCard, savesCard };
 
         /// <summary>Slides a picture of the card up into place, then puts the real card back.</summary>
         /// <summary>Brings a card in: a picture of it eases up a little and fades in over the page, the way the
@@ -957,6 +967,7 @@ namespace Ignition
                 // the mods page fills in while the card moves (the list arrives from the web): what changed then
                 // was dropped with the motion, so it's drawn for real
                 if (m.Live == modsCard) RedrawWindow(modsPage.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
+                if (m.Live == savesCard) RedrawWindow(savesPage.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
             }
             hero.Update();
             m.View.Dispose();
@@ -1022,7 +1033,24 @@ namespace Ignition
             var card = DarkCard(L.T("Mods"), out var body, scroll: false);
             modsPage = new ModsPage(pkg, () => Package.IsGameDir(gameDirBox.Text.Trim()) ? gameDirBox.Text.Trim() : null, () => game != null, Log) { Dock = DockStyle.Fill };
             modsPage.Changed += (s, e) => FillModList();
+            modsPage.UpdatesFound += n =>
+            {
+                // the Mods tab glows while an installed mod has a newer version; said once on the Play page when found
+                tabMods.Glow = n > 0;
+                if (n > modUpdatesSaid && currentPage != tabMods)
+                    SetStatus(n == 1 ? L.T("A mod you use has an update: open Mods to get it.") : L.F("{0} mods you use have updates: open Mods to get them.", n), TabButton.GlowBlue);
+                modUpdatesSaid = n;
+            };
             body.Controls.Add(modsPage);
+            return card;
+        }
+
+        /// <summary>The Saves tab: the game's saves, with the picture each keeps.</summary>
+        Panel BuildSavesCard()
+        {
+            var card = DarkCard(L.T("Saves"), out var body, scroll: false);
+            savesPage = new SavesPage(pkg, Log) { Dock = DockStyle.Fill };
+            body.Controls.Add(savesPage);
             return card;
         }
 
@@ -1064,6 +1092,7 @@ namespace Ignition
             editControls.Click += (s, e) => OpenControlsWindow();
             Add(editControls);
             Add(Note(L.T("Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.")));
+            AddQuitHotkeySection(Add);
 
             AddModsSection(Add);
 
@@ -1112,6 +1141,7 @@ namespace Ignition
             cacheNote = Note(L.T("Counting…"));
             Add(cacheNote);
             UpdateCacheNote();
+            AddStutterSection(Add);
 
             Add(SectionLabel(L.T("GRAPHICS CARD")));
             var gpus = Tools.Gpus();
@@ -1738,7 +1768,7 @@ namespace Ignition
 
         // ---------------------------------------------------------------- running the game
 
-        void Launch()
+        void Launch(bool preload = false)
         {
             if (!CommitGameDir(gameDirBox.Text, quiet: false))
             {
@@ -1791,6 +1821,8 @@ namespace Ignition
             psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
             psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
             AddExtraEnvironment(psi);
+            if (preload) psi.EnvironmentVariables["LARP_PRELOAD"] = "1"; // compiles the cache's pipelines, then ends
+            preloading = preload;
 
             try
             {
@@ -1834,12 +1866,15 @@ namespace Ignition
             p.BeginOutputReadLine();
             p.BeginErrorReadLine();
             game = p;
-            gameStarted = DateTime.Now;
-            StartShaderWatch();
+            WatchQuitKeys();
+            gameStarted = preload ? (DateTime?)null : DateTime.Now; // a shader run isn't play time
+            if (!preload) StartShaderWatch();
             stoppedByUser = false;
             SetRunning(true);
             UpdatePlaytime();
             UpdatePresence();
+            if (preload) { presenceDoing = L.T("Preparing shaders"); UpdatePresence(); SetStatus(L.T("Preparing shaders. larp ends by itself when they're done."), Theme.Good); return; }
+            if (GitHubChecksOn) modsPage.Scan(false);
         }
 
         ToolStripDropDown playMenu;
@@ -1929,11 +1964,22 @@ namespace Ignition
         {
             FlushLog();
             Log("exit " + code);
+            QuitHotkey.Stop();
             game?.Dispose();
             game = null;
             stopTimer?.Dispose(); stopTimer = null;
             lastExit = code;
-            if (GitHubChecksOn) modsPage.CheckVise(); // a VISE update found while the game ran goes in now
+            if (preloading)
+            {
+                // a shader run: no play time, no crash page for a stop
+                preloading = false; presenceDoing = null;
+                SetRunning(false);
+                UpdatePresence();
+                UpdateCacheNote();
+                SetStatus(code == 0 || stoppedByUser ? L.T("Shaders prepared.") : L.F("Preparing shaders ended with code {0}. The Log tab has the details.", code), code == 0 || stoppedByUser ? Theme.Good : Theme.Bad);
+                return;
+            }
+            if (GitHubChecksOn) { modsPage.CheckVise(); modsPage.Scan(false); } // a VISE update found while the game ran goes in now; mods updated meanwhile
             UpdatePresence();
             if (closeWhenGameEnds) { AddPlayTime(); BeginInvoke((Action)Close); return; }
             if (Headless)
@@ -1963,7 +2009,7 @@ namespace Ignition
         {
             playButton.Running = running;
             consoleBox.Enabled = !running;
-            foreach (Control c in new Control[] { gameDirBox, fpsSlider, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox })
+            foreach (Control c in new Control[] { gameDirBox, fpsSlider, budgetDefault, introBox, clearCacheButton, noModsBox, repoBox, prepareButton, smoothBox })
                 if (c != null) c.Enabled = !running;
             if (modList != null) foreach (Control c in modList.Controls) c.Enabled = !running;
             UpdateBudgetEnabled();
@@ -2681,6 +2727,7 @@ namespace Ignition
             {
                 try { if (Package.IsGameDir(gameDirBox.Text.Trim())) SaveSettings(); } catch { }
             }
+            QuitHotkey.Stop();
             presence?.Dispose(); presence = null;
             HideTray();
             base.OnFormClosing(e);

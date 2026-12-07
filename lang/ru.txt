@@ -1671,3 +1671,96 @@ NVIDIA: куча шейдеров драйвера слишком мала. Ув
 
 Download NVIDIA Profile Inspector
 Скачать NVIDIA Profile Inspector
+
+Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.
+Какие кнопки показывает игра, выбирается при запуске. Авто показывает клавиши, только если не подключён ни один контроллер, поэтому подключённый геймпад, Steam Input, DS4Windows или vJoy заставляют её показывать кнопки контроллера: выберите «Клавиатура» или «Клавиатура и мышь» выше, чтобы всегда видеть свои клавиши.
+
+Looking at saves
+Смотрит сохранения
+
+Smoother shader loading
+Более плавная загрузка шейдеров
+
+{0} mods you use have updates: open Mods to get them.
+У {0} ваших модов есть обновления: откройте «Моды», чтобы получить их.
+
+Mod list checked.
+Список модов проверен.
+
+Nothing to back up yet.
+Пока нечего сохранять в резервную копию.
+
+Back up now
+Создать копию сейчас
+
+A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.
+Кадр немного ждёт шейдер, который ещё компилируется, вместо того чтобы пропустить его: меньше долгих зависаний, вместо них несколько коротких подтормаживаний.
+
+Backed up to {0}
+Копия сохранена в {0}
+
+1 save
+1 сохранение
+
+Refresh
+Обновить
+
+Shaders prepared.
+Шейдеры подготовлены.
+
+Looking for saves…
+Ищем сохранения…
+
+Start the game and save once first: this mod goes beside your saves.
+Сначала запустите игру и сохранитесь один раз: этот мод кладётся рядом с вашими сохранениями.
+
+Preparing shaders ended with code {0}. The Log tab has the details.
+Подготовка шейдеров завершилась с кодом {0}. Подробности на вкладке «Лог».
+
+Preparing shaders. larp ends by itself when they're done.
+Подготовка шейдеров. larp закроется сам, когда закончит.
+
+Saves: your saves, with their pictures
+Сохранения: ваши сохранения с их картинками
+
+PREPARE SHADERS
+ПОДГОТОВИТЬ ШЕЙДЕРЫ
+
+{0} saves
+Сохранений: {0}
+
+A mod you use has an update: open Mods to get it.
+У мода, который вы используете, есть обновление: откройте «Моды», чтобы получить его.
+
+No saves yet. They show here once the game has saved.
+Сохранений пока нет. Они появятся здесь, когда игра сохранится.
+
+The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD.
+Папка larp находится на жёстком диске, а не на SSD: загрузка шейдеров оттуда тормозит гораздо сильнее. Перенесите папку larp (с cache и data) на SSD.
+
+Preparing shaders
+Готовит шейдеры
+
+Save files
+Сохранения
+
+Compiles the shaders the cache already knows before you play, so they don't freeze the game the first time they're needed. larp ends by itself when it's done; do it after a driver or larp update.
+Компилирует шейдеры, уже известные кэшу, до начала игры, чтобы они не замораживали игру при первом использовании. larp закроется сам, когда закончит; делайте это после обновления драйвера или larp.
+
+Open folder
+Открыть папку
+
+Couldn't back up:
+Не удалось создать копию:
+
+STUTTERING
+ПОДТОРМАЖИВАНИЯ
+
+Press the keys…
+Нажмите клавиши…
+
+Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Нажатое в игре, закрывает игру так же, как «Стоп», поэтому larp сохраняет скомпилированные шейдеры и следующий запуск быстрее. Нажмите кнопку, затем клавиши; Backspace отключает. Прогресс с последнего сохранения теряется.
+
+QUIT HOTKEY
+КЛАВИШИ ВЫХОДА

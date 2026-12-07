@@ -106,7 +106,7 @@ namespace Ignition
             if (!Shelled) return;
             string shell = ShellKind;
             sidebar.Visible = false;
-            tabPlay.Glyph = ""; tabSettings.Glyph = ""; tabLog.Glyph = ""; tabCrash.Glyph = ""; tabMods.Glyph = "";
+            tabPlay.Glyph = ""; tabSettings.Glyph = ""; tabLog.Glyph = ""; tabCrash.Glyph = ""; tabMods.Glyph = ""; tabSaves.Glyph = "";
 
             brand = new BrandMark { MarkOnly = shell == "library" };
             if (shell == "dashboard") brand.Ink = Theme.Heading;
@@ -336,7 +336,7 @@ namespace Ignition
             brand.Height = Z(34);
             brand.Bounds = new Rectangle(Z(22), (topH - Z(34)) / 2, brand.PreferredWidth(g), Z(34));
             int x = brand.Right + Z(30);
-            foreach (var t in new[] { tabPlay, tabMods, tabSettings, tabLog, tabCrash })
+            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
             {
                 var sz = t.Preferred(g);
                 t.Bounds = new Rectangle(x, (topH - sz.Height) / 2, sz.Width, sz.Height);
@@ -417,7 +417,7 @@ namespace Ignition
             gameName.Bounds = new Rectangle(brand.Right + Z(40), (topH - gs.Height) / 2, gs.Width, gs.Height);
             plates.Add(new HeroPanel.Plate { R = new RectangleF(gameName.Left, gameName.Bottom + Z(8), gs.Width, Z(2)), Fill = Theme.Accent });
             int x = btnMin.Left - Z(20);
-            foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabMods, tabPlay })
+            foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabSaves, tabMods, tabPlay })
             {
                 var sz = t.Preferred(g);
                 x -= sz.Width;
@@ -502,7 +502,7 @@ namespace Ignition
             CaptionButtons(W, 0, Z(38), Z(30), 0);
             brand.Bounds = new Rectangle((railW - Z(40)) / 2, Z(22), Z(40), Z(40));
             int ty = Z(104);
-            foreach (var t in new[] { tabPlay, tabMods, tabSettings, tabLog, tabCrash })
+            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
             {
                 var sz = t.Preferred(g);
                 t.Bounds = new Rectangle((railW - sz.Width) / 2, ty, sz.Width, sz.Height);

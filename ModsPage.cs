@@ -32,10 +32,11 @@ namespace Ignition
         // the browse view
         readonly TextBox search;
         readonly Panel searchField;
-        readonly PillRadio showAll, showInstalled, showUpdates, showOrder;
+        readonly PillRadio showAll, showInstalled, showUpdates, showSaves, showOrder;
         readonly Panel gridHost;
         readonly ModGrid grid;
         readonly ModViewBar viewBar; // grid or list, and the cards' size
+        readonly PillButton refresh; // looks for new versions now
         readonly Label count;
         readonly ToolTip tips = new ToolTip();
         readonly ModOrderList orderList;
@@ -97,8 +98,9 @@ namespace Ignition
             showAll = new PillRadio(L.T("All")) { Checked = true };
             showInstalled = new PillRadio(L.T("Installed"));
             showUpdates = new PillRadio(L.T("Updates"));
+            showSaves = new PillRadio(L.T("Save files"));
             showOrder = new PillRadio(L.T("Load order"));
-            foreach (var r in new[] { showAll, showInstalled, showUpdates, showOrder }) r.CheckedChanged += (s, e) => { if (((PillRadio)s).Checked) Filter(); };
+            foreach (var r in new[] { showAll, showInstalled, showUpdates, showSaves, showOrder }) r.CheckedChanged += (s, e) => { if (((PillRadio)s).Checked) Filter(); };
 
             grid = new ModGrid(PictureOf, id => installer.Installed(id), id => installer.IsOff(id));
             grid.Picked += m => OpenMod(m);
@@ -118,6 +120,8 @@ namespace Ignition
                 grid.Invalidate();
             };
             count = new Label { AutoSize = true, ForeColor = Theme.Label, UseMnemonic = false };
+            refresh = new PillButton(L.T("Refresh"), false, 9.75f);
+            refresh.Click += (s, e) => Scan(true);
             orderList = new ModOrderList { Visible = false };
             orderList.Toggled += id => Change(() => installer.SetEnabled(id, installer.IsOff(id)),
                 id2 => installer.IsOff(id2) ? L.F("{0} is off. It stays installed but isn't loaded.", NameOf(id2)) : L.F("{0} is on. It's used the next time the game starts.", NameOf(id2)), id);
@@ -153,7 +157,7 @@ namespace Ignition
             pageHost.HandleCreated += (s, e) => { try { SetWindowTheme(pageHost.Handle, Theme.Light ? "Explorer" : "DarkMode_Explorer", null); } catch { } };
             pageHost.ClientSizeChanged += (s, e) => { if (!arranging) Arrange(); }; // the scroll bar came or went
             pageHost.Controls.AddRange(new Control[] { back, gallery, name, byline, state, description, page, action, toggle });
-            Controls.AddRange(new Control[] { viseOn, viseState, viseButton, searchField, showAll, showInstalled, showUpdates, showOrder, viewBar, count, gridHost, empty,
+            Controls.AddRange(new Control[] { viseOn, viseState, viseButton, searchField, showAll, showInstalled, showUpdates, showSaves, showOrder, viewBar, count, refresh, gridHost, empty,
                                               pageHost, status });
             Paint += (s, e) => { using (var pen = new Pen(Theme.DialogLine)) e.Graphics.DrawLine(pen, 0, StripH, Width, StripH); };
             ShowVise();
@@ -170,17 +174,39 @@ namespace Ignition
             ShowVise();
             AutoUpdateVise();
             if (loaded) return;
+            Scan(false);
+        }
+
+        /// <summary>How many installed mods have a newer version, after each scan (0 when none or unknown).</summary>
+        public event Action<int> UpdatesFound;
+        bool scanning;
+        double lastScan = -1e9;
+
+        /// <summary>Looks on GitHub for the mods' newest versions (and VISE's): when Ignition opens, after each game start
+        /// and close, and with Refresh. An automatic scan less than three minutes after the last one is skipped, as
+        /// GitHub answers each address only 60 times an hour; Refresh always asks.</summary>
+        public void Scan(bool manual)
+        {
+            if (scanning || IsDisposed) return;
+            if (!manual && loaded && Anim.Now - lastScan < 3 * 60 * 1000) return;
+            if (!IsHandleCreated) CreateHandle();
+            scanning = true; lastScan = Anim.Now;
+            bool fresh = manual || loaded; // the first load may take GitHub's answer from the last hour
             loaded = true;
-            Task.Run(() => { try { return Vise.Latest(false); } catch { return null; } }).ContinueWith(t =>
+            refresh.Enabled = false;
+            Task.Run(() => { try { return Vise.Latest(fresh); } catch { return null; } }).ContinueWith(t =>
             {
                 if (IsDisposed || !IsHandleCreated) return;
                 BeginInvoke((Action)(() => { viseLatest = t.Result ?? viseLatest; ShowVise(); AutoUpdateVise(); }));
             });
-            Task.Run(() => ModCatalog.Load()).ContinueWith(t =>
+            Task.Run(() => ModCatalog.Load(fresh)).ContinueWith(t =>
             {
                 if (IsDisposed || !IsHandleCreated) return;
                 BeginInvoke((Action)(() =>
                 {
+                    scanning = false;
+                    refresh.Enabled = true;
+                    if (!t.IsFaulted && manual) Say(L.T("Mod list checked."), Theme.Good);
                     if (t.IsFaulted)
                     {
                         var error = t.Exception.GetBaseException();
@@ -194,13 +220,16 @@ namespace Ignition
                         }
                         string why = error.Message;
                         int cut = why.IndexOfAny(new[] { (char)13, (char)10 });
-                        empty.Text = L.T("Couldn't load the mods") + ": " + (cut > 0 ? why.Substring(0, cut) : why.Length > 200 ? why.Substring(0, 200) + "…" : why);
+                        why = L.T("Couldn't load the mods") + ": " + (cut > 0 ? why.Substring(0, cut) : why.Length > 200 ? why.Substring(0, 200) + "…" : why);
+                        if (mods.Count > 0) { if (manual) Say(why, Theme.Bad); return; } // a later scan that failed: the list from before stays
+                        empty.Text = why;
                         loaded = false; // tried again the next time the tab is opened
                         Arrange();
                         return;
                     }
                     mods = t.Result;
                     Filter();
+                    UpdatesFound?.Invoke(mods.Count(HasUpdate));
                 }));
             });
         }
@@ -235,7 +264,7 @@ namespace Ignition
                 Vise.SetEnabled(pkg, viseOn.Checked);
                 installer.PauseAll(!viseOn.Checked); // and every mod with it, ViceHook mods in mods\ too
                 Say(viseOn.Checked ? L.T("Mods are on. They load the next time the game starts.") : L.T("Mods are off: the game starts without VISE and every mod."), Theme.Good);
-                Changed?.Invoke(this, EventArgs.Empty);
+                Changed?.Invoke(this, EventArgs.Empty); UpdatesFound?.Invoke(mods.Count(HasUpdate));
             }
             catch (Exception ex) { Say(ex.Message, Theme.Bad); }
             ShowVise();
@@ -290,6 +319,11 @@ namespace Ignition
 
         bool HasUpdate(ModInfo m) { string have = installer.Installed(m.Id); return have != null && m.Version != null && have != m.Version; }
 
+        /// <summary>A save file to download: its category says so, or it puts files beside the saves.</summary>
+        static bool IsSaveFile(ModInfo m) =>
+            (m.Category ?? "").IndexOf("save", StringComparison.OrdinalIgnoreCase) >= 0
+            || m.Steps.Any(st => st.TryGetValue("to", out object to) && Convert.ToString(to).Replace('\\', '/').TrimStart('/').StartsWith("saves", StringComparison.OrdinalIgnoreCase));
+
         void Filter()
         {
             string q = search.Text.Trim();
@@ -298,6 +332,7 @@ namespace Ignition
                 shown = shown.Where(m => new[] { m.Name, m.Author, m.Summary, m.Category, m.Description }.Any(x => x != null && x.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
             if (showInstalled.Checked) shown = shown.Where(m => installer.Installed(m.Id) != null);
             if (showUpdates.Checked) shown = shown.Where(HasUpdate);
+            if (showSaves.Checked) shown = shown.Where(IsSaveFile);
             var list = shown.ToList();
             grid.Items = list;
             count.Text = list.Count == 1 ? L.T("1 mod") : L.F("{0} mods", list.Count);
@@ -397,7 +432,7 @@ namespace Ignition
                 log?.Invoke("mod " + id + (installer.IsOff(id) ? " off" : " on") + ", load order: " + string.Join(", ", installer.List().Select(e => e.Id)));
             }
             catch (Exception ex) { Say(ex.Message, Theme.Bad); }
-            Changed?.Invoke(this, EventArgs.Empty);
+            Changed?.Invoke(this, EventArgs.Empty); UpdatesFound?.Invoke(mods.Count(HasUpdate));
             Filter();
             ShowState();
         }
@@ -484,7 +519,7 @@ namespace Ignition
                     busy = false;
                     if (t.IsFaulted) Say(L.T("Couldn't install:") + " " + t.Exception.GetBaseException().Message, Theme.Bad);
                     else Say(done, Theme.Good);
-                    Changed?.Invoke(this, EventArgs.Empty);
+                    Changed?.Invoke(this, EventArgs.Empty); UpdatesFound?.Invoke(mods.Count(HasUpdate));
                     grid.Invalidate();
                     Filter();
                     ShowState();
@@ -538,13 +573,14 @@ namespace Ignition
             status.MaximumSize = new Size(W, 0);
 
             // browse: search and filters, then the grid
-            foreach (Control c in new Control[] { searchField, showAll, showInstalled, showUpdates, showOrder, gridHost, empty }) c.Visible = browsing;
+            foreach (Control c in new Control[] { searchField, showAll, showInstalled, showUpdates, showSaves, showOrder, gridHost, empty }) c.Visible = browsing;
             viewBar.Visible = count.Visible = browsing && !showOrder.Checked && loaded && mods.Count > 0;
+            refresh.Visible = browsing && !showOrder.Checked;
             if (browsing)
             {
                 int fh = S(38);
-                var pills = new[] { showOrder, showUpdates, showInstalled, showAll };
-                int pillsW = pills.Sum(r => Math.Max(S(96), r.TextWidth + S(40))) + 3 * S(8);
+                var pills = new[] { showOrder, showSaves, showUpdates, showInstalled, showAll };
+                int pillsW = pills.Sum(r => Math.Max(S(96), r.TextWidth + S(40))) + (pills.Length - 1) * S(8);
                 // a narrow page (the classic layout's card): the search box on its own row, the filters under it
                 bool twoRows = W - pillsW - S(20) < S(240);
                 int py = twoRows ? top + fh + S(10) : top;
@@ -558,13 +594,16 @@ namespace Ignition
                 searchField.Bounds = new Rectangle(0, top, twoRows ? W : showAll.Left - S(20), fh);
                 search.Bounds = new Rectangle(S(34), (fh - search.PreferredHeight) / 2, searchField.Width - S(44), search.PreferredHeight);
                 int gy = py + fh + S(14);
-                if (viewBar.Visible)
+                if (refresh.Visible)
                 {
-                    // how many are shown, then grid or list and the cards' size
+                    // how many are shown, then Refresh, grid or list and the cards' size
                     viewBar.Size = viewBar.PreferredSize;
                     viewBar.Location = new Point(W - viewBar.Width, gy);
-                    count.Location = new Point(0, gy + (viewBar.Height - count.Height) / 2);
-                    gy = viewBar.Bottom + S(12);
+                    refresh.Size = new Size(refresh.TextWidth + S(36), viewBar.Visible ? viewBar.Height : S(32));
+                    int rowH = viewBar.Visible ? viewBar.Height : refresh.Height;
+                    refresh.Location = new Point((viewBar.Visible ? viewBar.Left - S(12) : W) - refresh.Width, gy + (rowH - refresh.Height) / 2);
+                    count.Location = new Point(0, gy + (rowH - count.Height) / 2);
+                    gy += rowH + S(12);
                 }
                 else gy += S(4);
                 gridHost.Bounds = new Rectangle(0, gy, W, Math.Max(S(60), H - gy - statusH));

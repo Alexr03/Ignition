@@ -178,6 +178,28 @@ namespace Ignition
             catch { return 0; }
         }
 
+        /// <summary>Whether the drive a folder is on is a spinning hard disk (it has a seek penalty), as Windows
+        /// reports it; null when it can't tell (a network drive, an old driver).</summary>
+        public static bool? OnHardDisk(string path)
+        {
+            try
+            {
+                string root = Path.GetPathRoot(Path.GetFullPath(path));
+                if (root == null || root.Length < 2 || root[1] != ':') return null;
+                using (var h = Native.CreateFile(@"\\.\" + root.Substring(0, 2), 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
+                {
+                    if (h.IsInvalid) return null;
+                    // STORAGE_PROPERTY_QUERY { StorageDeviceSeekPenaltyProperty (7), PropertyStandardQuery (0) }
+                    var query = new byte[12];
+                    BitConverter.GetBytes(7).CopyTo(query, 0);
+                    var answer = new byte[12]; // DEVICE_SEEK_PENALTY_DESCRIPTOR { Version, Size, IncursSeekPenalty }
+                    if (!Native.DeviceIoControl(h, 0x2D1400, query, query.Length, answer, answer.Length, out int got, IntPtr.Zero) || got < 9) return null;
+                    return answer[8] != 0;
+                }
+            }
+            catch { return null; }
+        }
+
         public static string Size(long bytes) =>
             bytes >= 1L << 30 ? (bytes / (double)(1L << 30)).ToString("0.0", CultureInfo.InvariantCulture) + " GB"
           : bytes >= 1L << 20 ? Math.Round(bytes / (double)(1L << 20)) + " MB"

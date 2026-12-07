@@ -1671,3 +1671,96 @@ NVIDIA : le tas de shaders du pilote est trop petit. Agrandissez-le avec NVIDIA 
 
 Download NVIDIA Profile Inspector
 Télécharger NVIDIA Profile Inspector
+
+Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.
+Les boutons que le jeu affiche, choisis au démarrage. Auto n'affiche les touches que si aucune manette n'est connectée : une manette branchée, Steam Input, DS4Windows ou vJoy lui font afficher des boutons de manette. Choisissez Clavier, ou Clavier et souris plus haut, pour toujours voir vos touches.
+
+Looking at saves
+Regarde les sauvegardes
+
+Smoother shader loading
+Chargement des shaders plus fluide
+
+{0} mods you use have updates: open Mods to get them.
+{0} mods que vous utilisez ont des mises à jour : ouvrez Mods pour les obtenir.
+
+Mod list checked.
+Liste des mods vérifiée.
+
+Nothing to back up yet.
+Rien à sauvegarder pour l'instant.
+
+Back up now
+Sauvegarder maintenant
+
+A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.
+Une image attend un instant un shader encore en compilation au lieu de le sauter : moins de longs gels, et quelques courtes saccades à la place.
+
+Backed up to {0}
+Sauvegardé dans {0}
+
+1 save
+1 sauvegarde
+
+Refresh
+Actualiser
+
+Shaders prepared.
+Shaders préparés.
+
+Looking for saves…
+Recherche des sauvegardes…
+
+Start the game and save once first: this mod goes beside your saves.
+Lancez le jeu et sauvegardez une fois d'abord : ce mod se place à côté de vos sauvegardes.
+
+Preparing shaders ended with code {0}. The Log tab has the details.
+La préparation des shaders s'est terminée avec le code {0}. L'onglet Journal contient les détails.
+
+Preparing shaders. larp ends by itself when they're done.
+Préparation des shaders. larp se ferme tout seul une fois terminé.
+
+Saves: your saves, with their pictures
+Sauvegardes : vos sauvegardes, avec leurs images
+
+PREPARE SHADERS
+PRÉPARER LES SHADERS
+
+{0} saves
+{0} sauvegardes
+
+A mod you use has an update: open Mods to get it.
+Un mod que vous utilisez a une mise à jour : ouvrez Mods pour l'obtenir.
+
+No saves yet. They show here once the game has saved.
+Pas encore de sauvegarde. Elles apparaissent ici dès que le jeu a sauvegardé.
+
+The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD.
+Le dossier de larp est sur un disque dur, pas un SSD : y charger les shaders saccade bien plus. Déplacez le dossier de larp (avec cache et data) sur un SSD.
+
+Preparing shaders
+Prépare les shaders
+
+Save files
+Sauvegardes
+
+Compiles the shaders the cache already knows before you play, so they don't freeze the game the first time they're needed. larp ends by itself when it's done; do it after a driver or larp update.
+Compile les shaders que le cache connaît déjà avant de jouer, pour qu'ils ne figent pas le jeu la première fois qu'il en a besoin. larp se ferme tout seul une fois terminé ; faites-le après une mise à jour du pilote ou de larp.
+
+Open folder
+Ouvrir le dossier
+
+Couldn't back up:
+Impossible de sauvegarder :
+
+STUTTERING
+SACCADES
+
+Press the keys…
+Appuyez sur les touches…
+
+Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Pressé en jeu, il ferme le jeu comme Arrêter, pour que larp garde les shaders compilés et que le prochain lancement soit plus rapide. Cliquez sur le bouton puis appuyez sur les touches ; Retour arrière le désactive. La progression depuis la dernière sauvegarde est perdue.
+
+QUIT HOTKEY
+RACCOURCI POUR QUITTER

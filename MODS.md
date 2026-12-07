@@ -45,6 +45,8 @@ Mods load through [VISE](https://github.com/letilav0/VISE), the mod loader by Le
 | `github`, `asset` | Instead of `version` and `download`: the mod's GitHub repository (`owner/name`) and a pattern (a regular expression) for the file to take from its releases, like `-larp[.]zip$`. Ignition takes the newest release with such a file: its tag is the version (without a leading `v`) and the file the download, so every new release shows up as **Update** without changing this list. Pre-releases are used only when there is nothing else. |
 | `steps` | What installing does, in order. With no steps, `.luau` files go into `scripts` and everything else into `plugins`. |
 
+A save file to download goes under the **Save files** filter: give it the `category` `Save file`, and copy it to `saves`.
+
 ## Steps
 
 **Copy:** `{ "copy": "<files in the download>", "to": "<place>" }`
@@ -58,6 +60,7 @@ Mods load through [VISE](https://github.com/letilav0/VISE), the mod loader by Le
   - `bin` (larp's `bin\`)
   - `root` (the package folder)
   - `game` (the game folder)
+  - `saves` (beside the game's saves, in `data\<title>\saves\<user>\<configuration>\`: for a save file, its `<name>~<hash>` folder with its `v1\` inside). The player must have saved once, so the folder is there. Every save is backed up to `backups\` first.
 
   Any of these can have a folder under it, like `plugins/BetterSky`. A path can't leave its place.
 
