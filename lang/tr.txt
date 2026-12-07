@@ -3006,3 +3006,192 @@ Telefon (yön tuşu yukarı)
 
 D-pad right, another key
 Yön tuşu sağ, başka bir tuş
+
+Ready on this PC
+Bu PC'de hazır
+
+larp's pick
+larp'ın seçimi
+
+{0} on this PC: larp takes DLSS where the card has it, else FSR.
+Bu PC'de {0}: larp, kart destekliyorsa DLSS, yoksa FSR kullanır.
+
+The game's own
+Oyunun kendi
+
+The game's own upscaler, from two thirds of the screen's size.
+Oyunun kendi ölçekleyicisi, ekran boyutunun üçte ikisinden.
+
+AI upscaling, the sharpest picture. NVIDIA RTX cards.
+Yapay zekâ ile ölçekleme, en keskin görüntü. NVIDIA RTX kartlar.
+
+FSR 4 on the AMD cards that have it, else FSR 3.1. Runs on any card.
+Destekleyen AMD kartlarda FSR 4, diğerlerinde FSR 3.1. Her kartta çalışır.
+
+Add-on
+Eklenti
+
+An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
+bin\dittosr içinde ayrı bir ölçekleyici, ayarları dittosr.ini dosyasında.
+
+Up to 6x on RTX 50 cards, 2x on RTX 40.
+RTX 50 kartlarda 6x'e kadar, RTX 40'ta 2x.
+
+2x, on any card.
+2x, her kartta.
+
+larp's own
+larp'ın kendi
+
+Up to 6x, on any card.
+6x'e kadar, her kartta.
+
+2x, with frame_gen=1 in its dittosr.ini.
+2x, dittosr.ini içinde frame_gen=1 ile.
+
+WHAT THE GAME USES
+OYUNUN KULLANDIKLARI
+
+Read when the game starts. Default is what larp picks by itself, shown in brackets.
+Oyun başlarken okunur. Varsayılan, larp'ın kendi seçtiğidir ve parantez içinde gösterilir.
+
+larp's default
+larp varsayılanı
+
+Not on this PC: {0}.
+Bu PC'de yok: {0}.
+
+Off: the game's own upscaler
+Kapalı: oyunun kendi ölçekleyicisi
+
+Renders at {0} and fills {1}.
+{0} çözünürlükte işler ve {1} alanını doldurur.
+
+Renders at {0} % of the game's resolution each way, then fills the screen.
+Her yönde oyun çözünürlüğünün %{0} kadarında işler, sonra ekranı doldurur.
+
+{0}, but it needs an upscaler: off while the upscaler is off.
+{0}, ama bir ölçekleyici gerekir: ölçekleyici kapalıyken kapalıdır.
+
+{0} by {1}
+{1} ile {0}
+
+FSR and DittoSR make 2x at most.
+FSR ve DittoSR en fazla 2x yapar.
+
+NVIDIA cards only: it does nothing on this card.
+Yalnızca NVIDIA kartlar: bu kartta bir şey yapmaz.
+
+Default ({0})
+Varsayılan ({0})
+
+The size of the game's window and picture. Read once, when the game starts.
+Oyunun penceresinin ve görüntüsünün boyutu. Oyun başlarken bir kez okunur.
+
+How small the game renders before the upscaler fills the screen: lower modes give more frames and a softer picture. Native renders at full size and only smooths edges.
+Ölçekleyici ekranı doldurmadan önce oyunun ne kadar küçük işlediği: düşük modlar daha çok kare ve daha yumuşak görüntü verir. Yerel tam boyutta işler ve yalnızca kenarları yumuşatır.
+
+Sharpens the upscaled picture: FSR's own sharpening under FSR, NVIDIA Image Scaling under DLSS. DittoSR sharpens by its own dittosr.ini.
+Ölçeklenen görüntüyü keskinleştirir: FSR'de FSR'nin kendi keskinleştirmesi, DLSS'de NVIDIA Image Scaling. DittoSR kendi dittosr.ini dosyasına göre keskinleştirir.
+
+The game's own render size, as a part of the screen. Only used while no larp upscaler runs.
+Oyunun kendi işleme boyutu, ekranın bir parçası olarak. Yalnızca larp ölçekleyicisi çalışmıyorken kullanılır.
+
+The game's own anti-aliasing: 0 is off. Leave it at Default with an upscaler, which smooths edges itself.
+Oyunun kendi kenar yumuşatması: 0 kapalıdır. Ölçekleyiciyle Varsayılan'da bırakın, kenarları kendisi yumuşatır.
+
+Makes the finished picture brighter or darker, in steps of light (EV). Changes at once.
+Son görüntüyü ışık adımlarıyla (EV) aydınlatır ya da karartır. Hemen değişir.
+
+The picture's gamma. The game's own is 15, which is gamma 2.4.
+Görüntünün gaması. Oyunun kendi değeri 15'tir, yani gama 2,4.
+
+How many screen refreshes each frame waits for: 2 on a 60 Hz screen is 30 frames a second. It only limits the frame rate while the game has no frame rate cap.
+Her karenin kaç ekran yenilemesi beklediği: 60 Hz ekranda 2, saniyede 30 karedir. Kare hızını yalnızca oyunun sınırı yokken kısıtlar.
+
+How many pictures are on screen for each frame the game makes: 2x doubles them. Needs an upscaler. FSR and DittoSR make 2x at most.
+Oyunun yaptığı her kare için ekranda kaç görüntü olduğu: 2x ikiye katlar. Ölçekleyici gerekir. FSR ve DittoSR en fazla 2x yapar.
+
+The graphics driver starts each frame as late as it can, so what you press shows sooner. Boost also keeps the card at its highest clock. NVIDIA cards only.
+Ekran kartı sürücüsü her kareyi olabildiğince geç başlatır, böylece bastığınız şey daha erken görünür. Boost ayrıca kartı en yüksek saat hızında tutar. Yalnızca NVIDIA kartlar.
+
+The longest a blur can get. The game's own is 16.
+Bulanıklığın olabileceği en uzun hal. Oyununki 16'dır.
+
+How strong the blur is. The game's own is 1.
+Bulanıklığın gücü. Oyununki 1'dir.
+
+Asks for textures one or two levels coarser than the game wants, at every distance. Each level down saves about three quarters of the nearest textures' video memory: for a card whose memory fills.
+Dokuları her mesafede oyunun istediğinden bir ya da iki seviye kaba ister. Her seviye en yakın dokuların görüntü belleğinin yaklaşık dörtte üçünü kazandırır: belleği dolan kartlar için.
+
+For NVIDIA cards with Resizable BAR where Windows lacks GPU upload heaps: RTX 20, or RTX 30 to 50 on Windows 10 or Windows 11 before 24H2. Read when the game starts.
+Windows'ta GPU upload heap yokken Resizable BAR'lı NVIDIA kartlar için: RTX 20 ya da Windows 10 veya 24H2 öncesi Windows 11'de RTX 30-50. Oyun başlarken okunur.
+
+Experimental: where the radar sits on an ultrawide screen.
+Deneysel: radarın ultra geniş ekrandaki yeri.
+
+Experimental: the radar's size, from its bottom left corner.
+Deneysel: radarın boyutu, sol alt köşesinden.
+
+The view from the character's eyes, on foot and driving. F7 switches it in the game. Game build 1.0.2.1 only.
+Karakterin gözünden görünüm, yayayken ve araç kullanırken. Oyunda F7 ile değişir. Yalnızca oyun sürümü 1.0.2.1.
+
+larp found nothing in the game that reads this.
+larp oyunda bunu okuyan bir şey bulamadı.
+
+The flat stand-ins the game draws in place of far away objects.
+Oyunun uzaktaki nesnelerin yerine çizdiği düz yedekler.
+
+Light passing under skin and similar surfaces.
+Derinin ve benzeri yüzeylerin altından geçen ışık.
+
+Light through leaves, cloth and other thin surfaces.
+Yapraklardan, kumaştan ve diğer ince yüzeylerden geçen ışık.
+
+Snow, mud and sand that give way underfoot and under wheels.
+Ayak ve tekerlek altında çöken kar, çamur ve kum.
+
+Depth drawn onto flat surfaces such as bricks and cobbles.
+Tuğla ve parke taşı gibi düz yüzeylere çizilen derinlik.
+
+Objects smaller than this aren't drawn: higher draws fewer.
+Bundan küçük nesneler çizilmez: yüksek değer daha azını çizer.
+
+How many vehicles can be in high detail at once.
+Aynı anda kaç aracın yüksek ayrıntıda olabileceği.
+
+Each step halves the lens flares' resolution.
+Her adım lens parlamalarının çözünürlüğünü yarıya indirir.
+
+Each step halves the resolution of decoration textures.
+Her adım süs dokularının çözünürlüğünü yarıya indirir.
+
+Below 0 textures are sharper, above 0 blurrier.
+0'ın altında dokular daha keskin, üstünde daha bulanık.
+
+How many textures the game may sharpen in one frame, at most.
+Oyunun bir karede en fazla kaç dokuyu keskinleştirebileceği.
+
+Samples for screen-space reflections and shading: more is smoother and slower.
+Ekran alanı yansımaları ve gölgelendirme için örnekler: fazlası daha pürüzsüz ve daha yavaş.
+
+Lets the game run some of its work on the card's compute queue, beside the drawing.
+Oyunun işinin bir kısmını çizimin yanında kartın hesaplama kuyruğunda yapmasına izin verir.
+
+Lets the game copy data on the card's own copy queues.
+Oyunun verileri kartın kendi kopyalama kuyruklarında kopyalamasına izin verir.
+
+The detail of the scene the game traces its rays through.
+Oyunun ışınlarını izlediği sahnenin ayrıntısı.
+
+Shades parts of the picture in less detail where it hardly shows: on saves work.
+Görüntünün pek görünmeyen kısımlarını daha az ayrıntıyla gölgelendirir: açık olması iş kazandırır.
+
+Dents and damage on vehicles and objects.
+Araçlarda ve nesnelerde ezikler ve hasar.
+
+Fog and light shafts at full resolution.
+Sis ve ışık huzmeleri tam çözünürlükte.
+
+Smooth edges on the map.
+Haritada yumuşak kenarlar.

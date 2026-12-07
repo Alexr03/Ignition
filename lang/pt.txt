@@ -3006,3 +3006,192 @@ Celular (direcional para cima)
 
 D-pad right, another key
 Direcional direita, outra tecla
+
+Ready on this PC
+Pronto neste PC
+
+larp's pick
+Escolha do larp
+
+{0} on this PC: larp takes DLSS where the card has it, else FSR.
+{0} neste PC: o larp usa DLSS se a placa tiver, senão FSR.
+
+The game's own
+O do jogo
+
+The game's own upscaler, from two thirds of the screen's size.
+O upscaler do próprio jogo, a partir de dois terços do tamanho da tela.
+
+AI upscaling, the sharpest picture. NVIDIA RTX cards.
+Upscaling por IA, a imagem mais nítida. Placas NVIDIA RTX.
+
+FSR 4 on the AMD cards that have it, else FSR 3.1. Runs on any card.
+FSR 4 nas placas AMD que o têm, senão FSR 3.1. Roda em qualquer placa.
+
+Add-on
+Complemento
+
+An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
+Um upscaler próprio, em bin\dittosr, ajustado pelo seu dittosr.ini.
+
+Up to 6x on RTX 50 cards, 2x on RTX 40.
+Até 6x nas placas RTX 50, 2x nas RTX 40.
+
+2x, on any card.
+2x, em qualquer placa.
+
+larp's own
+Do próprio larp
+
+Up to 6x, on any card.
+Até 6x, em qualquer placa.
+
+2x, with frame_gen=1 in its dittosr.ini.
+2x, com frame_gen=1 no seu dittosr.ini.
+
+WHAT THE GAME USES
+O QUE O JOGO USA
+
+Read when the game starts. Default is what larp picks by itself, shown in brackets.
+Lido quando o jogo inicia. Padrão é o que o larp escolhe sozinho, entre parênteses.
+
+larp's default
+padrão do larp
+
+Not on this PC: {0}.
+Não neste PC: {0}.
+
+Off: the game's own upscaler
+Desligado: o upscaler do jogo
+
+Renders at {0} and fills {1}.
+Renderiza em {0} e preenche {1}.
+
+Renders at {0} % of the game's resolution each way, then fills the screen.
+Renderiza a {0} % da resolução do jogo em cada eixo e depois preenche a tela.
+
+{0}, but it needs an upscaler: off while the upscaler is off.
+{0}, mas precisa de um upscaler: desligado enquanto o upscaler estiver desligado.
+
+{0} by {1}
+{0} com {1}
+
+FSR and DittoSR make 2x at most.
+FSR e DittoSR fazem no máximo 2x.
+
+NVIDIA cards only: it does nothing on this card.
+Só placas NVIDIA: nesta placa não faz nada.
+
+Default ({0})
+Padrão ({0})
+
+The size of the game's window and picture. Read once, when the game starts.
+O tamanho da janela e da imagem do jogo. Lido uma vez, quando o jogo inicia.
+
+How small the game renders before the upscaler fills the screen: lower modes give more frames and a softer picture. Native renders at full size and only smooths edges.
+O quão pequeno o jogo renderiza antes de o upscaler preencher a tela: modos mais baixos dão mais quadros e uma imagem mais suave. Nativo renderiza no tamanho total e só suaviza as bordas.
+
+Sharpens the upscaled picture: FSR's own sharpening under FSR, NVIDIA Image Scaling under DLSS. DittoSR sharpens by its own dittosr.ini.
+Aumenta a nitidez da imagem escalada: a nitidez do FSR com FSR, NVIDIA Image Scaling com DLSS. O DittoSR segue o seu próprio dittosr.ini.
+
+The game's own render size, as a part of the screen. Only used while no larp upscaler runs.
+O tamanho de renderização do próprio jogo, como parte da tela. Só é usado sem upscaler do larp.
+
+The game's own anti-aliasing: 0 is off. Leave it at Default with an upscaler, which smooths edges itself.
+O antisserrilhado do jogo: 0 desliga. Deixe em Padrão com um upscaler, que suaviza as bordas sozinho.
+
+Makes the finished picture brighter or darker, in steps of light (EV). Changes at once.
+Deixa a imagem final mais clara ou mais escura, em passos de luz (EV). Muda na hora.
+
+The picture's gamma. The game's own is 15, which is gamma 2.4.
+A gama da imagem. A do jogo é 15, que é gama 2,4.
+
+How many screen refreshes each frame waits for: 2 on a 60 Hz screen is 30 frames a second. It only limits the frame rate while the game has no frame rate cap.
+Quantas atualizações de tela cada quadro espera: 2 numa tela de 60 Hz são 30 quadros por segundo. Só limita os quadros enquanto o jogo não tem limite.
+
+How many pictures are on screen for each frame the game makes: 2x doubles them. Needs an upscaler. FSR and DittoSR make 2x at most.
+Quantas imagens ficam na tela para cada quadro do jogo: 2x as dobra. Precisa de um upscaler. FSR e DittoSR fazem no máximo 2x.
+
+The graphics driver starts each frame as late as it can, so what you press shows sooner. Boost also keeps the card at its highest clock. NVIDIA cards only.
+O driver de vídeo começa cada quadro o mais tarde possível, então o que você aperta aparece antes. Boost também mantém a placa no clock máximo. Só placas NVIDIA.
+
+The longest a blur can get. The game's own is 16.
+O maior comprimento de um desfoque. O do jogo é 16.
+
+How strong the blur is. The game's own is 1.
+A força do desfoque. A do jogo é 1.
+
+Asks for textures one or two levels coarser than the game wants, at every distance. Each level down saves about three quarters of the nearest textures' video memory: for a card whose memory fills.
+Pede texturas um ou dois níveis mais grosseiras do que o jogo quer, em qualquer distância. Cada nível economiza cerca de três quartos da memória de vídeo das texturas próximas: para placas cuja memória enche.
+
+For NVIDIA cards with Resizable BAR where Windows lacks GPU upload heaps: RTX 20, or RTX 30 to 50 on Windows 10 or Windows 11 before 24H2. Read when the game starts.
+Para placas NVIDIA com Resizable BAR quando o Windows não tem GPU upload heaps: RTX 20, ou RTX 30 a 50 no Windows 10 ou Windows 11 antes do 24H2. Lido quando o jogo inicia.
+
+Experimental: where the radar sits on an ultrawide screen.
+Experimental: onde fica o radar numa tela ultrawide.
+
+Experimental: the radar's size, from its bottom left corner.
+Experimental: o tamanho do radar, a partir do canto inferior esquerdo.
+
+The view from the character's eyes, on foot and driving. F7 switches it in the game. Game build 1.0.2.1 only.
+A visão dos olhos do personagem, a pé e dirigindo. F7 alterna no jogo. Só na versão 1.0.2.1 do jogo.
+
+larp found nothing in the game that reads this.
+O larp não achou nada no jogo que leia isto.
+
+The flat stand-ins the game draws in place of far away objects.
+Os substitutos planos que o jogo desenha no lugar de objetos distantes.
+
+Light passing under skin and similar surfaces.
+A luz que passa sob a pele e superfícies parecidas.
+
+Light through leaves, cloth and other thin surfaces.
+A luz através de folhas, tecido e outras superfícies finas.
+
+Snow, mud and sand that give way underfoot and under wheels.
+Neve, lama e areia que cedem sob os pés e as rodas.
+
+Depth drawn onto flat surfaces such as bricks and cobbles.
+Profundidade desenhada em superfícies planas como tijolos e paralelepípedos.
+
+Objects smaller than this aren't drawn: higher draws fewer.
+Objetos menores que isso não são desenhados: mais alto desenha menos.
+
+How many vehicles can be in high detail at once.
+Quantos veículos podem estar em alto detalhe ao mesmo tempo.
+
+Each step halves the lens flares' resolution.
+Cada passo reduz pela metade a resolução dos reflexos de lente.
+
+Each step halves the resolution of decoration textures.
+Cada passo reduz pela metade a resolução das texturas de decoração.
+
+Below 0 textures are sharper, above 0 blurrier.
+Abaixo de 0 as texturas ficam mais nítidas, acima mais borradas.
+
+How many textures the game may sharpen in one frame, at most.
+Quantas texturas o jogo pode refinar num quadro, no máximo.
+
+Samples for screen-space reflections and shading: more is smoother and slower.
+Amostras para reflexos e sombreamento em espaço de tela: mais é mais suave e mais lento.
+
+Lets the game run some of its work on the card's compute queue, beside the drawing.
+Deixa o jogo fazer parte do trabalho na fila de computação da placa, ao lado do desenho.
+
+Lets the game copy data on the card's own copy queues.
+Deixa o jogo copiar dados nas filas de cópia da própria placa.
+
+The detail of the scene the game traces its rays through.
+O detalhe da cena pela qual o jogo traça seus raios.
+
+Shades parts of the picture in less detail where it hardly shows: on saves work.
+Sombreia partes da imagem com menos detalhe onde quase não aparece: ligado economiza trabalho.
+
+Dents and damage on vehicles and objects.
+Amassados e danos em veículos e objetos.
+
+Fog and light shafts at full resolution.
+Neblina e feixes de luz em resolução total.
+
+Smooth edges on the map.
+Bordas suaves no mapa.

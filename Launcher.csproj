@@ -14,7 +14,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyTitle>Ignition</AssemblyTitle>
     <Product>Ignition</Product>
-    <Version>1.6.4</Version>
+    <Version>1.6.5</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
 

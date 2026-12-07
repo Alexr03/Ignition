@@ -59,6 +59,11 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
     the rest. larp passes these to the game, but its authors haven't confirmed the game uses them, so many may
     change nothing.
 
+  At the top, **What the game uses** says what you'll get: the upscaler and its mode with the size it renders at,
+  frame generation, Reflex and texture detail, with Default spelled out as what larp picks by itself. The upscaler
+  and frame generator are cards that say who makes each, what it does and whether it runs on this PC. Every option
+  has a line on what it does. Ignition reads the setting names of larp 1.2.4 and those of older builds.
+
   Groups have a **Lowest** button, and there are presets and **Auto-detect for this PC** (by graphics card,
   video memory and screen). They are locked while the game runs, because larp's F10 menu would overwrite a change
   made meanwhile; what F10 saved shows in Ignition after the game closes.

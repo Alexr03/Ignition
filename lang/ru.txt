@@ -3006,3 +3006,192 @@ Phone (D-pad up)
 
 D-pad right, another key
 Крестовина вправо, ещё клавиша
+
+Ready on this PC
+Работает на этом ПК
+
+larp's pick
+Выбор larp
+
+{0} on this PC: larp takes DLSS where the card has it, else FSR.
+{0} на этом ПК: larp берёт DLSS, если карта его поддерживает, иначе FSR.
+
+The game's own
+Собственный игры
+
+The game's own upscaler, from two thirds of the screen's size.
+Собственный апскейлер игры, из двух третей размера экрана.
+
+AI upscaling, the sharpest picture. NVIDIA RTX cards.
+Апскейлинг на ИИ, самая чёткая картинка. Карты NVIDIA RTX.
+
+FSR 4 on the AMD cards that have it, else FSR 3.1. Runs on any card.
+FSR 4 на картах AMD, где он есть, иначе FSR 3.1. Работает на любой карте.
+
+Add-on
+Дополнение
+
+An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
+Отдельный апскейлер в bin\dittosr, настраивается в его dittosr.ini.
+
+Up to 6x on RTX 50 cards, 2x on RTX 40.
+До 6x на картах RTX 50, 2x на RTX 40.
+
+2x, on any card.
+2x, на любой карте.
+
+larp's own
+Собственный larp
+
+Up to 6x, on any card.
+До 6x, на любой карте.
+
+2x, with frame_gen=1 in its dittosr.ini.
+2x, с frame_gen=1 в его dittosr.ini.
+
+WHAT THE GAME USES
+ЧТО ИСПОЛЬЗУЕТ ИГРА
+
+Read when the game starts. Default is what larp picks by itself, shown in brackets.
+Читается при запуске игры. По умолчанию — то, что larp выбирает сам, указано в скобках.
+
+larp's default
+по умолчанию larp
+
+Not on this PC: {0}.
+Не на этом ПК: {0}.
+
+Off: the game's own upscaler
+Выкл.: собственный апскейлер игры
+
+Renders at {0} and fills {1}.
+Рендерит в {0} и заполняет {1}.
+
+Renders at {0} % of the game's resolution each way, then fills the screen.
+Рендерит в {0} % разрешения игры по каждой стороне, затем заполняет экран.
+
+{0}, but it needs an upscaler: off while the upscaler is off.
+{0}, но нужен апскейлер: выключено, пока апскейлер выключен.
+
+{0} by {1}
+{0} через {1}
+
+FSR and DittoSR make 2x at most.
+FSR и DittoSR дают не больше 2x.
+
+NVIDIA cards only: it does nothing on this card.
+Только карты NVIDIA: на этой карте ничего не делает.
+
+Default ({0})
+По умолчанию ({0})
+
+The size of the game's window and picture. Read once, when the game starts.
+Размер окна и картинки игры. Читается один раз, при запуске.
+
+How small the game renders before the upscaler fills the screen: lower modes give more frames and a softer picture. Native renders at full size and only smooths edges.
+Насколько мелко игра рендерит, прежде чем апскейлер заполнит экран: низшие режимы дают больше кадров и более мягкую картинку. «Родной» рендерит в полный размер и только сглаживает края.
+
+Sharpens the upscaled picture: FSR's own sharpening under FSR, NVIDIA Image Scaling under DLSS. DittoSR sharpens by its own dittosr.ini.
+Повышает резкость увеличенной картинки: собственная резкость FSR под FSR, NVIDIA Image Scaling под DLSS. DittoSR берёт её из своего dittosr.ini.
+
+The game's own render size, as a part of the screen. Only used while no larp upscaler runs.
+Собственный размер рендера игры, как доля экрана. Используется, только пока не работает апскейлер larp.
+
+The game's own anti-aliasing: 0 is off. Leave it at Default with an upscaler, which smooths edges itself.
+Собственное сглаживание игры: 0 — выкл. С апскейлером оставьте «По умолчанию»: он сам сглаживает края.
+
+Makes the finished picture brighter or darker, in steps of light (EV). Changes at once.
+Делает готовую картинку светлее или темнее, шагами экспозиции (EV). Меняется сразу.
+
+The picture's gamma. The game's own is 15, which is gamma 2.4.
+Гамма картинки. У игры 15, это гамма 2,4.
+
+How many screen refreshes each frame waits for: 2 on a 60 Hz screen is 30 frames a second. It only limits the frame rate while the game has no frame rate cap.
+Сколько обновлений экрана ждёт каждый кадр: 2 на экране 60 Гц — это 30 кадров в секунду. Ограничивает частоту, только пока у игры нет своего предела.
+
+How many pictures are on screen for each frame the game makes: 2x doubles them. Needs an upscaler. FSR and DittoSR make 2x at most.
+Сколько картинок на экране на каждый кадр игры: 2x удваивает их. Нужен апскейлер. FSR и DittoSR дают не больше 2x.
+
+The graphics driver starts each frame as late as it can, so what you press shows sooner. Boost also keeps the card at its highest clock. NVIDIA cards only.
+Видеодрайвер начинает каждый кадр как можно позже, поэтому нажатия видны быстрее. Boost ещё держит карту на максимальной частоте. Только карты NVIDIA.
+
+The longest a blur can get. The game's own is 16.
+Наибольшая длина размытия. У игры 16.
+
+How strong the blur is. The game's own is 1.
+Сила размытия. У игры 1.
+
+Asks for textures one or two levels coarser than the game wants, at every distance. Each level down saves about three quarters of the nearest textures' video memory: for a card whose memory fills.
+Запрашивает текстуры на один-два уровня грубее, чем хочет игра, на любом расстоянии. Каждый уровень экономит около трёх четвертей видеопамяти ближних текстур: для карт, у которых кончается память.
+
+For NVIDIA cards with Resizable BAR where Windows lacks GPU upload heaps: RTX 20, or RTX 30 to 50 on Windows 10 or Windows 11 before 24H2. Read when the game starts.
+Для карт NVIDIA с Resizable BAR, если в Windows нет GPU upload heaps: RTX 20 или RTX 30–50 на Windows 10 либо Windows 11 до 24H2. Читается при запуске игры.
+
+Experimental: where the radar sits on an ultrawide screen.
+Экспериментально: где радар на сверхшироком экране.
+
+Experimental: the radar's size, from its bottom left corner.
+Экспериментально: размер радара от его левого нижнего угла.
+
+The view from the character's eyes, on foot and driving. F7 switches it in the game. Game build 1.0.2.1 only.
+Вид глазами персонажа, пешком и за рулём. F7 переключает его в игре. Только сборка игры 1.0.2.1.
+
+larp found nothing in the game that reads this.
+larp не нашёл в игре ничего, что это читает.
+
+The flat stand-ins the game draws in place of far away objects.
+Плоские заменители, которые игра рисует вместо дальних объектов.
+
+Light passing under skin and similar surfaces.
+Свет, проходящий под кожу и похожие поверхности.
+
+Light through leaves, cloth and other thin surfaces.
+Свет сквозь листья, ткань и другие тонкие поверхности.
+
+Snow, mud and sand that give way underfoot and under wheels.
+Снег, грязь и песок, продавливающиеся под ногами и колёсами.
+
+Depth drawn onto flat surfaces such as bricks and cobbles.
+Глубина, нарисованная на плоских поверхностях вроде кирпича и брусчатки.
+
+Objects smaller than this aren't drawn: higher draws fewer.
+Объекты меньше этого не рисуются: больше — меньше объектов.
+
+How many vehicles can be in high detail at once.
+Сколько машин может быть в высокой детализации одновременно.
+
+Each step halves the lens flares' resolution.
+Каждый шаг вдвое снижает разрешение бликов.
+
+Each step halves the resolution of decoration textures.
+Каждый шаг вдвое снижает разрешение декоративных текстур.
+
+Below 0 textures are sharper, above 0 blurrier.
+Ниже 0 текстуры чётче, выше 0 — размытее.
+
+How many textures the game may sharpen in one frame, at most.
+Сколько текстур игра может уточнить за один кадр, не больше.
+
+Samples for screen-space reflections and shading: more is smoother and slower.
+Выборки для экранных отражений и затенения: больше — глаже и медленнее.
+
+Lets the game run some of its work on the card's compute queue, beside the drawing.
+Позволяет игре выполнять часть работы в вычислительной очереди карты, параллельно с отрисовкой.
+
+Lets the game copy data on the card's own copy queues.
+Позволяет игре копировать данные в собственных очередях копирования карты.
+
+The detail of the scene the game traces its rays through.
+Детализация сцены, через которую игра трассирует лучи.
+
+Shades parts of the picture in less detail where it hardly shows: on saves work.
+Затеняет части картинки с меньшей детализацией там, где это почти не видно: вкл. экономит работу.
+
+Dents and damage on vehicles and objects.
+Вмятины и повреждения машин и предметов.
+
+Fog and light shafts at full resolution.
+Туман и лучи света в полном разрешении.
+
+Smooth edges on the map.
+Сглаженные края на карте.

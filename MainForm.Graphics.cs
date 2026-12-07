@@ -15,7 +15,7 @@ namespace Ignition
         /// <summary>What a value of an option is called: a render or grass distance as a percentage of the game's own.</summary>
         static string ValueName(LarpSettings.Option o, string v) =>
             v == "default" ? L.T("Default")
-            : (o.Key == "lod_scale" || o.Key == "grass_lod") && double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double d) ? (d * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " %"
+            : (o.Key == "object_detail_distance" || o.Key == "grass_lod") && double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double d) ? (d * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " %"
             : ValueNames.TryGetValue(v, out string n) ? L.T(n) : v;
 
         static readonly Dictionary<string, string> ValueNames = new Dictionary<string, string>
@@ -25,7 +25,7 @@ namespace Ignition
             ["full"] = "Full", ["1 level down"] = "1 level down", ["2 levels down"] = "2 levels down",
             ["low"] = "Low", ["medium"] = "Medium", ["high"] = "High", ["ultra"] = "Ultra",
             ["native"] = "Native", ["ultra quality"] = "Ultra quality", ["centered"] = "Centered", ["screen edges"] = "Screen edges",
-            ["dittosr"] = "DittoSR", ["mvfg"] = "MVFG", ["ditto"] = "Ditto",
+            ["dittosr"] = "DittoSR", ["mvfg"] = "MVFG", ["ditto"] = "DittoSR",
         };
 
         readonly List<Control> gameOptionRows = new List<Control>();
@@ -126,20 +126,194 @@ namespace Ignition
             }
         }
 
-        /// <summary>larp's graphics options (LarpSettings), group by group as Darner's: a preset and auto-detect first,
-        /// then a row of choices each (Default, the game's own, and larp's values), and a Lowest button on the groups
-        /// where less work is a choice.</summary>
+        /// <summary>An option's value in larp's settings file, under its key or the key an older larp gave it.</summary>
+        static string Cur(Dictionary<string, string> read, LarpSettings.Option o) =>
+            read.TryGetValue(o.Section + "/" + o.Key, out string v) ? v
+            : LarpSettings.OldKeys.TryGetValue(o.Key, out string old) && read.TryGetValue(o.Section + "/" + old, out v) ? v
+            : "default";
+
+        /// <summary>Sets an option under the key the file already has for it: an older larp's file keeps its old key, which
+        /// larp 1.2.4 still reads and an older larp needs.</summary>
+        static void WriteOption(string file, LarpSettings.Option o, string value)
+        {
+            var read = ReadSectioned(file);
+            string key = LarpSettings.OldKeys.TryGetValue(o.Key, out string old) && !read.ContainsKey(o.Section + "/" + o.Key)
+                         && read.ContainsKey(o.Section + "/" + old) ? old : o.Key;
+            WriteSectioned(file, o.Section, key, value);
+        }
+
+        /// <summary>A line under an option on what it does.</summary>
+        Label Hint(string text) => new Label
+        {
+            Text = text, Font = Theme.Small, ForeColor = Theme.DialogText, AutoSize = true, UseMnemonic = false,
+            MaximumSize = new System.Drawing.Size(S(660), 0), Margin = new Padding(S(1), 0, 0, S(12)),
+        };
+
+        /// <summary>Each side of the render size, as a part of the screen's, in an upscaler mode (larp's upscaler_mode).</summary>
+        static double ModeScale(string mode)
+        {
+            switch (mode)
+            {
+                case "native": return 1;
+                case "ultra quality": return 0.77;
+                case "quality": return 2 / 3.0;
+                case "balanced": return 0.58;
+                case "ultra performance": return 1 / 3.0;
+                default: return 0.5;
+            }
+        }
+
+        /// <summary>The cards of the upscaler or frame generator: who makes each, what it does, and whether it runs here.</summary>
+        static OptionCards.Card[] UpscalerCards(string key, string[] values, List<Hardware.Feature> features, string byDefault)
+        {
+            string Ready(string v)
+            {
+                var name = key == "upscaler"
+                    ? (v == "dlss" ? "DLSS upscaling" : v == "fsr" ? "FSR upscaling" : v == "dittosr" ? "DittoSR upscaling" : null)
+                    : (v == "dlss" ? "DLSS frame generation" : v == "fsr" ? "FSR frame generation" : v == "mvfg" ? "MVFG frame generation" : v == "ditto" ? "DittoSR frame generation" : null);
+                var f = name == null ? null : features.FirstOrDefault(x => x.Name == name);
+                if (f == null) return null;
+                if (f.Yes) return L.T("Ready on this PC");
+                string a = L.T(f.Answer);
+                return a.Length == 0 ? a : char.ToUpper(a[0], L.Culture) + a.Substring(1);
+            }
+            bool Can(string v) => Hardware.LarpCan(features, key, v) != false;
+            string Name(string v) => ValueNames.TryGetValue(v, out string n) ? L.T(n) : v;
+            return values.Select(v =>
+            {
+                var c = new OptionCards.Card { Title = v == "default" ? L.T("Default") : Name(v) };
+                string src = v == "default" ? byDefault : v;
+                c.Status = v == "off" ? null : Ready(src);
+                c.Good = Can(src);
+                switch (key + "/" + v)
+                {
+                    case "upscaler/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC: larp takes DLSS where the card has it, else FSR.", Name(byDefault)); break;
+                    case "upscaler/off": c.Maker = L.T("The game's own"); c.About = L.T("The game's own upscaler, from two thirds of the screen's size."); break;
+                    case "upscaler/dlss": c.Maker = "NVIDIA"; c.About = L.T("AI upscaling, the sharpest picture. NVIDIA RTX cards."); break;
+                    case "upscaler/fsr": c.Maker = "AMD"; c.About = L.T("FSR 4 on the AMD cards that have it, else FSR 3.1. Runs on any card."); break;
+                    case "upscaler/dittosr": c.Maker = L.T("Add-on"); c.About = L.T("An upscaler of its own, in bin\\dittosr, set up by its dittosr.ini."); break;
+                    case "frame_generator/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC: larp takes DLSS where the card has it, else FSR.", Name(byDefault)); break;
+                    case "frame_generator/dlss": c.Maker = "NVIDIA"; c.About = L.T("Up to 6x on RTX 50 cards, 2x on RTX 40."); break;
+                    case "frame_generator/fsr": c.Maker = "AMD"; c.About = L.T("2x, on any card."); break;
+                    case "frame_generator/mvfg": c.Maker = L.T("larp's own"); c.About = L.T("Up to 6x, on any card."); break;
+                    case "frame_generator/ditto": c.Maker = L.T("Add-on"); c.About = L.T("2x, with frame_gen=1 in its dittosr.ini."); break;
+                }
+                return c;
+            }).ToArray();
+        }
+
+        /// <summary>larp's graphics options (LarpSettings), group by group as Darner's: what the game will use first, then a
+        /// preset and auto-detect, then a row of choices each (Default, the game's own, and larp's values) with a line on
+        /// what it does, cards for the upscaler and the frame generator, and a Lowest button on the groups where less work
+        /// is a choice.</summary>
         void AddGameGraphics(Action<Control> add)
         {
             string file = GameSettingsFile();
             var now = ReadSectioned(file);
             var segs = new Dictionary<string, (IChoice Seg, string[] Values)>();
-            // what this PC can't run is marked in the upscaler and frame generator lists
-            var features = Hardware.LarpFeatures(LarpCard(), pkg.Bin);
+            // what this PC can't run is marked on the upscaler and frame generator cards
+            var card = LarpCard();
+            var features = Hardware.LarpFeatures(card, pkg.Bin);
+            // what larp takes when they are left at Default: DLSS where the card has it, else FSR (larp's layer_default)
+            string upscalerDefault = Hardware.LarpCan(features, "upscaler", "dlss") == true ? "dlss" : "fsr";
+            string generatorDefault = Hardware.LarpCan(features, "frame_generator", "dlss") == true ? "dlss" : "fsr";
             bool showing = false;
             string[] presets = { "default", "low", "medium", "high", "ultra" };
             var presetSeg = new Segments(presets.Select(v => v == "default" ? L.T("Default") : L.T(ValueNames[v])).Concat(new[] { L.T("Custom") }).ToArray());
             presetSeg.Enabled = file != null;
+            LarpSettings.Option Opt(string key) => LarpSettings.Options.First(x => x.Key == key);
+
+            // ---- what the game will use: the upscaler, frame generation, Reflex and texture detail, with Default resolved
+            string Picked(string key) { var x = segs[key]; return x.Values[x.Seg.Index]; }
+            string Effective(string key)
+            {
+                string v = Picked(key);
+                if (v != "default") return v;
+                if (key == "upscaler") return upscalerDefault;
+                if (key == "frame_generator") return generatorDefault;
+                return LarpSettings.DefaultValue.TryGetValue(key, out string d) ? d : v;
+            }
+            add(SectionLabel(L.T("WHAT THE GAME USES")));
+            var use = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0, 0, 0, S(4)) };
+            use.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(190)));
+            use.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            var useValue = new Dictionary<string, Label>();
+            foreach (var (key, caption) in new[] { ("upscaler", "UPSCALER"), ("frame_generation", "FRAME GENERATION"), ("reflex", "NVIDIA REFLEX"), ("texture_detail", "TEXTURE DETAIL") })
+            {
+                use.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                use.Controls.Add(new Label
+                {
+                    Text = L.Sentence(L.T(caption)), AutoSize = true, Font = Theme.Body, ForeColor = Theme.Text, UseMnemonic = false,
+                    Margin = new Padding(S(1), S(6), S(8), S(6)),
+                });
+                var v = new Label
+                {
+                    AutoSize = true, Font = Theme.BodyBold, ForeColor = Theme.Heading, UseMnemonic = false,
+                    MaximumSize = new System.Drawing.Size(S(470), 0), Margin = new Padding(0, S(6), 0, S(6)),
+                };
+                use.Controls.Add(v);
+                useValue[key] = v;
+            }
+            add(use);
+            add(Note(L.T("Read when the game starts. Default is what larp picks by itself, shown in brackets.")));
+
+            void ShowUse()
+            {
+                string Tag(string key) => Picked(key) == "default" ? " (" + L.T("larp's default") + ")" : "";
+                string NotHere(string key, string v)
+                {
+                    if (Hardware.LarpCan(features, key, v) != false) return "";
+                    string name = key == "upscaler" ? (v == "dlss" ? "DLSS upscaling" : v == "fsr" ? "FSR upscaling" : "DittoSR upscaling")
+                        : v == "dlss" ? "DLSS frame generation" : v == "fsr" ? "FSR frame generation" : v == "mvfg" ? "MVFG frame generation" : "DittoSR frame generation";
+                    var f = features.FirstOrDefault(x => x.Name == name);
+                    return "\n" + L.F("Not on this PC: {0}.", f == null ? "" : L.T(f.Answer));
+                }
+
+                // the upscaler and its mode, with the size it renders at
+                string up = Effective("upscaler"), text;
+                bool bad = false;
+                if (up == "off") text = L.T("Off: the game's own upscaler");
+                else
+                {
+                    string mode = Effective("upscaler_mode");
+                    double sc = ModeScale(mode);
+                    text = ValueName(Opt("upscaler"), up) + ", " + ValueName(Opt("upscaler_mode"), mode) + Tag("upscaler");
+                    var res = Picked("resolution").Split('x');
+                    if (res.Length == 2 && int.TryParse(res[0], out int w) && int.TryParse(res[1], out int h))
+                    {
+                        int rw = (int)Math.Round(w * sc / 16) * 16, rh = (int)Math.Round(h * sc / 16) * 16;
+                        text += "\n" + L.F("Renders at {0} and fills {1}.", rw + " × " + rh, w + " × " + h);
+                    }
+                    else text += "\n" + L.F("Renders at {0} % of the game's resolution each way, then fills the screen.", Math.Round(sc * 100));
+                    string missing = NotHere("upscaler", up);
+                    bad = missing.Length > 0;
+                    text += missing;
+                }
+                useValue["upscaler"].Text = text;
+                useValue["upscaler"].ForeColor = bad ? Theme.Bad : Theme.Heading;
+
+                // frame generation: how many, by what, and why it may not run
+                string n = Effective("frame_generation");
+                bad = false;
+                if (n == "off") text = L.T("Off") + Tag("frame_generation");
+                else if (up == "off") { text = L.F("{0}, but it needs an upscaler: off while the upscaler is off.", n); bad = true; }
+                else
+                {
+                    string gen = Effective("frame_generator");
+                    text = L.F("{0} by {1}", n, ValueName(Opt("frame_generator"), gen)) + Tag("frame_generator");
+                    if ((gen == "fsr" || gen == "ditto") && n != "2x") text += "\n" + L.T("FSR and DittoSR make 2x at most.");
+                    string missing = NotHere("frame_generator", gen);
+                    bad = missing.Length > 0;
+                    text += missing;
+                }
+                useValue["frame_generation"].Text = text;
+                useValue["frame_generation"].ForeColor = bad ? Theme.Bad : Theme.Heading;
+
+                string reflex = Effective("reflex");
+                useValue["reflex"].Text = ValueName(Opt("reflex"), reflex) + Tag("reflex")
+                    + (reflex != "off" && card != null && !card.Nvidia ? "\n" + L.T("NVIDIA cards only: it does nothing on this card.") : "");
+                useValue["texture_detail"].Text = ValueName(Opt("texture_detail"), Effective("texture_detail")) + Tag("texture_detail");
+            }
 
             void ShowPreset()
             {
@@ -152,6 +326,7 @@ namespace Ignition
                 }));
                 presetSeg.Index = at < 0 ? presets.Length : at;
                 presetSeg.Invalidate();
+                ShowUse();
             }
             void Saved()
             {
@@ -166,12 +341,12 @@ namespace Ignition
                     showing = true;
                     foreach (var kv in values)
                     {
-                        var o = LarpSettings.Options.First(x => x.Key == kv.Key);
+                        var o = Opt(kv.Key);
                         var x2 = segs[o.Key];
                         int i = Array.FindIndex(x2.Values, v => v.Equals(kv.Value, StringComparison.OrdinalIgnoreCase));
                         if (i < 0) continue;
                         x2.Seg.Index = i;
-                        WriteSectioned(GameSettingsFile() ?? file, o.Section, o.Key, x2.Values[i]);
+                        WriteOption(GameSettingsFile() ?? file, o, x2.Values[i]);
                     }
                 }
                 catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return false; }
@@ -239,13 +414,21 @@ namespace Ignition
                     foreach (var o in mine)
                     {
                         var values = new[] { "default" }.Concat(o.Values).ToArray();
-                        bool notHere(string v) => Hardware.LarpCan(features, o.Key, v) == false;
-                        var names = values.Select(v => ValueName(o, v) + (notHere(v) ? " (" + L.T("not on this PC") + ")" : "")).ToArray();
-                        // a switch for a few short values, a dropdown for the rest and for a list with values marked
-                        IChoice seg = values.Length > 5 || o.Key == "upscaler_mode" || o.Key == "upscaler_sharpening" || values.Any(notHere)
-                            ? (IChoice)new Picker(names) : new Segments(names);
-                        string cur = now.TryGetValue(o.Section + "/" + o.Key, out string c) ? c : "default";
-                        int sel = Array.FindIndex(values, v => v.Equals(cur, StringComparison.OrdinalIgnoreCase));
+                        bool cards = o.Key == "upscaler" || o.Key == "frame_generator";
+                        IChoice seg;
+                        if (cards)
+                            seg = new OptionCards(UpscalerCards(o.Key, values, features, o.Key == "upscaler" ? upscalerDefault : generatorDefault));
+                        else
+                        {
+                            // Default says what it gives where larp knows; an upscaler mode says how much of the screen it renders
+                            var names = values.Select(v =>
+                                v == "default" && LarpSettings.DefaultValue.TryGetValue(o.Key, out string d) ? L.F("Default ({0})", ValueName(o, d))
+                                : o.Key == "upscaler_mode" && v != "default" ? ValueName(o, v) + " · " + Math.Round(ModeScale(v) * 100) + " %"
+                                : ValueName(o, v)).ToArray();
+                            // a switch for a few short values, a dropdown for the rest
+                            seg = values.Length > 5 || o.Key == "upscaler_mode" || o.Key == "upscaler_sharpening" ? (IChoice)new Picker(names) : new Segments(names);
+                        }
+                        int sel = Array.FindIndex(values, v => v.Equals(Cur(now, o), StringComparison.OrdinalIgnoreCase));
                         seg.Index = sel < 0 ? 0 : sel;
                         Lockable((Control)seg);
                         var opt = o;
@@ -254,13 +437,29 @@ namespace Ignition
                         {
                             if (showing) return;
                             ShowPreset();
-                            try { WriteSectioned(GameSettingsFile() ?? file, opt.Section, opt.Key, values[seg.Index]); }
+                            try { WriteOption(GameSettingsFile() ?? file, opt, values[seg.Index]); }
                             catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return; }
                             Saved();
                         };
-                        var row = OptionRow(L.Sentence(L.T(o.Caption)), (Control)seg);
-                        gameOptionRows.Add(row);
-                        add(row);
+                        if (cards)
+                        {
+                            add(new Label
+                            {
+                                Text = L.Sentence(L.T(o.Caption)), AutoSize = true, Font = Theme.Body, ForeColor = Theme.Text, UseMnemonic = false,
+                                Margin = new Padding(S(1), S(6), 0, S(8)),
+                            });
+                            var c = (Control)seg;
+                            c.Dock = DockStyle.Top; c.Margin = new Padding(0, 0, 0, S(12));
+                            gameOptionRows.Add(c);
+                            add(c);
+                        }
+                        else
+                        {
+                            var row = OptionRow(L.Sentence(L.T(o.Caption)), (Control)seg);
+                            gameOptionRows.Add(row);
+                            add(row);
+                            if (LarpSettings.About.TryGetValue(o.Key, out string about)) add(Hint(L.T(about)));
+                        }
                     }
                 }
             }
@@ -278,8 +477,7 @@ namespace Ignition
                     foreach (var o in LarpSettings.Options)
                     {
                         var x = segs[o.Key];
-                        string cur = read.TryGetValue(o.Section + "/" + o.Key, out string v) ? v : "default";
-                        int i = Array.FindIndex(x.Values, val => val.Equals(cur, StringComparison.OrdinalIgnoreCase));
+                        int i = Array.FindIndex(x.Values, val => val.Equals(Cur(read, o), StringComparison.OrdinalIgnoreCase));
                         x.Seg.Index = i < 0 ? 0 : i;
                         ((Control)x.Seg).Invalidate();
                     }
@@ -290,6 +488,118 @@ namespace Ignition
             if (game != null) gameGraphicsRunning(true);
             ShowPreset();
         }
+    }
+
+    /// <summary>The upscalers or frame generators side by side as cards: each with its name, who makes it, what it does
+    /// and whether it runs on this PC; the chosen one outlined and ticked in the accent.</summary>
+    sealed class OptionCards : Control, IChoice
+    {
+        public sealed class Card { public string Title, Maker, About, Status; public bool Good = true; }
+        static readonly System.Drawing.Font TitleFont = Theme.Pick("Text Bold", 11f);
+        static readonly System.Drawing.Font MakerFont = Theme.Pick("Text Bold", 8f);
+        static readonly System.Drawing.Font AboutFont = Theme.Pick("Text Regular", 8.25f);
+        readonly Card[] cards;
+        int index, hot = -1;
+        bool sizing;
+        public event EventHandler Changed;
+
+        public OptionCards(Card[] cards)
+        {
+            this.cards = cards;
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = Theme.Dialog;
+            Cursor = Cursors.Hand;
+            Height = 140;
+        }
+
+        public int Index { get => index; set { index = value; Invalidate(); } }
+        float K => DeviceDpi / 96f * Theme.Zoom;
+        float Gap => 8 * K;
+        float Pad => 12 * K;
+        float CellWidth => (Width - Gap * (cards.Length - 1)) / cards.Length;
+        System.Drawing.RectangleF Cell(int i) => new System.Drawing.RectangleF(i * (CellWidth + Gap) + 1, 1, CellWidth - 2, Height - 2);
+        int At(System.Drawing.Point p) { for (int i = 0; i < cards.Length; i++) if (Cell(i).Contains(p)) return i; return -1; }
+
+        // as tall as the longest card's text needs at this width
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            if (sizing || Width <= 0) return;
+            float k = K;
+            int textW = Math.Max(10, (int)(CellWidth - Pad * 2));
+            int about = cards.Max(c => TextRenderer.MeasureText(c.About ?? "", Theme.Z(AboutFont), new System.Drawing.Size(textW, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height);
+            int status = cards.Max(c => c.Status == null ? 0 : TextRenderer.MeasureText(c.Status, Theme.Z(AboutFont), new System.Drawing.Size(textW - (int)(12 * k), 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height);
+            int h = (int)(Pad * 2 + TitleFont.GetHeight() * k * 1.15f + MakerFont.GetHeight() * k * 1.1f + 8 * k + about + 10 * k + status);
+            if (h != Height) { sizing = true; Height = h; sizing = false; }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e) { int h = At(e.Location); if (h != hot) { hot = h; Invalidate(); } base.OnMouseMove(e); }
+        protected override void OnMouseLeave(EventArgs e) { hot = -1; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Cursor = Enabled ? Cursors.Hand : Cursors.Default; Invalidate(); base.OnEnabledChanged(e); }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (!Enabled || e.Button != MouseButtons.Left) return;
+            int i = At(e.Location);
+            if (i < 0 || i == index) return;
+            index = i;
+            Invalidate();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            float k = K;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var c = cards[i];
+                var r = Cell(i);
+                bool on = i == index, over = i == hot && Enabled && !on;
+                var accent = Enabled ? Theme.Accent : Theme.Muted;
+                using (var path = Theme.Rounded(r, 10 * k))
+                {
+                    var fill = on ? Blend(Theme.Field, accent, 0.12f) : over ? Theme.FieldHover : Theme.Field;
+                    using (var b = new System.Drawing.SolidBrush(fill)) g.FillPath(b, path);
+                    using (var pen = new System.Drawing.Pen(on ? accent : Theme.DialogLine, on ? 2f * k : 1f)) g.DrawPath(pen, path);
+                }
+                if (on) // a tick in the corner
+                {
+                    float d = 18 * k, x = r.Right - Pad - d + 4 * k, y = r.Y + Pad - 2 * k;
+                    using (var b = new System.Drawing.SolidBrush(accent)) g.FillEllipse(b, x, y, d, d);
+                    using (var pen = new System.Drawing.Pen(Theme.OnAccent, 1.8f * k) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round, LineJoin = System.Drawing.Drawing2D.LineJoin.Round })
+                        g.DrawLines(pen, new[] { new System.Drawing.PointF(x + d * 0.28f, y + d * 0.52f), new System.Drawing.PointF(x + d * 0.44f, y + d * 0.68f), new System.Drawing.PointF(x + d * 0.73f, y + d * 0.35f) });
+                }
+                int left = (int)(r.X + Pad), width = (int)(r.Width - Pad * 2), top = (int)(r.Y + Pad);
+                var titleF = Theme.Z(TitleFont);
+                TextRenderer.DrawText(g, c.Title, titleF, new System.Drawing.Rectangle(left, top, width - (int)(22 * k), (int)(titleF.GetHeight() * 1.15f)),
+                    !Enabled ? Theme.Muted : on ? Theme.Heading : Theme.Text, TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                top += (int)(titleF.GetHeight() * 1.15f);
+                var makerF = Theme.Z(MakerFont);
+                TextRenderer.DrawText(g, Theme.Case(c.Maker ?? ""), makerF, new System.Drawing.Rectangle(left, top, width, (int)(makerF.GetHeight() * 1.1f)),
+                    Enabled && on ? accent : Theme.Label, TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                top += (int)(makerF.GetHeight() * 1.1f + 8 * k);
+                var aboutF = Theme.Z(AboutFont);
+                int statusH = c.Status == null ? 0 : TextRenderer.MeasureText(c.Status, aboutF, new System.Drawing.Size(width - (int)(12 * k), 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
+                int bottom = (int)(r.Bottom - Pad);
+                TextRenderer.DrawText(g, c.About ?? "", aboutF, new System.Drawing.Rectangle(left, top, width, bottom - statusH - (int)(10 * k) - top),
+                    Enabled ? Theme.DialogText : Theme.Muted, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                if (c.Status != null) // whether it runs here, by a dot in green or red
+                {
+                    var ink = !Enabled ? Theme.Muted : c.Good ? Theme.Good : Theme.Bad;
+                    int sy = bottom - statusH;
+                    float dot = 6 * k;
+                    using (var b = new System.Drawing.SolidBrush(ink)) g.FillEllipse(b, left, sy + aboutF.GetHeight() / 2f - dot / 2, dot, dot);
+                    TextRenderer.DrawText(g, c.Status, aboutF, new System.Drawing.Rectangle(left + (int)(12 * k), sy, width - (int)(12 * k), statusH), ink,
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+                }
+            }
+        }
+
+        static System.Drawing.Color Blend(System.Drawing.Color a, System.Drawing.Color b, float t) =>
+            System.Drawing.Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
     }
 
     /// <summary>A row of choices on one rounded track, the chosen one filled in the accent: the game's graphics options.</summary>
