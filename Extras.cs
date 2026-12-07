@@ -292,6 +292,8 @@ namespace Ignition
 
         /// <summary>Ignition started with this starts the game at once (the Grand Theft Auto VI shortcut).</summary>
         public const string PlayArg = "--play";
+        /// <summary>Ignition started again by itself (MainForm.Restart): --reopen=x,y,width,height,maximized.</summary>
+        public const string ReopenArg = "--reopen";
 
         static string Exe => Path.GetFullPath(typeof(Tools).Assembly.Location);
 

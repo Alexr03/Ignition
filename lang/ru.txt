@@ -2097,3 +2097,243 @@ Install larp or Darner
 
 This PC has no NVIDIA graphics card: Darner may not run on it.
 На этом ПК нет видеокарты NVIDIA: Darner может на нём не работать.
+
+Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Настройки изображения Darner находятся в «Настройки > Графика», а все настройки — в его меню F1 в игре. «Архивировать логи» собирает свежие логи Darner для отчёта об ошибке.
+
+Not set
+Не задано
+
+Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
+«Ультра производительность» запускает игру как Series S в 960×540 и также отключает трассировку лучей, свет воды, оценку света, отражений и тумана, перерисованные текстуры и серое осветление теней, что бы ни было в строках ниже. Видеопамять держится ниже 6 ГБ.
+
+A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.
+Пресет сразу задаёт консоль, разрешение, DLSS, трассировку лучей, свет и текстуры — от «Ультра производительности» (больше всего кадров) до «Максимума» (лучшая картинка). Если изменить одну из этих строк вручную, пресет станет «Своим».
+
+Darner's settings file couldn't be written.
+Не удалось записать файл настроек Darner.
+
+Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.
+Собственные настройки Darner, те же, что в его меню F1 в игре: изменённые здесь, они сразу сохраняются в файл настроек Darner и применяются при следующем запуске игры. То, что сохраняет F1, тоже видно здесь.
+
+PICTURE
+ИЗОБРАЖЕНИЕ
+
+AUTO-DETECT FOR THIS PC
+ПОДОБРАТЬ ДЛЯ ЭТОГО ПК
+
+Auto-detect Darner's settings?
+Подобрать настройки Darner автоматически?
+
+Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included.
+Darner изучает этот ПК (видеокарту, видеопамять, память, монитор) и подбирает пресет и настройки. Они заменят настройки изображения, в том числе ваши собственные.
+
+Auto-detect
+Подобрать
+
+Darner is picking settings for this PC…
+Darner подбирает настройки для этого ПК…
+
+Darner picked settings for this PC. The Log tab says what changed and why.
+Darner подобрал настройки для этого ПК. На вкладке «Лог» видно, что изменилось и почему.
+
+Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.
+Генерация кадров добавляет кадры между кадрами игры: плавнее, но с чуть большей задержкой. Для 3× и больше нужна карта RTX 50. FSR 3 работает только с включённым DLSS.
+
+SCREEN EFFECTS
+ЭФФЕКТЫ ЭКРАНА
+
+Turning an effect off translates the game's shaders again, once.
+Отключение эффекта один раз заново переводит шейдеры игры.
+
+MEMORY
+ПАМЯТЬ
+
+DISPLAY
+ЭКРАН
+
+HDR needs HDR turned on in Windows first.
+Для HDR сначала включите HDR в Windows.
+
+Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).
+Собственное управление Darner. Клавиши мыши и клавиатуры меняются в его меню F1 в игре («Управление > Назначение клавиш»).
+
+PRESET
+ПРЕСЕТ
+
+ASPECT RATIO
+СООТНОШЕНИЕ СТОРОН
+
+PICTURE SIZE
+РАЗМЕР КАРТИНКИ
+
+DLSS MODEL
+МОДЕЛЬ DLSS
+
+SHARPENER
+ФИЛЬТР РЕЗКОСТИ
+
+FRAME GEN TYPE
+ТИП ГЕНЕРАЦИИ
+
+PAUSED IN VIDEOS
+ПАУЗА В РОЛИКАХ
+
+LIGHT ESTIMATE
+ОЦЕНКА СВЕТА
+
+REFLECTION ESTIMATE
+ОЦЕНКА ОТРАЖЕНИЙ
+
+FOG CAP
+ПРЕДЕЛ ТУМАНА
+
+GRAY SHADOW LIFT
+СЕРОЕ ОСВЕТЛЕНИЕ ТЕНЕЙ
+
+EXPOSURE
+ЭКСПОЗИЦИЯ
+
+NEUTRAL PROBE LIGHT
+НЕЙТРАЛЬНЫЙ СВЕТ ЗОНДОВ
+
+WATER LIGHT
+СВЕТ ВОДЫ
+
+REPAINTED TEXTURES
+ПЕРЕРИСОВАННЫЕ ТЕКСТУРЫ
+
+FACE RELOCATION AND HEAT HAZE
+СМЕЩЕНИЕ ЛИЦ И МАРЕВО
+
+VIGNETTE
+ВИНЬЕТКА
+
+AIM AND SPEED VIGNETTE
+ВИНЬЕТКА ПРИЦЕЛА И СКОРОСТИ
+
+DARK SCREEN EDGES
+ТЁМНЫЕ КРАЯ ЭКРАНА
+
+SCREEN OVERLAY
+НАЛОЖЕНИЕ НА ЭКРАН
+
+LENS FLARE
+БЛИКИ ОБЪЕКТИВА
+
+DEPTH OF FIELD
+ГЛУБИНА РЕЗКОСТИ
+
+TEXTURE QUALITY
+КАЧЕСТВО ТЕКСТУР
+
+VIDEO MEMORY LIMIT
+ПРЕДЕЛ ВИДЕОПАМЯТИ
+
+FULLSCREEN
+ПОЛНЫЙ ЭКРАН
+
+FPS AT THE TOP
+FPS СВЕРХУ
+
+STATS PANEL (F3)
+ПАНЕЛЬ СТАТИСТИКИ (F3)
+
+WHAT LIMITS FPS (F2)
+ЧТО ОГРАНИЧИВАЕТ FPS (F2)
+
+FPS AND STATS CORNER
+УГОЛ ДЛЯ FPS И СТАТИСТИКИ
+
+INPUT
+ВВОД
+
+MOUSE AND KEYBOARD
+МЫШЬ И КЛАВИАТУРА
+
+MOUSE CAPTURE
+ЗАХВАТ МЫШИ
+
+VEHICLE AUTO-CENTER
+АВТОЦЕНТРОВКА В ТРАНСПОРТЕ
+
+MAP KEY SPEED
+СКОРОСТЬ КЛАВИШ НА КАРТЕ
+
+ENGLISH KEYBOARD
+АНГЛИЙСКАЯ КЛАВИАТУРА
+
+Ultra performance
+Ультра производительность
+
+Very high
+Очень высокое
+
+Max
+Максимум
+
+1920×1080 to 2560×1440
+1920×1080 в 2560×1440
+
+1280×720 (the game's)
+1280×720 (как в игре)
+
+640×360 (arms flicker)
+640×360 (руки мерцают)
+
+1920×1080 (the game's)
+1920×1080 (как в игре)
+
+DLAA (native)
+DLAA (нативно)
+
+Auto
+Авто
+
+Software
+Программно
+
+Hardware
+Аппаратно
+
+2.0 (max)
+2,0 (макс.)
+
+None
+Нет
+
+Every frame
+Каждый кадр
+
+Every 4 frames
+Каждые 4 кадра
+
+Left out
+Пропущено
+
+Run (slower)
+Выполнять (медленнее)
+
+Half
+Половина
+
+Top left
+Сверху слева
+
+Top right
+Сверху справа
+
+Bottom left
+Снизу слева
+
+Bottom right
+Снизу справа
+
+Keyboard
+Клавиатура
+
+Controller
+Геймпад
+
+Series S has no DLAA: Quality is used.
+У Series S нет DLAA: используется «Качество».

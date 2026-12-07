@@ -2097,3 +2097,243 @@ larp oder Darner installieren
 
 This PC has no NVIDIA graphics card: Darner may not run on it.
 Dieser PC hat keine NVIDIA-Grafikkarte: Darner läuft darauf vielleicht nicht.
+
+Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Darners Bildeinstellungen stehen unter Einstellungen > Grafik, alle zusammen in seinem F1-Menü im Spiel. „Logs zippen“ packt Darners neueste Logs für einen Fehlerbericht.
+
+Not set
+Nicht gesetzt
+
+Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
+Ultra-Leistung spielt als Series S in 960×540 und schaltet außerdem Raytracing, das Wasserlicht, die Licht-, Reflexions- und Nebelschätzung, neu gemalte Texturen und die graue Schattenaufhellung aus, egal was die Zeilen darunter sagen. Der Grafikspeicher bleibt unter 6 GB.
+
+A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.
+Eine Voreinstellung setzt Konsole, Auflösung, DLSS, Raytracing, Licht und Texturen auf einmal, von Ultra-Leistung (meiste Bilder) bis Maximum (bestes Bild). Wer eine dieser Zeilen von Hand ändert, macht daraus Benutzerdefiniert.
+
+Darner's settings file couldn't be written.
+Darners Einstellungsdatei konnte nicht geschrieben werden.
+
+Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.
+Darners eigene Einstellungen, dieselben wie in seinem F1-Menü im Spiel: Hier geändert, werden sie sofort in Darners Einstellungsdatei gespeichert und beim nächsten Spielstart verwendet. Was F1 speichert, zeigt sich auch hier.
+
+PICTURE
+BILD
+
+AUTO-DETECT FOR THIS PC
+FÜR DIESEN PC ERKENNEN
+
+Auto-detect Darner's settings?
+Darners Einstellungen automatisch erkennen?
+
+Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included.
+Darner sieht sich diesen PC an (Grafikkarte, Grafikspeicher, Arbeitsspeicher, Monitor) und wählt eine Voreinstellung und Einstellungen dafür. Sie ersetzen die Bildeinstellungen, auch deine eigenen.
+
+Auto-detect
+Automatisch erkennen
+
+Darner is picking settings for this PC…
+Darner wählt Einstellungen für diesen PC…
+
+Darner picked settings for this PC. The Log tab says what changed and why.
+Darner hat Einstellungen für diesen PC gewählt. Der Log-Tab zeigt, was sich geändert hat und warum.
+
+Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.
+Frame Generation fügt Bilder zwischen denen des Spiels ein: flüssiger, mit etwas mehr Verzögerung. 3× und mehr brauchen eine RTX-50-Karte. FSR 3 braucht eingeschaltetes DLSS.
+
+SCREEN EFFECTS
+BILDSCHIRMEFFEKTE
+
+Turning an effect off translates the game's shaders again, once.
+Ein Effekt ausgeschaltet übersetzt die Shader des Spiels einmal neu.
+
+MEMORY
+SPEICHER
+
+DISPLAY
+ANZEIGE
+
+HDR needs HDR turned on in Windows first.
+HDR braucht zuerst eingeschaltetes HDR in Windows.
+
+Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).
+Darners eigene Steuerung. Die Tasten für Maus und Tastatur werden in seinem F1-Menü im Spiel geändert (Steuerung > Tastenbelegung).
+
+PRESET
+VOREINSTELLUNG
+
+ASPECT RATIO
+SEITENVERHÄLTNIS
+
+PICTURE SIZE
+BILDGRÖSSE
+
+DLSS MODEL
+DLSS-MODELL
+
+SHARPENER
+SCHÄRFUNGSFILTER
+
+FRAME GEN TYPE
+FRAME-GEN-ART
+
+PAUSED IN VIDEOS
+PAUSE IN VIDEOS
+
+LIGHT ESTIMATE
+LICHTSCHÄTZUNG
+
+REFLECTION ESTIMATE
+REFLEXIONSSCHÄTZUNG
+
+FOG CAP
+NEBELGRENZE
+
+GRAY SHADOW LIFT
+GRAUE SCHATTENAUFHELLUNG
+
+EXPOSURE
+BELICHTUNG
+
+NEUTRAL PROBE LIGHT
+NEUTRALES SONDENLICHT
+
+WATER LIGHT
+WASSERLICHT
+
+REPAINTED TEXTURES
+NEU GEMALTE TEXTUREN
+
+FACE RELOCATION AND HEAT HAZE
+GESICHTSVERSATZ UND HITZEFLIMMERN
+
+VIGNETTE
+VIGNETTE
+
+AIM AND SPEED VIGNETTE
+VIGNETTE BEIM ZIELEN UND RASEN
+
+DARK SCREEN EDGES
+DUNKLE BILDRÄNDER
+
+SCREEN OVERLAY
+BILDSCHIRMÜBERLAGERUNG
+
+LENS FLARE
+LINSENREFLEXE
+
+DEPTH OF FIELD
+SCHÄRFENTIEFE
+
+TEXTURE QUALITY
+TEXTURQUALITÄT
+
+VIDEO MEMORY LIMIT
+GRAFIKSPEICHER-GRENZE
+
+FULLSCREEN
+VOLLBILD
+
+FPS AT THE TOP
+FPS OBEN
+
+STATS PANEL (F3)
+STATISTIKFELD (F3)
+
+WHAT LIMITS FPS (F2)
+WAS FPS BREMST (F2)
+
+FPS AND STATS CORNER
+ECKE FÜR FPS UND STATISTIK
+
+INPUT
+EINGABE
+
+MOUSE AND KEYBOARD
+MAUS UND TASTATUR
+
+MOUSE CAPTURE
+MAUS FESTHALTEN
+
+VEHICLE AUTO-CENTER
+FAHRZEUG-KAMERA ZENTRIEREN
+
+MAP KEY SPEED
+TASTENTEMPO IN DER KARTE
+
+ENGLISH KEYBOARD
+ENGLISCHE TASTATUR
+
+Ultra performance
+Ultra-Leistung
+
+Very high
+Sehr hoch
+
+Max
+Maximum
+
+1920×1080 to 2560×1440
+1920×1080 auf 2560×1440
+
+1280×720 (the game's)
+1280×720 (die des Spiels)
+
+640×360 (arms flicker)
+640×360 (Arme flackern)
+
+1920×1080 (the game's)
+1920×1080 (die des Spiels)
+
+DLAA (native)
+DLAA (nativ)
+
+Auto
+Auto
+
+Software
+Software
+
+Hardware
+Hardware
+
+2.0 (max)
+2,0 (max.)
+
+None
+Keine
+
+Every frame
+Jedes Bild
+
+Every 4 frames
+Alle 4 Bilder
+
+Left out
+Weggelassen
+
+Run (slower)
+Ausführen (langsamer)
+
+Half
+Halb
+
+Top left
+Oben links
+
+Top right
+Oben rechts
+
+Bottom left
+Unten links
+
+Bottom right
+Unten rechts
+
+Keyboard
+Tastatur
+
+Controller
+Controller
+
+Series S has no DLAA: Quality is used.
+Die Series S hat kein DLAA: Qualität wird verwendet.

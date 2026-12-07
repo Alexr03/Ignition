@@ -537,12 +537,24 @@ namespace Ignition
         // each piece eases in from a small offset to the place LayoutHero gave it)
 
         // not quite 0: a window with no opacity at all lets clicks through to the window behind it
-        protected override void OnLoad(EventArgs e) { Opacity = 1 / 255.0; base.OnLoad(e); }
+        protected override void OnLoad(EventArgs e)
+        {
+            Opacity = 1 / 255.0;
+            if (ReopenAt is Rectangle at)
+            {
+                // started again by Restart: where the old window was, on the Settings page
+                StartPosition = FormStartPosition.Manual;
+                Bounds = at;
+                ShowPage(tabSettings);
+            }
+            base.OnLoad(e);
+            if (ReopenAt != null && ReopenMaximized) ToggleMaximize();
+        }
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            PlayOpening(opening);
+            PlayOpening(ReopenAt != null ? Quiet : opening); // started again by Restart: the page just fades in
             ComeForward();
             // once the opening animation is over, draw the sidebar's pictures once and throw them away, so the
             // first click on its toggle doesn't wait for the drawing code to load
@@ -1098,7 +1110,7 @@ namespace Ignition
             introBox = new BoxCheck(L.T("Play the intro video")) { Margin = new Padding(0, S(6), 0, S(4)) };
             Add(introBox);
 
-            if (darner) AddDarnerSection(Add); // its controls, picture options and tools are in its own F1 menu
+            if (darner) { AddDarnerControls(Add); AddDarnerSection(Add); } // Darner's own controls and tools
             else
             {
                 Add(SectionLabel(L.T("CONTROLS")));
@@ -1154,6 +1166,7 @@ namespace Ignition
                 Add(Note(L.T("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.")));
                 AddGameGraphics(Add);
             }
+            else AddDarnerGraphics(Add);
             Add(SectionLabel(L.T("SHADER CACHE")));
             clearCacheButton = Pill(L.T("CLEAR CACHE"));
             clearCacheButton.Click += (s, e) => ClearShaderCache();
@@ -1655,6 +1668,7 @@ namespace Ignition
             consoleBox.SelectedIndex = s ? 1 : 0;
             if (consoleSwitch != null) consoleSwitch.Index = consoleBox.SelectedIndex; // the showcase's pills (setting the box doesn't tell them)
             UpdateHeroText();
+            DarnerConsoleChanged();
         }
 
         /// <summary>The line under the title: what Play will start.</summary>
@@ -2382,7 +2396,7 @@ namespace Ignition
                         catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
                     }
                 }
-                if (switched && !IsDisposed) AskRestart();
+                if (switched && !IsDisposed) Restart(); // the switch the player asked for: Ignition opens again with it
             })));
         }
 

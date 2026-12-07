@@ -79,7 +79,14 @@ namespace Ignition
             // also for a game started from larp's own scripts later (the game's own copy is in use while it runs)
             try { new ModInstaller(pkg, () => null).RefreshBundled(); } catch { }
             bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
-            Application.Run(new MainForm(pkg) { FreshInstall = fresh, Headless = play });
+            var form = new MainForm(pkg) { FreshInstall = fresh, Headless = play };
+            string reopen = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(a => a.StartsWith(Tools.ReopenArg + "=", StringComparison.OrdinalIgnoreCase));
+            if (!play && reopen != null && MainForm.ParseReopen(reopen.Substring(Tools.ReopenArg.Length + 1), out var at, out bool max))
+            {
+                form.ReopenAt = at;
+                form.ReopenMaximized = max;
+            }
+            Application.Run(form);
         }
 
         /// <summary>The first look-up of a Windows font (the menu font every dropdown asks for) makes GDI+ read every

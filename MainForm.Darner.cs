@@ -104,7 +104,7 @@ namespace Ignition
             RevertLayerPills();
             UpdateLayerNote();
             if (target == pkg.Layer) { SetStatus(L.F("Ignition stays with {0}.", LayerName), Theme.Good); return false; }
-            if (ask) AskRestart();
+            if (ask) BeginInvoke(new Action(() => { if (!IsDisposed) Restart(); })); // the settings of the layer picked show at once
             return true;
         }
 
@@ -274,7 +274,7 @@ namespace Ignition
             row.Controls.Add(folder);
             row.Controls.Add(zip);
             add(row);
-            add(Note(L.T("Darner's own settings (resolution, DLSS, frame generation, ray tracing, controls and more) are in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.")));
+            add(Note(L.T("Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.")));
 
             var files = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, S(6), 0, 0), Dock = DockStyle.Top };
             bool nvidia = Tools.Gpus().Any(g => g.Vendor == "nvidia");
@@ -355,9 +355,180 @@ namespace Ignition
             });
         }
 
+        // ---------------------------------------------------------------- Darner's settings (its F1 rows) in Settings
+
+        sealed class DarnerRowView
+        {
+            public DarnerSettings.Setting Row;
+            public TableLayoutPanel Line;
+            public IChoice Choice;
+            public List<string> Values; // the row's values, and its own value from the file if F1 doesn't list it
+        }
+
+        readonly List<DarnerRowView> darnerRows = new List<DarnerRowView>();
+        bool darnerRowsLoading;
+        Label darnerPresetNote;
+
+        /// <summary>The rows of one of F1's pages (DarnerSettings.Rows), each a line as the game's graphics options are.</summary>
+        void AddDarnerRows(Action<Control> add, string section)
+        {
+            foreach (var r in DarnerSettings.Rows.Where(x => x.Section == section))
+            {
+                var v = new DarnerRowView { Row = r, Values = r.Values.Select(x => x.Value).ToList() };
+                v.Line = OptionRow(L.Sentence(L.T(r.Caption)), (Control)MakeDarnerChoice(v));
+                darnerRows.Add(v);
+                add(v.Line);
+                if (r.Key == DarnerSettings.Preset)
+                {
+                    darnerPresetNote = Note("");
+                    add(darnerPresetNote);
+                }
+            }
+        }
+
+        IChoice MakeDarnerChoice(DarnerRowView v)
+        {
+            var names = v.Values.Select(x =>
+            {
+                int i = Array.FindIndex(v.Row.Values, y => y.Value == x);
+                return i >= 0 ? L.T(v.Row.Values[i].Name) : x.Length == 0 ? L.T("Not set") : x;
+            }).ToArray();
+            IChoice c = v.Row.Picker ? (IChoice)new Picker(names) : new Segments(names);
+            c.Changed += (s, e) => { if (!darnerRowsLoading && c.Index >= 0 && c.Index < v.Values.Count) ChangeDarnerRow(v, v.Values[c.Index]); };
+            v.Choice = c;
+            return c;
+        }
+
+        /// <summary>Shows what Darner's settings file says: each row's value (one F1 doesn't list gets a choice of its
+        /// own), the rows of the console in use, the preset's note.</summary>
+        void ReloadDarnerRows()
+        {
+            if (darnerRows.Count == 0) return;
+            Dictionary<string, string> f;
+            try { f = Darner.ReadSettings(); }
+            catch (Exception ex) { Log("Darner's settings file: " + ex.Message); return; }
+            bool s = DarnerSettings.SeriesS(f);
+            darnerRowsLoading = true;
+            try
+            {
+                foreach (var v in darnerRows)
+                {
+                    string cur = DarnerSettings.Current(v.Row, f);
+                    if (!v.Values.Contains(cur))
+                    {
+                        // set by hand (or by a newer Darner): kept as a choice, so it isn't changed unseen
+                        v.Values = v.Row.Values.Select(x => x.Value).Concat(new[] { cur }).ToList();
+                        var old = (Control)v.Choice;
+                        var fresh = (Control)MakeDarnerChoice(v);
+                        fresh.Dock = old.Dock; fresh.Margin = old.Margin;
+                        v.Line.Controls.Remove(old);
+                        old.Dispose();
+                        v.Line.Controls.Add(fresh, 1, 0);
+                    }
+                    v.Choice.Index = v.Values.IndexOf(cur);
+                    v.Line.Visible = v.Row.Console == null || (v.Row.Console == "s") == s;
+                }
+                if (darnerPresetNote != null)
+                {
+                    string preset = DarnerSettings.PresetOf(f);
+                    darnerPresetNote.Text = preset == "ultra"
+                        ? L.T("Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.")
+                        : L.T("A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.");
+                }
+            }
+            finally { darnerRowsLoading = false; }
+        }
+
+        /// <summary>A row changed here: written into Darner's settings file as F1 writes it (a preset sets its rows, a row
+        /// of a preset makes it Custom, Series S keeps its size and DLSS's mode together), then everything read back.</summary>
+        void ChangeDarnerRow(DarnerRowView v, string value)
+        {
+            string note;
+            try
+            {
+                SyncDarnerChoices(write: true); // the console, frame rate and intro changed here first, so none is lost
+                var f = Darner.ReadSettings();
+                var set = DarnerSettings.Change(v.Row, value, f, out note);
+                Darner.WriteSettings(set);
+                Log("Darner's settings: " + string.Join(", ", set.Select(kv => kv.Key + "=" + kv.Value)));
+            }
+            catch (Exception ex)
+            {
+                Log("Darner's settings file: " + ex.Message);
+                SetStatus(L.T("Darner's settings file couldn't be written.") + " " + ex.Message, Theme.Bad);
+                ReloadDarnerSettings();
+                return;
+            }
+            ReloadDarnerSettings();
+            if (note != null) SetStatus(L.T(note), Theme.PictureWarn);
+            else SetStatus(game != null ? L.T("Saved. The game uses it the next time it starts.") : L.T("Saved."), Theme.Good);
+            NoteGameRestart();
+        }
+
+        /// <summary>Everything Ignition shows of Darner's settings, read again from its file.</summary>
+        void ReloadDarnerSettings()
+        {
+            try { SyncDarnerChoices(write: false); }
+            catch (Exception ex) { Log("Darner's settings file: " + ex.Message); }
+        }
+
+        /// <summary>Settings > Graphics with Darner: its picture, frame generation, light, screen effects, memory and
+        /// display rows, and auto-detect.</summary>
+        void AddDarnerGraphics(Action<Control> add)
+        {
+            add(Note(L.T("Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.")));
+            add(SectionLabel(L.T("PICTURE")));
+            AddDarnerRows(add, "picture");
+            var auto = Pill(L.T("AUTO-DETECT FOR THIS PC"));
+            auto.Click += (s, e) =>
+            {
+                if (Dialog.Show(this, L.T("Auto-detect Darner's settings?"),
+                        L.T("Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included."),
+                        new[] { L.T("Cancel"), L.T("Auto-detect") }) == 1)
+                    RunDarnerTool("rig --apply", L.T("Darner is picking settings for this PC…"), L.T("Darner picked settings for this PC. The Log tab says what changed and why."),
+                                  after: ReloadDarnerSettings);
+            };
+            add(auto);
+            add(SectionLabel(L.T("FRAME GENERATION")));
+            AddDarnerRows(add, "framegen");
+            add(Note(L.T("Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.")));
+            add(SectionLabel(L.T("LIGHTING")));
+            AddDarnerRows(add, "lighting");
+            add(SectionLabel(L.T("SCREEN EFFECTS")));
+            AddDarnerRows(add, "effects");
+            add(Note(L.T("Turning an effect off translates the game's shaders again, once.")));
+            add(SectionLabel(L.T("MEMORY")));
+            AddDarnerRows(add, "memory");
+            add(SectionLabel(L.T("DISPLAY")));
+            AddDarnerRows(add, "display");
+            add(Note(L.T("HDR needs HDR turned on in Windows first.")));
+        }
+
+        /// <summary>Settings > Game with Darner: its controls rows (the keys themselves are set in F1).</summary>
+        void AddDarnerControls(Action<Control> add)
+        {
+            add(SectionLabel(L.T("CONTROLS")));
+            AddDarnerRows(add, "controls");
+            add(Note(L.T("Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).")));
+        }
+
         // ---------------------------------------------------------------- the choices shared with F1
 
-        bool darnerSynced, darnerSyncedS, darnerSyncedIntro;
+        bool darnerSynced, darnerSyncedS, darnerSyncedIntro, darnerReading;
+
+        /// <summary>The console switch moved with Darner: written into its settings file at once (a preset becomes
+        /// Custom, as in F1), so the Series X or Series S rows show.</summary>
+        void DarnerConsoleChanged()
+        {
+            if (!darner || darnerReading || !darnerSynced || seriesS == darnerSyncedS) return;
+            try
+            {
+                Darner.WriteChoices(seriesS, null, null);
+                darnerSyncedS = seriesS;
+            }
+            catch (Exception ex) { Log("Darner's settings file: " + ex.Message); return; } // written when the game starts
+            ReloadDarnerRows();
+        }
         int darnerSyncedFps;
 
         static int NearestFpsStop(int fps)
@@ -390,14 +561,20 @@ namespace Ignition
                 return "Darner's settings: " + string.Join(", ", said);
             }
             var c = Darner.ReadChoices();
-            if (c.SeriesS.HasValue) SetConsole(c.SeriesS.Value);
-            if (c.Fps.HasValue) fpsSlider.Index = NearestFpsStop(c.Fps.Value);
-            if (c.SkipIntro.HasValue) introBox.Checked = !c.SkipIntro.Value;
+            darnerReading = true;
+            try
+            {
+                if (c.SeriesS.HasValue) SetConsole(c.SeriesS.Value);
+                if (c.Fps.HasValue) fpsSlider.Index = NearestFpsStop(c.Fps.Value);
+                if (c.SkipIntro.HasValue) introBox.Checked = !c.SkipIntro.Value;
+            }
+            finally { darnerReading = false; }
             // where the file says nothing, Darner's own default applies: Series X, no cap, the intro video
             darnerSynced = true;
             darnerSyncedS = c.SeriesS ?? false;
             darnerSyncedFps = FpsStops[NearestFpsStop(c.Fps ?? 1000)];
             darnerSyncedIntro = !(c.SkipIntro ?? false);
+            ReloadDarnerRows();
             return null;
         }
     }

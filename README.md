@@ -39,6 +39,11 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   only). Pick larp or Darner under **Settings > Game > Translation layer**; Ignition downloads and
   updates Darner from its GitHub releases, starts it with `darner.exe play`, keeps its settings in
   Darner's own `darner-settings.txt`, and follows it when its F1 menu saves and restarts.
+  With Darner, Settings shows Darner's own settings in place of larp's: its presets, resolution, DLSS, ray tracing,
+  Reflex, sharpening, frame generation, lighting, screen effects, texture quality and video memory, display and
+  controls, plus auto-detect for the PC. They are written into `darner-settings.txt` the way its F1 menu writes them,
+  and what F1 saves shows in Ignition. Switching the layer opens Ignition again on Settings, where it was, with the
+  other layer's settings.
 - Checks GitHub at start for new versions of larp and of Ignition itself, and installs them when you
   agree. The larp build is matched to your graphics card (NVIDIA, or larp's AMD test build on Radeon
   cards). A failed update is rolled back.
@@ -298,7 +303,7 @@ first, since a running exe can't be replaced.
 | `Extras.cs` | Graphics card and driver, bug report, shader cache, save backups, play time, desktop shortcut |
 | `GitHub.cs` | Release checks for larp and Ignition, graphics-card detection, downloads, replacing the launcher |
 | `Setup.cs` | The first-start window that installs larp (from a zip or GitHub) or Darner |
-| `Darner.cs`, `MainForm.Darner.cs` | Darner: its releases, installing and updating it, its settings file, and the translation layer section in Settings |
+| `Darner.cs`, `MainForm.Darner.cs`, `DarnerSettings.cs` | Darner: its releases, installing and updating it, its settings file and the F1 rows Settings shows, and the translation layer section in Settings |
 | `Mods.cs`, `ModsPage.cs`, `ModViews.cs`, `Vise.cs` | The Mods tab: the list from mods.json and each mod's gallery from its README, installing, uninstalling, turning mods on and off and their load order, the browser page with its cards, list and gallery, and installing VISE and turning it on and off |
 | `bridge\` | `vicehook-bridge.asi` (C, built with `build.cmd`): the VISE plugin that starts ViceHook for ViceHook mods like Kerosene. Ignition carries the built file. |
 | `MainForm.Features.cs` | The Crash tab, play time, Play page layouts, Discord, mods, language and larp source settings |

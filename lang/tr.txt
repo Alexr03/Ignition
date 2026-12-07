@@ -2097,3 +2097,243 @@ larp veya Darner'ı kur
 
 This PC has no NVIDIA graphics card: Darner may not run on it.
 Bu PC'de NVIDIA ekran kartı yok: Darner bunda çalışmayabilir.
+
+Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Darner'ın görüntü ayarları Ayarlar > Grafik bölümünde, hepsi de oyundaki F1 menüsünde. Günlükleri sıkıştır, hata bildirimi için Darner'ın en yeni günlüklerini paketler.
+
+Not set
+Ayarlanmadı
+
+Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
+Ultra performans, Series S olarak 960×540'ta oynatır; ayrıca aşağıdaki satırlar ne derse desin ışın izlemeyi, su ışığını, ışık, yansıma ve sis tahminlerini, yeniden boyanan dokuları ve gri gölge açmayı kapatır. Video belleğini 6 GB'ın altında tutar.
+
+A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.
+Ön ayar; konsolu, çözünürlüğü, DLSS'i, ışın izlemeyi, ışığı ve dokuları birlikte ayarlar: Ultra performanstan (en çok kare) Maksimuma (en iyi görüntü) kadar. Bu satırlardan birini elle değiştirmek onu Özel yapar.
+
+Darner's settings file couldn't be written.
+Darner'ın ayar dosyası yazılamadı.
+
+Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.
+Darner'ın kendi ayarları, oyundaki F1 menüsündekilerle aynı: burada değiştirilince hemen Darner'ın ayar dosyasına kaydedilir ve oyun bir sonraki açılışta bunları kullanır. F1'in kaydettikleri de burada görünür.
+
+PICTURE
+GÖRÜNTÜ
+
+AUTO-DETECT FOR THIS PC
+BU PC İÇİN ALGILA
+
+Auto-detect Darner's settings?
+Darner'ın ayarları otomatik algılansın mı?
+
+Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included.
+Darner bu PC'ye bakar (ekran kartı, video belleği, bellek, monitör) ve ona uygun bir ön ayar ile ayarlar seçer. Bunlar, sizin kendi ayarlarınız dahil, görüntü ayarlarının yerini alır.
+
+Auto-detect
+Algıla
+
+Darner is picking settings for this PC…
+Darner bu PC için ayarları seçiyor…
+
+Darner picked settings for this PC. The Log tab says what changed and why.
+Darner bu PC için ayarları seçti. Neyin neden değiştiği Günlük sekmesinde yazıyor.
+
+Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.
+Kare oluşturma, oyunun kareleri arasına kare ekler: daha akıcı, biraz daha fazla gecikmeyle. 3× ve üstü için RTX 50 kart gerekir. FSR 3 için DLSS açık olmalıdır.
+
+SCREEN EFFECTS
+EKRAN EFEKTLERİ
+
+Turning an effect off translates the game's shaders again, once.
+Bir efekti kapatmak oyunun gölgelendiricilerini bir kez yeniden çevirir.
+
+MEMORY
+BELLEK
+
+DISPLAY
+EKRAN
+
+HDR needs HDR turned on in Windows first.
+HDR için önce Windows'ta HDR'yi açın.
+
+Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).
+Darner'ın kendi kontrolleri. Fare ve klavye tuşları oyundaki F1 menüsünden değiştirilir (Kontroller > Tuş atamaları).
+
+PRESET
+ÖN AYAR
+
+ASPECT RATIO
+EN BOY ORANI
+
+PICTURE SIZE
+GÖRÜNTÜ BOYUTU
+
+DLSS MODEL
+DLSS MODELİ
+
+SHARPENER
+KESKİNLEŞTİRİCİ
+
+FRAME GEN TYPE
+KARE OLUŞTURMA TÜRÜ
+
+PAUSED IN VIDEOS
+VİDEOLARDA DURAKLAT
+
+LIGHT ESTIMATE
+IŞIK TAHMİNİ
+
+REFLECTION ESTIMATE
+YANSIMA TAHMİNİ
+
+FOG CAP
+SİS SINIRI
+
+GRAY SHADOW LIFT
+GRİ GÖLGE AÇMA
+
+EXPOSURE
+POZLAMA
+
+NEUTRAL PROBE LIGHT
+NÖTR SONDA IŞIĞI
+
+WATER LIGHT
+SU IŞIĞI
+
+REPAINTED TEXTURES
+YENİDEN BOYANAN DOKULAR
+
+FACE RELOCATION AND HEAT HAZE
+YÜZ KONUMLAMA VE SICAK HAVA DALGASI
+
+VIGNETTE
+VİNYET
+
+AIM AND SPEED VIGNETTE
+NİŞAN VE HIZ VİNYETİ
+
+DARK SCREEN EDGES
+KOYU EKRAN KENARLARI
+
+SCREEN OVERLAY
+EKRAN KATMANI
+
+LENS FLARE
+MERCEK PARLAMASI
+
+DEPTH OF FIELD
+ALAN DERİNLİĞİ
+
+TEXTURE QUALITY
+DOKU KALİTESİ
+
+VIDEO MEMORY LIMIT
+VİDEO BELLEĞİ SINIRI
+
+FULLSCREEN
+TAM EKRAN
+
+FPS AT THE TOP
+ÜSTTE FPS
+
+STATS PANEL (F3)
+İSTATİSTİK PANELİ (F3)
+
+WHAT LIMITS FPS (F2)
+FPS'İ NE SINIRLIYOR (F2)
+
+FPS AND STATS CORNER
+FPS VE İSTATİSTİK KÖŞESİ
+
+INPUT
+GİRİŞ
+
+MOUSE AND KEYBOARD
+FARE VE KLAVYE
+
+MOUSE CAPTURE
+FAREYİ YAKALA
+
+VEHICLE AUTO-CENTER
+ARAÇTA OTOMATİK ORTALAMA
+
+MAP KEY SPEED
+HARİTADA TUŞ HIZI
+
+ENGLISH KEYBOARD
+İNGİLİZCE KLAVYE
+
+Ultra performance
+Ultra performans
+
+Very high
+Çok yüksek
+
+Max
+Maksimum
+
+1920×1080 to 2560×1440
+1920×1080'den 2560×1440'a
+
+1280×720 (the game's)
+1280×720 (oyununki)
+
+640×360 (arms flicker)
+640×360 (kollar titrer)
+
+1920×1080 (the game's)
+1920×1080 (oyununki)
+
+DLAA (native)
+DLAA (yerel)
+
+Auto
+Otomatik
+
+Software
+Yazılım
+
+Hardware
+Donanım
+
+2.0 (max)
+2,0 (azami)
+
+None
+Yok
+
+Every frame
+Her kare
+
+Every 4 frames
+Her 4 karede
+
+Left out
+Atlandı
+
+Run (slower)
+Çalıştır (daha yavaş)
+
+Half
+Yarım
+
+Top left
+Sol üst
+
+Top right
+Sağ üst
+
+Bottom left
+Sol alt
+
+Bottom right
+Sağ alt
+
+Keyboard
+Klavye
+
+Controller
+Oyun kumandası
+
+Series S has no DLAA: Quality is used.
+Series S'te DLAA yok: Kalite kullanılır.

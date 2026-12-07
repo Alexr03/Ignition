@@ -82,7 +82,8 @@ namespace Ignition
             ["fps"] = "FPS", ["amd"] = "AMD", ["nvidia"] = "NVIDIA", ["mb"] = "MB", ["gpu"] = "GPU", ["ok"] = "OK", ["pc"] = "PC",
             ["id"] = "ID", ["dlss"] = "DLSS", ["fsr"] = "FSR", ["readme"] = "README", ["xbox"] = "Xbox", ["discord"] = "Discord",
             ["github"] = "GitHub", ["larp"] = "larp", ["ignition"] = "Ignition", ["dualsense"] = "DualSense", ["fluxer"] = "Fluxer", ["reflex"] = "Reflex",
-            ["darner"] = "Darner", ["darners"] = "Darners",
+            ["darner"] = "Darner", ["darners"] = "Darners", ["hdr"] = "HDR", ["dlaa"] = "DLAA", ["rtx"] = "RTX", ["gb"] = "GB",
+            ["ev"] = "EV", ["nis"] = "NIS", ["cas"] = "CAS", ["f"] = "F",
         };
 
         // German writes its nouns with a capital: those of the launcher's labels.
@@ -93,6 +94,9 @@ namespace Ignition
             "Steuerung", "Spielstände", "Sicherungen", "Shader", "Cache", "Bildrate", "Stream", "Budget", "Eröffnungsanimation",
             "Hintergrundbild", "Bild", "Version", "Updates", "Build", "Grafik", "Beleuchtung", "Lichtstrahlen", "Modus", "Grafikkarte", "Frame", "Generation", "Schrift", "Haftungsausschluss", "Design",
             "Bibliothek", "Dateien", "Lauf", "Schnellzugriff", "Launcher", "Farben", "Klassisch", "Exit", "Rot", "Eigene",
+            "Modell", "Gen", "Art", "Schattenaufhellung", "Sondenlicht", "Gesichtsversatz", "Hitzeflimmern", "Vignette", "Zielen",
+            "Rasen", "Bildränder", "Grenze", "Grafikspeicher", "Statistikfeld", "Ecke", "Statistik", "Tastentempo", "Karte",
+            "Fahrzeug", "Kamera", "Videos", "Pause", "Bildgröße", "Bildgrösse", "Seitenverhältnis", "Texturen",
         };
 
         /// <summary>A label written in capitals ("GAME FOLDER", or its translation) in sentence case ("Game folder"); text

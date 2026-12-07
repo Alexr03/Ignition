@@ -142,7 +142,7 @@ namespace Ignition
 
         public static Choices ReadChoices()
         {
-            var s = Lines(SettingsFile(), menu: true);
+            var s = ReadSettings();
             var c = new Choices();
             string preset = s.TryGetValue(PresetKey, out string p) && Presets.Contains(p) ? p : null;
             c.Ultra = preset != null ? preset == "ultra" : s.TryGetValue(UltraKey, out string u) && u == "1";
@@ -153,34 +153,52 @@ namespace Ignition
             return c;
         }
 
-        /// <summary>Puts Ignition's choices into Darner's settings file (only those given): every other line stays as
-        /// it is. Choosing Series X under F1's ULTRA PERFORMANCE preset leaves the preset (it would play as a Series S).</summary>
+        /// <summary>Puts Ignition's choices into Darner's settings file (only those given), as F1 saves them. A console
+        /// that a preset didn't pick makes the preset Custom (under ULTRA PERFORMANCE it would play as a Series S).</summary>
         public static void WriteChoices(bool? seriesS, int? fps, bool? skipIntro)
         {
             var set = new List<KeyValuePair<string, string>>();
-            if (seriesS.HasValue)
-            {
-                set.Add(new KeyValuePair<string, string>(ConsoleKey, seriesS.Value ? "series-s" : "series-x"));
-                if (!seriesS.Value && ReadChoices().Ultra)
-                {
-                    set.Add(new KeyValuePair<string, string>(PresetKey, "custom"));
-                    set.Add(new KeyValuePair<string, string>(UltraKey, "0"));
-                }
-            }
+            if (seriesS.HasValue) set.AddRange(DarnerSettings.ChangeConsole(seriesS.Value, ReadSettings()));
             if (fps.HasValue) set.Add(new KeyValuePair<string, string>(FpsKey, Math.Max(1, Math.Min(1000, fps.Value)).ToString()));
             if (skipIntro.HasValue) set.Add(new KeyValuePair<string, string>(SkipIntroKey, skipIntro.Value ? "1" : null)); // no line: the intro plays
             if (set.Count == 0) return;
+            WriteSettings(set);
+        }
+
+        /// <summary>The settings file as Darner reads it: its DARNER_ names, the last of each.</summary>
+        public static Dictionary<string, string> ReadSettings() => Lines(SettingsFileToWrite(), menu: true);
+
+        /// <summary>Puts <paramref name="set"/> into Darner's settings file the way its F1 menu saves
+        /// (crates/darner-gpu/src/host/menu.rs, merged_settings): every other DARNER_ line kept in its place, a changed
+        /// one's old lines taken out and its new one added at the end. An empty value is written as an empty line
+        /// ("not set", which overrides Darner's own default), except for a DARNER_MENU_ row that doesn't list it; a
+        /// null value leaves no line at all.</summary>
+        public static void WriteSettings(IList<KeyValuePair<string, string>> set)
+        {
+            if (set.Count == 0) return;
             string file = SettingsFileToWrite();
-            var lines = new List<string>();
+            var kept = new List<KeyValuePair<string, string>>();
             if (File.Exists(file))
-                lines.AddRange(File.ReadAllText(file).Replace("\r\n", "\n").Split('\n'));
-            while (lines.Count > 0 && lines[lines.Count - 1].Trim().Length == 0) lines.RemoveAt(lines.Count - 1);
+                foreach (string raw in File.ReadAllText(file).Split('\n'))
+                {
+                    int eq = raw.IndexOf('=');
+                    if (eq < 0) continue;
+                    string k = raw.Substring(0, eq).Trim(), v = raw.Substring(eq + 1).Trim();
+                    if (k.StartsWith("VICTORY_")) k = "DARNER_" + k.Substring("VICTORY_".Length); // the name before the rename
+                    if (!k.StartsWith("DARNER_")) continue;
+                    kept.Add(new KeyValuePair<string, string>(k, v));
+                }
             foreach (var kv in set)
             {
-                lines.RemoveAll(l => l.IndexOf('=') > 0 && l.Substring(0, l.IndexOf('=')).Trim() == kv.Key);
-                if (kv.Value != null) lines.Add(kv.Key + "=" + kv.Value);
+                kept.RemoveAll(x => x.Key == kv.Key);
+                if (kv.Value == null) continue;
+                if (kv.Value.Length == 0 && kv.Key.StartsWith("DARNER_MENU_")
+                    && (DarnerSettings.Row(kv.Key) == null || !DarnerSettings.Row(kv.Key).Lists(""))) continue;
+                kept.Add(kv);
             }
-            string text = string.Join("\r\n", lines) + (lines.Count > 0 ? "\r\n" : "");
+            var sb = new StringBuilder("# Saved by the F1 menu; applied over the play settings at every start (an empty value: unset).\r\n");
+            foreach (var kv in kept) sb.Append(kv.Key).Append('=').Append(kv.Value).Append("\r\n");
+            string text = sb.ToString();
             Directory.CreateDirectory(Path.GetDirectoryName(file));
             var info = new FileInfo(file);
             if (info.Exists && (info.Attributes & FileAttributes.ReparsePoint) != 0)

@@ -460,16 +460,38 @@ namespace Ignition
                 L.T("GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game."))));
         }
 
-        /// <summary>Starts Ignition again (for a new language or design), with the settings saved first.</summary>
+        /// <summary>Starts Ignition again (for a new language, design or translation layer), with the settings saved
+        /// first. The new window opens where this one is, on the Settings page, without the opening animation.</summary>
         void Restart()
         {
             try { SaveSettings(); } catch { }
             try
             {
-                Process.Start(new ProcessStartInfo(Application.ExecutablePath) { WorkingDirectory = pkg.Root });
+                var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                string at = Tools.ReopenArg + "=" + string.Join(",", b.X, b.Y, b.Width, b.Height, WindowState == FormWindowState.Maximized ? 1 : 0);
+                Process.Start(new ProcessStartInfo(Application.ExecutablePath, at) { WorkingDirectory = pkg.Root });
                 Close();
             }
             catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
+        }
+
+        /// <summary>Set when Ignition was started again by Restart: where the old window was, and whether it was maximized.</summary>
+        public Rectangle? ReopenAt { get; set; }
+        public bool ReopenMaximized { get; set; }
+
+        /// <summary>From Restart's argument (x,y,width,height,maximized): the place to open at, if it is on a screen.</summary>
+        public static bool ParseReopen(string arg, out Rectangle at, out bool maximized)
+        {
+            at = Rectangle.Empty; maximized = false;
+            var n = (arg ?? "").Split(',');
+            if (n.Length != 5) return false;
+            var v = new int[5];
+            for (int i = 0; i < 5; i++) if (!int.TryParse(n[i], out v[i])) return false;
+            if (v[2] < 200 || v[3] < 200) return false;
+            at = new Rectangle(v[0], v[1], v[2], v[3]);
+            maximized = v[4] == 1;
+            var r = at;
+            return Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(r));
         }
 
         void AddDesignSection(Action<Control> add)
