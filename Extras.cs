@@ -95,12 +95,13 @@ namespace Ignition
             var g = MainGpu(Gpus());
             var head = new StringBuilder();
             head.AppendLine("Ignition " + GitHub.IgnitionVersion.ToString(3) + ", Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " (64-bit)" : ""));
-            head.AppendLine("larp: " + (pkg.BuildInfo().Length > 0 ? pkg.BuildInfo() : "no BUILD.txt"));
+            if (pkg.IsDarner) head.AppendLine("Layer: " + Darner.Describe(pkg) + (File.Exists(pkg.DarnerExe) ? "" : " (darner.exe missing)"));
+            else head.AppendLine("larp: " + (pkg.BuildInfo().Length > 0 ? pkg.BuildInfo() : "no BUILD.txt"));
             head.AppendLine("GPU: " + (g?.Describe ?? "unknown"));
-            head.AppendLine("Settings: " + console + ", " + frameRate + " fps, stream budget " + budget + (intro ? ", intro" : ""));
+            head.AppendLine("Settings: " + console + ", " + frameRate + " fps" + (pkg.IsDarner ? "" : ", stream budget " + budget) + (intro ? ", intro" : ""));
             head.AppendLine("Game folder: " + (gameFolderOk ? "set, game_scarlett_master.exe found" : "not set or no game_scarlett_master.exe"));
             if (lastExit.HasValue) head.AppendLine("Last exit code: " + lastExit.Value);
-            head.Append(ModsLine(pkg));
+            if (!pkg.IsDarner) head.Append(ModsLine(pkg)); // mods load through VISE, in larp only
 
             var tail = new List<string>();
             try
@@ -211,6 +212,7 @@ namespace Ignition
         public static List<string> CacheDirs(Package pkg)
         {
             var dirs = new List<string> { pkg.CacheDir };
+            if (pkg.IsDarner) return dirs; // Darner's own cache folder (its clear-shaders clears it)
             void add(string d)
             {
                 if (string.IsNullOrWhiteSpace(d)) return;
@@ -246,6 +248,8 @@ namespace Ignition
         // ---------------------------------------------------------------- save backups
 
         public static string BackupDir(Package pkg) => Path.Combine(pkg.Root, "backups");
+        /// <summary>larp's saves as saves-(time).zip, Darner's (its own data folder) as darner-saves-(time).zip: ten of each kept.</summary>
+        static string BackupPrefix(Package pkg) => pkg.IsDarner ? "darner-saves-" : "saves-";
         const int KeepBackups = 10;
 
         /// <summary>Zips data\ (the game's saves and settings) into backups\saves-....zip and keeps the newest ten.
@@ -255,7 +259,7 @@ namespace Ignition
             if (!Directory.Exists(pkg.DataDir) || !Directory.EnumerateFileSystemEntries(pkg.DataDir).Any()) return null;
             string dir = BackupDir(pkg);
             Directory.CreateDirectory(dir);
-            string zip = Path.Combine(dir, "saves-" + DateTime.Now.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture) + ".zip");
+            string zip = Path.Combine(dir, BackupPrefix(pkg) + DateTime.Now.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture) + ".zip");
             string part = zip + ".part";
             if (File.Exists(part)) File.Delete(part);
             ZipFile.CreateFromDirectory(pkg.DataDir, part, CompressionLevel.Fastest, false);
@@ -270,7 +274,7 @@ namespace Ignition
             try
             {
                 var d = new DirectoryInfo(BackupDir(pkg));
-                return d.Exists ? d.GetFiles("saves-*.zip").OrderByDescending(f => f.Name, StringComparer.Ordinal).ToList() : new List<FileInfo>();
+                return d.Exists ? d.GetFiles(BackupPrefix(pkg) + "*.zip").OrderByDescending(f => f.Name, StringComparer.Ordinal).ToList() : new List<FileInfo>();
             }
             catch { return new List<FileInfo>(); }
         }

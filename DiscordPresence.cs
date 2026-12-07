@@ -27,6 +27,9 @@ namespace Ignition
         string wanted;          // the activity JSON to show, or null to clear
         int busy;
 
+        /// <summary>The translation layer named in the picture's tooltip ("larp" or "Darner").</summary>
+        public string LayerName = "larp";
+
         public DiscordPresence(string appId) { this.appId = appId; }
 
         public static bool HasAppId(string appId) => !string.IsNullOrWhiteSpace(appId) && appId.Trim().Length >= 15;
@@ -39,7 +42,7 @@ namespace Ignition
             if (!string.IsNullOrEmpty(state)) sb.Append("\"state\":").Append(Json(Cut(state))).Append(',');
             if (startedUtc.HasValue)
                 sb.Append("\"timestamps\":{\"start\":").Append((long)(startedUtc.Value - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds).Append("},");
-            sb.Append("\"assets\":{\"large_image\":").Append(Json(LargeImage)).Append(",\"large_text\":").Append(Json("larp · Ignition")).Append("}");
+            sb.Append("\"assets\":{\"large_image\":").Append(Json(LargeImage)).Append(",\"large_text\":").Append(Json(LayerName + " · Ignition")).Append("}");
             sb.Append('}');
             wanted = sb.ToString();
             Kick();

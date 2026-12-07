@@ -1794,3 +1794,306 @@ Emin misin?
 
 I recommend getting the official build of larp from larp's Fluxer server: {0}
 larp'ın resmi sürümünü larp'ın Fluxer sunucusundan almanı öneririm: {0}
+
+The download isn't darner.exe; nothing was changed.
+İndirilen dosya darner.exe değil; hiçbir şey değiştirilmedi.
+
+Download Darner?
+Darner indirilsin mi?
+
+Darner is another translation layer, made by its own authors. Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) into the darner folder here.
+Darner, kendi yazarlarının yaptığı başka bir çeviri katmanıdır. Ignition, darner.exe{0} dosyasını Darner'ın GitHub sürümlerinden ({1}) buradaki darner klasörüne indirir.
+
+Darner keeps its settings, saves and shader cache in its own folder ({0}). It needs an NVIDIA RTX graphics card, 32 GB of RAM and an SSD. Its first start prepares every shader before the game, which takes a while.
+Darner ayarlarını, kayıtlarını ve gölgelendirici önbelleğini kendi klasöründe ({0}) tutar. NVIDIA RTX ekran kartı, 32 GB RAM ve bir SSD gerektirir. İlk açılışı oyundan önce tüm gölgelendiricileri hazırlar, bu biraz sürer.
+
+Download Darner
+Darner'ı indir
+
+For Darner this is F1's FRAME RATE CAP: a change in either shows in the other.
+Darner'da bu, F1'deki FRAME RATE CAP'tir: birindeki değişiklik diğerinde de görünür.
+
+Check GitHub for new versions of Darner and Ignition at start
+Açılışta GitHub'da Darner ve Ignition'ın yeni sürümlerini denetle
+
+Looks at the release pages of Darner and Ignition on GitHub. You're asked before anything is installed.
+GitHub'da Darner ve Ignition'ın sürüm sayfalarına bakar. Herhangi bir şey kurulmadan önce sana sorulur.
+
+Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).
+Ignition {0}. Darner ve Ignition'ın yeni sürümleri GitHub'da bulunur (yukarıdaki Güncellemeler'e bak).
+
+An update is being installed. Play when it's done.
+Bir güncelleme kuruluyor. Bitince oyna.
+
+Darner is starting the game again. Stop it once it's running.
+Darner oyunu yeniden başlatıyor. Çalışmaya başlayınca durdur.
+
+Progress since your last save is lost. The game is closed the way its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
+Son kaydından bu yana olan ilerleme kaybolur. Oyun, penceresinin kapatma düğmesi gibi kapatılır; böylece Darner derlediği pipeline'ları saklar ve sonraki açılış daha hızlı olur.
+
+Closing the game: Darner is saving its compiled pipelines…
+Oyun kapatılıyor: Darner derlenmiş pipeline'larını kaydediyor…
+
+Darner is starting the game again…
+Darner oyunu yeniden başlatıyor…
+
+Running.
+Çalışıyor.
+
+Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.
+Çalışıyor. Her Darner sürümünün ilk açılışı, oyundan önce kendi penceresinde tüm gölgelendiricileri hazırlar: bu biraz sürer.
+
+A copy of Darner's data folder (the game's saves and settings) is zipped into backups\ before each Darner update; the newest 10 are kept.
+Her Darner güncellemesinden önce Darner'ın veri klasörünün (oyunun kayıtları ve ayarları) bir kopyası backups\ içine zip'lenir; en yeni 10 tanesi saklanır.
+
+Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can help with broken graphics; the next start makes them again before the game, which takes a while.
+Darner'ın çevrilmiş gölgelendiricileri ve derlenmiş pipeline'ları, {0} içinde: {1}. Temizlemek bozuk grafiklerde yardımcı olabilir; sonraki açılış onları oyundan önce yeniden yapar, bu biraz sürer.
+
+Darner's translated shaders and compiled pipelines are deleted. Its next start makes them again before the game, which takes a while. Your saves and Darner's settings aren't touched.
+Darner'ın çevrilmiş gölgelendiricileri ve derlenmiş pipeline'ları silinir. Sonraki açılışı onları oyundan önce yeniden yapar, bu biraz sürer. Kayıtlarına ve Darner'ın ayarlarına dokunulmaz.
+
+Clearing the shader cache…
+Gölgelendirici önbelleği temizleniyor…
+
+Bug report copied. Paste it into Darner's Discord server or an issue, and attach the zip that ZIP LOGS (Settings > Game) makes.
+Hata raporu kopyalandı. Darner'ın Discord sunucusuna veya bir issue'ya yapıştır ve GÜNLÜKLERİ ZİPLE (Ayarlar > Oyun) ile oluşan zip'i ekle.
+
+Darner is installed. Put a shortcut to Ignition on the desktop?
+Darner kuruldu. Masaüstüne Ignition kısayolu konsun mu?
+
+TRANSLATION LAYER
+ÇEVİRİ KATMANI
+
+Ignition starts with {0} the next time it opens.
+Ignition bir sonraki açılışta {0} ile başlar.
+
+The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder, {2}, not in this one. Picking larp starts Ignition again with larp.
+Oyun, Darner'ın GitHub sürümlerinden ({1}) gelen {0} ile başlar. Darner ayarlarını, kayıtlarını ve gölgelendirici önbelleğini bu klasörde değil, kendi klasöründe, {2} içinde tutar. larp'ı seçmek Ignition'ı larp ile yeniden başlatır.
+
+The game starts with larp. Darner is another translation layer, made by its own authors: picking it gets darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, and Ignition starts again with it. Your larp stays as it is.
+Oyun larp ile başlar. Darner, kendi yazarlarının yaptığı başka bir çeviri katmanıdır: onu seçmek, burada değilse darner.exe'yi Darner'ın GitHub sürümlerinden ({0}) indirir ve Ignition onunla yeniden başlar. larp'ın olduğu gibi kalır.
+
+Stop the game first, then pick the translation layer.
+Önce oyunu durdur, sonra çeviri katmanını seç.
+
+An update is being installed. Pick the translation layer when it's done.
+Bir güncelleme kuruluyor. Bitince çeviri katmanını seç.
+
+Download larp?
+larp indirilsin mi?
+
+larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases and installs it here, then starts again with it. Darner stays as it is.
+larp henüz bu klasörde değil. Ignition onu larp'ın GitHub sürümlerinden indirir, buraya kurar ve onunla yeniden başlar. Darner olduğu gibi kalır.
+
+Ignition stays with {0}.
+Ignition {0} ile kalıyor.
+
+Stop the game first: darner.exe can't be replaced while it runs.
+Önce oyunu durdur: darner.exe çalışırken değiştirilemez.
+
+Looking up Darner's releases on GitHub…
+Darner'ın GitHub sürümleri aranıyor…
+
+Darner's GitHub page has no darner.exe to download.
+Darner'ın GitHub sayfasında indirilecek bir darner.exe yok.
+
+Darner wasn't installed; nothing was changed.
+Darner kurulmadı; hiçbir şey değiştirilmedi.
+
+Darner wasn't installed
+Darner kurulmadı
+
+darner.exe may be open in another program.
+darner.exe başka bir programda açık olabilir.
+
+Installed {0}.
+{0} kuruldu.
+
+Darner {0} is out
+Darner {0} çıktı
+
+darner.exe{0} is downloaded from Darner's GitHub releases ({1}) and put in place of yours. Your saves are backed up first; Darner's settings and your game folder are kept. Its first start prepares every shader before the game, which takes a while.
+darner.exe{0}, Darner'ın GitHub sürümlerinden ({1}) indirilir ve seninkinin yerine konur. Önce kayıtların yedeklenir; Darner'ın ayarları ve oyun klasörün korunur. İlk açılışı oyundan önce tüm gölgelendiricileri hazırlar, bu biraz sürer.
+
+DARNER
+DARNER
+
+OPEN DARNER'S FOLDER
+DARNER KLASÖRÜNÜ AÇ
+
+ZIP LOGS
+GÜNLÜKLERİ ZİPLE
+
+Zipping Darner's logs…
+Darner'ın günlükleri zip'leniyor…
+
+Darner's logs are zipped: File Explorer shows the zip to attach to a bug report.
+Darner'ın günlükleri zip'lendi: Dosya Gezgini, hata raporuna eklenecek zip'i gösteriyor.
+
+Darner's own settings (resolution, DLSS, frame generation, ray tracing, controls and more) are in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Darner'ın kendi ayarları (çözünürlük, DLSS, kare üretimi, ışın izleme, kontroller ve daha fazlası) oyunda F1 menüsündedir. Günlükleri ziple, Darner'ın en yeni günlüklerini bir hata raporu için toplar.
+
+GET DLSS FILES
+DLSS DOSYALARINI AL
+
+Get NVIDIA's DLSS files?
+NVIDIA'nın DLSS dosyaları alınsın mı?
+
+Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). They are NVIDIA's, under NVIDIA's licences, and not part of Darner or Ignition.
+Darner, NVIDIA'nın DLSS ve kare üretimi dosyalarını (yaklaşık 70 MB) NVIDIA'nın kendi GitHub sayfasından (github.com/NVIDIA-RTX/Streamline) indirir. Bunlar NVIDIA'nındır, NVIDIA'nın lisansları altındadır ve Darner'ın veya Ignition'ın parçası değildir.
+
+Download
+İndir
+
+Getting NVIDIA's DLSS files…
+NVIDIA'nın DLSS dosyaları alınıyor…
+
+NVIDIA's DLSS files are in. Turn DLSS on in F1 in the game.
+NVIDIA'nın DLSS dosyaları hazır. Oyunda F1'den DLSS'i aç.
+
+GET FSR FILES
+FSR DOSYALARINI AL
+
+Get AMD's FSR 3 files?
+AMD'nin FSR 3 dosyaları alınsın mı?
+
+Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are AMD's, under AMD's licence, and not part of Darner or Ignition.
+Darner, AMD'nin FSR 3 kare üretimi dosyalarını (yaklaşık 85 MB) AMD'nin kendi GitHub sayfasından (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) indirir. Bunlar AMD'nindir, AMD'nin lisansı altındadır ve Darner'ın veya Ignition'ın parçası değildir.
+
+Getting AMD's FSR 3 files…
+AMD'nin FSR 3 dosyaları alınıyor…
+
+AMD's FSR 3 files are in. Pick FSR 3 frame generation in F1 in the game.
+AMD'nin FSR 3 dosyaları hazır. Oyunda F1'den FSR 3 kare üretimini seç.
+
+Started from Ignition, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also gets NVIDIA's files at the next start.
+Ignition'dan başlatıldığında Darner bu indirmeler için durup sormaz, bu yüzden sen onları burada alana kadar oyun onlarsız çalışır. F1'de DLSS'i açmak da NVIDIA'nın dosyalarını bir sonraki açılışta alır.
+
+Stop the game first: Darner's files are in use while it runs.
+Önce oyunu durdur: Darner'ın dosyaları oyun çalışırken kullanımda.
+
+Darner couldn't be started. See the Log tab.
+Darner başlatılamadı. Günlük sekmesine bak.
+
+darner.exe {0} ended with code {1}. The Log tab has what it said.
+darner.exe {0}, {1} koduyla bitti. Söylediği Günlük sekmesinde.
+
+Type the code the game ended with (the Play page and the Log tab show it as "exit …"), or the +0x… number from {0}.
+Oyunun bittiği kodu yaz (Oyna sayfası ve Günlük sekmesi onu "exit …" olarak gösterir) veya {0} içindeki +0x… sayısını.
+
+Problems people often meet with Darner, and what helps.
+Darner ile sık karşılaşılan sorunlar ve neyin işe yaradığı.
+
+Ask in Darner's Discord server
+Darner'ın Discord sunucusunda sor
+
+Darner Discord server
+Darner'ın Discord sunucusunda
+
+Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Oyunda basıldığında oyunu Durdur gibi kapatır, böylece Darner derlediği shader'ları saklar ve sonraki açılış daha hızlı olur. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır. Son kayıttan beri olan ilerleme kaybolur.
+
+Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
+Darner'ın gölgelendirici önbelleği SSD'de değil, sabit diskte: shader'ları oradan yüklemek çok daha fazla takılır. Oyunda F1 > TOOLS > SHADER CACHE FOLDER onu bir SSD'ye taşır.
+
+Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
+Ya da başka bir çeviri katmanı olan Darner'ı GitHub sürümlerinden ({0}) indir. NVIDIA RTX ekran kartı gerektirir.
+
+Update your graphics driver. In F1 in the game: play as Series S, keep RAY TRACING off, and set MEMORY > VIDEO MEMORY LIMIT a little under your card's size. Then clear the shader cache once (Settings > Game).
+Ekran kartı sürücünü güncelle. Oyunda F1'de: Series S olarak oyna, RAY TRACING'i kapalı tut ve MEMORY > VIDEO MEMORY LIMIT'i kartının belleğinin biraz altına ayarla. Sonra gölgelendirici önbelleğini bir kez temizle (Ayarlar > Oyun).
+
+Update Darner (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new version. If it stays, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
+Darner'ı güncelle (Ayarlar > Güncellemeler > Şimdi denetle), sonra yeni sürüm shader'ları yeniden yapsın diye gölgelendirici önbelleğini temizle (Ayarlar > Oyun). Devam ederse GÜNLÜKLERİ ZİPLE'ye (Ayarlar > Oyun) bas ve zip ile Darner'ın Discord sunucusunda sor.
+
+The game stopped itself (stack buffer check or an intentional abort).
+Oyun kendini durdurdu (yığın tamponu denetimi veya kasıtlı bir iptal).
+
+Laptops and PCs with two graphics cards: pick the fast one in F1 > PICTURE > GPU. Cards with 8 GB or less: play as Series S and set VIDEO MEMORY LIMIT in F1 a little under your card's size. Let Windows manage the page file size, on an SSD with free space.
+İki ekran kartlı dizüstüler ve PC'ler: hızlı olanı F1 > PICTURE > GPU'da seç. 8 GB veya daha az belleği olan kartlar: Series S olarak oyna ve F1'de VIDEO MEMORY LIMIT'i kartının belleğinin biraz altına ayarla. Sayfa dosyası boyutunu Windows yönetsin, boş alanı olan bir SSD'de.
+
+Open crashes.log (where it is, is at the top of this page) and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
+crashes.log'u aç (nerede olduğu bu sayfanın üstünde yazıyor) ve son çökmede oyunun dll'inden sonraki +0x… sayısını bul; kesin neden için o sayıyı buraya yaz (örneğin +0x3e42541).
+
+darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Launcher.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+darner.exe bozuk olabilir veya antivirüs tarafından engelleniyor olabilir: Launcher.exe'nin yanındaki darner\darner.exe'yi sil ve Oyna'ya bas, Ignition onu yeniden indirir. En yeni Microsoft Visual C++ Redistributable (x64) paketini kur, sonra Windows'u yeniden başlat.
+
+Update Darner and clear the shader cache. If it keeps happening at the same place, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
+Darner'ı güncelle ve gölgelendirici önbelleğini temizle. Hep aynı yerde oluyorsa GÜNLÜKLERİ ZİPLE'ye (Ayarlar > Oyun) bas ve zip ile Darner'ın Discord sunucusunda sor.
+
+Darner stopped on an internal error (a Rust panic).
+Darner dahili bir hatada durdu (bir Rust panic'i).
+
+The Log tab shows a line with "panic" and the reason. Update Darner; if it stays, press ZIP LOGS (Settings > Game) and post the zip in Darner's Discord server.
+Günlük sekmesi "panic" içeren bir satır ve nedenini gösterir. Darner'ı güncelle; devam ederse GÜNLÜKLERİ ZİPLE'ye (Ayarlar > Oyun) bas ve zip'i Darner'ın Discord sunucusunda paylaş.
+
+The game was ended from outside (Force stop or Task Manager).
+Oyun dışarıdan sonlandırıldı (Zorla durdur veya Görev Yöneticisi).
+
+Not a crash. Close the game with its own close button, Alt+F4 or Stop instead, so it can finish writing what it keeps.
+Bu bir çökme değil. Oyunu bunun yerine kendi kapatma düğmesiyle, Alt+F4 ile veya Durdur ile kapat, böylece sakladıklarını yazmayı bitirebilir.
+
+Update your graphics driver and clear the shader cache once (Settings > Game). In F1, turn RAY TRACING off. If it stays, press ZIP LOGS and ask in Darner's Discord server with the zip.
+Ekran kartı sürücünü güncelle ve gölgelendirici önbelleğini bir kez temizle (Ayarlar > Oyun). F1'de RAY TRACING'i kapat. Devam ederse GÜNLÜKLERİ ZİPLE'ye bas ve zip ile Darner'ın Discord sunucusunda sor.
+
+Usually the first heavy shader compiling or a slow disk. Start again: what was compiled is kept, so the next start gets further. Keep the game and Darner's shader cache on an SSD (F1 > TOOLS > SHADER CACHE FOLDER moves it).
+Genelde ilk ağır gölgelendirici derlemesi veya yavaş bir disk. Yeniden başlat: derlenenler saklanır, böylece sonraki açılış daha ileri gider. Oyunu ve Darner'ın gölgelendirici önbelleğini bir SSD'de tut (F1 > TOOLS > SHADER CACHE FOLDER onu taşır).
+
+Where are Darner's settings?
+Darner'ın ayarları nerede?
+
+The game is slow
+Oyun yavaş
+
+Stutter in the first minutes of a new Darner version
+Yeni bir Darner sürümünün ilk dakikalarında takılma
+
+Stutters or crashes with an 8 GB card
+8 GB'lık kartla takılmalar veya çökmeler
+
+The picture is broken after an update
+Bir güncellemeden sonra görüntü bozuk
+
+The game is too dark
+Oyun çok karanlık
+
+The game runs on the wrong graphics card
+Oyun yanlış ekran kartında çalışıyor
+
+My larp saves aren't in Darner
+larp kayıtlarım Darner'da yok
+
+Reporting a problem
+Sorun bildirmek
+
+Press F1 in the game: resolution, DLSS, frame generation, ray tracing, controls and more are there. SAVE AND RESTART starts the game again with them, and Ignition follows it. The console and frame rate cap set in Ignition are the same ones F1 has.
+Oyunda F1'e bas: çözünürlük, DLSS, kare üretimi, ışın izleme, kontroller ve daha fazlası orada. SAVE AND RESTART oyunu onlarla yeniden başlatır ve Ignition onu takip eder. Ignition'da seçilen konsol ve kare hızı sınırı, F1'dekilerle aynıdır.
+
+Press F2 in the game (WHAT LIMITS FPS). If it says the card (GPU): turn RAY TRACING off in F1, then lower RESOLUTION or use DLSS Quality or Performance, then try Series S. If it says the CPU: Series S helps the most.
+Oyunda F2'ye bas (WHAT LIMITS FPS). Kartı (GPU) gösteriyorsa: F1'de RAY TRACING'i kapat, sonra RESOLUTION'ı düşür veya DLSS Quality ya da Performance kullan, sonra Series S'i dene. İşlemciyi (CPU) gösteriyorsa: en çok Series S yardımcı olur.
+
+Darner prepares the shaders at the first start of each new version, and F1 > TOOLS > PRELOAD SHADERS does it again. Keep the game and Darner's shader cache on an SSD.
+Darner her yeni sürümün ilk açılışında gölgelendiricileri hazırlar ve F1 > TOOLS > PRELOAD SHADERS bunu yeniden yapar. Oyunu ve Darner'ın gölgelendirici önbelleğini bir SSD'de tut.
+
+Play as Series S, keep RAY TRACING off, and set F1 > MEMORY > VIDEO MEMORY LIMIT a little under your card's size.
+Series S olarak oyna, RAY TRACING'i kapalı tut ve F1 > MEMORY > VIDEO MEMORY LIMIT'i kartının belleğinin biraz altına ayarla.
+
+Clear the shader cache (Settings > Game, or F1 > TOOLS > CLEAR SHADER CACHE). If it's still broken, use RESET ALL TO PLAY DEFAULTS in F1.
+Gölgelendirici önbelleğini temizle (Ayarlar > Oyun veya F1 > TOOLS > CLEAR SHADER CACHE). Hâlâ bozuksa F1'de RESET ALL TO PLAY DEFAULTS'u kullan.
+
+In F1, raise LIGHT ESTIMATE to 1, or use GRAY SHADOW LIFT.
+F1'de LIGHT ESTIMATE'i 1'e çıkar veya GRAY SHADOW LIFT kullan.
+
+Pick your fast card in F1 > PICTURE > GPU. The play log's "host device on the card" line says which card Darner chose.
+Hızlı kartını F1 > PICTURE > GPU'da seç. Oyun günlüğündeki "host device on the card" satırı, Darner'ın hangi kartı seçtiğini söyler.
+
+Darner keeps its own data folder. Copy the saves and storage folders from data\7952987A\ in the larp folder into data\7952987A\ in Darner's data folder, never settings.ini or temp\.
+Darner'ın kendi veri klasörü var. saves ve storage klasörlerini larp klasöründeki data\7952987A\ içinden Darner'ın veri klasöründeki data\7952987A\ içine kopyala, asla settings.ini veya temp\ değil.
+
+Press ZIP LOGS (Settings > Game) after the run that went wrong and attach the zip File Explorer shows. Say which graphics card, Windows version and Darner version you used.
+Kötü giden oturumdan sonra GÜNLÜKLERİ ZİPLE'ye (Ayarlar > Oyun) bas ve Dosya Gezgini'nin gösterdiği zip'i ekle. Hangi ekran kartını, Windows sürümünü ve Darner sürümünü kullandığını yaz.
+
+Install larp or Darner
+larp veya Darner'ı kur
+
+This PC has no NVIDIA graphics card: Darner may not run on it.
+Bu PC'de NVIDIA ekran kartı yok: Darner bunda çalışmayabilir.

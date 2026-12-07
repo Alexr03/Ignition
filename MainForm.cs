@@ -21,6 +21,15 @@ namespace Ignition
         HeroPanel hero;
         TabButton tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash;
 
+        /// <summary>The game starts with Darner, not larp (Settings > Translation layer; fixed while Ignition runs).</summary>
+        bool darner => pkg.IsDarner;
+        /// <summary>The layer's name, as the texts say it.</summary>
+        string LayerName => darner ? "Darner" : "larp";
+
+        /// <summary>The tabs in reading order. Mods only with larp: they load through VISE, which runs in larp.</summary>
+        TabButton[] TabOrder => darner ? new[] { tabPlay, tabSaves, tabSettings, tabLog, tabCrash }
+                                       : new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash };
+
         // Play page
         OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
         PlayButton playButton;
@@ -129,9 +138,10 @@ namespace Ignition
                 tab.Click += (s, e) => ShowPage(tab);
                 hero.Controls.Add(tab);
             }
+            tabMods.Visible = !darner;
 
             // Play page
-            heroTitle = new OverlayLabel(Theme.Hero, Theme.OnPicture) { Text = "larp" };
+            heroTitle = new OverlayLabel(Theme.Hero, Theme.OnPicture) { Text = LayerName };
             string titleLogo = Package.Asset(pkg.Root, "logos", "full_size_logo.png");
             if (File.Exists(titleLogo)) heroTitle.Picture = Theme.LoadImage(titleLogo); // the game's logo, if it is there
             heroSub = new OverlayLabel(Theme.CardTitle, Color.FromArgb(240, 240, 240));
@@ -279,7 +289,7 @@ namespace Ignition
                 btnMax.Bounds = new Rectangle(W - bw * 2, 0, bw, bh);
                 btnMin.Bounds = new Rectangle(W - bw * 3, 0, bw, bh);
                 int x = W - Z(56);
-                foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabSaves, tabMods, tabPlay })
+                foreach (var t in TabOrder.Reverse())
                 {
                     var sz = t.Preferred(g);
                     x -= sz.Width;
@@ -549,7 +559,7 @@ namespace Ignition
             };
             warm.Start();
             StartUpdateWatch();
-            if (GitHubChecksOn) { StartGitHubCheck(manual: false); modsPage.CheckVise(); modsPage.Scan(false); }
+            if (GitHubChecksOn) { StartGitHubCheck(manual: false); if (!darner) { modsPage.CheckVise(); modsPage.Scan(false); } }
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
@@ -1065,6 +1075,7 @@ namespace Ignition
 
             // ---- Game
             Add(GroupHeading(L.T("Game"), first: true));
+            AddLayerSection(Add);
             Add(SectionLabel(L.T("GAME FOLDER")));
             var dirRow = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
             dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -1087,14 +1098,18 @@ namespace Ignition
             introBox = new BoxCheck(L.T("Play the intro video")) { Margin = new Padding(0, S(6), 0, S(4)) };
             Add(introBox);
 
-            Add(SectionLabel(L.T("CONTROLS")));
-            var editControls = Pill(L.T("EDIT CONTROLS"));
-            editControls.Click += (s, e) => OpenControlsWindow();
-            Add(editControls);
-            Add(Note(L.T("Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.")));
+            if (darner) AddDarnerSection(Add); // its controls, picture options and tools are in its own F1 menu
+            else
+            {
+                Add(SectionLabel(L.T("CONTROLS")));
+                var editControls = Pill(L.T("EDIT CONTROLS"));
+                editControls.Click += (s, e) => OpenControlsWindow();
+                Add(editControls);
+                Add(Note(L.T("Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.")));
+            }
             AddQuitHotkeySection(Add);
 
-            AddModsSection(Add);
+            if (!darner) AddModsSection(Add); // mods load through VISE, which runs in larp
 
             Add(SectionLabel(L.T("SAVES")));
             var saveRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
@@ -1114,10 +1129,11 @@ namespace Ignition
             Add(GroupHeading(L.T("Graphics")));
             fpsSlider = new StopSlider(FpsStops.Select(f => f >= 1000 ? L.T("Unlimited") : f + " fps").ToArray());
             Add(OptionRow(L.Sentence(L.T("FRAME RATE")), fpsSlider));
-            Add(Note(L.T("The game is made for 30 and 60. Above 60 it may run too fast in places.")));
+            Add(Note(L.T("The game is made for 30 and 60. Above 60 it may run too fast in places.")
+                     + (darner ? " " + L.T("For Darner this is F1's FRAME RATE CAP: a change in either shows in the other.") : "")));
 
 
-            Add(SectionLabel(L.T("STREAM BUDGET")));
+            // larp's own (its options.ini): made with Darner too, so the settings stay whole, but shown with larp only
             var budgetRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
             budgetDefault = new BoxCheck(L.T("Game default")) { Margin = new Padding(0, S(4), S(20), 0) };
             budgetMb = new NumericUpDown
@@ -1131,9 +1147,13 @@ namespace Ignition
             budgetRow.Controls.Add(budgetDefault);
             budgetRow.Controls.Add(budgetMb);
             budgetRow.Controls.Add(mbLabel);
-            Add(budgetRow);
-            Add(Note(L.T("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.")));
-            AddGameGraphics(Add);
+            if (!darner)
+            {
+                Add(SectionLabel(L.T("STREAM BUDGET")));
+                Add(budgetRow);
+                Add(Note(L.T("Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.")));
+                AddGameGraphics(Add);
+            }
             Add(SectionLabel(L.T("SHADER CACHE")));
             clearCacheButton = Pill(L.T("CLEAR CACHE"));
             clearCacheButton.Click += (s, e) => ClearShaderCache();
@@ -1212,7 +1232,7 @@ namespace Ignition
             Add(versionBox);
 
             Add(SectionLabel(L.T("UPDATES")));
-            githubBox = new BoxCheck(L.T("Check GitHub for new versions of larp and Ignition at start")) { Margin = new Padding(0, S(6), 0, S(4)) };
+            githubBox = new BoxCheck(darner ? L.T("Check GitHub for new versions of Darner and Ignition at start") : L.T("Check GitHub for new versions of larp and Ignition at start")) { Margin = new Padding(0, S(6), 0, S(4)) };
             githubBox.Checked = GitHubChecksOn;
             githubBox.CheckedChanged += (s, e) =>
             {
@@ -1223,9 +1243,31 @@ namespace Ignition
             var checkNow = Pill(L.T("CHECK NOW"));
             checkNow.Click += (s, e) => StartGitHubCheck(manual: true);
             Add(checkNow);
-            githubNote = Note(L.T("Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed."));
+            githubNote = Note(darner ? L.T("Looks at the release pages of Darner and Ignition on GitHub. You're asked before anything is installed.")
+                                     : L.T("Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed."));
             Add(githubNote);
 
+            if (!darner) AddLarpBuildSection(Add);
+
+
+            // ---- About
+            Add(GroupHeading(L.T("About")));
+            Add(SectionLabel(L.T("BUILD")));
+            buildNote = Note(darner ? Darner.Describe(pkg) : pkg.BuildInfo());
+            Add(buildNote);
+            Add(Note(darner ? L.F("Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).", GitHub.IgnitionVersion.ToString(3))
+                            : L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
+            Add(SectionLabel(L.T("FONT")));
+            Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
+            Add(SectionLabel(L.T("DISCLAIMER")));
+            Add(Note(Disclaimer));
+            if (Shelled) AddSectionNav(card, body, groupHeadings.ToList());
+            return card;
+        }
+
+        /// <summary>Settings > Launcher > larp build: which of larp's builds updates take, and where larp comes from.</summary>
+        void AddLarpBuildSection(Action<Control> Add)
+        {
             Add(SectionLabel(L.T("LARP BUILD")));
             var buildAuto = new PillRadio(L.T("AUTO")); var buildNvidia = new PillRadio(L.T("NVIDIA")); var buildAmd = new PillRadio(L.T("AMD"));
             string choice = LarpBuildChoice;
@@ -1244,28 +1286,18 @@ namespace Ignition
             Add(buildChoiceNote);
             UpdateBuildNote();
             AddLarpSourceSection(Add);
-
-
-            // ---- About
-            Add(GroupHeading(L.T("About")));
-            Add(SectionLabel(L.T("BUILD")));
-            buildNote = Note(pkg.BuildInfo());
-            Add(buildNote);
-            Add(Note(L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
-            Add(SectionLabel(L.T("FONT")));
-            Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
-            Add(SectionLabel(L.T("DISCLAIMER")));
-            Add(Note("Ignition is an unofficial, fan-made launcher. It is not affiliated with, endorsed, sponsored "
-                   + "or approved by Rockstar Games, Take-Two Interactive or Microsoft. Grand Theft Auto, its names, logos and "
-                   + "artwork, Xbox and all other trademarks and copyrighted material belong to their respective owners and "
-                   + "are used here only to identify the game. The launcher does not include the game: it needs your own copy. "
-                   + "Ignition is only a front end, made separately: its author made the launcher and nothing else, and is "
-                   + "not affiliated with the makers of larp, its translation layers or any other tools and components it "
-                   + "starts. Those belong to their respective authors. The larp it installs by default ("
-                   + GitHub.DefaultLarpRepo + ") is a community version of larp, not the original."));
-            if (Shelled) AddSectionNav(card, body, groupHeadings.ToList());
-            return card;
         }
+
+        const string Disclaimer =
+            "Ignition is an unofficial, fan-made launcher. It is not affiliated with, endorsed, sponsored "
+            + "or approved by Rockstar Games, Take-Two Interactive or Microsoft. Grand Theft Auto, its names, logos and "
+            + "artwork, Xbox and all other trademarks and copyrighted material belong to their respective owners and "
+            + "are used here only to identify the game. The launcher does not include the game: it needs your own copy. "
+            + "Ignition is only a front end, made separately: its author made the launcher and nothing else, and is "
+            + "not affiliated with the makers of larp, Darner, their translation layers or any other tools and components it "
+            + "starts. Those belong to their respective authors. The larp it installs by default ("
+            + GitHub.DefaultLarpRepo + ") is a community version of larp, not the original. Darner is downloaded from its "
+            + "GitHub releases (" + Darner.Repo + ").";
 
         /// <summary>The designs with their own arrangement list the Settings groups (a row of pills or filters, or a
         /// column beside the body); a click scrolls to the group, and the one in view is marked.</summary>
@@ -1573,6 +1605,12 @@ namespace Ignition
             var mine = Package.ReadIni(pkg.LauncherIni);
             SetConsole(mine.TryGetValue("console", out string c) && c.Equals("series-s", StringComparison.OrdinalIgnoreCase));
             introBox.Checked = mine.TryGetValue("intro", out string introValue) && introValue == "1";
+            if (darner)
+            {
+                // Darner's settings file decides where it has a value: what F1 saved shows here
+                try { SyncDarnerChoices(write: false); }
+                catch (Exception ex) { Log("Darner's settings file: " + ex.Message); }
+            }
             opening = OpeningFromKey(mine.TryGetValue("opening", out string op) ? op : null);
             if (openingPills != null) openingPills[opening].Checked = true;
 
@@ -1615,6 +1653,7 @@ namespace Ignition
             if (game != null) return;
             seriesS = s;
             consoleBox.SelectedIndex = s ? 1 : 0;
+            if (consoleSwitch != null) consoleSwitch.Index = consoleBox.SelectedIndex; // the showcase's pills (setting the box doesn't tell them)
             UpdateHeroText();
         }
 
@@ -1622,7 +1661,8 @@ namespace Ignition
         void UpdateHeroText()
         {
             if (heroSub == null || fpsSlider == null) return;
-            string budgetText = budgetDefault.Checked ? L.T("default budget") : L.F("{0} MB budget", StreamBudget);
+            // with larp the stream budget; with Darner (which has none here) the layer, so it is clear what Play starts
+            string budgetText = darner ? "Darner" : budgetDefault.Checked ? L.T("default budget") : L.F("{0} MB budget", StreamBudget);
             heroSub.Text = L.F("{0} fps", FpsShown) + "  ·  " + budgetText +
                            (introBox.Checked ? "  ·  " + L.T("intro") : "");
             if (!Shelled) tileSettings.Title = L.T("Settings") + ": " + L.F("{0} fps", FpsShown) + ", " + budgetText + (introBox.Checked ? ", " + L.T("intro") : "");
@@ -1777,9 +1817,16 @@ namespace Ignition
                 if (string.IsNullOrWhiteSpace(gameDirBox.Text)) BrowseGameDir();
                 return;
             }
-            if (!File.Exists(pkg.LarpExe))
+            if (darner && preload) return; // Darner prepares its shaders itself, at the first start of each version
+            if (!File.Exists(pkg.LayerExe))
             {
-                Dialog.Show(this, L.T("Error"), L.T("bin\\larp.exe is missing. Unpack the package again."));
+                if (darner) OfferDarnerInstall(missing: true);
+                else Dialog.Show(this, L.T("Error"), L.T("bin\\larp.exe is missing. Unpack the package again."));
+                return;
+            }
+            if (updating)
+            {
+                SetStatus(L.T("An update is being installed. Play when it's done."), Theme.PictureWarn);
                 return;
             }
             if (modsPage.Busy)
@@ -1795,40 +1842,54 @@ namespace Ignition
 
             string title = Path.Combine(gameDirBox.Text, Package.GameExeName);
             string budget = StreamBudget;
-
-            // The same command line as bin\launch.ps1.
-            var args = new List<string> { "run", Quote(title), "--execute" };
-            if (seriesS) args.AddRange(new[] { L.T("--console"), L.T("series-s") });
-            if (budget != "default") args.AddRange(new[] { "--stream-budget", budget });
-            args.Add("--");
-            if (!introBox.Checked) args.Add("-skipToIIS");
-
-            var psi = new ProcessStartInfo(pkg.LarpExe, string.Join(" ", args))
+            string darnerNote = null;
+            ProcessStartInfo psi;
+            if (darner)
             {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8,
-                WorkingDirectory = pkg.Root,
-            };
-            // Only these switches: none taken over from the environment the launcher runs in.
-            foreach (string k in psi.EnvironmentVariables.Keys.Cast<string>().ToList())
-                if (k.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)) psi.EnvironmentVariables.Remove(k);
-            psi.EnvironmentVariables["LARP_CACHE_DIR"] = pkg.CacheDir;
-            psi.EnvironmentVariables["LARP_DATA_DIR"] = pkg.DataDir;
-            psi.EnvironmentVariables["LARP_FRAME_RATE"] = FrameRate;
-            psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
-            psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
-            AddExtraEnvironment(psi);
-            if (preload) psi.EnvironmentVariables["LARP_PRELOAD"] = "1"; // compiles the cache's pipelines, then ends
+                // Darner reads Ignition's choices from its settings file (a value saved there wins over the command line)
+                try { darnerNote = SyncDarnerChoices(write: true); }
+                catch (Exception ex) { darnerNote = "could not write Darner's settings file (" + ex.Message + "): its own saved choices apply"; }
+                psi = DarnerStart(title);
+            }
+            else
+            {
+                // The same command line as bin\launch.ps1.
+                var args = new List<string> { "run", Quote(title), "--execute" };
+                if (seriesS) args.AddRange(new[] { "--console", "series-s" });
+                if (budget != "default") args.AddRange(new[] { "--stream-budget", budget });
+                args.Add("--");
+                if (!introBox.Checked) args.Add("-skipToIIS");
+
+                psi = new ProcessStartInfo(pkg.LarpExe, string.Join(" ", args))
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    StandardOutputEncoding = Encoding.UTF8,
+                    StandardErrorEncoding = Encoding.UTF8,
+                    WorkingDirectory = pkg.Root,
+                };
+                // Only these switches: none taken over from the environment the launcher runs in.
+                foreach (string k in psi.EnvironmentVariables.Keys.Cast<string>().ToList())
+                    if (k.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)) psi.EnvironmentVariables.Remove(k);
+                psi.EnvironmentVariables["LARP_CACHE_DIR"] = pkg.CacheDir;
+                psi.EnvironmentVariables["LARP_DATA_DIR"] = pkg.DataDir;
+                psi.EnvironmentVariables["LARP_FRAME_RATE"] = FrameRate;
+                psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
+                psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
+                AddExtraEnvironment(psi);
+                if (preload) psi.EnvironmentVariables["LARP_PRELOAD"] = "1"; // compiles the cache's pipelines, then ends
+            }
             preloading = preload;
 
             try
             {
-                Directory.CreateDirectory(pkg.CacheDir);
-                Directory.CreateDirectory(pkg.DataDir);
+                if (!darner)
+                {
+                    Directory.CreateDirectory(pkg.CacheDir);
+                    Directory.CreateDirectory(pkg.DataDir);
+                }
                 Directory.CreateDirectory(pkg.LogsDir);
                 logWriter = new StreamWriter(pkg.LogFile, false, new UTF8Encoding(false)) { AutoFlush = true };
             }
@@ -1840,7 +1901,13 @@ namespace Ignition
 
             logBox.Clear();
             Log("game: " + title + ", as an Xbox Series " + (seriesS ? "S" : "X"));
-            Log("options: " + FrameRate + " frames a second, stream budget " + budget);
+            if (darner)
+            {
+                Log("layer: " + Darner.Describe(pkg) + ", " + pkg.DarnerExe);
+                Log("options: " + FrameRate + " frames a second" + (introBox.Checked ? "" : ", no intro video") + "; Darner's settings: " + Darner.SettingsFile());
+                if (darnerNote != null) Log(darnerNote);
+            }
+            else Log("options: " + FrameRate + " frames a second, stream budget " + budget);
             Log("log:  " + pkg.LogFile);
 
             var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
@@ -1860,7 +1927,7 @@ namespace Ignition
             catch (Exception ex)
             {
                 lock (logLock) { logWriter?.Dispose(); logWriter = null; }
-                Log("could not start bin\\larp.exe: " + ex.Message);
+                Log("could not start " + pkg.LayerExe + ": " + ex.Message);
                 SetStatus(L.T("Could not start the game. See the Log tab."), Theme.Bad);
                 return;
             }
@@ -1875,7 +1942,27 @@ namespace Ignition
             UpdatePlaytime();
             UpdatePresence();
             if (preload) { presenceDoing = L.T("Preparing shaders"); UpdatePresence(); SetStatus(L.T("Preparing shaders. larp ends by itself when they're done."), Theme.Good); return; }
-            if (GitHubChecksOn) modsPage.Scan(false);
+            if (GitHubChecksOn && !darner) modsPage.Scan(false);
+        }
+
+        /// <summary>darner.exe play, as Darner's own launcher starts it: in its folder, its output into play.log. Its own
+        /// settings, saves and logs are in its own folder (Darner.Home).</summary>
+        ProcessStartInfo DarnerStart(string title)
+        {
+            var psi = new ProcessStartInfo(pkg.DarnerExe, "play " + Quote(title))
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+                WorkingDirectory = pkg.DarnerDir,
+            };
+            // what only a restart from F1 carries: a start from Ignition is a first start
+            foreach (string k in new[] { "DARNER_MENU_PLAY", "DARNER_MENU_EXE", "DARNER_MENU_CWD", "DARNER_MENU_ARGS", "DARNER_RELAUNCHED_FROM", "DARNER_PRELOAD", "DARNER_CLEAR_SHADERS" })
+                psi.EnvironmentVariables.Remove(k);
+            return psi;
         }
 
         ToolStripDropDown playMenu;
@@ -1916,6 +2003,7 @@ namespace Ignition
         void StopGame()
         {
             if (game == null) return;
+            if (restartWait != null) { SetStatus(L.T("Darner is starting the game again. Stop it once it's running."), Theme.PictureWarn); return; }
             if (stopTimer != null)
             {
                 // already asked to close and still going: offer to end it at once
@@ -1924,7 +2012,9 @@ namespace Ignition
                     KillGame();
                 return;
             }
-            if (Dialog.Show(Headless ? null : this, L.T("Stop the game?"), L.T("Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker."),
+            if (Dialog.Show(Headless ? null : this, L.T("Stop the game?"), darner
+                    ? L.T("Progress since your last save is lost. The game is closed the way its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.")
+                    : L.T("Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker."),
                     new[] { L.T("Cancel"), L.T("Stop game") }) != 1)
                 return;
             CloseGameGently();
@@ -1939,13 +2029,13 @@ namespace Ignition
         /// cache\ before it ends (killing it lost them, so every start compiled them again). Killed if it hasn't ended in 60 s.</summary>
         void CloseGameGently()
         {
-            if (game == null) return;
+            if (game == null || restartWait != null) return;
             IntPtr window = IntPtr.Zero;
             try { game.Refresh(); window = game.MainWindowHandle; } catch { }
             if (window == IntPtr.Zero || !PostMessage(window, WM_SYSCOMMAND, (IntPtr)SC_CLOSE, IntPtr.Zero)) { KillGame(); return; }
             stoppedByUser = true;
             Log("stop: asked the game to close; it saves its compiled pipelines first");
-            SetStatus(L.T("Closing the game: larp is saving its compiled pipelines…"), Color.FromArgb(220, 220, 220));
+            SetStatus(darner ? L.T("Closing the game: Darner is saving its compiled pipelines…") : L.T("Closing the game: larp is saving its compiled pipelines…"), Color.FromArgb(220, 220, 220));
             stopTimer?.Dispose();
             stopTimer = new Timer { Interval = 60000 };
             stopTimer.Tick += (s, e) => { Log("stop: the game didn't close in 60 s; ending it"); KillGame(); };
@@ -1966,10 +2056,86 @@ namespace Ignition
             FlushLog();
             Log("exit " + code);
             QuitHotkey.Stop();
+            // F1's SAVE AND RESTART: that darner.exe ended (with 0) after starting the next one through PowerShell
+            if (darner && code == 0 && !stoppedByUser && game != null && FollowDarnerRestart(game)) return;
+            FinishGameExit(code);
+        }
+
+        Timer restartWait;
+
+        /// <summary>Whether the darner.exe that just ended left a PowerShell starting it again (F1's SAVE AND RESTART,
+        /// which also opens a console window of its own). If so, the game counts as running on: the new darner.exe
+        /// is followed as the game once it is there, or the run ends after all when it doesn't come.</summary>
+        bool FollowDarnerRestart(Process ended)
+        {
+            List<int> shells;
+            try { shells = Darner.Children(ended.Id, "powershell.exe"); }
+            catch (Exception ex) { Log("restart check: " + ex.Message); return false; }
+            if (shells.Count == 0) return false;
+            Log("Darner is starting the game again (F1 > SAVE AND RESTART)…");
+            SetStatus(L.T("Darner is starting the game again…"), Color.FromArgb(220, 220, 220));
+            var began = DateTime.Now;
+            restartWait = new Timer { Interval = 500 };
+            restartWait.Tick += (s, e) =>
+            {
+                Process next = null;
+                foreach (int shell in shells)
+                {
+                    foreach (int pid in Darner.Children(shell, Darner.ExeName))
+                    {
+                        try { next = Process.GetProcessById(pid); break; }
+                        catch { } // ended already
+                    }
+                    if (next != null) break;
+                }
+                bool waiting = shells.Any(pid => { try { using (var p = Process.GetProcessById(pid)) return !p.HasExited; } catch { return false; } });
+                if (next == null && waiting && (DateTime.Now - began).TotalSeconds < 90) return; // PowerShell waits 3 s first
+                restartWait.Dispose(); restartWait = null;
+                if (next == null)
+                {
+                    Log("Darner didn't start the game again.");
+                    FinishGameExit(0);
+                    return;
+                }
+                AdoptDarner(ended, next);
+            };
+            restartWait.Start();
+            return true;
+        }
+
+        /// <summary>Follows the darner.exe F1's restart started as the game: Stop, the quit hotkey, the play time and the
+        /// crash code go on with it. Its output goes to its own console window and Darner's log, not play.log.</summary>
+        void AdoptDarner(Process ended, Process next)
+        {
+            try { ended.Dispose(); } catch { }
+            game = next;
+            try { logWriter = new StreamWriter(pkg.LogFile, true, new UTF8Encoding(false)) { AutoFlush = true }; } catch { }
+            Log("Darner started the game again (process " + next.Id + "). Its output now goes to its own window and to Darner's log in " + Darner.Shown(Darner.LogsDir()) + ".");
+            next.Exited += (s, e) =>
+            {
+                int c = 0;
+                try { next.WaitForExit(); c = next.ExitCode; } catch { }
+                lock (logLock) { logWriter?.Dispose(); logWriter = null; }
+                try { BeginInvoke((Action)(() => OnGameExited(c))); } catch { }
+            };
+            try { next.EnableRaisingEvents = true; }
+            catch (Exception ex) { Log("can't follow the new darner.exe: " + ex.Message); game = null; next.Dispose(); FinishGameExit(0); return; }
+            WatchQuitKeys();
+            SetStatus(L.T("Running."), Theme.Good);
+        }
+
+        void FinishGameExit(int code)
+        {
             game?.Dispose();
             game = null;
             stopTimer?.Dispose(); stopTimer = null;
             lastExit = code;
+            if (darner)
+            {
+                // what was changed in F1 meanwhile shows in Ignition too
+                try { SyncDarnerChoices(write: false); }
+                catch (Exception ex) { Log("Darner's settings file: " + ex.Message); }
+            }
             if (preloading)
             {
                 // a shader run: no play time, no crash page for a stop
@@ -1980,7 +2146,7 @@ namespace Ignition
                 SetStatus(code == 0 || stoppedByUser ? L.T("Shaders prepared.") : L.F("Preparing shaders ended with code {0}. The Log tab has the details.", code), code == 0 || stoppedByUser ? Theme.Good : Theme.Bad);
                 return;
             }
-            if (GitHubChecksOn) { modsPage.CheckVise(); modsPage.Scan(false); } // a VISE update found while the game ran goes in now; mods updated meanwhile
+            if (GitHubChecksOn && !darner) { modsPage.CheckVise(); modsPage.Scan(false); } // a VISE update found while the game ran goes in now; mods updated meanwhile
             UpdatePresence();
             if (closeWhenGameEnds) { AddPlayTime(); BeginInvoke((Action)Close); return; }
             if (Headless)
@@ -2015,7 +2181,8 @@ namespace Ignition
             if (modList != null) foreach (Control c in modList.Controls) c.Enabled = !running;
             UpdateBudgetEnabled();
             UpdateShellState();
-            if (running) SetStatus(L.T("Running. The first runs translate shaders, so loading is slow at first."), Theme.Good);
+            if (running) SetStatus(darner ? L.T("Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.")
+                                          : L.T("Running. The first runs translate shaders, so loading is slow at first."), Theme.Good);
         }
 
         void SetStatus(string text, Color color)
@@ -2115,7 +2282,7 @@ namespace Ignition
 
         void CheckForUpdate()
         {
-            if (updating || IsDisposed) return;
+            if (updating || IsDisposed || darner) return; // a larp zip is for larp: with Darner, Settings switches back first
             if (intro != null) { zipDelay.Start(); return; } // after the opening
             if (game != null && !game.HasExited) return; // asked again when the game ends
             if (OwnedForms.Length > 0 || !ContainsFocus && Form.ActiveForm != null && Form.ActiveForm != this && Form.ActiveForm.Modal) { zipDelay.Start(); return; }
@@ -2191,6 +2358,7 @@ namespace Ignition
                     zipsAnswered.Add(ZipKey(u.ZipPath));
                     Dialog.Show(this, L.T("Update failed"), L.T("Nothing was changed.") + "\n\n" + ex.Message
                         + (ex is IOException || ex is UnauthorizedAccessException ? "\n\n" + L.T("A file in bin\\ may be open in another program.") : ""));
+                    LayerInstallEnded(false);
                     return;
                 }
                 var r = t.Result;
@@ -2201,9 +2369,11 @@ namespace Ignition
                     installingFrom = null;
                 }
                 string info = pkg.BuildInfo();
-                if (buildNote != null) buildNote.Text = info;
+                if (buildNote != null && !darner) buildNote.Text = info;
                 try { LoadSettings(); } catch { }
                 SetStatus(L.F("Updated larp to {0}.", PackageUpdate.Describe(info) ?? L.T("the zip's build")), Theme.Good);
+                // larp got for a switch to it: saved before anything starts Ignition again, asked about after
+                bool switched = LayerInstallEnded(true, ask: false);
                 if (r.LauncherReplaced)
                 {
                     if (Dialog.Show(this, L.T("Updated"), L.T("The launcher was updated too. Restart it now to use the new one?"), new[] { L.T("Later"), L.T("Restart") }) == 1)
@@ -2212,6 +2382,7 @@ namespace Ignition
                         catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
                     }
                 }
+                if (switched && !IsDisposed) AskRestart();
             })));
         }
 
@@ -2245,7 +2416,7 @@ namespace Ignition
         void StartHeadless()
         {
             // what Launch would ask about on screen: show the window for it instead
-            if (!Package.IsGameDir(gameDirBox.Text.Trim()) || !File.Exists(pkg.LarpExe)) { Reveal(); Launch(); return; }
+            if (!Package.IsGameDir(gameDirBox.Text.Trim()) || !File.Exists(pkg.LayerExe)) { Reveal(); Launch(); return; }
             UpdatePresence(); // connect to Discord first, as an ordinary start does while its window opens
             Launch();
             if (game == null) { Reveal(); return; }
@@ -2363,7 +2534,8 @@ namespace Ignition
         {
             if (backupNote == null) return;
             var all = Tools.Backups(pkg);
-            backupNote.Text = L.T("A copy of data\\ (the game's saves and settings) is zipped into backups\\ before each larp update; the newest 10 are kept.") + " "
+            backupNote.Text = (darner ? L.T("A copy of Darner's data folder (the game's saves and settings) is zipped into backups\\ before each Darner update; the newest 10 are kept.")
+                                      : L.T("A copy of data\\ (the game's saves and settings) is zipped into backups\\ before each larp update; the newest 10 are kept.")) + " "
                             + (all.Count == 0 ? L.T("No backups yet.") : L.F("Newest: {0}", all[0].LastWriteTime.ToString("d MMM yyyy, HH:mm") + " (" + Tools.Size(all[0].Length) + ")."));
         }
 
@@ -2378,7 +2550,9 @@ namespace Ignition
                     BeginInvoke((Action)(() =>
                     {
                         countingCache = false;
-                        cacheNote.Text = L.F("The translated shaders and compiled pipelines in cache\\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.", Tools.Size(t.Result))
+                        cacheNote.Text = (darner
+                                          ? L.F("Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can help with broken graphics; the next start makes them again before the game, which takes a while.", Darner.Shown(pkg.CacheDir), Tools.Size(t.Result))
+                                          : L.F("The translated shaders and compiled pipelines in cache\\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.", Tools.Size(t.Result)))
                                        + " " + L.T("Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.");
                     }));
                 }
@@ -2389,6 +2563,14 @@ namespace Ignition
         void ClearShaderCache()
         {
             if (game != null) return;
+            if (darner)
+            {
+                // Darner's own command: it knows which of its cache's folders are shaders
+                if (Dialog.Show(this, L.T("Clear the shader cache?"), L.T("Darner's translated shaders and compiled pipelines are deleted. Its next start makes them again before the game, which takes a while. Your saves and Darner's settings aren't touched."),
+                        new[] { L.T("Cancel"), L.T("Clear cache") }) != 1) return;
+                RunDarnerTool("clear-shaders", L.T("Clearing the shader cache…"), L.T("The shader cache is cleared."), UpdateCacheNote);
+                return;
+            }
             if (Dialog.Show(this, L.T("Clear the shader cache?"), "All of GTA VI's shaders are deleted, for every console (Series X and S), in cache\\ and wherever else larp kept them. larp translates the shaders again as you play, so the first loads are slow again. "
                     + "Your saves aren't touched.", new[] { L.T("Cancel"), L.T("Clear cache") }) != 1) return;
             clearCacheButton.Enabled = false;
@@ -2417,7 +2599,8 @@ namespace Ignition
             try
             {
                 Clipboard.SetText(report);
-                SetStatus(L.T("Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\\play.log for the whole log."), Theme.Good);
+                SetStatus(darner ? L.T("Bug report copied. Paste it into Darner's Discord server or an issue, and attach the zip that ZIP LOGS (Settings > Game) makes.")
+                                 : L.T("Bug report copied. Paste it into larp's Fluxer channel or a GitHub issue, and attach logs\\play.log for the whole log."), Theme.Good);
             }
             catch (Exception ex) { SetStatus(L.T("Couldn't copy:") + " " + ex.Message, Theme.Bad); }
         }
@@ -2446,7 +2629,7 @@ namespace Ignition
                 shortcutRetry.Start();
                 return;
             }
-            if (Dialog.Show(this, L.T("Desktop shortcut"), L.T("larp is installed. Put a shortcut to Ignition on the desktop?"), new[] { L.T("No"), L.T("Add shortcut") }) == 1)
+            if (Dialog.Show(this, L.T("Desktop shortcut"), darner ? L.T("Darner is installed. Put a shortcut to Ignition on the desktop?") : L.T("larp is installed. Put a shortcut to Ignition on the desktop?"), new[] { L.T("No"), L.T("Add shortcut") }) == 1)
                 MakeShortcut();
         }
 
@@ -2504,6 +2687,8 @@ namespace Ignition
             string build = pkg.BuildInfo();
             string repo = LarpRepo;
             bool sourceChanged = LarpSourceChanged;
+            bool withDarner = darner;
+            Darner.Offer darnerFound = null;
             System.Threading.Tasks.Task.Run(() =>
             {
                 if (!manual) GitHub.ClearDownloads(); // what an earlier update left
@@ -2512,6 +2697,17 @@ namespace Ignition
                 GitHub.Release ign = null; GitHub.Asset ignAsset = null; Version ignV = null;
                 try { ign = GitHub.FindIgnition(GitHub.Releases(GitHub.IgnitionRepo, manual), GitHub.IgnitionVersion, out ignV, out ignAsset); }
                 catch (Exception ex) { error = "Ignition: " + ex.Message; }
+                if (withDarner)
+                {
+                    // Darner is the layer: its releases instead of larp's
+                    try { darnerFound = FindDarnerUpdate(manual); }
+                    catch (Exception ex)
+                    {
+                        if (error != null && error == "Ignition: " + ex.Message) error = ex.Message;
+                        else error = (error == null ? "" : error + "\n") + "Darner: " + ex.Message;
+                    }
+                    return Tuple.Create(larp, ign, ignAsset, ignV, error);
+                }
                 try
                 {
                     Version mine = PackageUpdate.LarpVersion(build);
@@ -2552,19 +2748,24 @@ namespace Ignition
                         bool skipped(string key, Version v) => !manual && ini.TryGetValue(key, out string s) && s == v.ToString();
                         larpOffer = larp != null && !skipped("skip_larp", larp.Version) ? larp : null;
                         lastLarpOffer = larpOffer;
-                        lastCheckOk = error == null || error.StartsWith("Ignition:") && larp != null;
+                        darnerOffer = darnerFound != null && !skipped("skip_darner", darnerFound.Version) ? darnerFound : null;
+                        lastDarnerOffer = darnerOffer;
+                        bool layerNew = withDarner ? darnerOffer != null : larpOffer != null;
+                        lastCheckOk = error == null || error.StartsWith("Ignition:") && (withDarner ? darnerFound != null : larp != null);
                         UpdateShellState();
                         if (ign != null && !skipped("skip_ignition", ignV)) { ignitionOffer = ign; ignitionAsset = ignAsset; ignitionVersion = ignV; }
                         else ignitionOffer = null;
                         if (manual && githubNote != null)
                         {
+                            string layer = withDarner ? "Darner" : "larp";
                             if (error != null) { githubNote.Text = L.T("Couldn't reach GitHub.") + " " + error; githubNote.ForeColor = Theme.Bad; }
-                            else if (larpOffer == null && ignitionOffer == null)
+                            else if (!layerNew && ignitionOffer == null)
                             {
-                                githubNote.Text = "Up to date: Ignition " + GitHub.IgnitionVersion.ToString(3) + ", larp " + (PackageUpdate.Describe(build) ?? "(unknown build)") + ".";
+                                githubNote.Text = "Up to date: Ignition " + GitHub.IgnitionVersion.ToString(3) + ", "
+                                                + (withDarner ? Darner.Describe(pkg) : "larp " + (PackageUpdate.Describe(build) ?? "(unknown build)")) + ".";
                                 githubNote.ForeColor = Theme.Good;
                             }
-                            else { githubNote.Text = "Found " + (ignitionOffer != null ? "a new Ignition" + (larpOffer != null ? " and " : "") : "") + (larpOffer != null ? "a new larp" : "") + "."; githubNote.ForeColor = Theme.Good; }
+                            else { githubNote.Text = "Found " + (ignitionOffer != null ? "a new Ignition" + (layerNew ? " and " : "") : "") + (layerNew ? "a new " + layer : "") + "."; githubNote.ForeColor = Theme.Good; }
                         }
                         OfferGitHubUpdates();
                     }));
@@ -2577,7 +2778,7 @@ namespace Ignition
         /// moment: not during the opening, a game or another prompt.</summary>
         void OfferGitHubUpdates()
         {
-            if (IsDisposed || ignitionOffer == null && larpOffer == null) return;
+            if (IsDisposed || ignitionOffer == null && larpOffer == null && darnerOffer == null) return;
             if (githubRetry == null)
             {
                 githubRetry = new Timer { Interval = 2000 };
@@ -2623,6 +2824,12 @@ namespace Ignition
                 if (a == 0) RememberSkip("skip_larp", o.Version);
                 if (a == 2) UpdateLarp(o);
             }
+            if (darnerOffer != null)
+            {
+                var o = darnerOffer;
+                darnerOffer = null;
+                OfferDarnerUpdate(o);
+            }
         }
 
         void RememberSkip(string key, Version v)
@@ -2656,20 +2863,23 @@ namespace Ignition
                             var ex = t.Exception.GetBaseException();
                             Log("download failed: " + ex);
                             SetStatus(L.T("The download failed; nothing was changed."), Theme.Bad);
-                            Dialog.Show(this, L.T("Download failed"), "Nothing was changed.\n\n" + ex.Message);
+                            Dialog.Show(this, L.T("Download failed"), L.T("Nothing was changed.") + "\n\n" + ex.Message);
+                            LayerInstallEnded(false);
                             return;
                         }
                         then(t.Result);
+                        if (!updating) LayerInstallEnded(false); // nothing was installed after all
                     }));
                 }
                 catch { }
             });
         }
 
-        void UpdateLarp(GitHub.LarpOffer o)
+        /// <summary>Downloads and installs a larp release; false when it wasn't started (the community larp declined).</summary>
+        bool UpdateLarp(GitHub.LarpOffer o)
         {
             // the community larp: asked again, with a wait, and pointed at the official build
-            if (GitHub.CommunityNote(LarpRepo) != null && !GitHub.ConfirmCommunityLarp(this, update: true)) return;
+            if (GitHub.CommunityNote(o.Repo ?? LarpRepo) != null && !GitHub.ConfirmCommunityLarp(this, update: File.Exists(pkg.LarpExe))) return false;
             lastLarpOffer = null;
             UpdateShellState();
             DownloadAsset("larp " + o.Describe, o.Asset, file =>
@@ -2687,6 +2897,7 @@ namespace Ignition
                 installingFrom = o.Repo;
                 ApplyUpdate(u, () => { try { File.Delete(file); } catch { } });
             });
+            return true;
         }
 
         void UpdateIgnition(Version v, GitHub.Asset asset)
@@ -2715,6 +2926,13 @@ namespace Ignition
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (restartWait != null)
+            {
+                // between two darner.exe of F1's restart: the next one runs on its own (its output isn't Ignition's)
+                restartWait.Dispose(); restartWait = null;
+                AddPlayTime();
+                game?.Dispose(); game = null;
+            }
             if (game != null && !game.HasExited)
             {
                 // The game's output runs through the launcher, so it cannot outlive it.

@@ -118,8 +118,19 @@ namespace Ignition
         public string GameDirFile => Path.Combine(Root, "game-dir.txt");
         public string OptionsIni => Path.Combine(Root, "options.ini");
         public string LauncherIni => Path.Combine(Root, "launcher.ini");
-        public string CacheDir => Path.Combine(Root, "cache");
-        public string DataDir => Path.Combine(Root, "data");
+        /// <summary>Darner, the other translation layer: darner\darner.exe, and the release it came from.</summary>
+        public string DarnerDir => Path.Combine(Root, "darner");
+        public string DarnerExe => Path.Combine(DarnerDir, Darner.ExeName);
+        public string DarnerVersionFile => Path.Combine(DarnerDir, "version.txt");
+        /// <summary>The translation layer the game starts with, "larp" or "darner" (launcher.ini's layer), chosen in
+        /// Settings; Ignition starts again to change it, so it stays the same while it runs.</summary>
+        public readonly string Layer;
+        public bool IsDarner => Layer == "darner";
+        /// <summary>The layer's own exe: bin\larp.exe or darner\darner.exe.</summary>
+        public string LayerExe => IsDarner ? DarnerExe : LarpExe;
+        /// <summary>The shaders and the game's saves: in the package's folder for larp, in Darner's own folder for Darner.</summary>
+        public string CacheDir => IsDarner ? Darner.CacheDir() : Path.Combine(Root, "cache");
+        public string DataDir => IsDarner ? Darner.DataDir() : Path.Combine(Root, "data");
         public string LogsDir => Path.Combine(Root, "logs");
         public string LogFile => Path.Combine(LogsDir, "play.log");
         public string BuildFile => Path.Combine(Root, "BUILD.txt");
@@ -138,7 +149,21 @@ namespace Ignition
             return (name == null ? Directory.Exists(a) : File.Exists(a)) || !(name == null ? Directory.Exists(loose) : File.Exists(loose)) ? a : loose;
         }
 
-        public Package(string root) { Root = root; }
+        public Package(string root)
+        {
+            Root = root;
+            Layer = LayerIn(root);
+        }
+
+        /// <summary>launcher.ini's layer; without one, larp, or Darner when only Darner is there.</summary>
+        static string LayerIn(string root)
+        {
+            string v = "";
+            try { v = ReadIni(Path.Combine(root, "launcher.ini")).TryGetValue("layer", out string s) ? s.Trim().ToLowerInvariant() : ""; }
+            catch { }
+            if (v == "darner" || v == "larp") return v;
+            return !File.Exists(Path.Combine(root, "bin", "larp.exe")) && File.Exists(Path.Combine(root, "darner", Darner.ExeName)) ? "darner" : "larp";
+        }
 
         /// <summary>The artwork built into the launcher (art\backgrounds, art\logos), written into assets\ where the
         /// package has none, so the launcher can be handed on alone. The backgrounds are written only when there is
@@ -181,11 +206,11 @@ namespace Ignition
             catch { } // the launcher works without them (the default picture, no logos)
         }
 
-        /// <summary>The launcher's own folder if bin\larp.exe is under it, or its parent when run from bin\.</summary>
+        /// <summary>The launcher's own folder if bin\larp.exe or darner\darner.exe is under it, or its parent when run from bin\.</summary>
         public static string FindRoot()
         {
             string dir = Path.GetDirectoryName(typeof(Package).Assembly.Location);
-            if (File.Exists(Path.Combine(dir, "bin", "larp.exe"))) return dir;
+            if (File.Exists(Path.Combine(dir, "bin", "larp.exe")) || File.Exists(Path.Combine(dir, "darner", Darner.ExeName))) return dir;
             string parent = Path.GetDirectoryName(dir);
             if (parent != null && File.Exists(Path.Combine(dir, "larp.exe"))) return parent;
             return null;

@@ -1794,3 +1794,306 @@ Are you sure?
 
 I recommend getting the official build of larp from larp's Fluxer server: {0}
 Я рекомендую брать официальную сборку larp на сервере larp в Fluxer: {0}
+
+The download isn't darner.exe; nothing was changed.
+Загруженный файл — не darner.exe; ничего не изменено.
+
+Download Darner?
+Скачать Darner?
+
+Darner is another translation layer, made by its own authors. Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) into the darner folder here.
+Darner — другой слой перевода, его делают свои авторы. Ignition скачивает darner.exe{0} из релизов Darner на GitHub ({1}) в папку darner здесь.
+
+Darner keeps its settings, saves and shader cache in its own folder ({0}). It needs an NVIDIA RTX graphics card, 32 GB of RAM and an SSD. Its first start prepares every shader before the game, which takes a while.
+Darner хранит свои настройки, сохранения и кэш шейдеров в собственной папке ({0}). Ему нужны видеокарта NVIDIA RTX, 32 ГБ RAM и SSD. Первый запуск готовит все шейдеры перед игрой, это занимает время.
+
+Download Darner
+Скачать Darner
+
+For Darner this is F1's FRAME RATE CAP: a change in either shows in the other.
+Для Darner это FRAME RATE CAP из F1: изменение в одном видно в другом.
+
+Check GitHub for new versions of Darner and Ignition at start
+Проверять на GitHub новые версии Darner и Ignition при запуске
+
+Looks at the release pages of Darner and Ignition on GitHub. You're asked before anything is installed.
+Смотрит страницы релизов Darner и Ignition на GitHub. Перед любой установкой вас спросят.
+
+Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).
+Ignition {0}. Новые версии Darner и Ignition ищутся на GitHub (см. Обновления выше).
+
+An update is being installed. Play when it's done.
+Устанавливается обновление. Играйте, когда оно закончится.
+
+Darner is starting the game again. Stop it once it's running.
+Darner перезапускает игру. Остановите её, когда она запустится.
+
+Progress since your last save is lost. The game is closed the way its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
+Прогресс с последнего сохранения будет потерян. Игра закрывается так же, как кнопкой закрытия окна, поэтому Darner сохраняет скомпилированные конвейеры и следующий запуск будет быстрее.
+
+Closing the game: Darner is saving its compiled pipelines…
+Игра закрывается: Darner сохраняет скомпилированные конвейеры…
+
+Darner is starting the game again…
+Darner перезапускает игру…
+
+Running.
+Запущено.
+
+Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.
+Запущено. Первый запуск каждой версии Darner готовит все шейдеры перед игрой, в отдельном окне: это занимает время.
+
+A copy of Darner's data folder (the game's saves and settings) is zipped into backups\ before each Darner update; the newest 10 are kept.
+Перед каждым обновлением Darner копия папки данных Darner (сохранения и настройки игры) упаковывается в backups\; хранятся 10 последних.
+
+Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can help with broken graphics; the next start makes them again before the game, which takes a while.
+Переведённые шейдеры и скомпилированные конвейеры Darner, в {0}: {1}. Очистка может помочь при сломанной графике; следующий запуск создаёт их заново перед игрой, это занимает время.
+
+Darner's translated shaders and compiled pipelines are deleted. Its next start makes them again before the game, which takes a while. Your saves and Darner's settings aren't touched.
+Переведённые шейдеры и скомпилированные конвейеры Darner удаляются. Следующий запуск создаёт их заново перед игрой, это занимает время. Ваши сохранения и настройки Darner не затрагиваются.
+
+Clearing the shader cache…
+Очистка кэша шейдеров…
+
+Bug report copied. Paste it into Darner's Discord server or an issue, and attach the zip that ZIP LOGS (Settings > Game) makes.
+Отчёт об ошибке скопирован. Вставьте его на Discord-сервер Darner или в issue и приложите zip, который делает УПАКОВАТЬ ЛОГИ (Настройки > Игра).
+
+Darner is installed. Put a shortcut to Ignition on the desktop?
+Darner установлен. Создать ярлык Ignition на рабочем столе?
+
+TRANSLATION LAYER
+СЛОЙ ПЕРЕВОДА
+
+Ignition starts with {0} the next time it opens.
+Ignition запустится с {0} при следующем открытии.
+
+The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder, {2}, not in this one. Picking larp starts Ignition again with larp.
+Игра запускается с {0}, из релизов Darner на GitHub ({1}). Darner хранит свои настройки, сохранения и кэш шейдеров в собственной папке, {2}, а не в этой. Выбор larp перезапускает Ignition с larp.
+
+The game starts with larp. Darner is another translation layer, made by its own authors: picking it gets darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, and Ignition starts again with it. Your larp stays as it is.
+Игра запускается с larp. Darner — другой слой перевода, его делают свои авторы: при выборе darner.exe скачивается из релизов Darner на GitHub ({0}), если его здесь ещё нет, и Ignition перезапускается с ним. Ваш larp остаётся как есть.
+
+Stop the game first, then pick the translation layer.
+Сначала остановите игру, затем выберите слой перевода.
+
+An update is being installed. Pick the translation layer when it's done.
+Устанавливается обновление. Выберите слой перевода, когда оно закончится.
+
+Download larp?
+Скачать larp?
+
+larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases and installs it here, then starts again with it. Darner stays as it is.
+larp ещё нет в этой папке. Ignition скачивает его из релизов larp на GitHub, устанавливает сюда и перезапускается с ним. Darner остаётся как есть.
+
+Ignition stays with {0}.
+Ignition остаётся с {0}.
+
+Stop the game first: darner.exe can't be replaced while it runs.
+Сначала остановите игру: darner.exe нельзя заменить, пока он работает.
+
+Looking up Darner's releases on GitHub…
+Поиск релизов Darner на GitHub…
+
+Darner's GitHub page has no darner.exe to download.
+На странице Darner на GitHub нет darner.exe для скачивания.
+
+Darner wasn't installed; nothing was changed.
+Darner не установлен; ничего не изменено.
+
+Darner wasn't installed
+Darner не установлен
+
+darner.exe may be open in another program.
+Возможно, darner.exe открыт в другой программе.
+
+Installed {0}.
+Установлено: {0}.
+
+Darner {0} is out
+Вышел Darner {0}
+
+darner.exe{0} is downloaded from Darner's GitHub releases ({1}) and put in place of yours. Your saves are backed up first; Darner's settings and your game folder are kept. Its first start prepares every shader before the game, which takes a while.
+darner.exe{0} скачивается из релизов Darner на GitHub ({1}) и заменяет ваш. Сначала копируются ваши сохранения; настройки Darner и папка игры остаются. Первый запуск готовит все шейдеры перед игрой, это занимает время.
+
+DARNER
+DARNER
+
+OPEN DARNER'S FOLDER
+ОТКРЫТЬ ПАПКУ DARNER
+
+ZIP LOGS
+УПАКОВАТЬ ЛОГИ
+
+Zipping Darner's logs…
+Упаковка логов Darner…
+
+Darner's logs are zipped: File Explorer shows the zip to attach to a bug report.
+Логи Darner упакованы: Проводник показывает zip, который нужно приложить к отчёту об ошибке.
+
+Darner's own settings (resolution, DLSS, frame generation, ray tracing, controls and more) are in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Собственные настройки Darner (разрешение, DLSS, генерация кадров, трассировка лучей, управление и другое) находятся в его меню F1 в игре. «Упаковать логи» собирает последние логи Darner для отчёта об ошибке.
+
+GET DLSS FILES
+СКАЧАТЬ ФАЙЛЫ DLSS
+
+Get NVIDIA's DLSS files?
+Скачать файлы DLSS от NVIDIA?
+
+Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). They are NVIDIA's, under NVIDIA's licences, and not part of Darner or Ignition.
+Darner скачивает файлы DLSS и генерации кадров от NVIDIA (около 70 МБ) с собственной страницы NVIDIA на GitHub (github.com/NVIDIA-RTX/Streamline). Они принадлежат NVIDIA, по лицензиям NVIDIA, и не входят в Darner или Ignition.
+
+Download
+Скачать
+
+Getting NVIDIA's DLSS files…
+Скачивание файлов DLSS от NVIDIA…
+
+NVIDIA's DLSS files are in. Turn DLSS on in F1 in the game.
+Файлы DLSS от NVIDIA на месте. Включите DLSS в F1 в игре.
+
+GET FSR FILES
+СКАЧАТЬ ФАЙЛЫ FSR
+
+Get AMD's FSR 3 files?
+Скачать файлы FSR 3 от AMD?
+
+Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are AMD's, under AMD's licence, and not part of Darner or Ignition.
+Darner скачивает файлы генерации кадров FSR 3 от AMD (около 85 МБ) с собственной страницы AMD на GitHub (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). Они принадлежат AMD, по лицензии AMD, и не входят в Darner или Ignition.
+
+Getting AMD's FSR 3 files…
+Скачивание файлов FSR 3 от AMD…
+
+AMD's FSR 3 files are in. Pick FSR 3 frame generation in F1 in the game.
+Файлы FSR 3 от AMD на месте. Выберите генерацию кадров FSR 3 в F1 в игре.
+
+Started from Ignition, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also gets NVIDIA's files at the next start.
+При запуске из Ignition Darner не останавливается, чтобы спросить об этих загрузках, поэтому игра работает без них, пока вы не скачаете их здесь. Включение DLSS в F1 тоже скачивает файлы NVIDIA при следующем запуске.
+
+Stop the game first: Darner's files are in use while it runs.
+Сначала остановите игру: файлы Darner используются, пока она работает.
+
+Darner couldn't be started. See the Log tab.
+Не удалось запустить Darner. См. вкладку Лог.
+
+darner.exe {0} ended with code {1}. The Log tab has what it said.
+darner.exe {0} завершился с кодом {1}. Во вкладке Лог есть то, что он вывел.
+
+Type the code the game ended with (the Play page and the Log tab show it as "exit …"), or the +0x… number from {0}.
+Введите код, с которым завершилась игра (страница Играть и вкладка Лог показывают его как «exit …»), или число +0x… из {0}.
+
+Problems people often meet with Darner, and what helps.
+Частые проблемы с Darner и что помогает.
+
+Ask in Darner's Discord server
+Спросить на Discord-сервере Darner
+
+Darner Discord server
+Discord-сервере Darner
+
+Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Нажатое в игре, закрывает игру так же, как «Стоп», поэтому Darner сохраняет скомпилированные шейдеры и следующий запуск быстрее. Нажмите кнопку, затем клавиши; Backspace отключает. Прогресс с последнего сохранения теряется.
+
+Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
+Кэш шейдеров Darner находится на жёстком диске, а не на SSD: загрузка шейдеров оттуда тормозит гораздо сильнее. В игре F1 > TOOLS > SHADER CACHE FOLDER переносит его на SSD.
+
+Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
+Или скачайте Darner, другой слой перевода, из его релизов на GitHub ({0}). Ему нужна видеокарта NVIDIA RTX.
+
+Update your graphics driver. In F1 in the game: play as Series S, keep RAY TRACING off, and set MEMORY > VIDEO MEMORY LIMIT a little under your card's size. Then clear the shader cache once (Settings > Game).
+Обновите графический драйвер. В F1 в игре: играйте как Series S, оставьте RAY TRACING выключенным и задайте MEMORY > VIDEO MEMORY LIMIT чуть ниже объёма памяти вашей карты. Затем один раз очистите кэш шейдеров (Настройки > Игра).
+
+Update Darner (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new version. If it stays, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
+Обновите Darner (Настройки > Обновления > Проверить), затем очистите кэш шейдеров (Настройки > Игра), чтобы новая версия создала шейдеры заново. Если не помогло, нажмите УПАКОВАТЬ ЛОГИ (Настройки > Игра) и спросите с этим zip на Discord-сервере Darner.
+
+The game stopped itself (stack buffer check or an intentional abort).
+Игра остановила себя сама (проверка буфера стека или намеренное прерывание).
+
+Laptops and PCs with two graphics cards: pick the fast one in F1 > PICTURE > GPU. Cards with 8 GB or less: play as Series S and set VIDEO MEMORY LIMIT in F1 a little under your card's size. Let Windows manage the page file size, on an SSD with free space.
+Ноутбуки и ПК с двумя видеокартами: выберите быструю в F1 > PICTURE > GPU. Карты с 8 ГБ и меньше: играйте как Series S и задайте VIDEO MEMORY LIMIT в F1 чуть ниже объёма памяти вашей карты. Пусть Windows управляет размером файла подкачки, на SSD со свободным местом.
+
+Open crashes.log (where it is, is at the top of this page) and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
+Откройте crashes.log (где он лежит, написано вверху этой страницы) и найдите число +0x… после dll игры у последнего сбоя; введите это число здесь (например +0x3e42541), чтобы узнать точную причину.
+
+darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Launcher.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+darner.exe может быть повреждён или заблокирован антивирусом: удалите darner\darner.exe рядом с Launcher.exe и нажмите Играть, и Ignition скачает его заново. Установите последний Microsoft Visual C++ Redistributable (x64), затем перезагрузите Windows.
+
+Update Darner and clear the shader cache. If it keeps happening at the same place, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
+Обновите Darner и очистите кэш шейдеров. Если это повторяется в одном и том же месте, нажмите УПАКОВАТЬ ЛОГИ (Настройки > Игра) и спросите с этим zip на Discord-сервере Darner.
+
+Darner stopped on an internal error (a Rust panic).
+Darner остановился из-за внутренней ошибки (паника Rust).
+
+The Log tab shows a line with "panic" and the reason. Update Darner; if it stays, press ZIP LOGS (Settings > Game) and post the zip in Darner's Discord server.
+Вкладка Лог показывает строку с «panic» и причину. Обновите Darner; если не помогло, нажмите УПАКОВАТЬ ЛОГИ (Настройки > Игра) и выложите zip на Discord-сервере Darner.
+
+The game was ended from outside (Force stop or Task Manager).
+Игру завершили извне (принудительная остановка или Диспетчер задач).
+
+Not a crash. Close the game with its own close button, Alt+F4 or Stop instead, so it can finish writing what it keeps.
+Это не сбой. Закрывайте игру её собственной кнопкой закрытия, Alt+F4 или кнопкой Стоп, чтобы она успела дописать то, что сохраняет.
+
+Update your graphics driver and clear the shader cache once (Settings > Game). In F1, turn RAY TRACING off. If it stays, press ZIP LOGS and ask in Darner's Discord server with the zip.
+Обновите графический драйвер и один раз очистите кэш шейдеров (Настройки > Игра). В F1 выключите RAY TRACING. Если не помогло, нажмите УПАКОВАТЬ ЛОГИ и спросите с этим zip на Discord-сервере Darner.
+
+Usually the first heavy shader compiling or a slow disk. Start again: what was compiled is kept, so the next start gets further. Keep the game and Darner's shader cache on an SSD (F1 > TOOLS > SHADER CACHE FOLDER moves it).
+Обычно это первая тяжёлая компиляция шейдеров или медленный диск. Запустите снова: скомпилированное сохраняется, так что следующий запуск продвинется дальше. Держите игру и кэш шейдеров Darner на SSD (F1 > TOOLS > SHADER CACHE FOLDER переносит его).
+
+Where are Darner's settings?
+Где настройки Darner?
+
+The game is slow
+Игра тормозит
+
+Stutter in the first minutes of a new Darner version
+Рывки в первые минуты новой версии Darner
+
+Stutters or crashes with an 8 GB card
+Рывки или сбои с картой на 8 ГБ
+
+The picture is broken after an update
+Картинка сломалась после обновления
+
+The game is too dark
+Игра слишком тёмная
+
+The game runs on the wrong graphics card
+Игра работает не на той видеокарте
+
+My larp saves aren't in Darner
+Моих сохранений larp нет в Darner
+
+Reporting a problem
+Сообщить о проблеме
+
+Press F1 in the game: resolution, DLSS, frame generation, ray tracing, controls and more are there. SAVE AND RESTART starts the game again with them, and Ignition follows it. The console and frame rate cap set in Ignition are the same ones F1 has.
+Нажмите F1 в игре: разрешение, DLSS, генерация кадров, трассировка лучей, управление и другое находятся там. SAVE AND RESTART перезапускает игру с ними, и Ignition следует за ней. Консоль и ограничение кадров, выбранные в Ignition, — те же, что в F1.
+
+Press F2 in the game (WHAT LIMITS FPS). If it says the card (GPU): turn RAY TRACING off in F1, then lower RESOLUTION or use DLSS Quality or Performance, then try Series S. If it says the CPU: Series S helps the most.
+Нажмите F2 в игре (WHAT LIMITS FPS). Если там видеокарта (GPU): выключите RAY TRACING в F1, затем снизьте RESOLUTION или включите DLSS Quality или Performance, затем попробуйте Series S. Если там процессор (CPU): больше всего помогает Series S.
+
+Darner prepares the shaders at the first start of each new version, and F1 > TOOLS > PRELOAD SHADERS does it again. Keep the game and Darner's shader cache on an SSD.
+Darner готовит шейдеры при первом запуске каждой новой версии, а F1 > TOOLS > PRELOAD SHADERS делает это снова. Держите игру и кэш шейдеров Darner на SSD.
+
+Play as Series S, keep RAY TRACING off, and set F1 > MEMORY > VIDEO MEMORY LIMIT a little under your card's size.
+Играйте как Series S, оставьте RAY TRACING выключенным и задайте F1 > MEMORY > VIDEO MEMORY LIMIT чуть ниже объёма памяти вашей карты.
+
+Clear the shader cache (Settings > Game, or F1 > TOOLS > CLEAR SHADER CACHE). If it's still broken, use RESET ALL TO PLAY DEFAULTS in F1.
+Очистите кэш шейдеров (Настройки > Игра или F1 > TOOLS > CLEAR SHADER CACHE). Если всё ещё сломано, используйте RESET ALL TO PLAY DEFAULTS в F1.
+
+In F1, raise LIGHT ESTIMATE to 1, or use GRAY SHADOW LIFT.
+В F1 поднимите LIGHT ESTIMATE до 1 или используйте GRAY SHADOW LIFT.
+
+Pick your fast card in F1 > PICTURE > GPU. The play log's "host device on the card" line says which card Darner chose.
+Выберите быструю карту в F1 > PICTURE > GPU. Строка «host device on the card» в логе игры показывает, какую карту выбрал Darner.
+
+Darner keeps its own data folder. Copy the saves and storage folders from data\7952987A\ in the larp folder into data\7952987A\ in Darner's data folder, never settings.ini or temp\.
+У Darner своя папка данных. Скопируйте папки saves и storage из data\7952987A\ в папке larp в data\7952987A\ в папке данных Darner, никогда settings.ini или temp\.
+
+Press ZIP LOGS (Settings > Game) after the run that went wrong and attach the zip File Explorer shows. Say which graphics card, Windows version and Darner version you used.
+После неудачного запуска нажмите УПАКОВАТЬ ЛОГИ (Настройки > Игра) и приложите zip, который показывает Проводник. Укажите видеокарту, версию Windows и версию Darner.
+
+Install larp or Darner
+Установить larp или Darner
+
+This PC has no NVIDIA graphics card: Darner may not run on it.
+На этом ПК нет видеокарты NVIDIA: Darner может на нём не работать.

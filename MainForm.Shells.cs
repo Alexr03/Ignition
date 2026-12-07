@@ -112,7 +112,12 @@ namespace Ignition
             if (shell == "dashboard") brand.Ink = Theme.Heading;
             statusChip = new Chip();
             newsChip = new Chip();
-            newsChip.Click += (s, e) => { if (lastLarpOffer != null) { larpOffer = lastLarpOffer; OfferGitHubUpdates(); } };
+            newsChip.Click += (s, e) =>
+            {
+                if (darner ? lastDarnerOffer == null : lastLarpOffer == null) return;
+                if (darner) darnerOffer = lastDarnerOffer; else larpOffer = lastLarpOffer;
+                OfferGitHubUpdates();
+            };
             stateChip = new Chip();
             if (shell == "library")
             {
@@ -121,6 +126,7 @@ namespace Ignition
             consoleSwitch = new SegmentSwitch("Xbox Series X", "Xbox Series S");
             consoleSwitch.Changed += (s, e) => { consoleBox.SelectedIndex = consoleSwitch.Index; SetConsole(consoleSwitch.Index == 1); };
             consoleBox.SelectedChanged += (s, e) => consoleSwitch.Index = consoleBox.SelectedIndex;
+            consoleSwitch.Index = consoleBox.SelectedIndex; // the console read from the settings before the shell was built
 
             var soft = Color.FromArgb(168, 168, 174);
             bool onSurface = shell == "dashboard"; // the status column: the design's own surface, not the picture
@@ -130,7 +136,7 @@ namespace Ignition
             buildLine = ShellLabel(Theme.Small, Theme.PictureGood);
             lastCaption = ShellLabel(Theme.Section, capColor, Theme.Case(L.T("LAST PLAYED")));
             lastValue = ShellLabel(StatValueFont, onSurface ? Theme.Text : Theme.OnPicture);
-            buildCaption = ShellLabel(Theme.Section, capColor, Theme.Case(L.T("LARP BUILD")));
+            buildCaption = ShellLabel(Theme.Section, capColor, Theme.Case(darner ? L.T("TRANSLATION LAYER") : L.T("LARP BUILD")));
             buildValue = ShellLabel(StatValueFont, Theme.Text);
             folderCaption = ShellLabel(Theme.Section, capColor, Theme.Case(L.T("GAME FOLDER")));
             sectionLabel = ShellLabel(shell == "showcase" ? Theme.Section : PanelTitleFont, shell == "showcase" ? soft : Theme.Heading,
@@ -206,15 +212,17 @@ namespace Ignition
                 stateChip.Text = running ? L.T("Playing now") : TotalPlaySeconds() > 0 ? L.T("Continue playing") : L.T("Ready to play");
             else { stateChip.Text = ok ? L.T("Installed") : L.T("No game folder"); stateChip.Dot = ok ? Theme.PictureGood : Theme.PictureBad; }
 
-            string build = LarpBuildText();
-            var o = lastLarpOffer;
-            if (o != null) { newsChip.Badge = Theme.Case(L.T("NEW")); newsChip.Text = L.F("larp {0} is out", o.Describe); newsChip.Clickable = true; }
-            else { newsChip.Badge = ShellKind == "showcase" ? "larp" : null; newsChip.Text = build; newsChip.Clickable = false; }
+            string build = LayerBuildText();
+            string news = darner ? (lastDarnerOffer != null ? L.F("Darner {0} is out", lastDarnerOffer.Tag) : null)
+                                 : (lastLarpOffer != null ? L.F("larp {0} is out", lastLarpOffer.Describe) : null);
+            var o = news;
+            if (o != null) { newsChip.Badge = Theme.Case(L.T("NEW")); newsChip.Text = news; newsChip.Clickable = true; }
+            else { newsChip.Badge = ShellKind == "showcase" ? LayerName : null; newsChip.Text = build; newsChip.Clickable = false; }
             buildLine.Text = "●  " + build + (o != null ? "  ·  " + L.T("Update available") : lastCheckOk == true ? "  ·  " + L.T("Up to date") : "");
             buildLine.ForeColor = o != null ? Theme.Accent : Theme.PictureGood;
             buildValue.Text = build;
             lastValue.Text = LastPlayedText();
-            updatesText.Text = o != null ? L.F("larp {0} is out", o.Describe)
+            updatesText.Text = o != null ? news
                              : lastCheckOk == true ? L.T("Up to date") + ": " + build
                              : lastCheckOk == false ? L.T("Couldn't reach GitHub.")
                              : githubChecking ? L.T("Checking GitHub…") : build;
@@ -222,8 +230,10 @@ namespace Ignition
             if (crashCard != null) LayoutHero();
         }
 
-        string LarpBuildText()
+        /// <summary>The layer's version, short: "larp v1.2", "Darner v2026.12.04.01".</summary>
+        string LayerBuildText()
         {
+            if (darner) return Darner.Describe(pkg);
             string b = pkg.BuildInfo();
             var v = PackageUpdate.LarpVersion(b);
             if (v != null) return "larp v" + v;
@@ -336,7 +346,7 @@ namespace Ignition
             brand.Height = Z(34);
             brand.Bounds = new Rectangle(Z(22), (topH - Z(34)) / 2, brand.PreferredWidth(g), Z(34));
             int x = brand.Right + Z(30);
-            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
+            foreach (var t in TabOrder)
             {
                 var sz = t.Preferred(g);
                 t.Bounds = new Rectangle(x, (topH - sz.Height) / 2, sz.Width, sz.Height);
@@ -417,7 +427,7 @@ namespace Ignition
             gameName.Bounds = new Rectangle(brand.Right + Z(40), (topH - gs.Height) / 2, gs.Width, gs.Height);
             plates.Add(new HeroPanel.Plate { R = new RectangleF(gameName.Left, gameName.Bottom + Z(8), gs.Width, Z(2)), Fill = Theme.Accent });
             int x = btnMin.Left - Z(20);
-            foreach (var t in new[] { tabCrash, tabLog, tabSettings, tabSaves, tabMods, tabPlay })
+            foreach (var t in TabOrder.Reverse())
             {
                 var sz = t.Preferred(g);
                 x -= sz.Width;
@@ -502,7 +512,7 @@ namespace Ignition
             CaptionButtons(W, 0, Z(38), Z(30), 0);
             brand.Bounds = new Rectangle((railW - Z(40)) / 2, Z(22), Z(40), Z(40));
             int ty = Z(104);
-            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
+            foreach (var t in TabOrder)
             {
                 var sz = t.Preferred(g);
                 t.Bounds = new Rectangle((railW - sz.Width) / 2, ty, sz.Width, sz.Height);

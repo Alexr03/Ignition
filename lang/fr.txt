@@ -1794,3 +1794,306 @@ Are you sure?
 
 I recommend getting the official build of larp from larp's Fluxer server: {0}
 Je recommande de récupérer la version officielle de larp sur le serveur Fluxer de larp : {0}
+
+The download isn't darner.exe; nothing was changed.
+Le téléchargement n'est pas darner.exe ; rien n'a été modifié.
+
+Download Darner?
+Télécharger Darner ?
+
+Darner is another translation layer, made by its own authors. Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) into the darner folder here.
+Darner est une autre couche de traduction, faite par ses propres auteurs. Ignition télécharge darner.exe{0} depuis les versions GitHub de Darner ({1}) dans le dossier darner ici.
+
+Darner keeps its settings, saves and shader cache in its own folder ({0}). It needs an NVIDIA RTX graphics card, 32 GB of RAM and an SSD. Its first start prepares every shader before the game, which takes a while.
+Darner garde ses réglages, ses sauvegardes et son cache de shaders dans son propre dossier ({0}). Il lui faut une carte graphique NVIDIA RTX, 32 Go de RAM et un SSD. Son premier lancement prépare tous les shaders avant le jeu, ce qui prend un moment.
+
+Download Darner
+Télécharger Darner
+
+For Darner this is F1's FRAME RATE CAP: a change in either shows in the other.
+Avec Darner, c'est le FRAME RATE CAP de F1 : un changement dans l'un se voit dans l'autre.
+
+Check GitHub for new versions of Darner and Ignition at start
+Chercher sur GitHub de nouvelles versions de Darner et d'Ignition au démarrage
+
+Looks at the release pages of Darner and Ignition on GitHub. You're asked before anything is installed.
+Consulte les pages de versions de Darner et d'Ignition sur GitHub. On te demande avant toute installation.
+
+Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).
+Ignition {0}. Les nouvelles versions de Darner et d'Ignition sont trouvées sur GitHub (voir Mises à jour plus haut).
+
+An update is being installed. Play when it's done.
+Une mise à jour est en cours d'installation. Joue quand elle est finie.
+
+Darner is starting the game again. Stop it once it's running.
+Darner relance le jeu. Arrête-le une fois qu'il tourne.
+
+Progress since your last save is lost. The game is closed the way its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
+La progression depuis ta dernière sauvegarde est perdue. Le jeu est fermé comme par le bouton de fermeture de sa fenêtre, donc Darner garde les pipelines compilés et le prochain lancement est plus rapide.
+
+Closing the game: Darner is saving its compiled pipelines…
+Fermeture du jeu : Darner enregistre ses pipelines compilés…
+
+Darner is starting the game again…
+Darner relance le jeu…
+
+Running.
+En cours.
+
+Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.
+En cours. Le premier lancement de chaque version de Darner prépare tous les shaders avant le jeu, dans sa propre fenêtre : cela prend un moment.
+
+A copy of Darner's data folder (the game's saves and settings) is zipped into backups\ before each Darner update; the newest 10 are kept.
+Une copie du dossier de données de Darner (sauvegardes et réglages du jeu) est zippée dans backups\ avant chaque mise à jour de Darner ; les 10 plus récentes sont gardées.
+
+Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can help with broken graphics; the next start makes them again before the game, which takes a while.
+Les shaders traduits et les pipelines compilés de Darner, dans {0} : {1}. Les vider peut aider avec des graphismes cassés ; le prochain lancement les refait avant le jeu, ce qui prend un moment.
+
+Darner's translated shaders and compiled pipelines are deleted. Its next start makes them again before the game, which takes a while. Your saves and Darner's settings aren't touched.
+Les shaders traduits et les pipelines compilés de Darner sont supprimés. Son prochain lancement les refait avant le jeu, ce qui prend un moment. Tes sauvegardes et les réglages de Darner ne sont pas touchés.
+
+Clearing the shader cache…
+Vidage du cache des shaders…
+
+Bug report copied. Paste it into Darner's Discord server or an issue, and attach the zip that ZIP LOGS (Settings > Game) makes.
+Rapport de bug copié. Colle-le sur le serveur Discord de Darner ou dans une issue, et joins le zip que fait ZIPPER LES JOURNAUX (Paramètres > Jeu).
+
+Darner is installed. Put a shortcut to Ignition on the desktop?
+Darner est installé. Mettre un raccourci vers Ignition sur le bureau ?
+
+TRANSLATION LAYER
+COUCHE DE TRADUCTION
+
+Ignition starts with {0} the next time it opens.
+Ignition démarre avec {0} à sa prochaine ouverture.
+
+The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder, {2}, not in this one. Picking larp starts Ignition again with larp.
+Le jeu démarre avec {0}, des versions GitHub de Darner ({1}). Darner garde ses réglages, ses sauvegardes et son cache de shaders dans son propre dossier, {2}, pas dans celui-ci. Choisir larp relance Ignition avec larp.
+
+The game starts with larp. Darner is another translation layer, made by its own authors: picking it gets darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, and Ignition starts again with it. Your larp stays as it is.
+Le jeu démarre avec larp. Darner est une autre couche de traduction, faite par ses propres auteurs : la choisir récupère darner.exe depuis les versions GitHub de Darner ({0}) s'il n'est pas encore ici, et Ignition redémarre avec elle. Ton larp reste tel quel.
+
+Stop the game first, then pick the translation layer.
+Arrête d'abord le jeu, puis choisis la couche de traduction.
+
+An update is being installed. Pick the translation layer when it's done.
+Une mise à jour est en cours d'installation. Choisis la couche de traduction quand elle est finie.
+
+Download larp?
+Télécharger larp ?
+
+larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases and installs it here, then starts again with it. Darner stays as it is.
+larp n'est pas encore dans ce dossier. Ignition le télécharge depuis les versions GitHub de larp, l'installe ici, puis redémarre avec lui. Darner reste tel quel.
+
+Ignition stays with {0}.
+Ignition reste avec {0}.
+
+Stop the game first: darner.exe can't be replaced while it runs.
+Arrête d'abord le jeu : darner.exe ne peut pas être remplacé pendant qu'il tourne.
+
+Looking up Darner's releases on GitHub…
+Recherche des versions de Darner sur GitHub…
+
+Darner's GitHub page has no darner.exe to download.
+La page GitHub de Darner n'a aucun darner.exe à télécharger.
+
+Darner wasn't installed; nothing was changed.
+Darner n'a pas été installé ; rien n'a été modifié.
+
+Darner wasn't installed
+Darner n'a pas été installé
+
+darner.exe may be open in another program.
+darner.exe est peut-être ouvert dans un autre programme.
+
+Installed {0}.
+{0} installé.
+
+Darner {0} is out
+Darner {0} est disponible
+
+darner.exe{0} is downloaded from Darner's GitHub releases ({1}) and put in place of yours. Your saves are backed up first; Darner's settings and your game folder are kept. Its first start prepares every shader before the game, which takes a while.
+darner.exe{0} est téléchargé depuis les versions GitHub de Darner ({1}) et remplace le tien. Tes sauvegardes sont d'abord copiées ; les réglages de Darner et ton dossier du jeu sont gardés. Son premier lancement prépare tous les shaders avant le jeu, ce qui prend un moment.
+
+DARNER
+DARNER
+
+OPEN DARNER'S FOLDER
+OUVRIR LE DOSSIER DE DARNER
+
+ZIP LOGS
+ZIPPER LES JOURNAUX
+
+Zipping Darner's logs…
+Zippage des journaux de Darner…
+
+Darner's logs are zipped: File Explorer shows the zip to attach to a bug report.
+Les journaux de Darner sont zippés : l'Explorateur de fichiers montre le zip à joindre à un rapport de bug.
+
+Darner's own settings (resolution, DLSS, frame generation, ray tracing, controls and more) are in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Les réglages propres à Darner (résolution, DLSS, génération d'images, ray tracing, commandes et plus) sont dans son menu F1 en jeu. Zipper les journaux rassemble les journaux les plus récents de Darner pour un rapport de bug.
+
+GET DLSS FILES
+OBTENIR LES FICHIERS DLSS
+
+Get NVIDIA's DLSS files?
+Obtenir les fichiers DLSS de NVIDIA ?
+
+Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). They are NVIDIA's, under NVIDIA's licences, and not part of Darner or Ignition.
+Darner télécharge les fichiers DLSS et de génération d'images de NVIDIA (environ 70 Mo) depuis la propre page GitHub de NVIDIA (github.com/NVIDIA-RTX/Streamline). Ils appartiennent à NVIDIA, sous les licences de NVIDIA, et ne font pas partie de Darner ni d'Ignition.
+
+Download
+Télécharger
+
+Getting NVIDIA's DLSS files…
+Récupération des fichiers DLSS de NVIDIA…
+
+NVIDIA's DLSS files are in. Turn DLSS on in F1 in the game.
+Les fichiers DLSS de NVIDIA sont là. Active DLSS dans F1 en jeu.
+
+GET FSR FILES
+OBTENIR LES FICHIERS FSR
+
+Get AMD's FSR 3 files?
+Obtenir les fichiers FSR 3 d'AMD ?
+
+Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are AMD's, under AMD's licence, and not part of Darner or Ignition.
+Darner télécharge les fichiers de génération d'images FSR 3 d'AMD (environ 85 Mo) depuis la propre page GitHub d'AMD (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). Ils appartiennent à AMD, sous la licence d'AMD, et ne font pas partie de Darner ni d'Ignition.
+
+Getting AMD's FSR 3 files…
+Récupération des fichiers FSR 3 d'AMD…
+
+AMD's FSR 3 files are in. Pick FSR 3 frame generation in F1 in the game.
+Les fichiers FSR 3 d'AMD sont là. Choisis la génération d'images FSR 3 dans F1 en jeu.
+
+Started from Ignition, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also gets NVIDIA's files at the next start.
+Lancé depuis Ignition, Darner ne s'arrête pas pour demander ces téléchargements : le jeu tourne donc sans eux jusqu'à ce que tu les récupères ici. Activer DLSS dans F1 récupère aussi les fichiers de NVIDIA au lancement suivant.
+
+Stop the game first: Darner's files are in use while it runs.
+Arrête d'abord le jeu : les fichiers de Darner sont utilisés pendant qu'il tourne.
+
+Darner couldn't be started. See the Log tab.
+Impossible de lancer Darner. Voir l'onglet Journal.
+
+darner.exe {0} ended with code {1}. The Log tab has what it said.
+darner.exe {0} s'est terminé avec le code {1}. L'onglet Journal contient ce qu'il a dit.
+
+Type the code the game ended with (the Play page and the Log tab show it as "exit …"), or the +0x… number from {0}.
+Tape le code avec lequel le jeu s'est terminé (la page Jouer et l'onglet Journal l'affichent comme « exit … »), ou le nombre +0x… de {0}.
+
+Problems people often meet with Darner, and what helps.
+Problèmes courants avec Darner, et ce qui aide.
+
+Ask in Darner's Discord server
+Demander sur le serveur Discord de Darner
+
+Darner Discord server
+serveur Discord de Darner
+
+Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Pressé en jeu, il ferme le jeu comme Arrêter, pour que Darner garde les shaders compilés et que le prochain lancement soit plus rapide. Cliquez sur le bouton puis appuyez sur les touches ; Retour arrière le désactive. La progression depuis la dernière sauvegarde est perdue.
+
+Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
+Le cache de shaders de Darner est sur un disque dur, pas un SSD : y charger les shaders saccade bien plus. En jeu, F1 > TOOLS > SHADER CACHE FOLDER le déplace sur un SSD.
+
+Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
+Ou télécharge Darner, une autre couche de traduction, depuis ses versions GitHub ({0}). Il lui faut une carte graphique NVIDIA RTX.
+
+Update your graphics driver. In F1 in the game: play as Series S, keep RAY TRACING off, and set MEMORY > VIDEO MEMORY LIMIT a little under your card's size. Then clear the shader cache once (Settings > Game).
+Mets ton pilote graphique à jour. Dans F1 en jeu : joue en Series S, laisse RAY TRACING désactivé et règle MEMORY > VIDEO MEMORY LIMIT un peu sous la mémoire de ta carte. Puis vide le cache des shaders une fois (Paramètres > Jeu).
+
+Update Darner (Settings > Updates > Check now), then clear the shader cache (Settings > Game) so shaders are made again by the new version. If it stays, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
+Mets à jour Darner (Paramètres > Mises à jour > Vérifier), puis vide le cache des shaders (Paramètres > Jeu) pour que la nouvelle version les recrée. Si ça continue, appuie sur ZIPPER LES JOURNAUX (Paramètres > Jeu) et demande avec le zip sur le serveur Discord de Darner.
+
+The game stopped itself (stack buffer check or an intentional abort).
+Le jeu s'est arrêté lui-même (vérification du tampon de pile ou un arrêt volontaire).
+
+Laptops and PCs with two graphics cards: pick the fast one in F1 > PICTURE > GPU. Cards with 8 GB or less: play as Series S and set VIDEO MEMORY LIMIT in F1 a little under your card's size. Let Windows manage the page file size, on an SSD with free space.
+Portables et PC à deux cartes graphiques : choisis la rapide dans F1 > PICTURE > GPU. Cartes de 8 Go ou moins : joue en Series S et règle VIDEO MEMORY LIMIT dans F1 un peu sous la mémoire de ta carte. Laisse Windows gérer la taille du fichier d'échange, sur un SSD avec de la place.
+
+Open crashes.log (where it is, is at the top of this page) and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
+Ouvre crashes.log (son emplacement est en haut de cette page) et trouve le nombre +0x… après la dll du jeu au dernier plantage ; tape ce nombre ici (par exemple +0x3e42541) pour la cause exacte.
+
+darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Launcher.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+darner.exe est peut-être endommagé ou bloqué par l'antivirus : supprime darner\darner.exe à côté de Launcher.exe et appuie sur Jouer, et Ignition le télécharge à nouveau. Installe le dernier Microsoft Visual C++ Redistributable (x64), puis redémarre Windows.
+
+Update Darner and clear the shader cache. If it keeps happening at the same place, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
+Mets à jour Darner et vide le cache des shaders. Si ça arrive toujours au même endroit, appuie sur ZIPPER LES JOURNAUX (Paramètres > Jeu) et demande avec le zip sur le serveur Discord de Darner.
+
+Darner stopped on an internal error (a Rust panic).
+Darner s'est arrêté sur une erreur interne (un panic Rust).
+
+The Log tab shows a line with "panic" and the reason. Update Darner; if it stays, press ZIP LOGS (Settings > Game) and post the zip in Darner's Discord server.
+L'onglet Journal montre une ligne avec « panic » et la raison. Mets à jour Darner ; si ça reste, appuie sur ZIPPER LES JOURNAUX (Paramètres > Jeu) et poste le zip sur le serveur Discord de Darner.
+
+The game was ended from outside (Force stop or Task Manager).
+Le jeu a été arrêté de l'extérieur (Forcer l'arrêt ou le Gestionnaire des tâches).
+
+Not a crash. Close the game with its own close button, Alt+F4 or Stop instead, so it can finish writing what it keeps.
+Pas un plantage. Ferme plutôt le jeu avec son propre bouton de fermeture, Alt+F4 ou Arrêter, pour qu'il finisse d'écrire ce qu'il garde.
+
+Update your graphics driver and clear the shader cache once (Settings > Game). In F1, turn RAY TRACING off. If it stays, press ZIP LOGS and ask in Darner's Discord server with the zip.
+Mets ton pilote graphique à jour et vide le cache des shaders une fois (Paramètres > Jeu). Dans F1, désactive RAY TRACING. Si ça reste, appuie sur ZIPPER LES JOURNAUX et demande avec le zip sur le serveur Discord de Darner.
+
+Usually the first heavy shader compiling or a slow disk. Start again: what was compiled is kept, so the next start gets further. Keep the game and Darner's shader cache on an SSD (F1 > TOOLS > SHADER CACHE FOLDER moves it).
+En général la première grosse compilation de shaders ou un disque lent. Relance : ce qui a été compilé est gardé, donc le lancement suivant va plus loin. Garde le jeu et le cache de shaders de Darner sur un SSD (F1 > TOOLS > SHADER CACHE FOLDER le déplace).
+
+Where are Darner's settings?
+Où sont les réglages de Darner ?
+
+The game is slow
+Le jeu est lent
+
+Stutter in the first minutes of a new Darner version
+Saccades dans les premières minutes d'une nouvelle version de Darner
+
+Stutters or crashes with an 8 GB card
+Saccades ou plantages avec une carte de 8 Go
+
+The picture is broken after an update
+L'image est cassée après une mise à jour
+
+The game is too dark
+Le jeu est trop sombre
+
+The game runs on the wrong graphics card
+Le jeu tourne sur la mauvaise carte graphique
+
+My larp saves aren't in Darner
+Mes sauvegardes de larp ne sont pas dans Darner
+
+Reporting a problem
+Signaler un problème
+
+Press F1 in the game: resolution, DLSS, frame generation, ray tracing, controls and more are there. SAVE AND RESTART starts the game again with them, and Ignition follows it. The console and frame rate cap set in Ignition are the same ones F1 has.
+Appuie sur F1 en jeu : résolution, DLSS, génération d'images, ray tracing, commandes et plus s'y trouvent. SAVE AND RESTART relance le jeu avec eux, et Ignition le suit. La console et la limite d'images choisies dans Ignition sont les mêmes que dans F1.
+
+Press F2 in the game (WHAT LIMITS FPS). If it says the card (GPU): turn RAY TRACING off in F1, then lower RESOLUTION or use DLSS Quality or Performance, then try Series S. If it says the CPU: Series S helps the most.
+Appuie sur F2 en jeu (WHAT LIMITS FPS). S'il indique la carte (GPU) : désactive RAY TRACING dans F1, puis baisse RESOLUTION ou utilise DLSS Quality ou Performance, puis essaie Series S. S'il indique le CPU : Series S aide le plus.
+
+Darner prepares the shaders at the first start of each new version, and F1 > TOOLS > PRELOAD SHADERS does it again. Keep the game and Darner's shader cache on an SSD.
+Darner prépare les shaders au premier lancement de chaque nouvelle version, et F1 > TOOLS > PRELOAD SHADERS le refait. Garde le jeu et le cache de shaders de Darner sur un SSD.
+
+Play as Series S, keep RAY TRACING off, and set F1 > MEMORY > VIDEO MEMORY LIMIT a little under your card's size.
+Joue en Series S, laisse RAY TRACING désactivé et règle F1 > MEMORY > VIDEO MEMORY LIMIT un peu sous la mémoire de ta carte.
+
+Clear the shader cache (Settings > Game, or F1 > TOOLS > CLEAR SHADER CACHE). If it's still broken, use RESET ALL TO PLAY DEFAULTS in F1.
+Vide le cache des shaders (Paramètres > Jeu, ou F1 > TOOLS > CLEAR SHADER CACHE). Si c'est toujours cassé, utilise RESET ALL TO PLAY DEFAULTS dans F1.
+
+In F1, raise LIGHT ESTIMATE to 1, or use GRAY SHADOW LIFT.
+Dans F1, monte LIGHT ESTIMATE à 1, ou utilise GRAY SHADOW LIFT.
+
+Pick your fast card in F1 > PICTURE > GPU. The play log's "host device on the card" line says which card Darner chose.
+Choisis ta carte rapide dans F1 > PICTURE > GPU. La ligne « host device on the card » du journal de jeu indique quelle carte Darner a choisie.
+
+Darner keeps its own data folder. Copy the saves and storage folders from data\7952987A\ in the larp folder into data\7952987A\ in Darner's data folder, never settings.ini or temp\.
+Darner a son propre dossier de données. Copie les dossiers saves et storage de data\7952987A\ dans le dossier de larp vers data\7952987A\ dans le dossier de données de Darner, jamais settings.ini ni temp\.
+
+Press ZIP LOGS (Settings > Game) after the run that went wrong and attach the zip File Explorer shows. Say which graphics card, Windows version and Darner version you used.
+Appuie sur ZIPPER LES JOURNAUX (Paramètres > Jeu) après la session qui a mal tourné et joins le zip que montre l'Explorateur de fichiers. Indique ta carte graphique, ta version de Windows et ta version de Darner.
+
+Install larp or Darner
+Installer larp ou Darner
+
+This PC has no NVIDIA graphics card: Darner may not run on it.
+Ce PC n'a pas de carte graphique NVIDIA : Darner risque de ne pas y fonctionner.

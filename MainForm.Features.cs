@@ -31,7 +31,9 @@ namespace Ignition
             void Add(Control c) { t.RowStyles.Add(new RowStyle(SizeType.AutoSize)); t.Controls.Add(c); }
 
             Add(GroupHeading(L.T("Look up a crash code"), first: true));
-            Add(Note(L.T("Type the code the game ended with (the Play page and the Log tab show it as \"exit …\"), or the +0x… number from data\\7952987A\\crashes.log.")));
+            Add(Note(darner
+                ? L.F("Type the code the game ended with (the Play page and the Log tab show it as \"exit …\"), or the +0x… number from {0}.", Darner.Shown(Path.Combine(Darner.DataDir(), "7952987A", "crashes.log")))
+                : L.T("Type the code the game ended with (the Play page and the Log tab show it as \"exit …\"), or the +0x… number from data\\7952987A\\crashes.log.")));
             Add(SectionLabel(L.T("EXIT OR ERROR CODE")));
             var row = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -52,7 +54,7 @@ namespace Ignition
                 AutoSize = true, Font = Theme.Body, ForeColor = Theme.DialogText, LinkColor = Theme.Accent, ActiveLinkColor = Theme.AccentHover,
                 VisitedLinkColor = Theme.Accent, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(14), 0, S(8)), Visible = false,
             };
-            crashUnknown.LinkClicked += (s, e) => OpenUrl(CrashHelp.FluxerUrl);
+            crashUnknown.LinkClicked += (s, e) => OpenUrl(darner ? Darner.DiscordInvite : CrashHelp.FluxerUrl);
             // what the fix needs to download, when it needs something
             crashLink = Link("", () => { if (crashLinkUrl != null && crashLinkUrl.StartsWith("https://")) OpenUrl(crashLinkUrl); });
             crashLink.Margin = new Padding(S(1), S(10), 0, S(8));
@@ -66,15 +68,19 @@ namespace Ignition
             Add(result);
 
             Add(GroupHeading(L.T("Common issues")));
-            Add(Note(L.T("Problems people often meet, above all when coming from other launchers or the .cmd scripts.")));
-            foreach (var (problem, solution) in CrashHelp.Common)
+            Add(Note(darner
+                ? L.T("Problems people often meet with Darner, and what helps.")
+                : L.T("Problems people often meet, above all when coming from other launchers or the .cmd scripts.")));
+            foreach (var (problem, solution) in CrashHelp.Common(darner))
             {
                 Add(new Label { Text = L.T(problem), AutoSize = true, Font = Theme.BodyBold, ForeColor = Theme.Text, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(16), 0, 0) });
                 var n = Note(L.T(solution));
                 n.Margin = new Padding(S(1), S(4), 0, S(4));
                 Add(n);
             }
-            var more = Link(L.T("Ask in larp's Fluxer server"), () => OpenUrl(CrashHelp.FluxerUrl));
+            var more = darner
+                ? Link(L.T("Ask in Darner's Discord server"), () => OpenUrl(Darner.DiscordInvite))
+                : Link(L.T("Ask in larp's Fluxer server"), () => OpenUrl(CrashHelp.FluxerUrl));
             more.Margin = new Padding(S(1), S(20), 0, S(8));
             Add(more);
             return card;
@@ -85,7 +91,7 @@ namespace Ignition
             string text = crashCodeBox.Text;
             crashName.Visible = crashFix.Visible = crashUnknown.Visible = crashLink.Visible = false;
             if (string.IsNullOrWhiteSpace(text)) return;
-            if (CrashHelp.TryLookUp(text, out string code, out var entry) && entry != null)
+            if (CrashHelp.TryLookUp(text, darner, out string code, out var entry) && entry != null)
             {
                 crashName.Text = code + ":  " + L.T(entry.Name);
                 crashFix.Text = L.T(entry.Fix);
@@ -95,7 +101,7 @@ namespace Ignition
                 return;
             }
             // not a code, or one this list doesn't know
-            string place = L.T("larp Fluxer server");
+            string place = darner ? L.T("Darner Discord server") : L.T("larp Fluxer server");
             string msg = L.F("Error code not recognized, or uncommon. Please search for support in the {0}.", place);
             crashUnknown.Text = msg;
             int at = msg.IndexOf(place, StringComparison.Ordinal);
@@ -150,7 +156,8 @@ namespace Ignition
             loadingSeconds = 0; shaderFiles = 0; shaderLoading = false;
             try
             {
-                Directory.CreateDirectory(pkg.CacheDir);
+                if (darner && !Directory.Exists(pkg.CacheDir)) throw new DirectoryNotFoundException("Darner's cache folder isn't made yet");
+                if (!darner) Directory.CreateDirectory(pkg.CacheDir); // Darner's own folder is Darner's to make
                 shaderWatch = new FileSystemWatcher(pkg.CacheDir) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.FileName, InternalBufferSize = 64 * 1024 };
                 shaderWatch.Created += (s, e) => System.Threading.Interlocked.Increment(ref shaderFiles);
                 shaderWatch.Error += (s, e) => System.Threading.Interlocked.Add(ref shaderFiles, LoadingFiles); // too many to count: loading
@@ -285,7 +292,7 @@ namespace Ignition
         void UpdatePresence()
         {
             if (!DiscordOn) { presence?.Dispose(); presence = null; return; }
-            presence = presence ?? new DiscordPresence(DiscordAppId);
+            presence = presence ?? new DiscordPresence(DiscordAppId) { LayerName = this.LayerName };
             if (presenceTick == null)
             {
                 // once a minute: the play time in all grows while playing, and "Just played" goes after half an hour
@@ -433,6 +440,7 @@ namespace Ignition
         {
             BeginInvoke(new Action(() =>
             {
+                if (IsDisposed || Disposing) return;
                 int r = Dialog.Show(this, L.T("Restart Ignition?"),
                     L.T("Ignition has to start again to use this. It's saved, so you can also restart later."),
                     new[] { L.T("Later"), L.T("Restart now") });
@@ -637,7 +645,8 @@ namespace Ignition
             row.Controls.Add(quitKeyButton);
             row.Controls.Add(reset);
             add(row);
-            add(Note(L.T("Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")));
+            add(Note(darner ? L.T("Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")
+                            : L.T("Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")));
         }
 
         /// <summary>While the game runs: its quit keys, pressed in its window, close it gently.</summary>
@@ -665,6 +674,18 @@ namespace Ignition
         /// loading switch, and a warning when cache\ is on a hard disk.</summary>
         void AddStutterSection(Action<Control> add)
         {
+            if (darner)
+            {
+                // Darner prepares every shader itself at the first start of each version; only the disk is left to say
+                if (Tools.OnHardDisk(pkg.CacheDir) == true)
+                {
+                    add(SectionLabel(L.T("STUTTERING")));
+                    var hdd = Note(L.T("Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD."));
+                    hdd.ForeColor = Theme.Accent;
+                    add(hdd);
+                }
+                return;
+            }
             add(SectionLabel(L.T("STUTTERING")));
             prepareButton = Pill(L.T("PREPARE SHADERS"));
             prepareButton.Click += (s, e) => { if (game == null) Launch(preload: true); };

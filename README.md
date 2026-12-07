@@ -35,6 +35,10 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Set the game folder, frame-rate cap (30, 40 or 60 fps), streamed-texture budget and intro video.
 - Installs larp on first start, either downloaded from larp's GitHub releases or from a zip you
   already have.
+- Also runs [Darner](https://github.com/tyr0nsur/Darner), another translation layer (NVIDIA RTX cards
+  only). Pick larp or Darner under **Settings > Game > Translation layer**; Ignition downloads and
+  updates Darner from its GitHub releases, starts it with `darner.exe play`, keeps its settings in
+  Darner's own `darner-settings.txt`, and follows it when its F1 menu saves and restarts.
 - Checks GitHub at start for new versions of larp and of Ignition itself, and installs them when you
   agree. The larp build is matched to your graphics card (NVIDIA, or larp's AMD test build on Radeon
   cards). A failed update is rolled back.
@@ -116,11 +120,12 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 | **GPU** | An NVIDIA card with a current driver. larp also publishes a test build for AMD Radeon cards, which Ignition picks on PCs that have one |
 | **Game** | Your own copy of the game's Xbox Series files, with `game_scarlett_master.exe` |
 | **larp** | Downloaded by Ignition on first start, or a larp release zip you already have |
+| **Darner** (optional) | An NVIDIA RTX card; downloaded by Ignition from Darner's GitHub releases |
 
 ## Installation
 
 1. Put `Launcher.exe` in an empty folder and run it.
-2. Click **Download larp**. Ignition gets the newest FULL zip for your graphics card from larp's
+2. Click **Download larp** (or **Download Darner**, for Darner). Ignition gets the newest FULL zip for your graphics card from larp's
    GitHub releases and installs it into the folder. If you already have the zip, put it next to
    `Launcher.exe` (it is installed as soon as it appears) or pick it with **Choose zip**.
 3. Click **Choose a folder** on the Play page and pick the game folder (the one that contains
@@ -292,7 +297,8 @@ first, since a running exe can't be replaced.
 | `Updater.cs` | Reading, staging and applying larp zips (FULL and UPDATE), with rollback |
 | `Extras.cs` | Graphics card and driver, bug report, shader cache, save backups, play time, desktop shortcut |
 | `GitHub.cs` | Release checks for larp and Ignition, graphics-card detection, downloads, replacing the launcher |
-| `Setup.cs` | The first-start window that installs larp from a zip |
+| `Setup.cs` | The first-start window that installs larp (from a zip or GitHub) or Darner |
+| `Darner.cs`, `MainForm.Darner.cs` | Darner: its releases, installing and updating it, its settings file, and the translation layer section in Settings |
 | `Mods.cs`, `ModsPage.cs`, `ModViews.cs`, `Vise.cs` | The Mods tab: the list from mods.json and each mod's gallery from its README, installing, uninstalling, turning mods on and off and their load order, the browser page with its cards, list and gallery, and installing VISE and turning it on and off |
 | `bridge\` | `vicehook-bridge.asi` (C, built with `build.cmd`): the VISE plugin that starts ViceHook for ViceHook mods like Kerosene. Ignition carries the built file. |
 | `MainForm.Features.cs` | The Crash tab, play time, Play page layouts, Discord, mods, language and larp source settings |

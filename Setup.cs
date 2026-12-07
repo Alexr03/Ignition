@@ -13,7 +13,7 @@ namespace Ignition
     {
         readonly string folder;
         readonly Label body, status;
-        readonly PillButton download, choose, close;
+        readonly PillButton download, choose, close, darner;
         System.Threading.CancellationTokenSource downloading;
         readonly Timer recheck = new Timer { Interval = 1500 };
         FileSystemWatcher watch;
@@ -21,7 +21,7 @@ namespace Ignition
         string declined; // a zip the user chose not to install into a busy folder (asked once per zip)
         Point dragFrom;
 
-        /// <summary>Whether larp was installed (the launcher opens next).</summary>
+        /// <summary>Whether larp or Darner was installed (the launcher opens next).</summary>
         public bool Installed { get; private set; }
 
         public SetupWindow(string folder)
@@ -43,9 +43,17 @@ namespace Ignition
             catch { }
 
             int S(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
-            int W = S(780), right = S(44);
+            // the buttons first: with long words (some languages) the window grows to fit all four in a row
+            download = new PillButton(L.T("Download larp"), true, 11f);
+            darner = new PillButton(L.T("Download Darner"), false, 11f);
+            choose = new PillButton(L.T("Choose zip…"), false, 11f);
+            close = new PillButton(L.T("Close"), false, 11f);
+            int dw = Math.Max(S(170), download.TextWidth + S(64)), nw = Math.Max(S(170), darner.TextWidth + S(64));
+            int cw = Math.Max(S(150), choose.TextWidth + S(64)), xw = Math.Max(S(120), close.TextWidth + S(64));
+            int right = S(44);
+            int W = Math.Max(S(780), dw + nw + cw + xw + 3 * S(16) + 2 * right);
 
-            var header = new DialogHeader(L.T("Install larp")) { Dock = DockStyle.Top };
+            var header = new DialogHeader(L.T("Install larp or Darner")) { Dock = DockStyle.Top };
             header.Height = header.PreferredHeight;
             header.CloseClicked += (s, e) => CloseNow();
             Controls.Add(header);
@@ -70,7 +78,8 @@ namespace Ignition
             body = new Label
             {
                 Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.DialogText, AutoSize = false,
-                Location = new Point(left, bodyTop), Size = new Size(textW, S(190)),
+                Location = new Point(left, bodyTop),
+                Size = new Size(textW, Math.Max(S(190), TextRenderer.MeasureText(WaitingText(), Theme.Z(DialogHeader.BodyFont), new Size(textW, 0), TextFormatFlags.WordBreak).Height + S(10))),
             };
             Controls.Add(body);
             Drag(body);
@@ -83,17 +92,16 @@ namespace Ignition
             Drag(status);
 
             int bh = S(54), y = status.Bottom + S(24);
-            download = new PillButton(L.T("Download larp"), true, 11f);
-            choose = new PillButton(L.T("Choose zip…"), false, 11f);
-            close = new PillButton(L.T("Close"), false, 11f);
-            int dw = Math.Max(S(170), download.TextWidth + S(64)), cw = Math.Max(S(170), choose.TextWidth + S(64)), xw = Math.Max(S(140), close.TextWidth + S(64));
             download.Bounds = new Rectangle(W - right - dw, y, dw, bh);
-            choose.Bounds = new Rectangle(download.Left - S(16) - cw, y, cw, bh);
+            darner.Bounds = new Rectangle(download.Left - S(16) - nw, y, nw, bh);
+            choose.Bounds = new Rectangle(darner.Left - S(16) - cw, y, cw, bh);
             close.Bounds = new Rectangle(choose.Left - S(16) - xw, y, xw, bh);
             download.Click += (s, e) => Download();
+            darner.Click += (s, e) => DownloadDarner();
             choose.Click += (s, e) => ChooseZip();
             close.Click += (s, e) => CloseNow();
             Controls.Add(download);
+            Controls.Add(darner);
             Controls.Add(choose);
             Controls.Add(close);
             ClientSize = new Size(W, y + bh + S(36));
@@ -104,15 +112,19 @@ namespace Ignition
             recheck.Tick += (s, e) => { recheck.Stop(); Check(); };
         }
 
+        string WaitingText() =>
+            L.T("Ignition is the launcher only; larp itself comes from its own release.") + "\n\n"
+            + L.F("Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.",
+                  GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA", Path.GetFileName(Application.ExecutablePath))
+            + "\n\n" + L.F("Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.", Darner.Repo)
+            + "\n\n" + folder;
+
         void Waiting(string note = null)
         {
-            body.Text = L.T("Ignition is the launcher only; larp itself comes from its own release.") + "\n\n"
-                      + L.F("Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.",
-                            GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA", Path.GetFileName(Application.ExecutablePath))
-                      + "\n\n" + folder;
+            body.Text = WaitingText();
             status.ForeColor = note != null ? Theme.Bad : Theme.DialogText;
             status.Text = note ?? L.T("Waiting for larp.zip…");
-            download.Enabled = choose.Enabled = close.Enabled = true;
+            download.Enabled = choose.Enabled = close.Enabled = darner.Enabled = true;
         }
 
         protected override void OnLoad(EventArgs e) { Opacity = 0; base.OnLoad(e); }
@@ -203,7 +215,7 @@ namespace Ignition
                     L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                     + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
                     new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
-            download.Enabled = choose.Enabled = false;
+            download.Enabled = choose.Enabled = darner.Enabled = false;
             status.ForeColor = Theme.DialogText;
             status.Text = L.T("Looking up larp's releases on GitHub…");
             var cts = downloading = new System.Threading.CancellationTokenSource();
@@ -235,10 +247,48 @@ namespace Ignition
             });
         }
 
+        /// <summary>Downloads darner.exe's newest release from Darner's GitHub into darner\ here and makes Darner the
+        /// layer Ignition starts with.</summary>
+        void DownloadDarner()
+        {
+            if (installing || downloading != null) return;
+            if (!Darner.Confirm(this, null)) return;
+            download.Enabled = choose.Enabled = darner.Enabled = false;
+            status.ForeColor = Theme.DialogText;
+            status.Text = L.T("Looking up Darner's releases on GitHub…");
+            var cts = downloading = new System.Threading.CancellationTokenSource();
+            var pkg = new Package(folder);
+            Darner.Offer offer = null;
+            Action<double> progress = p => { try { BeginInvoke((Action)(() => { if (offer != null && downloading == cts) status.Text = L.F("Downloading {0}…", "Darner " + offer.Tag) + "  " + (int)(p * 100) + "%"; })); } catch { } };
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                offer = Darner.Newest(GitHub.Releases(Darner.Repo)) ?? throw new InvalidOperationException(L.T("Darner's GitHub page has no darner.exe to download."));
+                Darner.Install(pkg, offer, progress, cts.Token);
+                // Ignition starts with Darner from now on (also once larp is put here)
+                try { Package.WriteIni(pkg.LauncherIni, new System.Collections.Generic.Dictionary<string, string> { ["layer"] = "darner" }); }
+                catch { } // without the line, Ignition still starts with Darner while larp isn't here
+            }).ContinueWith(t =>
+            {
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        downloading = null;
+                        if (cts.IsCancellationRequested) return; // closed meanwhile
+                        if (t.IsFaulted) { Waiting(L.T("The download failed:") + " " + t.Exception.GetBaseException().Message); return; }
+                        Installed = true;
+                        status.Text = L.F("Installed {0}.", "Darner " + offer.Tag);
+                        CloseNow();
+                    }));
+                }
+                catch { }
+            });
+        }
+
         void Install(PackageUpdate u, bool keepZip, Action done = null)
         {
             installing = true;
-            download.Enabled = choose.Enabled = close.Enabled = false;
+            download.Enabled = choose.Enabled = close.Enabled = darner.Enabled = false;
             u.KeepZip = keepZip;
             u.KeepLauncher = true; // this launcher stays, even if the zip brings one of its own
             string which = PackageUpdate.Describe(u.BuildLine);

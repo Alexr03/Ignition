@@ -82,6 +82,7 @@ namespace Ignition
             ["fps"] = "FPS", ["amd"] = "AMD", ["nvidia"] = "NVIDIA", ["mb"] = "MB", ["gpu"] = "GPU", ["ok"] = "OK", ["pc"] = "PC",
             ["id"] = "ID", ["dlss"] = "DLSS", ["fsr"] = "FSR", ["readme"] = "README", ["xbox"] = "Xbox", ["discord"] = "Discord",
             ["github"] = "GitHub", ["larp"] = "larp", ["ignition"] = "Ignition", ["dualsense"] = "DualSense", ["fluxer"] = "Fluxer", ["reflex"] = "Reflex",
+            ["darner"] = "Darner", ["darners"] = "Darners",
         };
 
         // German writes its nouns with a capital: those of the launcher's labels.
