@@ -82,8 +82,8 @@ namespace Ignition
         readonly Dictionary<string, string> keys = new Dictionary<string, string>();
         PillButton capturing;
         NumericUpDown sensitivity;
-        BoxCheck invertY, invertWheel, keyboardDriving, autoCenter, dsTriggers, dsRumble;
-        PillRadio modeAuto, modeMnk, modePad, promptAuto, promptKeys, promptXbox;
+        BoxCheck invertY, invertWheel, keyboardDriving, autoCenter, dsTriggers, dsRumble, viseMnk;
+        PillRadio modeAuto, modeMnk, modePad, promptAuto, promptKeys, promptXbox, promptPs, camDirect, camStick;
         PillRadio[] lightPills;
         string customLight;
         Panel kbmPage, padPage;
@@ -226,6 +226,12 @@ namespace Ignition
             Add(t, sensRow);
             invertY = Check(L.T("Invert up and down")); Add(t, invertY);
             invertWheel = Check(L.T("Invert the mouse wheel")); Add(t, invertWheel);
+            Add(t, Section(L.T("Mouse camera")));
+            camDirect = new PillRadio(L.T("DIRECT")); camStick = new PillRadio(L.T("AS A STICK"));
+            Add(t, Segments(camDirect, camStick));
+            Add(t, Note(L.T("Direct turns the camera by exactly as much as the mouse moves, with no smoothing or dead zone: pick it when the mouse feels jittery or slow to start. As a stick makes the mouse a controller's right stick, as older larp builds did.")));
+            viseMnk = Check(L.T("Also VISE's own mouse and keyboard (vise-mnk)")); Add(t, viseMnk);
+            Add(t, Note(L.T("VISE, the mod loader, has a mouse and keyboard of its own that acts as a second controller. With larp's it makes the camera jitter, the prompts flip between keys and pad buttons and presses go in twice, so Ignition keeps it off. Turn it on only if larp's mouse and keyboard don't work for you.")));
 
             Add(t, Section(L.T("Driving")));
             keyboardDriving = Check(L.T("Keyboard driving: move forward and back are gas and brake at the wheel")); Add(t, keyboardDriving);
@@ -360,8 +366,8 @@ namespace Ignition
             Add(t, Note(L.T("Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.")));
 
             Add(t, Section(L.T("Button prompts")));
-            promptAuto = new PillRadio(L.T("AUTO")); promptKeys = new PillRadio(L.T("KEYBOARD")); promptXbox = new PillRadio(L.T("XBOX"));
-            Add(t, Segments(promptAuto, promptKeys, promptXbox));
+            promptAuto = new PillRadio(L.T("AUTO")); promptKeys = new PillRadio(L.T("KEYBOARD")); promptXbox = new PillRadio(L.T("XBOX")); promptPs = new PillRadio(L.T("PLAYSTATION"));
+            Add(t, Segments(promptAuto, promptKeys, promptXbox, promptPs));
             Add(t, Note(L.T("Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.")));
 
             Add(t, Section(L.T("DualSense")));
@@ -426,7 +432,9 @@ namespace Ignition
             string mode = M("controls_mode", "auto");
             (mode == "mnk" ? modeMnk : mode == "pad" ? modePad : modeAuto).Checked = true;
             string prompts = M("prompts", "auto");
-            (prompts == "keys" ? promptKeys : prompts == "xbox" ? promptXbox : promptAuto).Checked = true;
+            (prompts == "keys" ? promptKeys : prompts == "xbox" ? promptXbox : prompts == "playstation" ? promptPs : promptAuto).Checked = true;
+            (M("mouse_camera", "direct") == "stick" ? camStick : camDirect).Checked = true;
+            viseMnk.Checked = M("vise_mnk", "0") == "1";
             dsTriggers.Checked = M("ds_triggers", "1") != "0";
             dsRumble.Checked = M("ds_trigger_rumble", "0") == "1";
             string light = M("ds_lightbar", "");
@@ -440,6 +448,7 @@ namespace Ignition
             if (keyboard)
             {
                 sensitivity.Value = 1m; invertY.Checked = false; invertWheel.Checked = false; keyboardDriving.Checked = false; autoCenter.Checked = true;
+                camDirect.Checked = true; viseMnk.Checked = false;
                 foreach (var (key, _, def) in Bindings) SetKey(key, def);
             }
             else
@@ -481,7 +490,9 @@ namespace Ignition
                 Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>
                 {
                     ["controls_mode"] = modeMnk.Checked ? "mnk" : modePad.Checked ? "pad" : "auto",
-                    ["prompts"] = promptKeys.Checked ? "keys" : promptXbox.Checked ? "xbox" : "auto",
+                    ["prompts"] = promptKeys.Checked ? "keys" : promptXbox.Checked ? "xbox" : promptPs.Checked ? "playstation" : "auto",
+                    ["mouse_camera"] = camStick.Checked ? "stick" : "direct",
+                    ["vise_mnk"] = viseMnk.Checked ? "1" : "0",
                     ["ds_triggers"] = dsTriggers.Checked ? "1" : "0",
                     ["ds_trigger_rumble"] = dsRumble.Checked ? "1" : "0",
                     ["ds_lightbar"] = li == 5 ? customLight ?? "" : li > 0 ? LightNames[li] : "",
@@ -504,6 +515,7 @@ namespace Ignition
             if (mode != "auto") env["LARP_CONTROLS"] = mode;
             string prompts = M("prompts", "auto");
             if (prompts != "auto") env["LARP_PROMPTS"] = prompts;
+            env["LARP_MOUSE_CAMERA"] = M("mouse_camera", "direct") == "stick" ? "stick" : "direct";
             env["LARP_DS_TRIGGERS"] = M("ds_triggers", "1") == "0" ? "0" : "1";
             if (M("ds_trigger_rumble", "0") == "1") env["LARP_DS_TRIGGER_RUMBLE"] = "1";
             string light = M("ds_lightbar", "");

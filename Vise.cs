@@ -28,6 +28,22 @@ namespace Ignition
         public static string InstalledVersion(Package p) =>
             Package.ReadIni(p.LauncherIni).TryGetValue("vise_version", out string v) && v.Length > 0 ? v : null;
 
+        /// <summary>vise-mnk.ini, the settings of VISE's own mouse-and-keyboard plugin (vise-mnk.asi).</summary>
+        static string MnkIni(Package p) => Path.Combine(p.Bin, "plugins", "vise-mnk.ini");
+
+        /// <summary>Turns VISE's own mouse and keyboard (vise-mnk.asi) on or off. It feeds a virtual Xbox pad from the mouse
+        /// and keys; larp has mouse and keyboard of its own and takes that pad for a real one, so with both the camera
+        /// jitters, the prompts flip between keys and pad buttons and presses go in twice. Ignition keeps it off unless
+        /// the player turns it on (Controls). Nothing is written when VISE or the plugin isn't there.</summary>
+        public static void SetMnk(Package p, bool on)
+        {
+            if (!Installed(p) || !File.Exists(Path.Combine(p.Bin, "plugins", "vise-mnk.asi"))) return;
+            string ini = MnkIni(p), want = on ? "1" : "0";
+            if (File.Exists(ini) && Package.ReadIni(ini).TryGetValue("enabled", out string now)
+                && (now.Trim() == want || (on && now.Trim().ToLowerInvariant() is string t && (t == "true" || t == "yes" || t == "on")))) return;
+            Package.WriteIni(ini, new Dictionary<string, string> { ["enabled"] = want });
+        }
+
         /// <summary>Turns VISE, and so every mod it loads, on or off.</summary>
         public static void SetEnabled(Package p, bool on)
         {

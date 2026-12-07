@@ -2337,3 +2337,453 @@ Oyun kumandası
 
 Series S has no DLAA: Quality is used.
 Series S'te DLAA yok: Kalite kullanılır.
+
+RENDER DISTANCE
+GÖRÜŞ MESAFESİ
+
+GRASS DISTANCE
+ÇİM MESAFESİ
+
+RAY-TRACED MOVING SHADOWS
+IŞIN İZLEMELİ HAREKETLİ GÖLGELER
+
+RAY-TRACED DISTANT LIGHTS
+IŞIN İZLEMELİ UZAK IŞIKLAR
+
+LONG SHADOWS
+UZUN GÖLGELER
+
+PARTICLE SHADOWS
+PARÇACIK GÖLGELERİ
+
+WATER REFLECTIONS
+SU YANSIMALARI
+
+Render distance: how far away things keep their detail, as a part of the game's own distance. Lower is faster; the presets leave it as it is.
+Görüş mesafesi: nesnelerin ne kadar uzakta ayrıntılarını koruduğu, oyunun kendi mesafesinin bir payı olarak. Düşük daha hızlıdır; ön ayarlar onu olduğu gibi bırakır.
+
+Effects you can switch off. The game itself has no Off for sun shadows, ray tracing and reflections above: Low is the least it does.
+Kapatabileceğin efektler. Oyunun kendisinde yukarıdaki güneş gölgeleri, ışın izleme ve yansımalar için Kapalı yok: Düşük en azıdır.
+
+Mouse camera
+Fare kamerası
+
+DIRECT
+DOĞRUDAN
+
+AS A STICK
+ÇUBUK GİBİ
+
+Direct turns the camera by exactly as much as the mouse moves, with no smoothing or dead zone: pick it when the mouse feels jittery or slow to start. As a stick makes the mouse a controller's right stick, as older larp builds did.
+Doğrudan, kamerayı fare ne kadar hareket ederse tam o kadar çevirir; yumuşatma ve ölü bölge yoktur: fare titriyor ya da geç tepki veriyorsa bunu seç. Çubuk gibi, eski larp sürümlerindeki gibi fareyi bir kumandanın sağ çubuğu yapar.
+
+Also VISE's own mouse and keyboard (vise-mnk)
+VISE'ın kendi fare ve klavyesi de (vise-mnk)
+
+VISE, the mod loader, has a mouse and keyboard of its own that acts as a second controller. With larp's it makes the camera jitter, the prompts flip between keys and pad buttons and presses go in twice, so Ignition keeps it off. Turn it on only if larp's mouse and keyboard don't work for you.
+Mod yükleyici VISE'ın ikinci bir kumanda gibi davranan kendi fare ve klavyesi var. larp'ınkiyle birlikte kamera titrer, ipuçları tuşlarla kumanda düğmeleri arasında gidip gelir ve basışlar iki kez gider; bu yüzden Ignition onu kapalı tutar. Yalnızca larp'ın fare ve klavyesi sende çalışmıyorsa aç.
+
+Auto-detect larp's settings?
+larp ayarları otomatik algılansın mı?
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks a preset, the upscaler, render distance and resolution for it. They replace the settings you set, your own included.
+Ignition bu bilgisayara bakar (ekran kartı, video belleği, ekran) ve bir ön ayar, yükseltici, görüş mesafesi ve çözünürlük seçer. Bunlar mevcut ayarların, seninkiler dahil, yerini alır.
+
+Picked settings for this PC. The Log tab says what and why.
+Bu bilgisayar için ayarlar seçildi. Günlük sekmesi neyi ve nedenini söyler.
+
+OFF / LOWEST
+KAPALI / EN DÜŞÜK
+
+LOWEST
+EN DÜŞÜK
+
+Some of the save's data files are missing.
+Kaydın bazı veri dosyaları eksik.
+
+Restore…
+Geri yükle…
+
+Import…
+İçe aktar…
+
+Close the game first: it may write the save while it runs.
+Önce oyunu kapat: çalışırken kaydı yazabilir.
+
+Restore saves from a backup
+Kayıtları bir yedekten geri yükle
+
+Zip files
+Zip dosyaları
+
+That zip holds no backup of saves. An exported save goes in with Import.
+Bu zip bir kayıt yedeği içermiyor. Dışa aktarılmış bir kayıt İçe aktar ile eklenir.
+
+Restore saves
+Kayıtları geri yükle
+
+Put back the {0} saves from {1}? Each one replaces the save of the same name; saves made since stay. Every save is backed up first.
+{1} içindeki {0} kayıt geri konulsun mu? Her biri aynı adlı kaydın yerini alır; sonradan yapılanlar kalır. Önce tüm kayıtlar yedeklenir.
+
+Restore
+Geri yükle
+
+Restored {0} saves.
+{0} kayıt geri yüklendi.
+
+Couldn't restore the saves:
+Kayıtlar geri yüklenemedi:
+
+Save once in the game first: then Ignition knows where its saves go.
+Önce oyunda bir kez kaydet: o zaman Ignition kayıtların nereye gittiğini bilir.
+
+The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder.
+Oyun kayıtları birden fazla yerde tutuyor, bu yüzden Ignition nereye koyacağını bilemiyor. Klasörü aç ile kopyala.
+
+Import a save
+Bir kayıt içe aktar
+
+That zip holds no save.
+Bu zip bir kayıt içermiyor.
+
+Replace saves?
+Kayıtlar değiştirilsin mi?
+
+{0} of the saves in the zip replace a save you have: {1}. Every save is backed up first.
+Zip içindeki kayıtlardan {0} tanesi sendeki bir kaydın yerini alıyor: {1}. Önce tüm kayıtlar yedeklenir.
+
+Replace
+Değiştir
+
+Imported 1 save.
+1 kayıt içe aktarıldı.
+
+Imported {0} saves.
+{0} kayıt içe aktarıldı.
+
+Couldn't import:
+İçe aktarılamadı:
+
+Name in the save list
+Kayıt listesindeki ad
+
+Saved
+Kaydedildi
+
+Size
+Boyut
+
+Save slot
+Kayıt yuvası
+
+Play from this save
+Bu kayıttan oyna
+
+Export…
+Dışa aktar…
+
+Delete…
+Sil…
+
+Play from this save makes it the newest save larp tells the game about, then starts the game: load it from the game's menu if it doesn't start there. The name is the one larp keeps for the save; the game may show its own. What is inside a save (money, progress) is the game's own format and can't be changed here.
+Bu kayıttan oyna, onu larp'ın oyuna bildirdiği en yeni kayıt yapar ve oyunu başlatır: oradan başlamazsa oyunun menüsünden yükle. Ad, larp'ın kayıt için tuttuğu addır; oyun kendi adını gösterebilir. Kaydın içindekiler (para, ilerleme) oyunun kendi biçimindedir ve burada değiştirilemez.
+
+Give the save a name.
+Kayda bir ad ver.
+
+Couldn't change the save:
+Kayıt değiştirilemedi:
+
+Export the save
+Kaydı dışa aktar
+
+Exported to {0}
+{0} konumuna aktarıldı
+
+Couldn't export the save:
+Kayıt dışa aktarılamadı:
+
+Delete the save?
+Kayıt silinsin mi?
+
+"{0}" goes to the Recycle Bin, and every save is backed up first, so you can get it back.
+"{0}" Geri Dönüşüm Kutusu'na gider ve önce tüm kayıtlar yedeklenir, yani geri alabilirsin.
+
+Delete
+Sil
+
+Couldn't delete the save:
+Kayıt silinemedi:
+
+GAME'S RENDER SCALE
+OYUNUN İŞLEME ÖLÇEĞİ
+
+TEMPORAL ANTI-ALIASING
+ZAMANSAL KENAR YUMUŞATMA
+
+EXPOSURE (EV)
+POZLAMA (EV)
+
+GAMMA
+GAMA
+
+SYNC INTERVAL
+EŞİTLEME ARALIĞI
+
+FRAME GENERATOR
+KARE ÜRETİCİ
+
+SMALL OBJECT CULL SIZE
+KÜÇÜK NESNE ELEME BOYUTU
+
+IMPOSTER QUALITY
+İMPOSTOR KALİTESİ
+
+VEHICLE DETAIL BIAS
+ARAÇ AYRINTI SAPMASI
+
+HIGH-DETAIL VEHICLES
+YÜKSEK AYRINTILI ARAÇLAR
+
+GRAPHICS QUALITY PRESET
+GRAFİK KALİTE ÖN AYARI
+
+SUBSURFACE SCATTERING
+YÜZEY ALTI SAÇILMA
+
+TESSELLATION
+MOZAİKLEME
+
+LIGHT THROUGH THIN SURFACES
+İNCE YÜZEYLERDEN GEÇEN IŞIK
+
+DECAL QUALITY
+ÇIKARTMA KALİTESİ
+
+DEEP SURFACE QUALITY
+DERİN YÜZEY KALİTESİ
+
+FUR DISPLAY QUALITY
+KÜRK KALİTESİ
+
+HAIR SIMULATION QUALITY
+SAÇ SİMÜLASYONU KALİTESİ
+
+HAIR MEMORY BUDGET
+SAÇ BELLEK BÜTÇESİ
+
+PARALLAX OCCLUSION QUALITY
+PARALAKS KAPATMA KALİTESİ
+
+TREE QUALITY
+AĞAÇ KALİTESİ
+
+TREE TESSELLATION
+AĞAÇ MOZAİKLEME
+
+DAMAGE MODELS
+HASAR MODELLERİ
+
+TIME-OF-DAY QUALITY
+GÜNÜN SAATİ KALİTESİ
+
+LENS FLARE RESOLUTION SHIFT
+MERCEK PARLAMASI ÇÖZÜNÜRLÜK KAYMASI
+
+SCREEN-SPACE SAMPLES
+EKRAN ALANI ÖRNEKLERİ
+
+SHARPENING STRENGTH (ADV.)
+KESKİNLEŞTİRME GÜCÜ (GLŞ.)
+
+MAP MULTISAMPLING
+HARİTA ÇOKLU ÖRNEKLEME
+
+VARIABLE-RATE SHADING
+DEĞİŞKEN ORANLI GÖLGELENDİRME
+
+DESIRED FRAME RATE
+İSTENEN KARE HIZI
+
+SUN SCREEN-SPACE SHADOWS
+EKRAN ALANI GÜNEŞ GÖLGELERİ
+
+SOFT SHADOWS
+YUMUŞAK GÖLGELER
+
+GRASS SHADOWS
+ÇİM GÖLGELERİ
+
+SEE-THROUGH SHADOW QUALITY
+SAYDAM GÖLGE KALİTESİ
+
+TINTED SEE-THROUGH SHADOWS
+RENKLİ SAYDAM GÖLGELER
+
+HEIGHT-MAP SHADOW QUALITY
+YÜKSEKLİK HARİTASI GÖLGE KALİTESİ
+
+RAY-TRACED SUN SHADOWS
+IŞIN İZLEMELİ GÜNEŞ GÖLGELERİ
+
+RAY-TRACED LOCAL SHADOWS
+IŞIN İZLEMELİ YEREL GÖLGELER
+
+MIRROR QUALITY
+AYNA KALİTESİ
+
+WATER REFLECTION WIDTH
+SU YANSIMASI GENİŞLİĞİ
+
+WATER REFLECTION HEIGHT
+SU YANSIMASI YÜKSEKLİĞİ
+
+WATER LIGHTING QUALITY
+SU AYDINLATMA KALİTESİ
+
+WATER SIMULATION QUALITY
+SU SİMÜLASYONU KALİTESİ
+
+WATER WAVE SIMULATION
+DALGA SİMÜLASYONU
+
+WATER TESSELLATION
+SU MOZAİKLEME
+
+VOLUMETRIC LIGHTING QUALITY
+HACİMSEL AYDINLATMA KALİTESİ
+
+VOLUMETRIC FULL RESOLUTION
+TAM ÇÖZÜNÜRLÜKTE HACİMSEL
+
+MOTION BLUR
+HAREKET BULANIKLIĞI
+
+MOTION BLUR LIMIT
+BULANIKLIK SINIRI
+
+MOTION BLUR SCALE
+BULANIKLIK ÖLÇEĞİ
+
+TEXTURE STREAMING QUALITY
+DOKU AKIŞ KALİTESİ
+
+TEXTURE LEVEL BIAS
+DOKU SEVİYESİ SAPMASI
+
+DECORATION TEXTURE SHIFT
+SÜSLEME DOKU KAYMASI
+
+PEOPLE TEXTURE LIMIT
+İNSAN DOKU SINIRI
+
+PEOPLE PROPS TEXTURE LIMIT
+İNSAN AKSESUAR DOKU SINIRI
+
+VEHICLE TEXTURE LIMIT
+ARAÇ DOKU SINIRI
+
+WEAPON TEXTURE LIMIT
+SİLAH DOKU SINIRI
+
+TEXTURE DISTANCE, ALL
+DOKU MESAFESİ, TÜMÜ
+
+TEXTURE DISTANCE, HIGH MAT.
+DOKU MESAFESİ, YÜKSEK MAL.
+
+TEXTURE DISTANCE, MEDIUM MAT.
+DOKU MESAFESİ, ORTA MAL.
+
+TEXTURE DISTANCE, LOW MAT.
+DOKU MESAFESİ, DÜŞÜK MAL.
+
+TEXTURE DISTANCE, BUILDINGS
+DOKU MESAFESİ, BİNALAR
+
+TEXTURE DISTANCE, OBJECTS
+DOKU MESAFESİ, NESNELER
+
+TEXTURE DISTANCE, HD MODELS
+DOKU MESAFESİ, HD MODELLER
+
+TEXTURE DISTANCE, LONE HD
+DOKU MESAFESİ, TEKİL HD
+
+TEXTURE DISTANCE, DISTANT
+DOKU MESAFESİ, UZAK
+
+TEXTURE DISTANCE, FAR 1
+DOKU MESAFESİ, UZAK 1
+
+TEXTURE DISTANCE, FAR 2
+DOKU MESAFESİ, UZAK 2
+
+TEXTURE DISTANCE, FAR 3
+DOKU MESAFESİ, UZAK 3
+
+TEXTURE DISTANCE, FAR 4
+DOKU MESAFESİ, UZAK 4
+
+TEXTURE UPGRADES A FRAME
+KARE BAŞINA DOKU YÜKSELTME
+
+CPU-VISIBLE VIDEO MEMORY
+CPU'NUN GÖREBİLDİĞİ VİDEO BELLEĞİ
+
+ASYNCHRONOUS COMPUTE
+EŞZAMANSIZ HESAPLAMA
+
+TRANSFER QUEUES
+AKTARIM KUYRUKLARI
+
+HUD PLACEMENT
+HUD KONUMU
+
+HUD SCALE
+HUD ÖLÇEĞİ
+
+FIRST-PERSON VIEW
+BİRİNCİ ŞAHIS GÖRÜNÜMÜ
+
+QUALITY
+KALİTE
+
+SHADOWS AND RAY TRACING
+GÖLGELER VE IŞIN İZLEME
+
+WATER AND FOG
+SU VE SİS
+
+TEXTURES
+DOKULAR
+
+Options larp knows work. Default leaves the game's own.
+larp'ın çalıştığını bildiği seçenekler. Varsayılan oyunun kendisininkini bırakır.
+
+Frame generation adds frames between the game's own: smoother, with a little more delay.
+Kare üretimi oyunun kareleri arasına kare ekler: daha akıcı, biraz daha fazla gecikmeyle.
+
+The game itself has no Off for sun shadows, light shadows and ray tracing: Low is the least it does. Lowest sets every one of them to Low and switches the others off.
+Oyunun kendisinde güneş gölgeleri, ışık gölgeleri ve ışın izleme için Kapalı yok: Düşük en azıdır. En düşük hepsini Düşük yapar ve diğerlerini kapatır.
+
+The game has no Off for reflections and mirrors either: Low is the least. Water reflections can be switched off.
+Oyunda yansımalar ve aynalar için de Kapalı yok: Düşük en azıdır. Su yansımaları kapatılabilir.
+
+Motion blur is the game's own.
+Hareket bulanıklığı oyunun kendisine aittir.
+
+Texture detail lowers what larp asks the card for; the rest are the game's own texture settings.
+Doku ayrıntısı larp'ın karttan istediğini azaltır; gerisi oyunun kendi doku ayarlarıdır.
+
+Native
+Yerel
+
+Ultra quality
+Ultra kalite
+
+Centered
+Ortada
+
+Screen edges
+Ekran kenarları

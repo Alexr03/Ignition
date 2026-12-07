@@ -1,6 +1,7 @@
-// The Saves tab: the game's saves as cards (the picture a save keeps, when it has one; its name, when it was saved and
-// its size), with Back up now, Open folder and Refresh. A card opens that save's folder. Read only: Ignition never
-// changes a save here (a save mod, from the Mods tab, backs every save up before it is put in).
+// The Saves tab, the save manager: the game's saves as cards (the picture a save keeps, when it has one; its name, when
+// it was saved and its size), with Back up now, Restore (the saves from a backup), Import (an exported save), Open folder
+// and Refresh. A card opens the save's own window (SaveWindow): rename, play from it, export, delete. Nothing changes a
+// save while the game runs, and every change that replaces or removes one backs every save up first.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,7 +18,9 @@ namespace Ignition
         readonly Package pkg;
         readonly Action<string> log;
         readonly Label summary, empty;
-        readonly PillButton backup, openFolder, refresh;
+        readonly PillButton backup, restore, import, openFolder, refresh;
+        readonly Func<bool> gameRunning;
+        readonly Action play;
         readonly StayPanel host;
         readonly SaveCards cards;
         readonly Dictionary<string, Image> pictures = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
@@ -25,9 +28,9 @@ namespace Ignition
 
         int S(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
 
-        public SavesPage(Package pkg, Action<string> log)
+        public SavesPage(Package pkg, Action<string> log, Func<bool> gameRunning, Action play)
         {
-            this.pkg = pkg; this.log = log;
+            this.pkg = pkg; this.log = log; this.gameRunning = gameRunning; this.play = play;
             BackColor = Theme.Dialog;
             Font = Theme.Z(Theme.Body);
             DoubleBuffered = true;
@@ -36,15 +39,19 @@ namespace Ignition
             backup = new PillButton(L.T("Back up now"), true, 9.75f);
             openFolder = new PillButton(L.T("Open folder"), false, 9.75f);
             refresh = new PillButton(L.T("Refresh"), false, 9.75f);
+            restore = new PillButton(L.T("Restore…"), false, 9.75f);
+            import = new PillButton(L.T("Import…"), false, 9.75f);
             backup.Click += (s, e) => BackUp();
+            restore.Click += (s, e) => Restore();
+            import.Click += (s, e) => Import();
             openFolder.Click += (s, e) => Open(System.IO.Directory.Exists(pkg.DataDir) ? pkg.DataDir : pkg.Root);
             refresh.Click += (s, e) => Reload();
             cards = new SaveCards(id => pictures.TryGetValue(id, out var p) ? p : null);
-            cards.Picked += s => Open(s.Folder);
+            cards.Picked += Manage;
             host = new StayPanel { AutoScroll = true, BackColor = Theme.Dialog };
             host.HandleCreated += (s, e) => { try { SetWindowTheme(host.Handle, Theme.Light ? "Explorer" : "DarkMode_Explorer", null); } catch { } };
             host.Controls.Add(cards);
-            Controls.AddRange(new Control[] { summary, backup, openFolder, refresh, host, empty });
+            Controls.AddRange(new Control[] { summary, backup, restore, import, openFolder, refresh, host, empty });
             // the summary sizes itself to its text: the row is placed again then
             summary.SizeChanged += (s, e) => Arrange();
         }
@@ -105,6 +112,113 @@ namespace Ignition
             });
         }
 
+        // ---------------------------------------------------------------- the save manager
+
+        void Say(string text) { summary.Text = text; Arrange(); }
+
+        bool Refused()
+        {
+            if (!gameRunning()) return false;
+            Say(L.T("Close the game first: it may write the save while it runs."));
+            return true;
+        }
+
+        /// <summary>A card clicked: the save's own window.</summary>
+        void Manage(SaveInfo s)
+        {
+            using (var w = new SaveWindow(pkg, s, pictures.TryGetValue(s.Version, out var p) ? p : null, gameRunning))
+            {
+                w.ShowDialog(FindForm());
+                if (w.Result == SaveWindow.Outcome.None) return;
+                log?.Invoke("saves: " + (w.Result == SaveWindow.Outcome.Play ? "play from " : "changed ") + s.FolderName);
+                Reload();
+                if (w.Result == SaveWindow.Outcome.Play) play?.Invoke();
+            }
+        }
+
+        /// <summary>Puts back the saves a backup holds, each in its own place under data\ (saves made since stay;
+        /// nothing else of data\ changes). Every save is backed up first.</summary>
+        void Restore()
+        {
+            if (Refused()) return;
+            string dir = Tools.BackupDir(pkg);
+            string file;
+            using (var dlg = new OpenFileDialog
+            {
+                Title = L.T("Restore saves from a backup"), Filter = L.T("Zip files") + " (*.zip)|*.zip",
+                InitialDirectory = System.IO.Directory.Exists(dir) ? dir : pkg.Root,
+            })
+            {
+                if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+                file = dlg.FileName;
+            }
+            try
+            {
+                using (var zip = System.IO.Compression.ZipFile.OpenRead(file))
+                {
+                    var found = Saves.SavesIn(zip).Where(x => x.Path.Contains("/")).ToList();
+                    if (found.Count == 0) { Say(L.T("That zip holds no backup of saves. An exported save goes in with Import.")); return; }
+                    if (Dialog.Show(FindForm(), L.T("Restore saves"),
+                            L.F("Put back the {0} saves from {1}? Each one replaces the save of the same name; saves made since stay. Every save is backed up first.", found.Count, System.IO.Path.GetFileName(file)),
+                            new[] { L.T("Cancel"), L.T("Restore") }, 1, 0) != 1) return;
+                    string root = System.IO.Path.GetFullPath(pkg.DataDir).TrimEnd('\\') + "\\";
+                    Tools.BackupSaves(pkg);
+                    int done = 0;
+                    foreach (var save in found)
+                    {
+                        string parent = System.IO.Path.GetFullPath(System.IO.Path.Combine(pkg.DataDir, save.Path.Substring(0, save.Path.LastIndexOf('/')).Replace('/', '\\')));
+                        if (!(parent.TrimEnd('\\') + "\\").StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue; // outside data\
+                        System.IO.Directory.CreateDirectory(parent);
+                        Saves.PutBack(save, parent);
+                        done++;
+                    }
+                    log?.Invoke("saves: restored " + done + " from " + file);
+                    Say(L.F("Restored {0} saves.", done));
+                }
+            }
+            catch (Exception ex) { Say(L.T("Couldn't restore the saves:") + " " + ex.Message); log?.Invoke("saves restore: " + ex.Message); }
+            Reload();
+        }
+
+        /// <summary>Puts in the saves of a zip made with Export (or any zip holding a save's folder), beside the game's
+        /// saves. One of the same name is replaced, after every save is backed up.</summary>
+        void Import()
+        {
+            if (Refused()) return;
+            string home = Saves.Home(pkg);
+            if (home == null)
+            {
+                Say(Saves.Find(pkg).Count == 0 ? L.T("Save once in the game first: then Ignition knows where its saves go.")
+                                               : L.T("The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder."));
+                return;
+            }
+            string file;
+            using (var dlg = new OpenFileDialog { Title = L.T("Import a save"), Filter = L.T("Zip files") + " (*.zip)|*.zip" })
+            {
+                if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+                file = dlg.FileName;
+            }
+            try
+            {
+                using (var zip = System.IO.Compression.ZipFile.OpenRead(file))
+                {
+                    var found = Saves.SavesIn(zip);
+                    if (found.Count == 0) { Say(L.T("That zip holds no save.")); return; }
+                    var have = new HashSet<string>(Saves.Find(pkg).Select(x => x.FolderName), StringComparer.OrdinalIgnoreCase);
+                    var replaced = found.Where(x => have.Contains(x.FolderName)).ToList();
+                    if (replaced.Count > 0 && Dialog.Show(FindForm(), L.T("Replace saves?"),
+                            L.F("{0} of the saves in the zip replace a save you have: {1}. Every save is backed up first.", replaced.Count, string.Join(", ", replaced.Select(x => x.Display.Length > 0 ? x.Display : x.Name))),
+                            new[] { L.T("Cancel"), L.T("Replace") }, 1, 0) != 1) return;
+                    if (replaced.Count > 0) Tools.BackupSaves(pkg);
+                    foreach (var save in found) Saves.PutBack(save, home);
+                    log?.Invoke("saves: imported " + found.Count + " from " + file);
+                    Say(found.Count == 1 ? L.T("Imported 1 save.") : L.F("Imported {0} saves.", found.Count));
+                }
+            }
+            catch (Exception ex) { Say(L.T("Couldn't import:") + " " + ex.Message); log?.Invoke("saves import: " + ex.Message); }
+            Reload();
+        }
+
         protected override void OnResize(EventArgs e) { base.OnResize(e); Arrange(); }
 
         bool arranging;
@@ -120,12 +234,14 @@ namespace Ignition
         {
             int W = Width, H = Height;
             if (W <= 0) return;
-            foreach (var b in new[] { backup, openFolder, refresh }) b.Size = new Size(b.TextWidth + S(48), S(38)); // as the Mods tab's buttons
-            int bh = Math.Max(backup.Height, summary.Height), x = W;
-            foreach (var b in new[] { refresh, openFolder, backup }) { x -= b.Width; b.Location = new Point(x, (bh - b.Height) / 2); x -= S(10); }
-            summary.MaximumSize = new Size(Math.Max(S(80), x - S(10)), 0);
-            summary.Location = new Point(0, (bh - summary.Height) / 2);
-            int top = bh + S(16);
+            foreach (var b in new[] { backup, restore, import, openFolder, refresh }) b.Size = new Size(b.TextWidth + S(48), S(38)); // as the Mods tab's buttons
+            // the buttons in a row at the right; the summary beside them when it fits, else on its own line under them
+            int bh = backup.Height, x = W;
+            foreach (var b in new[] { refresh, openFolder, import, restore, backup }) { x -= b.Width; b.Location = new Point(x, 0); x -= S(10); }
+            summary.MaximumSize = new Size(W, 0);
+            int top;
+            if (summary.PreferredWidth <= x - S(10)) { summary.Location = new Point(0, (bh - summary.Height) / 2); top = bh + S(16); }
+            else { summary.Location = new Point(0, bh + S(12)); top = summary.Text.Length > 0 ? summary.Bottom + S(14) : bh + S(16); }
             host.Bounds = new Rectangle(0, top, W, Math.Max(S(60), H - top));
             int needed = cards.HeightFor(host.ClientSize.Width);
             int cw = host.ClientSize.Width - (needed > host.ClientSize.Height ? SystemInformation.VerticalScrollBarWidth : 0);

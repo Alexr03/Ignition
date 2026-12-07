@@ -80,10 +80,10 @@ namespace Ignition
         static readonly Dictionary<string, string> Kept = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["fps"] = "FPS", ["amd"] = "AMD", ["nvidia"] = "NVIDIA", ["mb"] = "MB", ["gpu"] = "GPU", ["ok"] = "OK", ["pc"] = "PC",
-            ["id"] = "ID", ["dlss"] = "DLSS", ["fsr"] = "FSR", ["readme"] = "README", ["xbox"] = "Xbox", ["discord"] = "Discord",
+            ["id"] = "ID", ["dlss"] = "DLSS", ["fsr"] = "FSR", ["readme"] = "README", ["xbox"] = "Xbox", ["playstation"] = "PlayStation", ["discord"] = "Discord",
             ["github"] = "GitHub", ["larp"] = "larp", ["ignition"] = "Ignition", ["dualsense"] = "DualSense", ["fluxer"] = "Fluxer", ["reflex"] = "Reflex",
             ["darner"] = "Darner", ["darners"] = "Darners", ["hdr"] = "HDR", ["dlaa"] = "DLAA", ["rtx"] = "RTX", ["gb"] = "GB",
-            ["ev"] = "EV", ["nis"] = "NIS", ["cas"] = "CAS", ["f"] = "F",
+            ["ev"] = "EV", ["cpu"] = "CPU", ["hud"] = "HUD", ["hd"] = "HD", ["vram"] = "VRAM", ["nis"] = "NIS", ["cas"] = "CAS", ["f"] = "F",
         };
 
         // German writes its nouns with a capital: those of the launcher's labels.

@@ -50,11 +50,18 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - A background slideshow, or a single picture of your choice.
 - Seven opening animations, picked in Settings or replayed with Ctrl+1 to Ctrl+7.
 - Backs up your saves before every larp update, or whenever you ask.
+- A save manager on the **Saves** tab: rename a save, play from it, export it to a zip and import it
+  on another PC, restore a backup, open its folder, or delete it (to the Recycle Bin, after a backup).
+- All of larp's graphics settings in Settings, grouped as picture, frame generation, render distance,
+  quality, shadows and ray tracing, reflections, water and fog, screen effects, textures, memory and
+  display, each group with a **Lowest** button, plus presets and **Auto-detect for this PC** (by graphics card and
+  video memory). They are written into larp's `settings.ini`.
 - **Copy bug report** puts your versions, graphics card, driver, settings and the end of the log on
   the clipboard, sized for one Discord message.
 - Shows the size of the shader cache and clears it when needed.
 - A controls window with **Keyboard & mouse** and **Controller** tabs: rebind keys by clicking them,
-  mouse sensitivity, and the controller's input mode, button prompts and DualSense triggers and light
+  mouse sensitivity, the mouse camera (direct, or as a stick), VISE's own mouse and keyboard plugin on or off,
+  and the controller's input mode, button prompts and DualSense triggers and light
   bar. Saved to `controls.ini`.
 - A **Crash** tab: type the code the game ended with (or the `+0x…` number from `crashes.log`) for
   what it usually means and how to fix it, plus a list of common problems and their solutions.
@@ -203,6 +210,7 @@ FSR upscaling, frame generation and Reflex).
 | | Edit controls: keyboard and mouse keys and sensitivity; controller input mode, button prompts, DualSense triggers and light bar | `controls.ini`, `launcher.ini` (`controls_mode`, `prompts`, `ds_triggers`, `ds_trigger_rumble`, `ds_lightbar`) |
 | | Mods: tick the ones to load, or start without any | `mods\` (unticked ones end in `.off`), `launcher.ini` (`no_mods`) |
 | | Saves: back up now, open the backups folder | `backups\` |
+| | larp's graphics: presets, auto-detect, and every setting by group | the game's `settings.ini` |
 | | Shader cache: its size, and clearing it | `cache\` |
 | **Performance** | Frame rate: 30, 40 or 60 fps | `options.ini` (`frame_rate`) |
 | | Stream budget: the game's default, or a value in MB | `options.ini` (`stream_budget`) |
@@ -308,6 +316,8 @@ first, since a running exe can't be replaced.
 | `bridge\` | `vicehook-bridge.asi` (C, built with `build.cmd`): the VISE plugin that starts ViceHook for ViceHook mods like Kerosene. Ignition carries the built file. |
 | `MainForm.Features.cs` | The Crash tab, play time, Play page layouts, Discord, mods, language and larp source settings |
 | `ControlsWindow.cs` | The controls window (keyboard & mouse, controller) |
+| `LarpSettings.cs`, `MainForm.Graphics.cs` | larp's graphics settings, their groups, presets and auto-detect, and the Graphics section in Settings |
+| `Saves.cs`, `SavesPage.cs`, `SaveWindow.cs` | The save manager: reading larp's save folders, renaming, exporting, importing, restoring and deleting saves |
 | `CrashHelp.cs` | Crash codes, what they mean and how to fix them; the common problems |
 | `DiscordPresence.cs` | Discord Rich Presence over Discord's local pipe |
 | `Design.cs` | The designs (arrangement, font, corners, letter case) and the color sets, combined and read by `Theme` at start |

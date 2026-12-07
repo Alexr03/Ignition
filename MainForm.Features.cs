@@ -638,6 +638,9 @@ namespace Ignition
             // a frame waits a few milliseconds for a pipeline being compiled instead of going on without it, then
             // drawing it with a hitch later
             if (ini.TryGetValue("smooth_shaders", out string sm) && sm == "1") psi.EnvironmentVariables["LARP_PIPELINE_WAIT_MS"] = "8";
+            // VISE's own mouse and keyboard fights larp's (Vise.SetMnk): off unless turned on in Controls
+            try { Vise.SetMnk(pkg, ini.TryGetValue("vise_mnk", out string vm) && vm == "1"); }
+            catch (Exception ex) { Log("could not write VISE's vise-mnk.ini: " + ex.Message); }
         }
 
         // ---------------------------------------------------------------- the quit hotkey

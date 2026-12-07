@@ -1,7 +1,10 @@
 // The game's saves, as larp keeps them (crates/larp-hle/src/modules/xgamesave.rs): under data\<title>\saves\<user>\
 // <configuration>\, one folder per save ("<name>~<hash>"), holding numbered versions (v1, v2, …; the highest is the save).
 // A version's "manifest" is length-prefixed strings (u32, little-endian, UTF-8): the save's name, the name the game
-// shows, then its data files' names; data file i is the file "i" beside it. Read only: nothing here writes a save.
+// shows, then its data files' names; data file i is the file "i" beside it. Darner keeps them the same way.
+// The save manager's changes are made as larp makes a save: a new version is written as "v<n>.new" and renamed to
+// "v<n>" when whole, so a save is never half-written; larp drops the older versions when it next reads the save. What
+// is inside the data files is the game's own and isn't known, so nothing here changes it.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -18,6 +21,10 @@ namespace Ignition
         public DateTime Modified;
         public long Size;
         public List<string> Files = new List<string>();
+        /// <summary>The data files' names, as the manifest lists them (file i is the i-th).</summary>
+        public List<string> Blobs = new List<string>();
+        /// <summary>The save's folder name ("&lt;name&gt;~&lt;hash&gt;").</summary>
+        public string FolderName => Path.GetFileName(Folder);
         /// <summary>What the list shows: the game's own name for it, else its name.</summary>
         public string Title => !string.IsNullOrWhiteSpace(Display) ? Display : Name;
     }
@@ -52,17 +59,16 @@ namespace Ignition
                 var parts = Strings(File.ReadAllBytes(manifest));
                 if (parts == null || parts.Count < 2) return null;
                 string dir = Path.GetDirectoryName(manifest);
-                var s = new SaveInfo { Name = parts[0], Display = parts[1], Version = dir, Folder = Path.GetDirectoryName(dir) };
+                var s = new SaveInfo { Name = parts[0], Display = parts[1], Version = dir, Folder = Path.GetDirectoryName(dir), Blobs = parts.Skip(2).ToList() };
                 for (int i = 0; i < parts.Count - 2; i++)
                 {
                     string f = Path.Combine(dir, i.ToString());
                     if (!File.Exists(f)) continue;
                     s.Files.Add(f);
-                    var fi = new FileInfo(f);
-                    s.Size += fi.Length;
-                    if (fi.LastWriteTime > s.Modified) s.Modified = fi.LastWriteTime;
+                    s.Size += new FileInfo(f).Length;
                 }
-                if (s.Modified == default) s.Modified = File.GetLastWriteTime(manifest);
+                // when it was saved, as larp tells the game: the manifest, written last
+                s.Modified = File.GetLastWriteTime(manifest);
                 return s;
             }
             catch { return null; }
@@ -90,6 +96,142 @@ namespace Ignition
             var homes = Find(pkg).Select(s => Path.GetDirectoryName(s.Folder)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             return homes.Count == 1 ? homes[0] : null;
         }
+
+        // ---------------------------------------------------------------- changes (the game must not be running)
+
+        static byte[] Manifest(string name, string display, IEnumerable<string> blobs)
+        {
+            var ms = new MemoryStream();
+            foreach (string part in new[] { name, display }.Concat(blobs))
+            {
+                byte[] b = Encoding.UTF8.GetBytes(part);
+                ms.Write(BitConverter.GetBytes(b.Length), 0, 4);
+                ms.Write(b, 0, b.Length);
+            }
+            return ms.ToArray();
+        }
+
+        /// <summary>The folder name larp gives the save called <paramref name="name"/>: the name with every byte but
+        /// letters, digits, - and _ written %XX, cut to 100 characters, then ~ and the name's 64-bit FNV-1a hash.</summary>
+        public static string FolderNameOf(string name)
+        {
+            ulong h = 0xcbf29ce484222325;
+            var readable = new StringBuilder();
+            foreach (byte b in Encoding.UTF8.GetBytes(name))
+            {
+                h = (h ^ b) * 0x100000001b3;
+                bool plain = b >= 'A' && b <= 'Z' || b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '-' || b == '_';
+                readable.Append(plain ? ((char)b).ToString() : "%" + b.ToString("X2"));
+            }
+            string r = readable.ToString();
+            return (r.Length > 100 ? r.Substring(0, 100) : r) + "~" + h.ToString("x16");
+        }
+
+        static int Highest(string folder) =>
+            Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName)
+                .Select(n => Regex.Match(n, @"^v(\d+)(\.new)?$", RegexOptions.IgnoreCase)).Where(m => m.Success)
+                .Select(m => int.TryParse(m.Groups[1].Value, out int v) ? v : 0).DefaultIfEmpty(0).Max();
+
+        /// <summary>Gives the save another name in the game's save list: a new version with the same data files.</summary>
+        public static void Rename(SaveInfo s, string display)
+        {
+            if (s.Files.Count != s.Blobs.Count) throw new IOException(L.T("Some of the save's data files are missing."));
+            int n = Highest(s.Folder) + 1;
+            string staged = Path.Combine(s.Folder, "v" + n + ".new"), done = Path.Combine(s.Folder, "v" + n);
+            if (Directory.Exists(staged)) Directory.Delete(staged, true);
+            Directory.CreateDirectory(staged);
+            try
+            {
+                for (int i = 0; i < s.Blobs.Count; i++) File.Copy(Path.Combine(s.Version, i.ToString()), Path.Combine(staged, i.ToString()));
+                File.WriteAllBytes(Path.Combine(staged, "manifest"), Manifest(s.Name, display, s.Blobs));
+                Directory.Move(staged, done);
+            }
+            catch { try { Directory.Delete(staged, true); } catch { } throw; }
+        }
+
+        /// <summary>Makes the save the newest one larp tells the game about (its manifest's time is now).</summary>
+        public static void MarkNewest(SaveInfo s) => File.SetLastWriteTime(Path.Combine(s.Version, "manifest"), DateTime.Now);
+
+        /// <summary>Puts the save (its folder, with the current version only) in a zip that Import takes.</summary>
+        public static void Export(SaveInfo s, string zip)
+        {
+            string part = zip + ".part";
+            if (File.Exists(part)) File.Delete(part);
+            using (var z = System.IO.Compression.ZipFile.Open(part, System.IO.Compression.ZipArchiveMode.Create))
+            {
+                string v = Path.GetFileName(s.Version);
+                foreach (string f in Directory.GetFiles(s.Version))
+                    System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(z, f, s.FolderName + "/" + v + "/" + Path.GetFileName(f));
+            }
+            if (File.Exists(zip)) File.Delete(zip);
+            File.Move(part, zip);
+        }
+
+        /// <summary>A save inside a zip: where its folder is in the zip, its folder's name and its current version's entries.</summary>
+        public sealed class Packed
+        {
+            public string Path, FolderName, Name, Display;
+            public List<System.IO.Compression.ZipArchiveEntry> Entries;
+        }
+
+        /// <summary>The saves in a zip (an exported save, or a backup of every save): for each save folder, its highest
+        /// version whose manifest reads and whose data files are all there.</summary>
+        public static List<Packed> SavesIn(System.IO.Compression.ZipArchive zip)
+        {
+            var found = new List<Packed>();
+            var byDir = zip.Entries.Where(e => e.Name.Length > 0)
+                .GroupBy(e => { string f = e.FullName.Replace('\\', '/'); int i = f.LastIndexOf('/'); return i < 0 ? "" : f.Substring(0, i); }, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+            var best = new Dictionary<string, (int N, Packed P)>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in byDir)
+            {
+                string dir = kv.Key;
+                int cut = dir.LastIndexOf('/');
+                string vName = cut < 0 ? dir : dir.Substring(cut + 1), saveDir = cut < 0 ? "" : dir.Substring(0, cut);
+                var m = VersionDir.Match(vName);
+                if (!m.Success || saveDir.Length == 0 || !int.TryParse(m.Groups[1].Value, out int n)) continue;
+                var manifest = kv.Value.FirstOrDefault(e => e.Name.Equals("manifest", StringComparison.OrdinalIgnoreCase));
+                if (manifest == null || manifest.Length > 1 << 20) continue;
+                List<string> parts;
+                using (var st = manifest.Open()) { var ms = new MemoryStream(); st.CopyTo(ms); parts = Strings(ms.ToArray()); }
+                if (parts == null || parts.Count < 2) continue;
+                string folderName = saveDir.Substring(saveDir.LastIndexOf('/') + 1);
+                if (!folderName.Equals(FolderNameOf(parts[0]), StringComparison.OrdinalIgnoreCase)) continue; // not this save's folder
+                if (Enumerable.Range(0, parts.Count - 2).Any(i => !kv.Value.Any(e => e.Name == i.ToString()))) continue; // not whole
+                if (best.TryGetValue(saveDir, out var had) && had.N >= n) continue;
+                best[saveDir] = (n, new Packed { Path = saveDir, FolderName = folderName, Name = parts[0], Display = parts[1], Entries = kv.Value });
+            }
+            found.AddRange(best.Values.Select(b => b.P));
+            return found;
+        }
+
+        /// <summary>Puts a save from a zip in the folder <paramref name="dest"/> (its save folder inside it), in place of
+        /// the save there of the same name. The new one is written whole beside it first.</summary>
+        public static void PutBack(Packed p, string dest)
+        {
+            string target = Path.Combine(dest, p.FolderName), staged = target + ".ignition-new", gone = target + ".gone";
+            if (Directory.Exists(staged)) Directory.Delete(staged, true);
+            string v = Path.Combine(staged, "v1");
+            Directory.CreateDirectory(v);
+            try
+            {
+                foreach (var e in p.Entries)
+                {
+                    if (e.Name.Contains("/") || e.Name.Contains("\\") || e.Name.Contains("..")) continue;
+                    System.IO.Compression.ZipFileExtensions.ExtractToFile(e, Path.Combine(v, e.Name), true);
+                }
+                if (Directory.Exists(gone)) Directory.Delete(gone, true);
+                if (Directory.Exists(target)) Directory.Move(target, gone); // larp also deletes a .gone folder it finds
+                Directory.Move(staged, target);
+                try { Directory.Delete(gone, true); } catch { }
+            }
+            catch { try { Directory.Delete(staged, true); } catch { } throw; }
+        }
+
+        /// <summary>Sends the save's folder to the Recycle Bin.</summary>
+        public static void Delete(SaveInfo s) =>
+            Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(s.Folder, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
 
         /// <summary>A picture kept inside the save (a JPEG or PNG among its data, as GTA V's saves had), or null.
         /// Looked for in the first 16 MB of each data file.</summary>

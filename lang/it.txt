@@ -2337,3 +2337,453 @@ La Series S non ha DLAA: viene usato Qualità.
 
 Controller
 Controller
+
+RENDER DISTANCE
+DISTANZA DI VISUALIZZAZIONE
+
+GRASS DISTANCE
+DISTANZA DELL'ERBA
+
+RAY-TRACED MOVING SHADOWS
+OMBRE IN MOVIMENTO IN RAY TRACING
+
+RAY-TRACED DISTANT LIGHTS
+LUCI LONTANE IN RAY TRACING
+
+LONG SHADOWS
+OMBRE LUNGHE
+
+PARTICLE SHADOWS
+OMBRE DELLE PARTICELLE
+
+WATER REFLECTIONS
+RIFLESSI DELL'ACQUA
+
+Render distance: how far away things keep their detail, as a part of the game's own distance. Lower is faster; the presets leave it as it is.
+Distanza di visualizzazione: fin dove le cose mantengono i dettagli, come parte della distanza propria del gioco. Meno è più veloce; i preset la lasciano com'è.
+
+Effects you can switch off. The game itself has no Off for sun shadows, ray tracing and reflections above: Low is the least it does.
+Effetti che puoi spegnere. Il gioco stesso non ha No per ombre del sole, ray tracing e riflessi qui sopra: Basso è il minimo.
+
+Mouse camera
+Telecamera col mouse
+
+DIRECT
+DIRETTA
+
+AS A STICK
+COME STICK
+
+Direct turns the camera by exactly as much as the mouse moves, with no smoothing or dead zone: pick it when the mouse feels jittery or slow to start. As a stick makes the mouse a controller's right stick, as older larp builds did.
+Diretta gira la telecamera esattamente quanto si muove il mouse, senza smussatura né zona morta: sceglila se il mouse scatta o parte lento. Come stick rende il mouse lo stick destro di un controller, come nelle vecchie build di larp.
+
+Also VISE's own mouse and keyboard (vise-mnk)
+Anche mouse e tastiera propri di VISE (vise-mnk)
+
+VISE, the mod loader, has a mouse and keyboard of its own that acts as a second controller. With larp's it makes the camera jitter, the prompts flip between keys and pad buttons and presses go in twice, so Ignition keeps it off. Turn it on only if larp's mouse and keyboard don't work for you.
+VISE, il caricatore di mod, ha mouse e tastiera propri che fanno da secondo controller. Insieme a quelli di larp la telecamera scatta, i suggerimenti passano da tasti a pulsanti del pad e le pressioni arrivano due volte, quindi Ignition li tiene spenti. Accendili solo se mouse e tastiera di larp non funzionano per te.
+
+Auto-detect larp's settings?
+Rilevare automaticamente le impostazioni di larp?
+
+Ignition looks at this PC (graphics card, video memory, screen) and picks a preset, the upscaler, render distance and resolution for it. They replace the settings you set, your own included.
+Ignition esamina questo PC (scheda video, memoria video, schermo) e sceglie un preset, l'upscaler, la distanza di visualizzazione e la risoluzione. Sostituiscono le impostazioni attuali, anche le tue.
+
+Picked settings for this PC. The Log tab says what and why.
+Impostazioni scelte per questo PC. La scheda Log dice quali e perché.
+
+OFF / LOWEST
+NO / MINIMO
+
+LOWEST
+MINIMO
+
+Some of the save's data files are missing.
+Mancano alcuni file di dati del salvataggio.
+
+Restore…
+Ripristina…
+
+Import…
+Importa…
+
+Close the game first: it may write the save while it runs.
+Chiudi prima il gioco: può scrivere il salvataggio mentre è in esecuzione.
+
+Restore saves from a backup
+Ripristina i salvataggi da un backup
+
+Zip files
+File zip
+
+That zip holds no backup of saves. An exported save goes in with Import.
+Questo zip non contiene un backup di salvataggi. Un salvataggio esportato si aggiunge con Importa.
+
+Restore saves
+Ripristina i salvataggi
+
+Put back the {0} saves from {1}? Each one replaces the save of the same name; saves made since stay. Every save is backed up first.
+Rimettere i {0} salvataggi da {1}? Ognuno sostituisce il salvataggio con lo stesso nome; quelli fatti dopo restano. Prima viene fatto il backup di tutti.
+
+Restore
+Ripristina
+
+Restored {0} saves.
+{0} salvataggi ripristinati.
+
+Couldn't restore the saves:
+Impossibile ripristinare i salvataggi:
+
+Save once in the game first: then Ignition knows where its saves go.
+Salva prima una volta nel gioco: così Ignition sa dove vanno i salvataggi.
+
+The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder.
+Il gioco tiene i salvataggi in più di un posto, quindi Ignition non sa dove metterlo. Copialo con Apri cartella.
+
+Import a save
+Importa un salvataggio
+
+That zip holds no save.
+Questo zip non contiene salvataggi.
+
+Replace saves?
+Sostituire i salvataggi?
+
+{0} of the saves in the zip replace a save you have: {1}. Every save is backed up first.
+{0} dei salvataggi nello zip sostituiscono uno che hai: {1}. Prima viene fatto il backup di tutti.
+
+Replace
+Sostituisci
+
+Imported 1 save.
+1 salvataggio importato.
+
+Imported {0} saves.
+{0} salvataggi importati.
+
+Couldn't import:
+Impossibile importare:
+
+Name in the save list
+Nome nell'elenco dei salvataggi
+
+Saved
+Salvato
+
+Size
+Dimensione
+
+Save slot
+Slot
+
+Play from this save
+Gioca da questo salvataggio
+
+Export…
+Esporta…
+
+Delete…
+Elimina…
+
+Play from this save makes it the newest save larp tells the game about, then starts the game: load it from the game's menu if it doesn't start there. The name is the one larp keeps for the save; the game may show its own. What is inside a save (money, progress) is the game's own format and can't be changed here.
+Gioca da questo salvataggio lo rende il più recente che larp comunica al gioco, poi avvia il gioco: caricalo dal menu del gioco se non parte da lì. Il nome è quello che larp tiene per il salvataggio; il gioco può mostrare il suo. Il contenuto di un salvataggio (soldi, progressi) è nel formato del gioco e non si può cambiare qui.
+
+Give the save a name.
+Dai un nome al salvataggio.
+
+Couldn't change the save:
+Impossibile modificare il salvataggio:
+
+Export the save
+Esporta il salvataggio
+
+Exported to {0}
+Esportato in {0}
+
+Couldn't export the save:
+Impossibile esportare il salvataggio:
+
+Delete the save?
+Eliminare il salvataggio?
+
+"{0}" goes to the Recycle Bin, and every save is backed up first, so you can get it back.
+"{0}" va nel Cestino e prima viene fatto il backup di tutti i salvataggi, quindi puoi recuperarlo.
+
+Delete
+Elimina
+
+Couldn't delete the save:
+Impossibile eliminare il salvataggio:
+
+GAME'S RENDER SCALE
+SCALA DI RENDERING DEL GIOCO
+
+TEMPORAL ANTI-ALIASING
+ANTI-ALIASING TEMPORALE
+
+EXPOSURE (EV)
+ESPOSIZIONE (EV)
+
+GAMMA
+GAMMA
+
+SYNC INTERVAL
+INTERVALLO DI SINCRONIZZAZIONE
+
+FRAME GENERATOR
+GENERATORE DI FOTOGRAMMI
+
+SMALL OBJECT CULL SIZE
+DIMENSIONE DI SCARTO OGGETTI PICCOLI
+
+IMPOSTER QUALITY
+QUALITÀ DEGLI IMPOSTOR
+
+VEHICLE DETAIL BIAS
+BIAS DETTAGLIO VEICOLI
+
+HIGH-DETAIL VEHICLES
+VEICOLI AD ALTO DETTAGLIO
+
+GRAPHICS QUALITY PRESET
+PRESET DI QUALITÀ GRAFICA
+
+SUBSURFACE SCATTERING
+DIFFUSIONE SUBSUPERFICIALE
+
+TESSELLATION
+TASSELLAZIONE
+
+LIGHT THROUGH THIN SURFACES
+LUCE ATTRAVERSO SUPERFICI SOTTILI
+
+DECAL QUALITY
+QUALITÀ DELLE DECAL
+
+DEEP SURFACE QUALITY
+QUALITÀ DELLE SUPERFICI PROFONDE
+
+FUR DISPLAY QUALITY
+QUALITÀ DELLA PELLICCIA
+
+HAIR SIMULATION QUALITY
+QUALITÀ DI SIMULAZIONE DEI CAPELLI
+
+HAIR MEMORY BUDGET
+BUDGET DI MEMORIA DEI CAPELLI
+
+PARALLAX OCCLUSION QUALITY
+QUALITÀ PARALLAX OCCLUSION
+
+TREE QUALITY
+QUALITÀ DEGLI ALBERI
+
+TREE TESSELLATION
+TASSELLAZIONE DEGLI ALBERI
+
+DAMAGE MODELS
+MODELLI DI DANNO
+
+TIME-OF-DAY QUALITY
+QUALITÀ DEL CICLO GIORNO-NOTTE
+
+LENS FLARE RESOLUTION SHIFT
+RIDUZIONE RISOLUZIONE LENS FLARE
+
+SCREEN-SPACE SAMPLES
+CAMPIONI IN SCREEN SPACE
+
+SHARPENING STRENGTH (ADV.)
+INTENSITÀ NITIDEZZA (AV.)
+
+MAP MULTISAMPLING
+MULTISAMPLING DELLA MAPPA
+
+VARIABLE-RATE SHADING
+VARIABLE RATE SHADING
+
+DESIRED FRAME RATE
+FRAME RATE DESIDERATO
+
+SUN SCREEN-SPACE SHADOWS
+OMBRE DEL SOLE IN SCREEN SPACE
+
+SOFT SHADOWS
+OMBRE MORBIDE
+
+GRASS SHADOWS
+OMBRE DELL'ERBA
+
+SEE-THROUGH SHADOW QUALITY
+QUALITÀ DELLE OMBRE TRASPARENTI
+
+TINTED SEE-THROUGH SHADOWS
+OMBRE TRASPARENTI COLORATE
+
+HEIGHT-MAP SHADOW QUALITY
+QUALITÀ OMBRE DELLA HEIGHTMAP
+
+RAY-TRACED SUN SHADOWS
+OMBRE DEL SOLE IN RAY TRACING
+
+RAY-TRACED LOCAL SHADOWS
+OMBRE LOCALI IN RAY TRACING
+
+MIRROR QUALITY
+QUALITÀ DEGLI SPECCHI
+
+WATER REFLECTION WIDTH
+LARGHEZZA DEL RIFLESSO DELL'ACQUA
+
+WATER REFLECTION HEIGHT
+ALTEZZA DEL RIFLESSO DELL'ACQUA
+
+WATER LIGHTING QUALITY
+QUALITÀ ILLUMINAZIONE DELL'ACQUA
+
+WATER SIMULATION QUALITY
+QUALITÀ SIMULAZIONE DELL'ACQUA
+
+WATER WAVE SIMULATION
+SIMULAZIONE DELLE ONDE
+
+WATER TESSELLATION
+TASSELLAZIONE DELL'ACQUA
+
+VOLUMETRIC LIGHTING QUALITY
+QUALITÀ ILLUMINAZIONE VOLUMETRICA
+
+VOLUMETRIC FULL RESOLUTION
+VOLUMETRICI A RISOLUZIONE PIENA
+
+MOTION BLUR
+MOTION BLUR
+
+MOTION BLUR LIMIT
+LIMITE DEL MOTION BLUR
+
+MOTION BLUR SCALE
+SCALA DEL MOTION BLUR
+
+TEXTURE STREAMING QUALITY
+QUALITÀ STREAMING TEXTURE
+
+TEXTURE LEVEL BIAS
+BIAS LIVELLO TEXTURE
+
+DECORATION TEXTURE SHIFT
+RIDUZIONE TEXTURE DECORATIVE
+
+PEOPLE TEXTURE LIMIT
+LIMITE TEXTURE DELLE PERSONE
+
+PEOPLE PROPS TEXTURE LIMIT
+LIMITE TEXTURE DEGLI ACCESSORI
+
+VEHICLE TEXTURE LIMIT
+LIMITE TEXTURE DEI VEICOLI
+
+WEAPON TEXTURE LIMIT
+LIMITE TEXTURE DELLE ARMI
+
+TEXTURE DISTANCE, ALL
+DISTANZA TEXTURE, TUTTE
+
+TEXTURE DISTANCE, HIGH MAT.
+DISTANZA TEXTURE, MAT. ALTI
+
+TEXTURE DISTANCE, MEDIUM MAT.
+DISTANZA TEXTURE, MAT. MEDI
+
+TEXTURE DISTANCE, LOW MAT.
+DISTANZA TEXTURE, MAT. BASSI
+
+TEXTURE DISTANCE, BUILDINGS
+DISTANZA TEXTURE, EDIFICI
+
+TEXTURE DISTANCE, OBJECTS
+DISTANZA TEXTURE, OGGETTI
+
+TEXTURE DISTANCE, HD MODELS
+DISTANZA TEXTURE, MODELLI HD
+
+TEXTURE DISTANCE, LONE HD
+DISTANZA TEXTURE, HD SINGOLI
+
+TEXTURE DISTANCE, DISTANT
+DISTANZA TEXTURE, LONTANI
+
+TEXTURE DISTANCE, FAR 1
+DISTANZA TEXTURE, LONTANO 1
+
+TEXTURE DISTANCE, FAR 2
+DISTANZA TEXTURE, LONTANO 2
+
+TEXTURE DISTANCE, FAR 3
+DISTANZA TEXTURE, LONTANO 3
+
+TEXTURE DISTANCE, FAR 4
+DISTANZA TEXTURE, LONTANO 4
+
+TEXTURE UPGRADES A FRAME
+MIGLIORAMENTI TEXTURE PER FOTOGRAMMA
+
+CPU-VISIBLE VIDEO MEMORY
+MEMORIA VIDEO VISIBILE ALLA CPU
+
+ASYNCHRONOUS COMPUTE
+CALCOLO ASINCRONO
+
+TRANSFER QUEUES
+CODE DI TRASFERIMENTO
+
+HUD PLACEMENT
+POSIZIONE DELL'HUD
+
+HUD SCALE
+SCALA DELL'HUD
+
+FIRST-PERSON VIEW
+VISUALE IN PRIMA PERSONA
+
+QUALITY
+QUALITÀ
+
+SHADOWS AND RAY TRACING
+OMBRE E RAY TRACING
+
+WATER AND FOG
+ACQUA E NEBBIA
+
+TEXTURES
+TEXTURE
+
+Options larp knows work. Default leaves the game's own.
+Opzioni che larp sa che funzionano. Predefinito lascia quelle del gioco.
+
+Frame generation adds frames between the game's own: smoother, with a little more delay.
+La generazione di fotogrammi aggiunge fotogrammi tra quelli del gioco: più fluido, con un po' più di ritardo.
+
+The game itself has no Off for sun shadows, light shadows and ray tracing: Low is the least it does. Lowest sets every one of them to Low and switches the others off.
+Il gioco stesso non ha No per ombre del sole, delle luci e ray tracing: Basso è il minimo. Minimo le imposta tutte su Basso e spegne le altre.
+
+The game has no Off for reflections and mirrors either: Low is the least. Water reflections can be switched off.
+Il gioco non ha No nemmeno per riflessi e specchi: Basso è il minimo. I riflessi dell'acqua si possono spegnere.
+
+Motion blur is the game's own.
+Il motion blur è quello del gioco.
+
+Texture detail lowers what larp asks the card for; the rest are the game's own texture settings.
+Il dettaglio texture riduce ciò che larp chiede alla scheda; il resto sono le impostazioni texture del gioco.
+
+Native
+Nativa
+
+Ultra quality
+Qualità ultra
+
+Centered
+Centrato
+
+Screen edges
+Bordi dello schermo

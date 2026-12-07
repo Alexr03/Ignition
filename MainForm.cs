@@ -1071,7 +1071,12 @@ namespace Ignition
         Panel BuildSavesCard()
         {
             var card = DarkCard(L.T("Saves"), out var body, scroll: false);
-            savesPage = new SavesPage(pkg, Log) { Dock = DockStyle.Fill };
+            savesPage = new SavesPage(pkg, Log, () => game != null, () =>
+            {
+                if (game != null || playButton.NeedsFolder) return;
+                ShowPage(tabPlay);
+                Launch();
+            }) { Dock = DockStyle.Fill };
             body.Controls.Add(savesPage);
             return card;
         }
