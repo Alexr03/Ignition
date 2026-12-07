@@ -1764,3 +1764,33 @@ Naciśnięty w grze zamyka grę tak jak Zatrzymaj, więc larp zachowuje skompilo
 
 QUIT HOTKEY
 SKRÓT DO WYJŚCIA
+
+Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.
+Uwaga: larp instalowany przez Ignition ({0}) to wersja społeczności larp, nie oryginał. Tworzą go jego własni autorzy, nie Ignition.
+
+Updates come from {0}, a community version of larp. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
+Aktualizacje pochodzą z {0}, wersji społeczności larp. Aby używać innego buildu larp (forka), wpisz jego repozytorium GitHub jako owner/name i naciśnij Użyj; Sprawdź teraz zaproponuje wtedy jego najnowsze wydanie, instalowane zamiast twojego (najpierw robiona jest kopia zapisów).
+
+Updates come from {0}, not the default. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
+Aktualizacje pochodzą z {0}, nie z domyślnego źródła. Jego zipy muszą zawierać bin\larp.exe jak te od larp. Domyślne wraca do {1}.
+
+Download larp below installs a community version ({0}), not the official build.
+„Pobierz larp" poniżej instaluje wersję społeczności ({0}), nie oficjalny build.
+
+Yes, install
+Tak, zainstaluj
+
+Yes, update
+Tak, zaktualizuj
+
+This is not an official build of larp. It is a community version ({0}), made by its own authors.
+To nie jest oficjalny build larp. To wersja społeczności ({0}), tworzona przez jej własnych autorów.
+
+Open the Fluxer server
+Otwórz serwer Fluxer
+
+Are you sure?
+Na pewno?
+
+I recommend getting the official build of larp from larp's Fluxer server: {0}
+Polecam pobrać oficjalny build larp z serwera larp na Fluxerze: {0}

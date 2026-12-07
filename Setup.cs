@@ -52,10 +52,25 @@ namespace Ignition
             Drag(header);
 
             int left = header.TextLeft, textW = W - left - right;
+            // first of all: where the official build of larp is (what Download larp gets is a community version)
+            string recommendText = L.F("I recommend getting the official build of larp from larp's Fluxer server: {0}", GitHub.FluxerInvite)
+                                   + "\n" + L.F("Download larp below installs a community version ({0}), not the official build.", GitHub.DefaultLarpRepo);
+            var recommend = new LinkLabel
+            {
+                Text = recommendText, Font = Theme.Z(Theme.Pick("Text Bold", 11.25f)), ForeColor = Theme.Heading, AutoSize = true,
+                MaximumSize = new Size(textW, 0), Location = new Point(left, header.Height + S(18)), UseMnemonic = false,
+                LinkColor = Theme.Accent, ActiveLinkColor = Theme.Accent, VisitedLinkColor = Theme.Accent, LinkBehavior = LinkBehavior.HoverUnderline,
+            };
+            int at = recommendText.IndexOf(GitHub.FluxerInvite, StringComparison.Ordinal);
+            recommend.Links.Clear();
+            if (at >= 0) recommend.Links.Add(at, GitHub.FluxerInvite.Length);
+            recommend.LinkClicked += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(GitHub.FluxerInvite) { UseShellExecute = true }); } catch { } };
+            Controls.Add(recommend);
+            int bodyTop = recommend.Top + recommend.PreferredHeight + S(16);
             body = new Label
             {
                 Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.DialogText, AutoSize = false,
-                Location = new Point(left, header.Height + S(18)), Size = new Size(textW, S(190)),
+                Location = new Point(left, bodyTop), Size = new Size(textW, S(190)),
             };
             Controls.Add(body);
             Drag(body);
@@ -183,6 +198,7 @@ namespace Ignition
         void Download()
         {
             if (installing || downloading != null) return;
+            if (!GitHub.ConfirmCommunityLarp(this, update: false)) return;
             if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
                     L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                     + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),

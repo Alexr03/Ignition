@@ -1261,7 +1261,8 @@ namespace Ignition
                    + "are used here only to identify the game. The launcher does not include the game: it needs your own copy. "
                    + "Ignition is only a front end, made separately: its author made the launcher and nothing else, and is "
                    + "not affiliated with the makers of larp, its translation layers or any other tools and components it "
-                   + "starts. Those belong to their respective authors."));
+                   + "starts. Those belong to their respective authors. The larp it installs by default ("
+                   + GitHub.DefaultLarpRepo + ") is a community version of larp, not the original."));
             if (Shelled) AddSectionNav(card, body, groupHeadings.ToList());
             return card;
         }
@@ -2616,7 +2617,8 @@ namespace Ignition
                                                              : L.T("Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.")) : "")
                     + (notes != null ? "\n\n" + L.T("What's new:") + "\n" + notes : "")
                     + "\n\n" + L.F("{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.",
-                        o.Asset.Name, mb(o.Asset.Size)),
+                        o.Asset.Name, mb(o.Asset.Size))
+                    + (GitHub.CommunityNote(LarpRepo) is string community ? "\n\n" + community : ""),
                     new[] { L.T("Skip this version"), L.T("Not now"), L.T("Download and update") }, primary: 2, cancel: 1);
                 if (a == 0) RememberSkip("skip_larp", o.Version);
                 if (a == 2) UpdateLarp(o);
@@ -2666,6 +2668,8 @@ namespace Ignition
 
         void UpdateLarp(GitHub.LarpOffer o)
         {
+            // the community larp: asked again, with a wait, and pointed at the official build
+            if (GitHub.CommunityNote(LarpRepo) != null && !GitHub.ConfirmCommunityLarp(this, update: true)) return;
             lastLarpOffer = null;
             UpdateShellState();
             DownloadAsset("larp " + o.Describe, o.Asset, file =>

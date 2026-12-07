@@ -17,12 +17,13 @@ namespace Ignition
         Point dragFrom;
 
         /// <summary>Shows a popup and returns the index of the button pressed (cancel when closed by X or Esc).</summary>
+        /// <param name="waitSeconds">The main button can be pressed only after this many seconds, counted down on it.</param>
         public static int Show(IWin32Window owner, string title, string body, string[] buttonTexts = null,
-                               int primary = -1, int cancel = 0)
+                               int primary = -1, int cancel = 0, int waitSeconds = 0)
         {
             buttonTexts = buttonTexts ?? new[] { L.T("OK") };
             if (primary < 0) primary = buttonTexts.Length - 1;
-            using (var d = new Dialog(title, body, buttonTexts, primary, cancel))
+            using (var d = new Dialog(title, body, buttonTexts, primary, cancel, waitSeconds))
             {
                 if (owner == null) d.StartPosition = FormStartPosition.CenterScreen;
                 d.ShowDialog(owner);
@@ -30,7 +31,9 @@ namespace Ignition
             }
         }
 
-        Dialog(string title, string body, string[] buttonTexts, int primary, int cancel)
+        readonly Timer waitTimer;
+
+        Dialog(string title, string body, string[] buttonTexts, int primary, int cancel, int waitSeconds = 0)
         {
             cancelIndex = result = cancel;
             FormBorderStyle = FormBorderStyle.None;
@@ -61,6 +64,7 @@ namespace Ignition
             {
                 var b = new PillButton(t, labels.Count == primary, 11f);
                 labels.Add(b);
+                if (labels.Count - 1 == primary && waitSeconds > 0) b.Text = Theme.Case(t) + "  (" + waitSeconds + ")"; // measured with the count
                 rowWidth += Math.Max(S(170), b.TextWidth + S(64)) + gap;
             }
             W = Math.Max(W, rowWidth + left + right);
@@ -82,13 +86,34 @@ namespace Ignition
                 int bw = Math.Max(S(170), b.TextWidth + S(64));
                 x -= bw;
                 b.Bounds = new Rectangle(x, y, bw, bh);
-                b.Click += (s, e) => CloseWith(index);
+                b.Click += (s, e) => { if (b.Enabled) CloseWith(index); };
                 Controls.Add(b);
                 buttons.Add(b);
                 x -= gap;
             }
             ClientSize = new Size(W, y + bh + S(36));
             Drag(this);
+
+            if (waitSeconds > 0)
+            {
+                // the main button waits: disabled, counting down, then pressable
+                var main = labels[primary];
+                string text = Theme.Case(buttonTexts[primary]);
+                int left2 = waitSeconds;
+                main.Enabled = false;
+                waitTimer = new Timer { Interval = 1000 };
+                waitTimer.Tick += (s, e) =>
+                {
+                    left2--;
+                    if (left2 > 0) { main.Text = text + "  (" + left2 + ")"; main.Invalidate(); return; }
+                    waitTimer.Stop();
+                    main.Text = text;
+                    main.Enabled = true;
+                    main.Invalidate();
+                };
+                Shown += (s, e) => waitTimer.Start();
+                FormClosed += (s, e) => waitTimer.Dispose();
+            }
 
             Paint += (s, e) =>
             {
@@ -134,13 +159,14 @@ namespace Ignition
             base.OnShown(e);
             Anim.FadeForm(this, 1, 160);
             // focus the primary button, so Enter presses it
-            foreach (var b in buttons) if (b.Primary) b.Focus();
+            foreach (var b in buttons) if (b.Primary && b.Enabled) b.Focus();
+            if (waitTimer != null) foreach (var b in buttons) if (!b.Primary) { b.Focus(); break; } // Enter can't press the waiting one
         }
 
         protected override bool ProcessDialogKey(Keys keyData)
         {
             if (keyData == Keys.Escape) { CloseWith(cancelIndex); return true; }
-            if (keyData == Keys.Enter && ActiveControl is PillButton pb) { pb.PerformClick(); return true; }
+            if (keyData == Keys.Enter && ActiveControl is PillButton pb) { if (pb.Enabled) pb.PerformClick(); return true; }
             return base.ProcessDialogKey(keyData);
         }
     }

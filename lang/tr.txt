@@ -1764,3 +1764,33 @@ Oyunda basıldığında oyunu Durdur gibi kapatır, böylece larp derlediği sha
 
 QUIT HOTKEY
 ÇIKIŞ KISAYOLU
+
+Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.
+Not: Ignition'ın kurduğu larp ({0}), larp'ın orijinali değil, bir topluluk sürümüdür. Onu Ignition değil, kendi yazarları yapar.
+
+Updates come from {0}, a community version of larp. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
+Güncellemeler, larp'ın bir topluluk sürümü olan {0} adresinden gelir. Başka bir larp sürümü (fork) çalıştırmak için GitHub deposunu owner/name olarak yaz ve Kullan'a bas; Şimdi denetle o zaman onun en yeni sürümünü önerir ve seninkinin yerine kurar (kayıtların önce yedeklenir).
+
+Updates come from {0}, not the default. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
+Güncellemeler varsayılandan değil, {0} adresinden gelir. Zip'leri, larp'ınkiler gibi bin\larp.exe içermelidir. Varsayılan, {1} adresine döner.
+
+Download larp below installs a community version ({0}), not the official build.
+Aşağıdaki "larp'ı indir", resmi sürümü değil, bir topluluk sürümünü ({0}) kurar.
+
+Yes, install
+Evet, kur
+
+Yes, update
+Evet, güncelle
+
+This is not an official build of larp. It is a community version ({0}), made by its own authors.
+Bu, larp'ın resmi bir sürümü değil. Kendi yazarlarının yaptığı bir topluluk sürümü ({0}).
+
+Open the Fluxer server
+Fluxer sunucusunu aç
+
+Are you sure?
+Emin misin?
+
+I recommend getting the official build of larp from larp's Fluxer server: {0}
+larp'ın resmi sürümünü larp'ın Fluxer sunucusundan almanı öneririm: {0}

@@ -569,8 +569,8 @@ namespace Ignition
             string repo = LarpRepo;
             repoNote.ForeColor = Theme.DialogText;
             repoNote.Text = repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase)
-                ? L.F("Updates come from {0}, larp's own releases. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).", repo)
-                : L.F("Updates come from {0}, not larp's own releases. Its zips must hold bin\\larp.exe like larp's. Default goes back to {1}.", repo, GitHub.DefaultLarpRepo);
+                ? L.F("Updates come from {0}, a community version of larp. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).", repo)
+                : L.F("Updates come from {0}, not the default. Its zips must hold bin\\larp.exe like larp's. Default goes back to {1}.", repo, GitHub.DefaultLarpRepo);
         }
 
         void SetLarpRepo(string repo)

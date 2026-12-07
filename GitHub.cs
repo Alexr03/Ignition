@@ -14,8 +14,30 @@ namespace Ignition
 {
     static class GitHub
     {
-        /// <summary>larp's own releases; Settings > Launcher > larp source can name another repository (a fork).</summary>
+        /// <summary>The larp Ignition installs, a community version of larp; Settings > Launcher > larp source can name another repository (a fork).</summary>
         public const string DefaultLarpRepo = "gamingwithhomie/larp";
+
+        /// <summary>larp's Fluxer server, where the official build of larp is.</summary>
+        public const string FluxerInvite = "https://fluxer.gg/MuJHg9H3";
+
+        /// <summary>Before the community larp is downloaded (installed or updated): asks "Are you sure?", the Yes
+        /// button pressable only after 3 seconds. A third button opens larp's Fluxer server for the official build.</summary>
+        public static bool ConfirmCommunityLarp(System.Windows.Forms.IWin32Window owner, bool update)
+        {
+            int a = Dialog.Show(owner, L.T("Are you sure?"),
+                L.F("This is not an official build of larp. It is a community version ({0}), made by its own authors.", DefaultLarpRepo)
+                + "\n\n" + L.F("I recommend getting the official build of larp from larp's Fluxer server: {0}", FluxerInvite),
+                new[] { L.T("Cancel"), L.T("Open the Fluxer server"), update ? L.T("Yes, update") : L.T("Yes, install") },
+                primary: 2, cancel: 0, waitSeconds: 3);
+            if (a == 1) try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(FluxerInvite) { UseShellExecute = true }); } catch { }
+            return a == 2;
+        }
+
+        /// <summary>Said wherever larp is installed from its default repository: that larp is a community version.</summary>
+        public static string CommunityNote(string repo) =>
+            string.Equals(repo, DefaultLarpRepo, StringComparison.OrdinalIgnoreCase)
+                ? L.F("Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.", DefaultLarpRepo)
+                : null;
         public const string IgnitionRepo = "zro-zro-zro-zro/Ignition";
 
         public sealed class Asset { public string Name, Url; public long Size; }
