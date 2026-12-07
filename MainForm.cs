@@ -1114,6 +1114,7 @@ namespace Ignition
 
             introBox = new BoxCheck(L.T("Play the intro video")) { Margin = new Padding(0, S(6), 0, S(4)) };
             Add(introBox);
+            AddSoundSection(Add);
 
             if (darner) { AddDarnerControls(Add); AddDarnerSection(Add); } // Darner's own controls and tools
             else
@@ -1181,13 +1182,7 @@ namespace Ignition
             UpdateCacheNote();
             AddStutterSection(Add);
 
-            Add(SectionLabel(L.T("GRAPHICS CARD")));
-            var gpus = Tools.Gpus();
-            var mainGpu = Tools.MainGpu(gpus);
-            Add(Note(gpus.Count == 0 ? L.T("No graphics card found.") : string.Join("\n", gpus.Select(g => g.Describe))));
-            string driverWarn = Tools.DriverWarning(mainGpu);
-            if (driverWarn != null) { var w = Note(driverWarn); w.ForeColor = Theme.Accent; Add(w); }
-
+            AddPcSection(Add);
 
             // ---- Launcher
             Add(GroupHeading(L.T("Launcher")));
@@ -1957,6 +1952,7 @@ namespace Ignition
             p.BeginErrorReadLine();
             game = p;
             WatchQuitKeys();
+            if (!preload) WatchGameWindow(p);
             gameStarted = preload ? (DateTime?)null : DateTime.Now; // a shader run isn't play time
             if (!preload) StartShaderWatch();
             stoppedByUser = false;
@@ -2143,7 +2139,16 @@ namespace Ignition
             try { next.EnableRaisingEvents = true; }
             catch (Exception ex) { Log("can't follow the new darner.exe: " + ex.Message); game = null; next.Dispose(); FinishGameExit(0); return; }
             WatchQuitKeys();
+            WatchGameWindow(next);
             SetStatus(L.T("Running."), Theme.Good);
+        }
+
+        /// <summary>The game's window named Grand Theft Auto VI, with the game's logo, in place of "Americas".</summary>
+        void WatchGameWindow(Process p)
+        {
+            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath,
+                line => { try { BeginInvoke((Action)(() => Log(line))); } catch { } });
+            ApplyGameAudio(p);
         }
 
         void FinishGameExit(int code)

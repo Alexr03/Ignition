@@ -2814,3 +2814,105 @@ Szczegółowość tekstur zmniejsza to, o co larp prosi kartę: mniej pamięci w
 
 The game's own texture settings.
 Ustawienia tekstur samej gry.
+
+not on this PC
+niedostępne na tym PC
+
+Let Windows decide
+Niech Windows zdecyduje
+
+Power saving
+Oszczędzanie energii
+
+High performance
+Wysoka wydajność
+
+Windows' graphics setting: 
+Ustawienie grafiki Windows: 
+
+Game runs on
+Gra działa na
+
+Windows' own graphics setting for the game (Settings > System > Display > Graphics).
+Własne ustawienie grafiki Windows dla gry (Ustawienia > System > Ekran > Grafika).
+
+larp asks Windows for the high performance card itself, so it may use that one whatever is picked here.
+larp sam prosi Windows o kartę o wysokiej wydajności, więc może jej używać niezależnie od wyboru tutaj.
+
+This PC has one graphics card, so the game runs on it.
+Ten PC ma jedną kartę graficzną, więc gra działa na niej.
+
+WHAT LARP CAN USE HERE
+CO LARP MOŻE TU UŻYĆ
+
+Judged for {0}.
+Oceniono dla {0}.
+
+SOUND
+DŹWIĘK
+
+Windows default
+Domyślne Windows
+
+{0} (not connected)
+{0} (niepodłączone)
+
+Saved output
+Zapisane wyjście
+
+Sound output
+Wyjście dźwięku
+
+The output GTA VI plays on, set as Windows' volume mixer sets it. Ignition sets it each time the game starts, as soon as the game makes a sound.
+Wyjście, na którym gra GTA VI, ustawiane tak jak robi to mikser głośności Windows. Ignition ustawia je przy każdym starcie gry, gdy tylko gra wyda dźwięk.
+
+DLSS upscaling
+Skalowanie DLSS
+
+FSR upscaling
+Skalowanie FSR
+
+DittoSR upscaling
+Skalowanie DittoSR
+
+DLSS frame generation
+Generowanie klatek DLSS
+
+FSR frame generation
+Generowanie klatek FSR
+
+MVFG frame generation
+Generowanie klatek MVFG
+
+DittoSR frame generation
+Generowanie klatek DittoSR
+
+yes
+tak
+
+needs an NVIDIA RTX card
+wymaga karty NVIDIA RTX
+
+needs an NVIDIA RTX 40 or 50 card
+wymaga NVIDIA RTX 40 lub 50
+
+nvngx_dlss.dll isn't in bin\dlss
+brak nvngx_dlss.dll w bin\dlss
+
+nvngx_dlssg.dll isn't in bin\dlss
+brak nvngx_dlssg.dll w bin\dlss
+
+FSR's files aren't in bin\fsr
+Brak plików FSR w bin\fsr
+
+DittoSR's files aren't in bin\dittosr
+Brak plików DittoSR w bin\dittosr
+
+yes, 2x to 6x
+tak, od 2x do 6x
+
+yes, 2x (3x to 6x with larp's MFG unlocker)
+tak, 2x (od 3x do 6x z odblokowaniem MFG larpa)
+
+yes: larp's own, any card
+tak: własne larpa, każda karta

@@ -40,7 +40,7 @@ namespace Ignition
 
         /// <summary>The app ID, name, icon and the command to start it again, on a window (what the taskbar shows
         /// for it, in its right-click menu and when pinned).</summary>
-        public static void SetTaskbarIdentity(IntPtr hwnd, string name, string iconPath, string exePath)
+        public static void SetTaskbarIdentity(IntPtr hwnd, string name, string iconPath, string exePath, string appId = AppId, string args = null)
         {
             try
             {
@@ -48,8 +48,8 @@ namespace Ignition
                 if (SHGetPropertyStoreForWindow(hwnd, ref iid, out IPropertyStore store) != 0 || store == null) return;
                 try
                 {
-                    Set(store, 5, AppId);                              // PKEY_AppUserModel_ID
-                    Set(store, 2, "\"" + exePath + "\"");             // RelaunchCommand
+                    Set(store, 5, appId);                              // PKEY_AppUserModel_ID
+                    Set(store, 2, "\"" + exePath + "\"" + (args != null ? " " + args : "")); // RelaunchCommand
                     Set(store, 4, name);                               // RelaunchDisplayNameResource
                     if (iconPath != null) Set(store, 3, iconPath);     // RelaunchIconResource
                     store.Commit();

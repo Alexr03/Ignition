@@ -62,6 +62,12 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   Groups have a **Lowest** button, and there are presets and **Auto-detect for this PC** (by graphics card,
   video memory and screen). They are locked while the game runs, because larp's F10 menu would overwrite a change
   made meanwhile; what F10 saved shows in Ignition after the game closes.
+- Which graphics card the game runs on and which sound output it plays on, set as Windows' own per-app settings
+  (the Graphics settings page and the volume mixer), so they also show there. With larp, Settings lists which
+  upscalers and frame generators this PC can use (by the card and the files in `bin\`), and the upscaler and frame
+  generator lists mark the ones it can't with "not on this PC".
+- The game's window is called **Grand Theft Auto VI** in place of the game's code name, with its logo as the window
+  and taskbar icon.
 - **Copy bug report** puts your versions, graphics card, driver, settings and the end of the log on
   the clipboard, sized for one Discord message.
 - Shows the size of the shader cache and clears it when needed.
@@ -213,11 +219,13 @@ FSR upscaling, frame generation and Reflex).
 |---|---|---|
 | **Game** | Game folder | `game-dir.txt` |
 | | Play the intro video | `launcher.ini` |
+| | Sound output: Windows' default or one of the PC's outputs, set for the game each time it starts | `launcher.ini` (`game_audio`, `game_audio_name`); Windows keeps it for the game's exe |
 | | Edit controls: keyboard and mouse keys and sensitivity; controller input mode, button prompts, DualSense triggers and light bar | `controls.ini`, `launcher.ini` (`controls_mode`, `prompts`, `ds_triggers`, `ds_trigger_rumble`, `ds_lightbar`) |
 | | Mods: tick the ones to load, or start without any | `mods\` (unticked ones end in `.off`), `launcher.ini` (`no_mods`) |
 | | Saves: back up now, open the backups folder | `backups\` |
 | | larp's graphics: presets, auto-detect, and every setting by group | the game's `settings.ini` |
 | | Shader cache: its size, and clearing it | `cache\` |
+| | Graphics card: the cards and drivers, which one the game runs on (shown when the PC has more than one), and what larp can use on it | Windows' graphics preference for `larp.exe` or `darner.exe` (`HKCU\Software\Microsoft\DirectX\UserGpuPreferences`) |
 | **Performance** | Frame rate: 30, 40 or 60 fps | `options.ini` (`frame_rate`) |
 | | Stream budget: the game's default, or a value in MB | `options.ini` (`stream_budget`) |
 | **Launcher** | Language (Ignition restarts in it) | `launcher.ini` (`language`) |
@@ -329,6 +337,8 @@ first, since a running exe can't be replaced.
 | `Design.cs` | The designs (arrangement, font, corners, letter case) and the color sets, combined and read by `Theme` at start |
 | `MainForm.Shells.cs`, `Shell.cs` | The Showcase, Dashboard and Library arrangements, and their chips, console switch, brand mark and Settings section list |
 | `Lang.cs`, `lang\*.txt` | The languages: each file pairs the English text with its translation (embedded in the exe) |
+| `Hardware.cs`, `MainForm.Hardware.cs` | The graphics cards and what larp can use on them, Windows' per-app graphics preference and sound output, and their Settings rows |
+| `GameWindow.cs` | Names the game's window Grand Theft Auto VI and gives it the game's icon and taskbar identity |
 | `Native.cs` | Windows details: rounded corners, window and taskbar icons, app identity |
 | `mark.png`, `icon.ico` | The launcher's logo and the app icon (both embedded in the exe) |
 | `art\backgrounds`, `art\logos` | The default artwork, embedded in the exe and written into `assets\` on first start |

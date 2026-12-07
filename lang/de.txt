@@ -2814,3 +2814,105 @@ Texturdetails senken, was larp von der Grafikkarte anfordert: weniger Grafikspei
 
 The game's own texture settings.
 Die Textureinstellungen des Spiels.
+
+not on this PC
+nicht auf diesem PC
+
+Let Windows decide
+Windows entscheiden lassen
+
+Power saving
+Energiesparen
+
+High performance
+Hohe Leistung
+
+Windows' graphics setting: 
+Grafikeinstellung von Windows: 
+
+Game runs on
+Spiel läuft auf
+
+Windows' own graphics setting for the game (Settings > System > Display > Graphics).
+Die Grafikeinstellung von Windows selbst für das Spiel (Einstellungen > System > Bildschirm > Grafik).
+
+larp asks Windows for the high performance card itself, so it may use that one whatever is picked here.
+larp fragt Windows selbst nach der Karte für hohe Leistung und nutzt sie daher womöglich, egal was hier gewählt ist.
+
+This PC has one graphics card, so the game runs on it.
+Dieser PC hat eine Grafikkarte, also läuft das Spiel darauf.
+
+WHAT LARP CAN USE HERE
+WAS LARP HIER NUTZEN KANN
+
+Judged for {0}.
+Bewertet für {0}.
+
+SOUND
+SOUND
+
+Windows default
+Windows-Standard
+
+{0} (not connected)
+{0} (nicht verbunden)
+
+Saved output
+Gespeicherte Ausgabe
+
+Sound output
+Soundausgabe
+
+The output GTA VI plays on, set as Windows' volume mixer sets it. Ignition sets it each time the game starts, as soon as the game makes a sound.
+Die Ausgabe, auf der GTA VI spielt, gesetzt wie der Lautstärkemixer von Windows es tut. Ignition setzt sie bei jedem Spielstart, sobald das Spiel einen Ton ausgibt.
+
+DLSS upscaling
+DLSS-Hochskalierung
+
+FSR upscaling
+FSR-Hochskalierung
+
+DittoSR upscaling
+DittoSR-Hochskalierung
+
+DLSS frame generation
+DLSS-Bildgenerierung
+
+FSR frame generation
+FSR-Bildgenerierung
+
+MVFG frame generation
+MVFG-Bildgenerierung
+
+DittoSR frame generation
+DittoSR-Bildgenerierung
+
+yes
+ja
+
+needs an NVIDIA RTX card
+braucht eine NVIDIA-RTX-Karte
+
+needs an NVIDIA RTX 40 or 50 card
+braucht eine NVIDIA RTX 40 oder 50
+
+nvngx_dlss.dll isn't in bin\dlss
+nvngx_dlss.dll fehlt in bin\dlss
+
+nvngx_dlssg.dll isn't in bin\dlss
+nvngx_dlssg.dll fehlt in bin\dlss
+
+FSR's files aren't in bin\fsr
+Die FSR-Dateien fehlen in bin\fsr
+
+DittoSR's files aren't in bin\dittosr
+Die DittoSR-Dateien fehlen in bin\dittosr
+
+yes, 2x to 6x
+ja, 2x bis 6x
+
+yes, 2x (3x to 6x with larp's MFG unlocker)
+ja, 2x (3x bis 6x mit larps MFG-Unlocker)
+
+yes: larp's own, any card
+ja: larps eigene, jede Karte

@@ -305,22 +305,60 @@ namespace Ignition
         /// through it (play time, Discord), with the game's symbol logo as its icon.</summary>
         public static void CreateGameShortcut(string logoPng)
         {
-            string icon = Exe + ",0";
+            string ico = GameIcon(logoPng);
+            WriteShortcut(GameShortcutPath, PlayArg, ico != null ? ico + ",0" : Exe + ",0", "Grand Theft Auto VI, started by Ignition");
+        }
+
+        /// <summary>The game's symbol logo as an .ico (%LOCALAPPDATA%\Ignition\gta6.ico), written from the picture in
+        /// assets\logos or Ignition's own; null when it can't be written.</summary>
+        public static string GameIcon(string logoPng)
+        {
             try
             {
                 string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ignition");
                 Directory.CreateDirectory(dir);
                 string ico = Path.Combine(dir, "gta6.ico");
                 using (var src = logoPng != null && File.Exists(logoPng) ? (System.Drawing.Image)System.Drawing.Image.FromFile(logoPng)
-                                 : System.Drawing.Image.FromStream(typeof(Tools).Assembly.GetManifestResourceStream("art/logos/symbol_logo.png")))
+                                 : System.Drawing.Image.FromStream(EmbeddedArt("logos/symbol_logo.png")))
                     WriteIcon(src, ico);
-                icon = ico + ",0";
+                return ico;
             }
-            catch { } // the launcher's own icon then
-            WriteShortcut(GameShortcutPath, PlayArg, icon, "Grand Theft Auto VI, started by Ignition");
+            catch { return null; }
+        }
+
+        /// <summary>A picture embedded from art\ ("logos/symbol_logo.png"). The build names it with the folder's own
+        /// separator ("art/logos\symbol_logo.png"), so both are looked for.</summary>
+        static Stream EmbeddedArt(string path)
+        {
+            var asm = typeof(Tools).Assembly;
+            string want = "art/" + path;
+            string name = asm.GetManifestResourceNames().FirstOrDefault(n => n.Replace('\\', '/').Equals(want, StringComparison.OrdinalIgnoreCase));
+            return name != null ? asm.GetManifestResourceStream(name) : throw new FileNotFoundException(want);
         }
 
         /// <summary>An .ico of the picture at 256, 48, 32 and 16 pixels (PNG inside, as Windows Vista and later read).</summary>
+        /// <summary>An icon image as a 32-bit DIB: its header, the pixels bottom-up in BGRA, and an all-clear AND mask
+        /// (the alpha decides).</summary>
+        static byte[] IconBitmap(System.Drawing.Bitmap bmp)
+        {
+            int n = bmp.Width, maskRow = ((n + 31) / 32) * 4;
+            using (var ms = new MemoryStream())
+            using (var w = new BinaryWriter(ms))
+            {
+                w.Write(40); w.Write(n); w.Write(n * 2); w.Write((short)1); w.Write((short)32);
+                w.Write(0); w.Write(n * n * 4 + maskRow * n); w.Write(0); w.Write(0); w.Write(0); w.Write(0);
+                for (int y = n - 1; y >= 0; y--)
+                    for (int x = 0; x < n; x++)
+                    {
+                        var c = bmp.GetPixel(x, y);
+                        w.Write(c.B); w.Write(c.G); w.Write(c.R); w.Write(c.A);
+                    }
+                w.Write(new byte[maskRow * n]);
+                w.Flush();
+                return ms.ToArray();
+            }
+        }
+
         static void WriteIcon(System.Drawing.Image src, string path)
         {
             int[] sizes = { 256, 48, 32, 16 };
@@ -336,7 +374,10 @@ namespace Ignition
                         float w = src.Width * f, h = src.Height * f;
                         g.DrawImage(src, (n - w) / 2, (n - h) / 2, w, h);
                     }
-                    using (var ms = new MemoryStream()) { bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); pngs.Add(ms.ToArray()); }
+                    // PNG for 256; the smaller ones as classic 32-bit bitmaps, which every part of Windows reads (the
+                    // taskbar showed a blank icon for PNG-held small sizes)
+                    if (n >= 256) using (var ms = new MemoryStream()) { bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); pngs.Add(ms.ToArray()); }
+                    else pngs.Add(IconBitmap(bmp));
                 }
             using (var fs = File.Create(path))
             using (var w = new BinaryWriter(fs))

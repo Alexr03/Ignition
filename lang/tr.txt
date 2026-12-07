@@ -2814,3 +2814,105 @@ Doku ayrıntısı, larp'ın karttan istediğini azaltır: daha az video belleği
 
 The game's own texture settings.
 Oyunun kendi doku ayarları.
+
+not on this PC
+bu bilgisayarda yok
+
+Let Windows decide
+Windows karar versin
+
+Power saving
+Güç tasarrufu
+
+High performance
+Yüksek performans
+
+Windows' graphics setting: 
+Windows grafik ayarı: 
+
+Game runs on
+Oyunun kullandığı
+
+Windows' own graphics setting for the game (Settings > System > Display > Graphics).
+Windows'un oyun için kendi grafik ayarı (Ayarlar > Sistem > Ekran > Grafik).
+
+larp asks Windows for the high performance card itself, so it may use that one whatever is picked here.
+larp yüksek performanslı kartı Windows'tan kendisi ister, bu yüzden burada ne seçilirse seçilsin onu kullanabilir.
+
+This PC has one graphics card, so the game runs on it.
+Bu bilgisayarda tek ekran kartı var, oyun onu kullanır.
+
+WHAT LARP CAN USE HERE
+LARP'IN BURADA KULLANABİLECEKLERİ
+
+Judged for {0}.
+{0} için değerlendirildi.
+
+SOUND
+SES
+
+Windows default
+Windows varsayılanı
+
+{0} (not connected)
+{0} (bağlı değil)
+
+Saved output
+Kayıtlı çıkış
+
+Sound output
+Ses çıkışı
+
+The output GTA VI plays on, set as Windows' volume mixer sets it. Ignition sets it each time the game starts, as soon as the game makes a sound.
+GTA VI'ın sesinin çaldığı çıkış, Windows ses karıştırıcısının yaptığı gibi ayarlanır. Ignition bunu oyun her başladığında, oyun ses çıkarır çıkarmaz ayarlar.
+
+DLSS upscaling
+DLSS ölçekleme
+
+FSR upscaling
+FSR ölçekleme
+
+DittoSR upscaling
+DittoSR ölçekleme
+
+DLSS frame generation
+DLSS kare üretimi
+
+FSR frame generation
+FSR kare üretimi
+
+MVFG frame generation
+MVFG kare üretimi
+
+DittoSR frame generation
+DittoSR kare üretimi
+
+yes
+evet
+
+needs an NVIDIA RTX card
+NVIDIA RTX kart gerekir
+
+needs an NVIDIA RTX 40 or 50 card
+NVIDIA RTX 40 veya 50 gerekir
+
+nvngx_dlss.dll isn't in bin\dlss
+nvngx_dlss.dll bin\dlss içinde yok
+
+nvngx_dlssg.dll isn't in bin\dlss
+nvngx_dlssg.dll bin\dlss içinde yok
+
+FSR's files aren't in bin\fsr
+FSR dosyaları bin\fsr içinde yok
+
+DittoSR's files aren't in bin\dittosr
+DittoSR dosyaları bin\dittosr içinde yok
+
+yes, 2x to 6x
+evet, 2x ile 6x arası
+
+yes, 2x (3x to 6x with larp's MFG unlocker)
+evet, 2x (larp'ın MFG kilit açıcısıyla 3x ile 6x arası)
+
+yes: larp's own, any card
+evet: larp'ın kendisi, her kart

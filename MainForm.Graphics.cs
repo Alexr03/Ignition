@@ -134,6 +134,8 @@ namespace Ignition
             string file = GameSettingsFile();
             var now = ReadSectioned(file);
             var segs = new Dictionary<string, (IChoice Seg, string[] Values)>();
+            // what this PC can't run is marked in the upscaler and frame generator lists
+            var features = Hardware.LarpFeatures(LarpCard(), pkg.Bin);
             bool showing = false;
             string[] presets = { "default", "low", "medium", "high", "ultra" };
             var presetSeg = new Segments(presets.Select(v => v == "default" ? L.T("Default") : L.T(ValueNames[v])).Concat(new[] { L.T("Custom") }).ToArray());
@@ -237,9 +239,10 @@ namespace Ignition
                     foreach (var o in mine)
                     {
                         var values = new[] { "default" }.Concat(o.Values).ToArray();
-                        var names = values.Select(v => ValueName(o, v)).ToArray();
-                        // a switch for a few short values, a dropdown for the rest
-                        IChoice seg = values.Length > 5 || o.Key == "upscaler_mode" || o.Key == "upscaler_sharpening"
+                        bool notHere(string v) => Hardware.LarpCan(features, o.Key, v) == false;
+                        var names = values.Select(v => ValueName(o, v) + (notHere(v) ? " (" + L.T("not on this PC") + ")" : "")).ToArray();
+                        // a switch for a few short values, a dropdown for the rest and for a list with values marked
+                        IChoice seg = values.Length > 5 || o.Key == "upscaler_mode" || o.Key == "upscaler_sharpening" || values.Any(notHere)
                             ? (IChoice)new Picker(names) : new Segments(names);
                         string cur = now.TryGetValue(o.Section + "/" + o.Key, out string c) ? c : "default";
                         int sel = Array.FindIndex(values, v => v.Equals(cur, StringComparison.OrdinalIgnoreCase));
