@@ -3831,3 +3831,66 @@ Manuelle
 
 {0} added the mission names, progress and pictures.
 {0} a ajouté les noms de mission, la progression et les images.
+
+GAME WINDOW TITLE
+TITRE DE LA FENÊTRE DU JEU
+
+Show the frame rate in the game window's title
+Afficher les images par seconde dans le titre de la fenêtre du jeu
+
+larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition takes that part out unless you turn this on.
+larp et ses forks écrivent les images par seconde, le temps par image et les appels de dessin après le titre de la fenêtre du jeu, par exemple "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition retire cette partie, sauf si tu actives ceci.
+
+Open controls.ini
+Ouvrir controls.ini
+
+Put back dilih's keys
+Remettre les touches de dilih
+
+larp-dilih's keys only do what their names say with the game's Classic control scheme. In the game, open Settings > Controls and set Control scheme to Classic. With the Default scheme, Shift jumps, Space hits and V crouches.
+Les touches de larp-dilih ne font ce que leur nom dit qu'avec le schéma de commandes Classique du jeu. Dans le jeu, ouvre Paramètres > Commandes et mets le schéma de commandes sur Classique. Avec le schéma Par défaut, Maj saute, Espace frappe et V s'accroupit.
+
+Click a key, then press the new key or mouse button. Right-click a key to clear it. Ignition saves them to dilih's controls.ini, by situation, and dilih reads it when the game starts.
+Clique sur une touche, puis appuie sur la nouvelle touche ou le bouton de la souris. Un clic droit sur une touche l'efface. Ignition les enregistre dans le controls.ini de dilih, par situation, et dilih le lit au démarrage du jeu.
+
+Getting dilih's keys from GitHub…
+Récupération des touches de dilih sur GitHub…
+
+Couldn't get dilih's keys from GitHub ({0}). Until then dilih plays with its built-in keys.
+Impossible de récupérer les touches de dilih sur GitHub ({0}). En attendant, dilih utilise ses touches intégrées.
+
+Your keys are in {0} now. Getting dilih's keys from GitHub…
+Tes touches sont maintenant dans {0}. Récupération des touches de dilih sur GitHub…
+
+Everywhere
+Partout
+
+On foot
+À pied
+
+Aiming (right mouse held)
+En visant (clic droit maintenu)
+
+Flying
+En vol
+
+Cycling
+À vélo
+
+Swimming
+À la nage
+
+Parachute
+Parachute
+
+Phone
+Téléphone
+
+Weapon wheel (Tab held)
+Roue des armes (Tab maintenu)
+
+Minigame (U switches it)
+Mini-jeu (U le bascule)
+
+Menus and the map
+Menus et carte

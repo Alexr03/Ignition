@@ -3831,3 +3831,66 @@ Ręczny
 
 {0} added the mission names, progress and pictures.
 Nazwy misji, postęp i obrazy dostarcza {0}.
+
+GAME WINDOW TITLE
+TYTUŁ OKNA GRY
+
+Show the frame rate in the game window's title
+Pokazuj liczbę klatek w tytule okna gry
+
+larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition takes that part out unless you turn this on.
+larp i jego forki dopisują liczbę klatek, czas klatki i wywołania rysowania za tytułem okna gry, na przykład "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition usuwa tę część, chyba że to włączysz.
+
+Open controls.ini
+Otwórz controls.ini
+
+Put back dilih's keys
+Przywróć klawisze dilih
+
+larp-dilih's keys only do what their names say with the game's Classic control scheme. In the game, open Settings > Controls and set Control scheme to Classic. With the Default scheme, Shift jumps, Space hits and V crouches.
+Klawisze larp-dilih robią to, co mówią ich nazwy, tylko z klasycznym schematem sterowania gry. W grze otwórz Ustawienia > Sterowanie i ustaw schemat sterowania na Klasyczny. Przy schemacie Domyślnym Shift skacze, Spacja uderza, a V kuca.
+
+Click a key, then press the new key or mouse button. Right-click a key to clear it. Ignition saves them to dilih's controls.ini, by situation, and dilih reads it when the game starts.
+Kliknij klawisz, potem naciśnij nowy klawisz lub przycisk myszy. Kliknij klawisz prawym przyciskiem, aby go usunąć. Ignition zapisuje je w controls.ini dilih, według sytuacji, a dilih czyta go przy starcie gry.
+
+Getting dilih's keys from GitHub…
+Pobieram klawisze dilih z GitHuba…
+
+Couldn't get dilih's keys from GitHub ({0}). Until then dilih plays with its built-in keys.
+Nie udało się pobrać klawiszy dilih z GitHuba ({0}). Do tego czasu dilih używa wbudowanych klawiszy.
+
+Your keys are in {0} now. Getting dilih's keys from GitHub…
+Twoje klawisze są teraz w {0}. Pobieram klawisze dilih z GitHuba…
+
+Everywhere
+Wszędzie
+
+On foot
+Pieszo
+
+Aiming (right mouse held)
+Celowanie (prawy przycisk wciśnięty)
+
+Flying
+Latanie
+
+Cycling
+Rower
+
+Swimming
+Pływanie
+
+Parachute
+Spadochron
+
+Phone
+Telefon
+
+Weapon wheel (Tab held)
+Koło broni (Tab wciśnięty)
+
+Minigame (U switches it)
+Minigra (U przełącza)
+
+Menus and the map
+Menu i mapa

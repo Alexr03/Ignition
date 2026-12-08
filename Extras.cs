@@ -94,7 +94,7 @@ namespace Ignition
         {
             var g = MainGpu(Gpus());
             var head = new StringBuilder();
-            head.AppendLine("Ignition " + GitHub.IgnitionVersion.ToString(3) + ", Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " (64-bit)" : ""));
+            head.AppendLine("Ignition " + GitHub.IgnitionVersionText + ", Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " (64-bit)" : ""));
             if (pkg.IsDarner) head.AppendLine("Layer: " + Darner.Describe(pkg) + (File.Exists(pkg.DarnerExe) ? "" : " (darner.exe missing)"));
             else head.AppendLine("larp: " + (pkg.BuildInfo().Length > 0 ? pkg.BuildInfo() : "no BUILD.txt"));
             head.AppendLine("GPU: " + (g?.Describe ?? "unknown"));

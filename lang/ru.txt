@@ -3831,3 +3831,66 @@ Manual
 
 {0} added the mission names, progress and pictures.
 Автор названий миссий, прогресса и картинок: {0}.
+
+GAME WINDOW TITLE
+ЗАГОЛОВОК ОКНА ИГРЫ
+
+Show the frame rate in the game window's title
+Показывать частоту кадров в заголовке окна игры
+
+larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition takes that part out unless you turn this on.
+larp и его форки дописывают частоту кадров, время кадра и вызовы отрисовки после заголовка окна игры, например "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition убирает эту часть, если ты не включишь эту настройку.
+
+Open controls.ini
+Открыть controls.ini
+
+Put back dilih's keys
+Вернуть клавиши dilih
+
+larp-dilih's keys only do what their names say with the game's Classic control scheme. In the game, open Settings > Controls and set Control scheme to Classic. With the Default scheme, Shift jumps, Space hits and V crouches.
+Клавиши larp-dilih делают то, что написано в их названиях, только со схемой управления игры «Классическая». В игре открой Настройки > Управление и выбери схему управления «Классическая». Со схемой «По умолчанию» Shift прыгает, Пробел бьёт, а V приседает.
+
+Click a key, then press the new key or mouse button. Right-click a key to clear it. Ignition saves them to dilih's controls.ini, by situation, and dilih reads it when the game starts.
+Нажми на клавишу, затем нажми новую клавишу или кнопку мыши. Правый клик по клавише очищает её. Ignition сохраняет их в controls.ini dilih по ситуациям, и dilih читает его при запуске игры.
+
+Getting dilih's keys from GitHub…
+Загружаю клавиши dilih с GitHub…
+
+Couldn't get dilih's keys from GitHub ({0}). Until then dilih plays with its built-in keys.
+Не удалось загрузить клавиши dilih с GitHub ({0}). Пока dilih использует встроенные клавиши.
+
+Your keys are in {0} now. Getting dilih's keys from GitHub…
+Твои клавиши теперь в {0}. Загружаю клавиши dilih с GitHub…
+
+Everywhere
+Везде
+
+On foot
+Пешком
+
+Aiming (right mouse held)
+Прицеливание (правая кнопка зажата)
+
+Flying
+Полёт
+
+Cycling
+Велосипед
+
+Swimming
+Плавание
+
+Parachute
+Парашют
+
+Phone
+Телефон
+
+Weapon wheel (Tab held)
+Колесо оружия (Tab зажат)
+
+Minigame (U switches it)
+Мини-игра (U переключает)
+
+Menus and the map
+Меню и карта

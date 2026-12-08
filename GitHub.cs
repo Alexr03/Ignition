@@ -20,6 +20,9 @@ namespace Ignition
         /// <summary>LarpCity's larp (its CNF build): its releases are named as larp's (larp-v1.2.4-windows-FULL.zip).</summary>
         public const string LarpCityRepo = "larpcity/larp";
 
+        /// <summary>larp-dilih: its controls.ini is its own keymap (sections of actions), not larp's pad buttons.</summary>
+        public const string DilihRepo = "RicerBoy/DropItLikeItsHot";
+
         /// <summary>The builds of larp offered by name (Settings > Translation layer > larp, and the first start), each
         /// from its GitHub releases, installed and updated the same way. DelusionFix and dilih are forks (their
         /// BUILD.txt isn't larp's): their updates are told by the version in their release's tag.</summary>
@@ -28,7 +31,7 @@ namespace Ignition
             ("larp [CNF]", DefaultLarpRepo),
             ("larp [LarpCity]", LarpCityRepo),
             ("larp [DelusionFix]", "DelusionalWizard/DelusionFix"),
-            ("larp [dilih]", "RicerBoy/DropItLikeItsHot"),
+            ("larp [dilih]", DilihRepo),
         };
 
         /// <summary>Which of <see cref="Builds"/> a repository is, or -1 (a Custom fork).</summary>
@@ -281,10 +284,11 @@ namespace Ignition
             version = null; asset = null;
             foreach (var r in releases.Where(r => !r.Prerelease))
             {
-                var m = Regex.Match(r.Tag, @"(\d+(?:\.\d+){1,3})");
+                var m = Regex.Match(r.Tag, @"(\d+(?:\.\d+){1,3})(?:-(\d+))?");
                 if (!m.Success || !Version.TryParse(m.Groups[1].Value, out var v)) continue;
+                if (m.Groups[2].Success && v.Revision < 0) v = new Version(v.Major, v.Minor, Math.Max(0, v.Build), int.Parse(m.Groups[2].Value));
                 // from 1.8.0 the zip is Ignition-x.y.z-win64.zip with Ignition.exe; the bare Launcher.exe beside it is for 1.7 and older
-                var a = r.Assets.FirstOrDefault(x => Regex.IsMatch(x.Name, @"^Ignition-[\d.]+(?:-win64)?\.zip$", RegexOptions.IgnoreCase))
+                var a = r.Assets.FirstOrDefault(x => Regex.IsMatch(x.Name, @"^Ignition-[\d.]+(?:-\d+)?(?:-win64)?\.zip$", RegexOptions.IgnoreCase))
                      ?? r.Assets.FirstOrDefault(x => IsIgnitionExe(x.Name));
                 if (a == null) continue;
                 if (version == null || v > version) { version = v; asset = a; }
@@ -298,6 +302,10 @@ namespace Ignition
 
         /// <summary>This launcher's own version (from the build).</summary>
         public static Version IgnitionVersion => typeof(GitHub).Assembly.GetName().Version;
+
+        /// <summary>The version as people read it: 1.9.2, or 1.9.2-1 for a fix release of 1.9.2 (version 1.9.2.1, tag v1.9.2.1).</summary>
+        public static string IgnitionVersionText => VersionText(IgnitionVersion);
+        public static string VersionText(Version v) => v.ToString(3) + (v.Revision > 0 ? "-" + v.Revision : "");
 
         /// <summary>Where downloads go until they are installed: %LOCALAPPDATA%\Ignition\downloads.</summary>
         public static string DownloadDir

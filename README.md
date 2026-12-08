@@ -27,6 +27,8 @@ copy of the game.
 - **Settings in one place.** Resolution, upscaler, frame generation, frame rate, controls, sound
   output and which graphics card to use, with a line on what each one does. Tabs jump to each
   group, and every section folds away.
+- **Controls.** Change your keys and mouse in the launcher. For dilih, the list shows dilih's own
+  actions, sorted by situation (on foot, driving, aiming and more).
 - **Mods.** Browse and install mods in one click, like Kerosene, the Modmee character editor and
   NVIDIA Streamline. They load through [VISE][vise], which Ignition installs and updates for you.
   One switch turns them all off.

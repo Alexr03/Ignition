@@ -153,10 +153,47 @@ namespace Ignition
             File.WriteAllText(controlsIni, "; Keyboard and mouse controls for larp, written by Ignition (Settings > Edit controls).\r\n; Read when the game starts; larp's F10 > Controls edits it too.\r\n");
         }
 
+        /// <summary>Whether the installed larp is larp-dilih, whose controls.ini is its own keymap: sections of actions
+        /// ([foot] run = Shift, …) for the game's Classic control scheme, where larp's names are pad buttons. larp's
+        /// layout written into it means other actions there (larp's crouch = Shift is dilih's crouch), so Ignition
+        /// leaves its keys alone.</summary>
+        public static bool OwnKeymap(Package pkg)
+        {
+            try
+            {
+                string ini = Path.Combine(pkg.Root, "controls.ini");
+                if (File.Exists(ini) && File.ReadLines(ini).Any(l => System.Text.RegularExpressions.Regex.IsMatch(l,
+                        @"^\s*\[\s*(general|foot|vehicle|aim|menu)\s*\]", System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+                    return true;
+                if (Package.ReadIni(pkg.LauncherIni).TryGetValue("larp_repo_installed", out string repo)
+                    && repo.Trim().Equals(GitHub.DilihRepo, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                return File.Exists(pkg.BuildFile) && File.ReadAllText(pkg.BuildFile).IndexOf("dilih", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>A dilih controls.ini that an older Ignition wrote larp's layout into (its "profile" line, which dilih
+        /// doesn't have): moved aside as controls.ini.ignition-backup, so dilih plays with its own keys again. Returns
+        /// the backup's name, or null when nothing was moved.</summary>
+        public static string RepairOwnKeymap(Package pkg)
+        {
+            string ini = Path.Combine(pkg.Root, "controls.ini");
+            if (!File.Exists(ini)) return null;
+            bool ours = File.ReadLines(ini).Any(l => System.Text.RegularExpressions.Regex.IsMatch(l, @"^\s*(profile|layout)\s*=",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase) || l.Contains("written by Ignition"));
+            if (!ours) return null;
+            string backup = ini + ".ignition-backup";
+            if (File.Exists(backup)) backup = ini + ".ignition-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            File.Move(ini, backup);
+            return Path.GetFileName(backup);
+        }
+
         /// <summary>Once: a controls.ini with larp's built-in layout (or none) gets the PC layout, whose keys do in GTA VI
         /// what their names say. Returns true when it was changed.</summary>
         public static bool MoveToPcLayoutOnce(Package pkg)
         {
+            if (OwnKeymap(pkg)) return false;
             var mine = Package.ReadIni(pkg.LauncherIni);
             string controlsIni = Path.Combine(pkg.Root, "controls.ini");
             var ini = File.Exists(controlsIni) ? Package.ReadIni(controlsIni) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -211,6 +248,9 @@ namespace Ignition
 
         readonly Package pkg;
         readonly string controlsIni;
+        /// <summary>larp-dilih (<see cref="OwnKeymap"/>): its keys are its own file's, and Ignition doesn't write them.</summary>
+        readonly bool ownKeymap;
+        Label ownKeymapStatus;
         readonly Dictionary<string, PillButton> keyButtons = new Dictionary<string, PillButton>();
         readonly Dictionary<string, string> keys = new Dictionary<string, string>();
         PillButton capturing;
@@ -231,6 +271,7 @@ namespace Ignition
         {
             this.pkg = pkg;
             controlsIni = Path.Combine(pkg.Root, "controls.ini");
+            ownKeymap = OwnKeymap(pkg);
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
@@ -371,8 +412,179 @@ namespace Ignition
 
         // ---------------------------------------------------------------- keyboard & mouse
 
+        /// <summary>The keyboard page for larp-dilih: its own keymap, by situation, edited in place in its controls.ini
+        /// (larp's key list and layouts mean other actions there). Its keys need the game's Classic control scheme.</summary>
+        void BuildOwnKeymapPage(Panel page)
+        {
+            // the larp-only controls the rest of the window reads and resets, not shown here
+            invertWheel = Check(""); keyboardDriving = Check(""); autoCenter = Check("");
+            camDirect = new PillRadio(""); camStick = new PillRadio("");
+            layoutPc = new PillRadio(""); layoutModern = new PillRadio(""); layoutCustom = new PillRadio("");
+
+            var t = Table(page);
+            Add(t, Section(L.T("Keys")));
+            var scheme = Note(L.T("larp-dilih's keys only do what their names say with the game's Classic control scheme. In the game, open Settings > Controls and set Control scheme to Classic. With the Default scheme, Shift jumps, Space hits and V crouches."));
+            scheme.ForeColor = Theme.Accent;
+            Add(t, scheme);
+            Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click a key to clear it. Ignition saves them to dilih's controls.ini, by situation, and dilih reads it when the game starts.")));
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Margin = new Padding(0, S(6), 0, 0), Dock = DockStyle.Top };
+            var open = new PillButton(L.T("Open controls.ini"), false, 9.75f);
+            var putBack = new PillButton(L.T("Put back dilih's keys"), false, 9.75f);
+            foreach (var b in new[] { open, putBack })
+            {
+                b.Size = new Size(b.TextWidth + S(56), S(46));
+                b.Margin = new Padding(0, 0, S(12), S(6));
+                row.Controls.Add(b);
+            }
+            Add(t, row);
+            ownKeymapStatus = Note("");
+            Add(t, ownKeymapStatus);
+            open.Click += (s, e) =>
+            {
+                try
+                {
+                    if (File.Exists(controlsIni)) SaveOwnKeymap(); // what is changed here is in the file it opens
+                    string what = File.Exists(controlsIni) ? controlsIni : pkg.Root;
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(what) { UseShellExecute = true });
+                }
+                catch (Exception ex) { ownKeymapStatus.Text = ex.Message; }
+            };
+            putBack.Click += (s, e) => PutBackDilihKeys();
+
+            Add(t, Section(L.T("Mouse")));
+            var sensRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            sensRow.Controls.Add(new Label { Text = L.T("Sensitivity"), AutoSize = true, ForeColor = Theme.Text, Margin = new Padding(0, S(8), S(16), 0) });
+            sensitivity = new NumericUpDown
+            {
+                Minimum = 0.05m, Maximum = 10m, Increment = 0.05m, DecimalPlaces = 2, Value = 1m, Width = S(100),
+                BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, TextAlign = HorizontalAlignment.Right,
+                Margin = new Padding(0, S(5), 0, 0),
+            };
+            sensRow.Controls.Add(sensitivity);
+            Add(t, sensRow);
+            invertY = Check(L.T("Invert up and down")); Add(t, invertY);
+            viseMnk = Check(L.T("Also VISE's own mouse and keyboard (vise-mnk)")); Add(t, viseMnk);
+            Add(t, Note(L.T("VISE, the mod loader, has its own mouse and keyboard that acts as a second controller. Together with larp's, it makes the camera jitter, flips the prompts between keys and pad buttons, and counts presses twice. That's why Ignition keeps it off. Only turn it on if larp's mouse and keyboard don't work for you.")));
+
+            dilihRows = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0) };
+            dilihRows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            Add(t, dilihRows);
+            if (File.Exists(controlsIni)) FillDilihRows();
+            else FetchDilihKeys(L.T("Getting dilih's keys from GitHub…"));
+        }
+
+        TableLayoutPanel dilihRows;
+        /// <summary>dilih's keys as the file had them when read (what Save compares with).</summary>
+        readonly Dictionary<string, string> dilihRead = new Dictionary<string, string>();
+        string dilihSensRead, dilihInvertRead;
+
+        /// <summary>Lists dilih's keys from its controls.ini, a heading for each situation.</summary>
+        void FillDilihRows()
+        {
+            dilihRows.SuspendLayout();
+            try
+            {
+                foreach (Control c in dilihRows.Controls.Cast<Control>().ToList()) c.Dispose();
+                dilihRows.Controls.Clear(); dilihRows.RowStyles.Clear();
+                foreach (var id in dilihRead.Keys) { keyButtons.Remove(id); keys.Remove(id); }
+                dilihRead.Clear();
+                var all = DilihKeymap.Read(controlsIni);
+                // the situations dilih names, in its order, then any others the file has
+                var order = DilihKeymap.Situations.Select(x => x.Section).Concat(all.Select(b => b.Section)).Distinct().ToList();
+                foreach (string section in order)
+                {
+                    var here = all.Where(b => b.Section == section).ToList();
+                    if (here.Count == 0) continue;
+                    string label = DilihKeymap.Situations.FirstOrDefault(x => x.Section == section).Label;
+                    dilihRows.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                    dilihRows.Controls.Add(Section(label != null ? L.T(label) : section));
+                    var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0) };
+                    grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                    grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(220)));
+                    foreach (var b in here)
+                    {
+                        if (dilihRead.ContainsKey(b.Id)) continue; // a line set twice: dilih reads the first
+                        dilihRead[b.Id] = b.Keys;
+                        keys[b.Id] = b.Keys;
+                        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(42)));
+                        grid.Controls.Add(new Label { Text = DilihKeymap.ActionLabel(b.Action), AutoSize = false, Dock = DockStyle.Fill, ForeColor = Theme.Text, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0), UseMnemonic = false });
+                        var button = new PillButton("", false, 9.75f) { Dock = DockStyle.Fill, Margin = new Padding(0, S(3), 0, S(3)) };
+                        string id = b.Id;
+                        button.MouseDown += (s, e) => KeyButtonMouse(id, button, e);
+                        keyButtons[id] = button;
+                        grid.Controls.Add(button);
+                        ShowKey(id);
+                    }
+                    dilihRows.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                    dilihRows.Controls.Add(grid);
+                }
+                dilihSensRead = DilihKeymap.MouseSetting(controlsIni, "sensitivity");
+                dilihInvertRead = DilihKeymap.MouseSetting(controlsIni, "invert_y");
+                if (decimal.TryParse(dilihSensRead, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal sv))
+                    sensitivity.Value = Math.Max(sensitivity.Minimum, Math.Min(sensitivity.Maximum, sv));
+                invertY.Checked = dilihInvertRead == "1";
+                ownKeymapStatus.Text = "";
+            }
+            catch (Exception ex) { ownKeymapStatus.Text = ex.Message; }
+            finally { dilihRows.ResumeLayout(true); }
+        }
+
+        /// <summary>dilih's own controls.ini from GitHub (in the background), then its keys listed.</summary>
+        void FetchDilihKeys(string status)
+        {
+            ownKeymapStatus.Text = status;
+            System.Threading.Tasks.Task.Run(() => DilihKeymap.Download(pkg, controlsIni)).ContinueWith(task =>
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                BeginInvoke((Action)(() =>
+                {
+                    if (task.IsFaulted)
+                        ownKeymapStatus.Text = L.F("Couldn't get dilih's keys from GitHub ({0}). Until then dilih plays with its built-in keys.",
+                            task.Exception?.GetBaseException().Message);
+                    else FillDilihRows();
+                }));
+            });
+        }
+
+        /// <summary>The current controls.ini kept as a backup, and dilih's own downloaded again.</summary>
+        void PutBackDilihKeys()
+        {
+            EndCapture();
+            try
+            {
+                if (File.Exists(controlsIni))
+                {
+                    string backup = controlsIni + ".ignition-backup";
+                    if (File.Exists(backup)) backup = controlsIni + ".ignition-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                    File.Move(controlsIni, backup);
+                    FetchDilihKeys(L.F("Your keys are in {0} now. Getting dilih's keys from GitHub…", Path.GetFileName(backup)));
+                }
+                else FetchDilihKeys(L.T("Getting dilih's keys from GitHub…"));
+            }
+            catch (Exception ex) { ownKeymapStatus.Text = ex.Message; }
+        }
+
+        /// <summary>The keys and mouse settings changed here, written into dilih's controls.ini in place.</summary>
+        void SaveOwnKeymap()
+        {
+            if (!File.Exists(controlsIni) || dilihRead.Count == 0) return;
+            var changed = dilihRead.Where(kv => keys.TryGetValue(kv.Key, out string now) && now != kv.Value)
+                                   .ToDictionary(kv => kv.Key, kv => keys[kv.Key]);
+            var mouse = new Dictionary<string, string>();
+            string sens = sensitivity.Value.ToString("0.0#", CultureInfo.InvariantCulture);
+            if (dilihSensRead == null || !decimal.TryParse(dilihSensRead, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal was) || was != sensitivity.Value)
+                mouse["sensitivity"] = sens;
+            if ((dilihInvertRead == "1") != invertY.Checked) mouse["invert_y"] = invertY.Checked ? "1" : "0";
+            if (changed.Count == 0 && mouse.Count == 0) return;
+            DilihKeymap.Write(controlsIni, changed, mouse);
+            foreach (var kv in changed) dilihRead[kv.Key] = kv.Value;
+            if (mouse.TryGetValue("sensitivity", out string ns)) dilihSensRead = ns;
+            if (mouse.TryGetValue("invert_y", out string ni)) dilihInvertRead = ni;
+        }
+
         void BuildKeyboardPage(Panel page)
         {
+            if (ownKeymap) { BuildOwnKeymapPage(page); return; }
             var t = Table(page);
             Add(t, Section(L.T("Mouse")));
             var sensRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
@@ -493,6 +705,7 @@ namespace Ignition
             if (capturing != null)
             {
                 string name = KeyName(keyData & Keys.KeyCode);
+                if (name != null && ownKeymap) name = DilihKeymap.KeyName(name);
                 if (name != null)
                 {
                     string key = keyButtons.First(kv => kv.Value == capturing).Key;
@@ -626,6 +839,13 @@ namespace Ignition
 
         void LoadValues()
         {
+            if (!ownKeymap) LoadKeys();
+            LoadLauncherValues();
+        }
+
+        /// <summary>larp's keys and mouse options from controls.ini (not for dilih, whose file is its own).</summary>
+        void LoadKeys()
+        {
             var ini = File.Exists(controlsIni) ? Package.ReadIni(controlsIni) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string Get(string k, string d) => ini.TryGetValue(k, out string v) ? v : d;
             sensitivity.Value = decimal.TryParse(Get("sensitivity", "1.0"), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal sv)
@@ -653,7 +873,11 @@ namespace Ignition
                 keys["melee"] = parts.Length > 1 ? parts[1] : "";
             }
             foreach (var (key, _, _) in Bindings) ShowKey(key);
+        }
 
+        /// <summary>The controller and mouse options Ignition keeps in launcher.ini.</summary>
+        void LoadLauncherValues()
+        {
             var mine = Package.ReadIni(pkg.LauncherIni);
             string M(string k, string d) => mine.TryGetValue(k, out string v) ? v.ToLowerInvariant() : d;
             string mode = M("controls_mode", "auto");
@@ -673,7 +897,8 @@ namespace Ignition
 
         void ResetDefaults(bool keyboard)
         {
-            if (keyboard)
+            if (keyboard && ownKeymap) { viseMnk.Checked = false; PutBackDilihKeys(); }
+            else if (keyboard)
             {
                 sensitivity.Value = 1m; invertY.Checked = false; invertWheel.Checked = false; keyboardDriving.Checked = false; autoCenter.Checked = true;
                 camDirect.Checked = true; viseMnk.Checked = false;
@@ -691,7 +916,7 @@ namespace Ignition
             EndCapture();
             try
             {
-                EnsureFile(controlsIni);
+                if (!ownKeymap) EnsureFile(controlsIni);
                 var values = new Dictionary<string, string>
                 {
                     ["sensitivity"] = sensitivity.Value.ToString("0.0#", CultureInfo.InvariantCulture),
@@ -700,7 +925,8 @@ namespace Ignition
                     ["vehicle_auto_center"] = autoCenter.Checked ? "1" : "0",
                     ["keyboard_driving"] = keyboardDriving.Checked ? "1" : "0",
                 };
-                if (layoutPc.Checked) WriteLayout(controlsIni, Layout.Pc, values);
+                if (ownKeymap) SaveOwnKeymap(); // dilih's own controls.ini: only the lines changed here, in place
+                else if (layoutPc.Checked) WriteLayout(controlsIni, Layout.Pc, values);
                 else if (layoutModern.Checked) WriteLayout(controlsIni, Layout.Modern, values);
                 else
                 {

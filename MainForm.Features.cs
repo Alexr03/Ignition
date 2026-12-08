@@ -655,6 +655,13 @@ namespace Ignition
             // once: larp's built-in keys put Shift on jump and Space on reload in GTA VI's Default control scheme
             try
             {
+                // larp-dilih reads controls.ini as its own keymap: larp's layout in it (from an older Ignition) goes aside
+                if (ControlsWindow.OwnKeymap(pkg) && ControlsWindow.RepairOwnKeymap(pkg) is string moved)
+                    Log("controls: an older Ignition wrote larp's keys into dilih's controls.ini, and dilih read them as other actions. That file is now " + moved + ", and dilih uses its own keys again.");
+            }
+            catch (Exception ex) { Log("controls.ini: " + ex.Message); }
+            try
+            {
                 if (ControlsWindow.MoveToPcLayoutOnce(pkg))
                     Log("controls: the PC layout is in controls.ini now (Space jumps, Shift runs, Ctrl crouches, R reloads), in place of larp's default keys. Settings > Edit controls changes it.");
             }
@@ -710,6 +717,23 @@ namespace Ignition
             add(row);
             add(Note(darner ? L.T("Press it in the game to close the game the same way Stop does. Darner then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.")
                             : L.T("Press it in the game to close the game the same way Stop does. larp then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.")));
+        }
+
+        /// <summary>Whether the frame rate larp writes after the game window's title stays there (launcher.ini's
+        /// title_stats; off unless turned on).</summary>
+        void AddTitleStatsSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("GAME WINDOW TITLE")));
+            var box = new BoxCheck(L.T("Show the frame rate in the game window's title")) { Margin = new Padding(0, S(10), 0, S(4)) };
+            box.Checked = Package.ReadIni(pkg.LauncherIni).TryGetValue("title_stats", out string v) && v == "1";
+            box.CheckedChanged += (s, e) =>
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["title_stats"] = box.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                GameWindow.ShowTitleStats = box.Checked; // a running game too, from its next title change
+            };
+            add(box);
+            add(Note(L.T("larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example \"Grand Theft Auto VI | 60 fps 16.7 ms/frame\". Ignition takes that part out unless you turn this on.")));
         }
 
         /// <summary>While the game runs: its quit keys, pressed in its window, close it gently; its hide-cursor keys hide

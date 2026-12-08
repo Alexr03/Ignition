@@ -1219,6 +1219,7 @@ namespace Ignition
                 Add(Note(L.T("Keyboard and mouse keys, mouse sensitivity and controller options (input mode, button prompts, DualSense). The game reads them when it starts.")));
             }
             AddQuitHotkeySection(Add);
+            AddTitleStatsSection(Add);
             AddCursorHotkeySection(Add);
 
             AddModsSection(Add);
@@ -1362,8 +1363,8 @@ namespace Ignition
             Add(SectionLabel(L.T("BUILD")));
             buildNote = Note(darner ? Darner.Describe(pkg) : BuildText(pkg.BuildInfo()));
             Add(buildNote);
-            Add(Note(darner ? L.F("Ignition {0}. Ignition finds new versions of Darner and Ignition on GitHub (see Updates above).", GitHub.IgnitionVersion.ToString(3))
-                            : L.F("Ignition {0}. Ignition finds new versions of larp and Ignition on GitHub (see Updates above). It also finds a larp zip you put next to Ignition.exe, and asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
+            Add(Note(darner ? L.F("Ignition {0}. Ignition finds new versions of Darner and Ignition on GitHub (see Updates above).", GitHub.IgnitionVersionText)
+                            : L.F("Ignition {0}. Ignition finds new versions of larp and Ignition on GitHub (see Updates above). It also finds a larp zip you put next to Ignition.exe, and asks before installing it.", GitHub.IgnitionVersionText)));
             Add(SectionLabel(L.T("FONT")));
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
             Add(SectionLabel(L.T("DISCLAIMER")));
@@ -2374,6 +2375,8 @@ namespace Ignition
         {
             GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath, taskbarIdentity: darner,
                 line => { try { BeginInvoke((Action)(() => Log(line))); } catch { } });
+            GameWindow.ShowTitleStats = Package.ReadIni(pkg.LauncherIni).TryGetValue("title_stats", out string ts) && ts == "1";
+            GameWindow.KeepTitleClean(p);
             ApplyGameAudio(p);
         }
 
@@ -3108,7 +3111,7 @@ namespace Ignition
                             if (error != null) { githubNote.Text = L.T("Couldn't reach GitHub.") + " " + error; githubNote.ForeColor = Theme.Bad; }
                             else if (!layerNew && ignitionOffer == null)
                             {
-                                githubNote.Text = "Up to date: Ignition " + GitHub.IgnitionVersion.ToString(3) + ", "
+                                githubNote.Text = "Up to date: Ignition " + GitHub.IgnitionVersionText + ", "
                                                 + (withDarner ? Darner.Describe(pkg) : "larp " + (PackageUpdate.Describe(build) ?? "(unknown build)")) + ".";
                                 githubNote.ForeColor = Theme.Good;
                             }
@@ -3144,9 +3147,9 @@ namespace Ignition
                 var rel = ignitionOffer; var asset = ignitionAsset; var v = ignitionVersion;
                 ignitionOffer = null;
                 string notes = Tools.PlainNotes(rel.Body);
-                int a = Dialog.Show(this, L.F("Ignition {0} is out", v.ToString(3)),
+                int a = Dialog.Show(this, L.F("Ignition {0} is out", GitHub.VersionText(v)),
                     L.F("You have {0}. Ignition downloads the new launcher from GitHub{1}, replaces this one with it and starts it. Your settings stay as they are.",
-                        GitHub.IgnitionVersion.ToString(3), mb(asset.Size))
+                        GitHub.IgnitionVersionText, mb(asset.Size))
                     + (notes != null ? "\n\n" + L.T("What's new:") + "\n" + notes : ""),
                     new[] { L.T("Skip this version"), L.T("Not now"), L.T("Update and restart") }, primary: 2, cancel: 1);
                 if (a == 0) RememberSkip("skip_ignition", v);
@@ -3249,7 +3252,7 @@ namespace Ignition
 
         void UpdateIgnition(Version v, GitHub.Asset asset)
         {
-            DownloadAsset("Ignition " + v.ToString(3), asset, file =>
+            DownloadAsset("Ignition " + GitHub.VersionText(v), asset, file =>
             {
                 string exe;
                 try { exe = GitHub.ReplaceLauncher(file); }

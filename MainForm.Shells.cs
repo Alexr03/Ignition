@@ -141,7 +141,7 @@ namespace Ignition
             folderCaption = ShellLabel(Theme.Section, capColor, Theme.Case(L.T("GAME FOLDER")));
             sectionLabel = ShellLabel(shell == "showcase" ? Theme.Section : PanelTitleFont, shell == "showcase" ? soft : Theme.Heading,
                                       shell == "showcase" ? Theme.Case(L.T("QUICK ACCESS")) : shell == "library" ? L.T("Your shortcuts") : L.T("Shortcuts"));
-            footRight = ShellLabel(Theme.Small, Color.FromArgb(130, 130, 136), "Ignition v" + GitHub.IgnitionVersion.ToString(3) + "  ·  " + L.T("Changelog"));
+            footRight = ShellLabel(Theme.Small, Color.FromArgb(130, 130, 136), "Ignition v" + GitHub.IgnitionVersionText + "  ·  " + L.T("Changelog"));
             // the showcase has no room for a fifth tile: its version line opens the changelog
             footRight.Link = true; footRight.Cursor = Cursors.Hand;
             footRight.Click += (s, e) => OpenChangelog();

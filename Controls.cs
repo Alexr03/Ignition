@@ -1828,7 +1828,7 @@ namespace Ignition
         bool showVersion;
         /// <summary>Ignition's version in small grey type under the logo (Settings > Launcher; off by default).</summary>
         public bool ShowVersion { get => showVersion; set { if (showVersion == value) return; showVersion = value; Invalidate(); } }
-        static readonly string VersionText = "v" + GitHub.IgnitionVersion.ToString(3);
+        static readonly string VersionText = "v" + GitHub.IgnitionVersionText;
 
         Rectangle ToggleRect => new Rectangle((int)S(36), Height - (int)S(62), (int)S(30), (int)S(30));
         // "My library" (the game) at 160, "Shortcuts" (the rest) at 252

@@ -174,7 +174,7 @@ namespace Ignition
             var mine = GitHub.IgnitionVersion;
             foreach (var r in releases)
             {
-                bool current = Version.TryParse(r.Tag.TrimStart('v', 'V'), out var v) && v.Major == mine.Major && v.Minor == mine.Minor && Math.Max(0, v.Build) == Math.Max(0, mine.Build);
+                bool current = Version.TryParse(r.Tag.TrimStart('v', 'V'), out var v) && v.Major == mine.Major && v.Minor == mine.Minor && Math.Max(0, v.Build) == Math.Max(0, mine.Build) && Math.Max(0, v.Revision) == Math.Max(0, mine.Revision);
                 var title = new Block { Kind = Kind.Title, Mine = current };
                 title.Runs.Add((r.Name.Length > 0 ? r.Name : r.Tag, true));
                 blocks.Add(title);

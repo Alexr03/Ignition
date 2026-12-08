@@ -3,13 +3,15 @@
 // this gives the window the game's name (keeping what follows the codename: larp adds its frame rate to the title
 // it first read, and keeps doing so) and the game's symbol logo as its icon. larp.exe itself carries the game's name and
 // icon (ExeIdentity.cs), which the taskbar and Task Manager read; Darner's exe doesn't, so its window is also given a
-// taskbar identity of its own.
+// taskbar identity of its own. larp also writes its frame rate after the title each second; unless Settings > Launcher
+// keeps it, that part goes again as soon as it's there (KeepTitleClean).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace Ignition
@@ -98,6 +100,64 @@ namespace Ignition
                 big?.Dispose(); small?.Dispose();
             }
         }
+
+        /// <summary>Settings > Launcher: whether the frame rate larp adds to the game window's title stays there.</summary>
+        public static volatile bool ShowTitleStats;
+
+        static IntPtr titleHook;
+        static WinEventProc titleProc; // kept, or the collector frees the callback Windows still calls
+        static Process titleGame;
+        static HashSet<int> titleFamily = new HashSet<int>();
+        static DateTime familyRead;
+        static readonly Regex Stats = new Regex(@"\s\|\s.*\b(fps|ms/frame)\b", RegexOptions.IgnoreCase);
+
+        /// <summary>While <paramref name="game"/> runs: the frame rate larp writes after the title each second
+        /// (" | larp-dilih 60 fps 16.7 ms/frame …") goes again as soon as it's there, unless <see cref="ShowTitleStats"/>.
+        /// Called on the UI thread, whose message loop the hook needs.</summary>
+        public static void KeepTitleClean(Process game)
+        {
+            StopTitleHook();
+            titleGame = game;
+            try { titleFamily = Family(game.Id); familyRead = DateTime.UtcNow; } catch { return; }
+            titleProc = OnTitleChanged;
+            titleHook = SetWinEventHook(EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_NAMECHANGE, IntPtr.Zero, titleProc, 0, 0,
+                                        WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+        }
+
+        static void StopTitleHook()
+        {
+            if (titleHook != IntPtr.Zero) { UnhookWinEvent(titleHook); titleHook = IntPtr.Zero; }
+            titleGame = null;
+        }
+
+        static void OnTitleChanged(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+        {
+            if (idObject != 0 || hwnd == IntPtr.Zero) return; // OBJID_WINDOW: the window's own title
+            var game = titleGame;
+            if (game == null || Ended(game)) { StopTitleHook(); return; }
+            if (ShowTitleStats) return;
+            GetWindowThreadProcessId(hwnd, out uint pid);
+            if (!titleFamily.Contains((int)pid))
+            {
+                // Darner can start the game in a process of its own: the family is read again, at most each second
+                if ((DateTime.UtcNow - familyRead).TotalSeconds < 1) return;
+                try { titleFamily = Family(game.Id); familyRead = DateTime.UtcNow; } catch { return; }
+                if (!titleFamily.Contains((int)pid)) return;
+            }
+            string title = Text(hwnd);
+            if (!title.StartsWith(Name, StringComparison.Ordinal) && !title.StartsWith(Codename, StringComparison.Ordinal)) return;
+            var m = Stats.Match(title);
+            if (!m.Success) return;
+            string clean = title.Substring(0, m.Index).TrimEnd();
+            // setting a title waits for the game's window thread: never on the UI thread
+            ThreadPool.QueueUserWorkItem(_ => SendMessageTimeout(hwnd, WM_SETTEXT, IntPtr.Zero, clean, SMTO_ABORTIFHUNG, 250, out IntPtr _));
+        }
+
+        const uint EVENT_OBJECT_NAMECHANGE = 0x800C, WINEVENT_OUTOFCONTEXT = 0x0000, WINEVENT_SKIPOWNPROCESS = 0x0002;
+        delegate void WinEventProc(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+        [DllImport("user32.dll")]
+        static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr module, WinEventProc proc, uint pid, uint thread, uint flags);
+        [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
 
         static bool Ended(Process p)
         {

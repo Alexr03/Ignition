@@ -3831,3 +3831,66 @@ Manuale
 
 {0} added the mission names, progress and pictures.
 {0} ha aggiunto i nomi delle missioni, i progressi e le immagini.
+
+GAME WINDOW TITLE
+TITOLO DELLA FINESTRA DI GIOCO
+
+Show the frame rate in the game window's title
+Mostra il frame rate nel titolo della finestra di gioco
+
+larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition takes that part out unless you turn this on.
+larp e i suoi fork scrivono il frame rate, il tempo per frame e le draw call dopo il titolo della finestra di gioco, per esempio "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition toglie quella parte, a meno che tu non attivi questa opzione.
+
+Open controls.ini
+Apri controls.ini
+
+Put back dilih's keys
+Ripristina i tasti di dilih
+
+larp-dilih's keys only do what their names say with the game's Classic control scheme. In the game, open Settings > Controls and set Control scheme to Classic. With the Default scheme, Shift jumps, Space hits and V crouches.
+I tasti di larp-dilih fanno ciò che dice il loro nome solo con lo schema di controllo Classico del gioco. Nel gioco, apri Impostazioni > Controlli e imposta lo schema di controllo su Classico. Con lo schema Predefinito, Shift salta, Spazio colpisce e V si accovaccia.
+
+Click a key, then press the new key or mouse button. Right-click a key to clear it. Ignition saves them to dilih's controls.ini, by situation, and dilih reads it when the game starts.
+Clicca un tasto, poi premi il nuovo tasto o pulsante del mouse. Clic destro su un tasto per toglierlo. Ignition li salva nel controls.ini di dilih, per situazione, e dilih lo legge all'avvio del gioco.
+
+Getting dilih's keys from GitHub…
+Scarico i tasti di dilih da GitHub…
+
+Couldn't get dilih's keys from GitHub ({0}). Until then dilih plays with its built-in keys.
+Non riesco a scaricare i tasti di dilih da GitHub ({0}). Fino ad allora dilih usa i suoi tasti integrati.
+
+Your keys are in {0} now. Getting dilih's keys from GitHub…
+I tuoi tasti ora sono in {0}. Scarico i tasti di dilih da GitHub…
+
+Everywhere
+Ovunque
+
+On foot
+A piedi
+
+Aiming (right mouse held)
+Mirando (tasto destro premuto)
+
+Flying
+Volo
+
+Cycling
+In bici
+
+Swimming
+Nuoto
+
+Parachute
+Paracadute
+
+Phone
+Telefono
+
+Weapon wheel (Tab held)
+Ruota delle armi (Tab premuto)
+
+Minigame (U switches it)
+Minigioco (U lo attiva)
+
+Menus and the map
+Menu e mappa

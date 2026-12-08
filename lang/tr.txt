@@ -3831,3 +3831,66 @@ Elle
 
 {0} added the mission names, progress and pictures.
 Görev adlarını, ilerlemeyi ve resimleri {0} ekledi.
+
+GAME WINDOW TITLE
+OYUN PENCERESİ BAŞLIĞI
+
+Show the frame rate in the game window's title
+Kare hızını oyun penceresinin başlığında göster
+
+larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Ignition takes that part out unless you turn this on.
+larp ve forkları kare hızını, kare süresini ve çizim çağrılarını oyun penceresinin başlığının arkasına yazar, örneğin "Grand Theft Auto VI | 60 fps 16.7 ms/frame". Bunu açmazsan Ignition o kısmı kaldırır.
+
+Open controls.ini
+controls.ini'yi aç
+
+Put back dilih's keys
+dilih'in tuşlarını geri getir
+
+larp-dilih's keys only do what their names say with the game's Classic control scheme. In the game, open Settings > Controls and set Control scheme to Classic. With the Default scheme, Shift jumps, Space hits and V crouches.
+larp-dilih'in tuşları yalnızca oyunun Klasik kontrol şemasıyla adlarının söylediğini yapar. Oyunda Ayarlar > Kontroller'i aç ve kontrol şemasını Klasik yap. Varsayılan şemada Shift zıplatır, Boşluk vurur ve V çömeltir.
+
+Click a key, then press the new key or mouse button. Right-click a key to clear it. Ignition saves them to dilih's controls.ini, by situation, and dilih reads it when the game starts.
+Bir tuşa tıkla, sonra yeni tuşa veya fare düğmesine bas. Bir tuşu temizlemek için sağ tıkla. Ignition bunları durumlara göre dilih'in controls.ini dosyasına kaydeder ve dilih oyun başlarken okur.
+
+Getting dilih's keys from GitHub…
+dilih'in tuşları GitHub'dan alınıyor…
+
+Couldn't get dilih's keys from GitHub ({0}). Until then dilih plays with its built-in keys.
+dilih'in tuşları GitHub'dan alınamadı ({0}). O zamana kadar dilih yerleşik tuşlarıyla oynar.
+
+Your keys are in {0} now. Getting dilih's keys from GitHub…
+Tuşların artık {0} içinde. dilih'in tuşları GitHub'dan alınıyor…
+
+Everywhere
+Her yerde
+
+On foot
+Yaya
+
+Aiming (right mouse held)
+Nişan alırken (sağ tık basılı)
+
+Flying
+Uçuş
+
+Cycling
+Bisiklet
+
+Swimming
+Yüzme
+
+Parachute
+Paraşüt
+
+Phone
+Telefon
+
+Weapon wheel (Tab held)
+Silah çarkı (Tab basılı)
+
+Minigame (U switches it)
+Mini oyun (U değiştirir)
+
+Menus and the map
+Menüler ve harita
