@@ -12,16 +12,87 @@
       "github": "ACDevkit/Kerosene",
       "asset": "-larp[.]zip$",
       "steps": [
-        { "copy": "mods/**", "to": "mods" },
-        { "bundled": "vicehook-bridge.asi", "to": "plugins" }
+        {
+          "copy": "mods/**",
+          "to": "mods"
+        },
+        {
+          "bundled": "vicehook-bridge.asi",
+          "to": "plugins"
+        }
       ],
       "darner": {
         "asset": "-victory-darner[.]zip$",
         "description": "Kerosene is a mod menu for story mode. It spawns vehicles and peds, gives weapons and saved loadouts, teleports you around Leonida, changes the world, weather and time, and adds noclip, a ghost camera and the game's own first-person view. Your cash and bank can be topped up too.\n\nPress F6 in the game to open it (F7 is Darner's own; controller: RB + d-pad left, or R1 + left on PlayStation). F5 switches first person, F9 the ghost camera, F11 noclip and F10 hides the menu for recording. The keys can be changed in its Menu Settings > Hotkeys.\n\nRows marked EXP are experimental. Kerosene is offline only. It goes into Darner's mods folder (%LOCALAPPDATA%\\darner\\mods), where Darner loads it with ViceHook when the game starts.",
         "steps": [
-          { "copy": "mods/**", "to": "mods" }
+          {
+            "copy": "mods/**",
+            "to": "mods"
+          }
         ]
       }
+    },
+    {
+      "id": "modmee",
+      "name": "Modmee Character Editor",
+      "author": "Modmee",
+      "category": "Character",
+      "summary": "An in-game character editor: body size, the game's body sliders and the whole look of another adult.",
+      "description": "Modmee is a character creator inside the game. Press F5 to open its panel: change the size and build of the character you play, use the game's own body sliders for the face, chest, waist, hips, legs, arms and more, or give them the whole look of another adult of the game. Clothes fit, hair and tattoos from the shops stay. Lucia stays Lucia until you choose something, and each story character keeps their own settings.\n\nDrag a slider with the mouse or use the arrow keys; Delete resets a slider, F5 or Esc closes. If Kerosene is installed too, it opens on F5 as well: change Kerosene's key in its Menu Settings > Hotkeys.\n\nMade by Modmee, built on research by KLVS and Z-ROX. Runs on VISE. It changes no game file.",
+      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/modmee.jpg",
+      "page": "https://github.com/Modmee/modmee-character-editor",
+      "github": "Modmee/modmee-character-editor",
+      "asset": "^ModmeeCharacterEditor-[0-9.]+[.]zip$",
+      "steps": [
+        {
+          "copy": "mods/plugins/**",
+          "to": "plugins"
+        }
+      ],
+      "darner": false
+    },
+    {
+      "id": "streamline",
+      "name": "NVIDIA Streamline",
+      "author": "NVIDIA",
+      "category": "Graphics",
+      "summary": "For NVIDIA RTX cards: DLSS frame generation and Reflex through NVIDIA's Streamline, set up for larp.",
+      "description": "Streamline is NVIDIA's framework for DLSS, DLSS frame generation and Reflex. With it, larp can pace frame generation through Streamline instead of its own way. It needs an NVIDIA RTX card; frame generation needs an RTX 40 or 50 series.\n\nIgnition downloads the official Streamline SDK from NVIDIA's GitHub (about 280 MB) and puts the five files larp uses (sl.interposer, sl.common, sl.dlss_g, sl.reflex and sl.pcl) into bin\\streamline\\, with larp's own nvngx_dlssg.dll and nvngx_dlss.dll from bin\\dlss\\. The second one fixes the 0xBAD00004 (FeatureNotFound) and \"NGX is not ready\" errors of larp v1.1.12.\n\nThen in the game: open the menu with F10, set Frame generation pacing to Streamline, make sure Reflex is On, and restart the game. F10 shows DLSS-G through Streamline when it works. F9 may show 30 FPS instead of 30 (60) with Streamline.\n\nSetup steps by gamingwithhomie, larp's author. Tested on an RTX 4070 with driver 621.47 and Streamline 2.14.16.",
+      "picture": "https://media.githubusercontent.com/media/NVIDIA-RTX/Streamline/main/docs/media/dlssg_docs_final_color.png",
+      "page": "https://github.com/NVIDIA-RTX/Streamline",
+      "github": "NVIDIA-RTX/Streamline",
+      "asset": "^streamline-sdk-v[0-9.]+[.]zip$",
+      "steps": [
+        {
+          "copy": "bin/x64/sl.interposer.dll",
+          "to": "bin/streamline"
+        },
+        {
+          "copy": "bin/x64/sl.common.dll",
+          "to": "bin/streamline"
+        },
+        {
+          "copy": "bin/x64/sl.dlss_g.dll",
+          "to": "bin/streamline"
+        },
+        {
+          "copy": "bin/x64/sl.reflex.dll",
+          "to": "bin/streamline"
+        },
+        {
+          "copy": "bin/x64/sl.pcl.dll",
+          "to": "bin/streamline"
+        },
+        {
+          "local": "bin/dlss/nvngx_dlssg.dll",
+          "to": "bin/streamline"
+        },
+        {
+          "local": "bin/dlss/nvngx_dlss.dll",
+          "to": "bin/streamline"
+        }
+      ],
+      "darner": false
     }
   ]
 }

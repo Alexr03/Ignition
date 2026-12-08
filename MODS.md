@@ -75,6 +75,10 @@ Sets `key = value` in that ini file, in `[section]`. Leave out `section` for key
 
 Copies a file that comes with Ignition. There is one: `vicehook-bridge.asi` (in [`bridge/`](bridge/)), a VISE plugin that starts ViceHook, for mods made for ViceHook rather than VISE (see below).
 
+**Local:** `{ "local": "<place>/<file>", "to": "<place>" }`
+
+Copies a file the package has already, like `bin/dlss/nvngx_dlss.dll`. If the file isn't there, the install stops.
+
 A copy step that finds nothing stops the install, and whatever it did is undone. Mods can't be installed or removed while the game runs.
 
 ## On and off, and the load order

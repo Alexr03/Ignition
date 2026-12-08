@@ -7,14 +7,17 @@
     <UseWindowsForms>true</UseWindowsForms>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <AssemblyName>Launcher</AssemblyName>
+    <AssemblyName>Ignition</AssemblyName>
     <RootNamespace>Ignition</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('icon.ico')">icon.ico</ApplicationIcon>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyTitle>Ignition</AssemblyTitle>
     <Product>Ignition</Product>
-    <Version>1.7.0</Version>
+    <Authors>zro</Authors>
+    <Company>zro</Company>
+    <Copyright>Copyright (c) 2026 zro</Copyright>
+    <Version>1.8.0</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
 

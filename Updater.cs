@@ -40,7 +40,7 @@ namespace Ignition
         public bool HasExtraEnv { get; private set; }
         /// <summary>Leave the zip where it is afterwards (one chosen from elsewhere), instead of the Recycle Bin.</summary>
         public bool KeepZip { get; set; }
-        /// <summary>Keep the running launcher even if the zip brings a Launcher.exe (a first install).</summary>
+        /// <summary>Keep the running launcher even if the zip brings its own launcher exe (a first install).</summary>
         public bool KeepLauncher { get; set; }
         /// <summary>A full update replaces bin\ as a whole: with this set (as it is unless the player says otherwise),
         /// VISE, the files mods put in bin\ and ReShade come along into the new one; without it they go with the old.</summary>
@@ -207,7 +207,7 @@ namespace Ignition
             var exe = entries.Where(e => !Mine(e.Rel) && FileName(e.Rel).Equals("larp.exe", StringComparison.OrdinalIgnoreCase))
                              .OrderBy(e => e.Rel.Count(c => c == '/')).ThenBy(e => e.Rel.Length).FirstOrDefault()
                    ?? entries.Where(e => !Mine(e.Rel) && e.Rel.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                                         && !FileName(e.Rel).Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase))
+                                         && !GitHub.IsIgnitionExe(FileName(e.Rel)))
                              .OrderBy(e => e.Rel.Count(c => c == '/')).ThenByDescending(e => e.Size).FirstOrDefault(LooksLikeLarp);
             if (exe == null) return null;
             string dir = exe.Rel.Contains("/") ? exe.Rel.Substring(0, exe.Rel.LastIndexOf('/')) : "";
@@ -493,7 +493,7 @@ namespace Ignition
                     return name.StartsWith("background", StringComparison.OrdinalIgnoreCase) ? Path.Combine("assets", "backgrounds", name)
                          : Path.Combine("assets", "logos", name);
                 if (ext == ".ttf" || ext == ".otf") return Path.Combine("assets", "fonts", name);
-                return name; // Launcher.exe, README.txt, BUILD.txt, options.ini, anything new
+                return name; // Ignition.exe, README.txt, BUILD.txt, options.ini, anything new
             }
             if (top.Equals("backgrounds", StringComparison.OrdinalIgnoreCase) || top.Equals("fonts", StringComparison.OrdinalIgnoreCase)
                 || top.Equals("logos", StringComparison.OrdinalIgnoreCase))
@@ -511,7 +511,7 @@ namespace Ignition
             if (parts.Length == 1)
             {
                 if (UserFiles.Contains(name, StringComparer.OrdinalIgnoreCase)) return null;
-                if (name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase)) return null; // another copy of Ignition
+                if (GitHub.IsIgnitionExe(name)) return null; // another copy of Ignition
                 if (ext == ".cmd" || ext == ".bat" || ext == ".md" || name.Equals("options.ini", StringComparison.OrdinalIgnoreCase)
                     || name.Equals("BUILD.txt", StringComparison.OrdinalIgnoreCase)
                     || Regex.IsMatch(name, @"^(README|CHANGES|CHANGELOG|LICENSE|VERSION)", RegexOptions.IgnoreCase))
@@ -533,7 +533,7 @@ namespace Ignition
             return null;
         }
 
-        /// <summary>The outcome: whether Launcher.exe itself was replaced (it takes effect at the next start).</summary>
+        /// <summary>The outcome: whether the launcher itself was replaced (it takes effect at the next start).</summary>
         public sealed class Result { public bool LauncherReplaced; public int Files; }
 
         /// <summary>Updates the package's folder from the zip. Runs off the UI thread; <paramref name="say"/> gets
@@ -681,7 +681,7 @@ namespace Ignition
                 throw;
             }
 
-            // 3. the leftovers (the old Launcher.exe stays in .update-old\ while it runs; the next start clears it)
+            // 3. the leftovers (the old launcher exe stays in .update-old\ while it runs; the next start clears it)
             Cleanup(root);
             // a larp folder that was played from has its saves and settings in data\: brought along when there are
             // none here yet (the first start); otherwise Saves > Transfer saves is the way, which asks first
@@ -721,7 +721,7 @@ namespace Ignition
             movedAside.Add(rel);
         }
 
-        /// <summary>Removes what an update left: .update\ and .update-old\ (whatever of it can go: an old Launcher.exe
+        /// <summary>Removes what an update left: .update\ and .update-old\ (whatever of it can go: an old launcher exe
         /// still running stays until the next start).</summary>
         public static void Cleanup(string root)
         {
@@ -776,7 +776,7 @@ namespace Ignition
                                                                    + new string(' ', Math.Max(1, m.Groups[3].Value.Length - 8)));
             int nl = s.IndexOf('\n');
             if (nl >= 0)
-                s = s.Substring(0, nl + 1) + "\nLauncher.exe (Ignition) does all of the below in one window; the scripts in scripts\\ do the same without it.\n"
+                s = s.Substring(0, nl + 1) + "\nIgnition.exe does all of the below in one window; the scripts in scripts\\ do the same without it.\n"
                     + "The launcher's pictures and fonts are in assets\\ (backgrounds\\, fonts\\, logos\\).\n" + s.Substring(nl + 1);
             File.WriteAllText(path, s, Utf8);
         }

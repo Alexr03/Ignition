@@ -283,8 +283,9 @@ namespace Ignition
             {
                 var m = Regex.Match(r.Tag, @"(\d+(?:\.\d+){1,3})");
                 if (!m.Success || !Version.TryParse(m.Groups[1].Value, out var v)) continue;
-                var a = r.Assets.FirstOrDefault(x => Regex.IsMatch(x.Name, @"^Ignition-[\d.]+\.zip$", RegexOptions.IgnoreCase))
-                     ?? r.Assets.FirstOrDefault(x => x.Name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase));
+                // from 1.8.0 the zip is Ignition-x.y.z-win64.zip with Ignition.exe; the bare Launcher.exe beside it is for 1.7 and older
+                var a = r.Assets.FirstOrDefault(x => Regex.IsMatch(x.Name, @"^Ignition-[\d.]+(?:-win64)?\.zip$", RegexOptions.IgnoreCase))
+                     ?? r.Assets.FirstOrDefault(x => IsIgnitionExe(x.Name));
                 if (a == null) continue;
                 if (version == null || v > version) { version = v; asset = a; }
             }
@@ -349,7 +350,7 @@ namespace Ignition
             try { foreach (string f in Directory.GetFiles(DownloadDir)) try { File.Delete(f); } catch { } } catch { }
         }
 
-        /// <summary>Replaces the running launcher with the one in <paramref name="download"/> (a zip with Launcher.exe,
+        /// <summary>Replaces the running launcher with the one in <paramref name="download"/> (a zip with Ignition.exe,
         /// or the exe itself). The running exe is renamed to .old (Windows allows that) and removed at the next start.
         /// Returns the path of the new exe, to start.</summary>
         public static string ReplaceLauncher(string download)
@@ -361,8 +362,9 @@ namespace Ignition
             {
                 using (var z = ZipFile.OpenRead(download))
                 {
-                    var e = z.Entries.Where(x => x.Name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase)).OrderBy(x => x.FullName.Length).FirstOrDefault()
-                         ?? throw new InvalidDataException("The download has no Launcher.exe in it.");
+                    var e = z.Entries.Where(x => IsIgnitionExe(x.Name))
+                                 .OrderBy(x => x.Name.Equals("Ignition.exe", StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(x => x.FullName.Length).FirstOrDefault()
+                         ?? throw new InvalidDataException("The download has no Ignition.exe in it.");
                     e.ExtractToFile(fresh);
                 }
             }
@@ -375,7 +377,11 @@ namespace Ignition
             return self;
         }
 
-        /// <summary>Removes the launcher an earlier self-update left (Launcher.exe.old), once it has quit.</summary>
+        /// <summary>Ignition's own exe: Ignition.exe, or Launcher.exe as it was called up to 1.7.</summary>
+        public static bool IsIgnitionExe(string name) =>
+            name.Equals("Ignition.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Removes the launcher an earlier self-update left (Ignition.exe.old), once it has quit.</summary>
         public static void CleanupOldLauncher()
         {
             string old = Path.GetFullPath(typeof(GitHub).Assembly.Location) + ".old";

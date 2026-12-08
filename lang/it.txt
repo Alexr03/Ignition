@@ -256,8 +256,8 @@ larp richiede un processore con AVX2 (Intel Haswell / AMD Zen o più recente). I
 A DLL is missing or failed to start.
 Una DLL manca o non si è avviata.
 
-bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Launcher.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
-bin\ è incompleta: reinstalla lo zip FULL di larp (Impostazioni > Aggiornamenti, o metti lo zip accanto a Launcher.exe). Installa l'ultimo Microsoft Visual C++ Redistributable (x64), poi riavvia Windows.
+bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Ignition.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+bin\ è incompleta: reinstalla lo zip FULL di larp (Impostazioni > Aggiornamenti, o metti lo zip accanto a Ignition.exe). Installa l'ultimo Microsoft Visual C++ Redistributable (x64), poi riavvia Windows.
 
 Out of memory.
 Memoria esaurita.
@@ -352,8 +352,8 @@ Chiudi il gioco con il suo pulsante di chiusura, Alt+F4 o Ferma qui, non con Ges
 I used the .cmd scripts or another launcher before
 Prima usavo gli script .cmd o un altro launcher
 
-Put Launcher.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
-Metti Launcher.exe nella stessa cartella di bin\ e options.ini. Ignition legge gli stessi game-dir.txt, options.ini e controls.ini, quindi non c'è niente da reimpostare, e gli script continuano a funzionare accanto.
+Put Ignition.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
+Metti Ignition.exe nella stessa cartella di bin\ e options.ini. Ignition legge gli stessi game-dir.txt, options.ini e controls.ini, quindi non c'è niente da reimpostare, e gli script continuano a funzionare accanto.
 
 Moving to a new larp folder lost my progress or my compiled shaders
 Passando a una nuova cartella di larp ho perso i progressi o gli shader compilati
@@ -676,8 +676,8 @@ Informazioni
 BUILD
 BUILD
 
-Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.
-Ignition {0}. Le nuove versioni di larp e Ignition vengono trovate su GitHub (vedi Aggiornamenti sopra). Viene trovato anche uno zip di larp messo accanto a Launcher.exe, e il launcher chiede prima di installarlo.
+Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Ignition.exe is found too, and the launcher asks before installing it.
+Ignition {0}. Le nuove versioni di larp e Ignition vengono trovate su GitHub (vedi Aggiornamenti sopra). Viene trovato anche uno zip di larp messo accanto a Ignition.exe, e il launcher chiede prima di installarlo.
 
 GRAPHICS
 SCHEDA VIDEO
@@ -2014,8 +2014,8 @@ Portatili e PC con due schede video: scegli quella veloce in F1 > PICTURE > GPU.
 Open crashes.log (where it is, is at the top of this page) and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
 Apri crashes.log (dove si trova è in cima a questa pagina) e trova il numero +0x… dopo la dll del gioco nell'ultimo crash; scrivi quel numero qui (per esempio +0x3e42541) per la causa esatta.
 
-darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Launcher.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
-darner.exe potrebbe essere danneggiato o bloccato dall'antivirus: elimina darner\darner.exe accanto a Launcher.exe e premi Gioca, e Ignition lo scarica di nuovo. Installa l'ultimo Microsoft Visual C++ Redistributable (x64), poi riavvia Windows.
+darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Ignition.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+darner.exe potrebbe essere danneggiato o bloccato dall'antivirus: elimina darner\darner.exe accanto a Ignition.exe e premi Gioca, e Ignition lo scarica di nuovo. Installa l'ultimo Microsoft Visual C++ Redistributable (x64), poi riavvia Windows.
 
 Update Darner and clear the shader cache. If it keeps happening at the same place, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
 Aggiorna Darner e svuota la cache degli shader. Se succede sempre nello stesso punto, premi COMPRIMI LOG (Impostazioni > Gioco) e chiedi con lo zip sul server Discord di Darner.
@@ -3720,3 +3720,6 @@ APRI CARTELLA EFFETTI
 
 Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
 I tuoi effetti (file .fx, con i loro .fxh) vanno in questa cartella: il menu di ReShade li elenca al prossimo avvio del gioco.
+
+This mod needs {0}, and it isn't there.
+Questa mod ha bisogno di {0}, e il file non c'è.

@@ -1,4 +1,4 @@
-# Builds Launcher.exe into the package's folder (next to bin\). Needs the .NET SDK (6 or later).
+# Builds Ignition.exe into the package's folder (next to bin\). Needs the .NET SDK (6 or later).
 #   powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 #   -Arial builds a preview that always uses Arial (as on a PC without Helvetica Now) into out-arial\, not copied.
 param([switch]$Arial)
@@ -18,11 +18,11 @@ if ($Arial) {
     $out = Join-Path $src 'out-arial'
     dotnet build (Join-Path $src 'Launcher.csproj') -c Release -o $out --nologo -v quiet "-p:DefineConstants=FORCE_ARIAL" "-p:IntermediateOutputPath=obj/arial/"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    Write-Host "built $(Join-Path $out 'Launcher.exe') (Arial preview)"
+    Write-Host "built $(Join-Path $out 'Ignition.exe') (Arial preview)"
     exit 0
 }
 $out = Join-Path $src 'out'
 dotnet build (Join-Path $src 'Launcher.csproj') -c Release -o $out --nologo -v quiet
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
-Copy-Item (Join-Path $out 'Launcher.exe') (Join-Path $root 'Launcher.exe') -Force
-Write-Host "built $(Join-Path $root 'Launcher.exe')"
+Copy-Item (Join-Path $out 'Ignition.exe') (Join-Path $root 'Ignition.exe') -Force
+Write-Host "built $(Join-Path $root 'Ignition.exe')"

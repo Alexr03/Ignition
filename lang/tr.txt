@@ -256,8 +256,8 @@ larp, AVX2'li bir işlemci ister (Intel Haswell / AMD Zen veya daha yeni). Daha 
 A DLL is missing or failed to start.
 Bir DLL eksik veya başlatılamadı.
 
-bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Launcher.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
-bin\ eksik: FULL larp zip'ini yeniden kur (Ayarlar > Güncellemeler veya zip'i Launcher.exe'nin yanına koy). En son Microsoft Visual C++ Redistributable (x64) paketini kur, sonra Windows'u yeniden başlat.
+bin\ is incomplete: install the FULL larp zip again (Settings > Updates, or drop the zip next to Ignition.exe). Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+bin\ eksik: FULL larp zip'ini yeniden kur (Ayarlar > Güncellemeler veya zip'i Ignition.exe'nin yanına koy). En son Microsoft Visual C++ Redistributable (x64) paketini kur, sonra Windows'u yeniden başlat.
 
 Out of memory.
 Bellek yetersiz.
@@ -352,8 +352,8 @@ Oyunu Görev Yöneticisi ile değil, kendi kapatma düğmesiyle, Alt+F4 ile veya
 I used the .cmd scripts or another launcher before
 Önceden .cmd betiklerini veya başka bir başlatıcıyı kullanıyordum
 
-Put Launcher.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
-Launcher.exe'yi bin\ ve options.ini ile aynı klasöre koy. Ignition aynı game-dir.txt, options.ini ve controls.ini dosyalarını okur; yani hiçbir şeyi yeniden ayarlaman gerekmez ve betikler yanında çalışmaya devam eder.
+Put Ignition.exe in the same folder as bin\ and options.ini. Ignition reads the same game-dir.txt, options.ini and controls.ini, so nothing needs setting again, and the scripts keep working beside it.
+Ignition.exe'yi bin\ ve options.ini ile aynı klasöre koy. Ignition aynı game-dir.txt, options.ini ve controls.ini dosyalarını okur; yani hiçbir şeyi yeniden ayarlaman gerekmez ve betikler yanında çalışmaya devam eder.
 
 Moving to a new larp folder lost my progress or my compiled shaders
 Yeni bir larp klasörüne geçince ilerlemem veya derlenmiş gölgelendiricilerim kayboldu
@@ -676,8 +676,8 @@ Hakkında
 BUILD
 SÜRÜM
 
-Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.
-Ignition {0}. larp ve Ignition'ın yeni sürümleri GitHub'da bulunur (yukarıdaki Güncellemeler'e bak). Launcher.exe'nin yanına konan bir larp zip'i de bulunur ve başlatıcı kurmadan önce sorar.
+Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Ignition.exe is found too, and the launcher asks before installing it.
+Ignition {0}. larp ve Ignition'ın yeni sürümleri GitHub'da bulunur (yukarıdaki Güncellemeler'e bak). Ignition.exe'nin yanına konan bir larp zip'i de bulunur ve başlatıcı kurmadan önce sorar.
 
 GRAPHICS
 GRAFİK
@@ -2014,8 +2014,8 @@ Laptops and PCs with two graphics cards: pick the fast one in F1 > PICTURE > GPU
 Open crashes.log (where it is, is at the top of this page) and find the +0x… number after the game's dll on the last crash; type that number here (for example +0x3e42541) for the exact cause.
 crashes.log'u aç (nerede olduğu bu sayfanın üstünde yazıyor) ve son çökmede oyunun dll'inden sonraki +0x… sayısını bul; kesin neden için o sayıyı buraya yaz (örneğin +0x3e42541).
 
-darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Launcher.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
-darner.exe bozuk olabilir veya antivirüs tarafından engelleniyor olabilir: Launcher.exe'nin yanındaki darner\darner.exe'yi sil ve Oyna'ya bas, Ignition onu yeniden indirir. En yeni Microsoft Visual C++ Redistributable (x64) paketini kur, sonra Windows'u yeniden başlat.
+darner.exe may be damaged or held back by antivirus: delete darner\darner.exe next to Ignition.exe and press Play, and Ignition downloads it again. Install the latest Microsoft Visual C++ Redistributable (x64), then restart Windows.
+darner.exe bozuk olabilir veya antivirüs tarafından engelleniyor olabilir: Ignition.exe'nin yanındaki darner\darner.exe'yi sil ve Oyna'ya bas, Ignition onu yeniden indirir. En yeni Microsoft Visual C++ Redistributable (x64) paketini kur, sonra Windows'u yeniden başlat.
 
 Update Darner and clear the shader cache. If it keeps happening at the same place, press ZIP LOGS (Settings > Game) and ask in Darner's Discord server with the zip.
 Darner'ı güncelle ve gölgelendirici önbelleğini temizle. Hep aynı yerde oluyorsa GÜNLÜKLERİ ZİPLE'ye (Ayarlar > Oyun) bas ve zip ile Darner'ın Discord sunucusunda sor.
@@ -3720,3 +3720,6 @@ EFEKT KLASÖRÜNÜ AÇ
 
 Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
 Kendi efektlerin (.fx dosyaları, .fxh dosyalarıyla birlikte) bu klasöre gider: ReShade menüsü onları oyun bir sonraki başladığında listeler.
+
+This mod needs {0}, and it isn't there.
+Bu mod {0} dosyasına ihtiyaç duyuyor, ama dosya yok.

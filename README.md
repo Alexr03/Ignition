@@ -26,8 +26,9 @@ copy of the game.
   already have, or point it at any larp fork. Darner works too.
 - **Settings in one place.** Resolution, upscaler, frame generation, frame rate, controls, sound
   output and which graphics card to use, with a line on what each one does.
-- **Mods.** Browse and install mods in one click. They load through [VISE][vise], which Ignition
-  installs and updates for you. One switch turns them all off.
+- **Mods.** Browse and install mods in one click, like Kerosene, the Modmee character editor and
+  NVIDIA Streamline. They load through [VISE][vise], which Ignition installs and updates for you.
+  One switch turns them all off.
 - **ReShade.** Installed and set up in one click, with a few ready-made looks.
 - **Saves.** Back up, restore, export, import and rename saves, or bring them over from another
   launcher.
@@ -68,10 +69,10 @@ copy of the game.
 
 ## Getting started
 
-1. Download the zip from the [latest release][releases], put `Launcher.exe` from it in an empty folder
+1. Download the zip from the [latest release][releases], put `Ignition.exe` from it in an empty folder
    and run it.
 2. Pick what to install: a larp build, Darner, or a fork of your own. If a larp zip or folder is
-   already next to `Launcher.exe`, Ignition offers to use that.
+   already next to `Ignition.exe`, Ignition offers to use that.
 3. Click **Choose a folder** and pick your game folder (the one with `game_scarlett_master.exe`).
    Then press **Play**.
 
@@ -119,6 +120,8 @@ powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 - [larp][larp], the fork of [VIctory][victory] that runs the game, and [Darner][darner], by their authors.
 - [VISE][vise], the mod loader, by [Letilav](https://github.com/letilav0).
 - [ReShade][reshade] by crosire, and the effect packages it lists, by their authors.
+- The mods in the mod browser, by their authors: each one links to its own repository.
+- Ignition is made by zro.
 
 ## Disclaimer
 

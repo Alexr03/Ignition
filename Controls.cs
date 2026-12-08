@@ -59,7 +59,7 @@ namespace Ignition
         public static readonly Color Stop = Color.FromArgb(200, 45, 45);
 
         // Helvetica Now (Text for reading sizes, Display for large and bold labels): from the fonts
-        // folder next to Launcher.exe first, then from the fonts installed on this PC; Arial otherwise.
+        // folder next to Ignition.exe first, then from the fonts installed on this PC; Arial otherwise.
         // Fonts in the folder are loaded for the launcher only, not installed in Windows.
         // Installed fonts are found through the registry's list of font files and loaded from their files, like the
         // bundled ones. Asking System.Drawing for an installed font by name makes it list every font on the PC

@@ -1,4 +1,4 @@
-// The first start: Launcher.exe on its own, with no larp next to it. It installs larp from a larp.zip put
+// The first start: Ignition.exe on its own, with no larp next to it. It installs larp from a larp.zip put
 // beside it (there already, or dropped in while this window waits), the same way an update is applied, then
 // the launcher opens as usual. So Ignition can be handed on alone: larp comes from its own release.
 using System;

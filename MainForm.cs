@@ -1328,7 +1328,7 @@ namespace Ignition
             buildNote = Note(darner ? Darner.Describe(pkg) : BuildText(pkg.BuildInfo()));
             Add(buildNote);
             Add(Note(darner ? L.F("Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).", GitHub.IgnitionVersion.ToString(3))
-                            : L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
+                            : L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Ignition.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
             Add(SectionLabel(L.T("FONT")));
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
             Add(SectionLabel(L.T("DISCLAIMER")));
@@ -2396,7 +2396,7 @@ namespace Ignition
 
         void StartUpdateWatch()
         {
-            PackageUpdate.Cleanup(pkg.Root); // what an earlier update left (the old Launcher.exe, once it has quit)
+            PackageUpdate.Cleanup(pkg.Root); // what an earlier update left (the old Ignition.exe, once it has quit)
             zipDelay = new Timer { Interval = 1500 };
             zipDelay.Tick += (s, e) => { zipDelay.Stop(); CheckForUpdate(); };
             try
@@ -2571,7 +2571,7 @@ namespace Ignition
                 {
                     if (Dialog.Show(this, L.T("Updated"), L.T("The launcher was updated too. Restart it now to use the new one?"), new[] { L.T("Later"), L.T("Restart") }) == 1)
                     {
-                        try { Process.Start(new ProcessStartInfo(Path.Combine(pkg.Root, "Launcher.exe")) { WorkingDirectory = pkg.Root }); Close(); }
+                        try { Process.Start(new ProcessStartInfo(Application.ExecutablePath) { WorkingDirectory = pkg.Root }); Close(); }
                         catch (Exception ex) { SetStatus(ex.Message, Theme.Bad); }
                     }
                 }

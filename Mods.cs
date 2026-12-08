@@ -445,6 +445,14 @@ namespace Ignition
                                 Put(Inside(Target(step.TryGetValue("to", out object bto) ? Convert.ToString(bto) : "plugins"), bn),
                                     t => { using (var o = File.Create(t)) res.CopyTo(o); });
                         }
+                        else if (step.TryGetValue("local", out object local))
+                        {
+                            // a file the package has already (larp's bin\dlss\nvngx_dlss.dll), copied to another place
+                            string src = Target(Convert.ToString(local));
+                            if (!File.Exists(src)) throw new InvalidOperationException(L.F("This mod needs {0}, and it isn't there.", Convert.ToString(local)));
+                            Put(Inside(Target(step.TryGetValue("to", out object lto) ? Convert.ToString(lto) : "bin"), Path.GetFileName(src)),
+                                t => File.Copy(src, t, true));
+                        }
                         else if (step.TryGetValue("ini", out object ini))
                         {
                             string path = Target(Convert.ToString(ini));
