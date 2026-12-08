@@ -1266,7 +1266,7 @@ namespace Ignition
             // ---- About
             Add(GroupHeading(L.T("About")));
             Add(SectionLabel(L.T("BUILD")));
-            buildNote = Note(darner ? Darner.Describe(pkg) : pkg.BuildInfo());
+            buildNote = Note(darner ? Darner.Describe(pkg) : BuildText(pkg.BuildInfo()));
             Add(buildNote);
             Add(Note(darner ? L.F("Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).", GitHub.IgnitionVersion.ToString(3))
                             : L.F("Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Launcher.exe is found too, and the launcher asks before installing it.", GitHub.IgnitionVersion.ToString(3))));
@@ -2086,6 +2086,24 @@ namespace Ignition
             QuitHotkey.Stop();
             // F1's SAVE AND RESTART: that darner.exe ended (with 0) after starting the next one through PowerShell
             if (darner && code == 0 && !stoppedByUser && game != null && FollowDarnerRestart(game)) return;
+            if (!darner && !stoppedByUser && !preloading && ForkLaunch.Restarts(pkg, code))
+            {
+                // a fork's F10 > Restart now ends larp with 199: its script starts the game again, and so does Ignition
+                // (no crash page, and the launcher doesn't close for it)
+                game?.Dispose();
+                game = null;
+                stopTimer?.Dispose(); stopTimer = null;
+                lastExit = code;
+                AddPlayTime();
+                SetRunning(false);
+                UpdatePlaytime();
+                Log("restarting the game (exit 199: the game asked for it)");
+                SetStatus(L.T("The game asked to be started again. Starting it…"), Theme.Good);
+                var wait = new Timer { Interval = 2000 };
+                wait.Tick += (s, e) => { wait.Dispose(); if (!IsDisposed && game == null) Launch(); };
+                wait.Start();
+                return;
+            }
             FinishGameExit(code);
         }
 
@@ -2299,6 +2317,9 @@ namespace Ignition
         // ---------------------------------------------------------------- updating from a dropped-in larp.zip
 
         Label buildNote;
+
+        /// <summary>The BUILD line as About shows it: a fork in a few words ("GimzzyLarpV4.0.4 (a larp fork)"), larp's own as it is.</summary>
+        static string BuildText(string line) => PackageUpdate.ForkName(line) != null ? PackageUpdate.Describe(line) : line;
         PillRadio[] openingPills;
         FileSystemWatcher zipWatch;
         Timer zipDelay;
@@ -2355,6 +2376,8 @@ namespace Ignition
                 // versions say it better than dates; same version, same build
                 tNow = new DateTime(2000, 1, 1); tNew = tNow.Value.AddDays(vNew.CompareTo(vNow));
             }
+            else if (u.IsFork && PackageUpdate.ForkName(now) == PackageUpdate.ForkName(u.BuildLine))
+                tNow = tNew = new DateTime(2000, 1, 1); // the fork that is installed, from a zip of the same name
             string fmt(string line) => PackageUpdate.Describe(line) ?? (line.Length > 0 ? line : L.T("unknown"));
             string versions = L.F("Yours: {0}\nIn the zip: {1}", fmt(now), fmt(u.BuildLine));
             string keeps = L.T("Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.");
@@ -2362,7 +2385,10 @@ namespace Ignition
             string title, verb;
             if (tNow.HasValue && tNew.HasValue && tNew.Value == tNow.Value) { title = L.T("Same build"); verb = L.T("Install anyway"); versions = L.F("{0} holds the build you already have.", zipName) + "\n\n" + versions; }
             else if (tNow.HasValue && tNew.HasValue && tNew.Value < tNow.Value) { title = L.T("Older build"); verb = L.T("Install older build"); versions = L.F("{0} holds an older build than yours.", zipName) + "\n\n" + versions; }
+            else if (u.IsFork) { title = L.T("larp fork found"); verb = L.T("Install the fork"); versions = L.F("{0} holds a fork of larp: a build someone else made from larp, with changes of its own.", zipName) + "\n\n" + versions; }
             else { title = L.T("Update found"); verb = L.T("Update"); versions = L.F("{0} holds a new build of larp.", zipName) + "\n\n" + versions; }
+            if (u.IsFork)
+                keeps += "\n\n" + L.T("Ignition starts the fork with its own options too (options.ini, bin\\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.");
 
             int answer = Dialog.Show(this, title, versions + "\n\n" + keeps, new[] { L.T("Not now"), verb });
             if (answer != 1) { zipsAnswered.Add(ZipKey(u.ZipPath)); return; }
@@ -2413,7 +2439,7 @@ namespace Ignition
                     installingFrom = null;
                 }
                 string info = pkg.BuildInfo();
-                if (buildNote != null && !darner) buildNote.Text = info;
+                if (buildNote != null && !darner) buildNote.Text = BuildText(info);
                 try { LoadSettings(); } catch { }
                 SetStatus(L.F("Updated larp to {0}.", PackageUpdate.Describe(info) ?? L.T("the zip's build")), Theme.Good);
                 // larp got for a switch to it: saved before anything starts Ignition again, asked about after
@@ -2755,11 +2781,19 @@ namespace Ignition
                 }
                 try
                 {
+                    // a fork of larp without a BUILD.txt is installed. From a zip: no larp update on its own, only when
+                    // asked (Check now), as a switch back. From its own GitHub repository (chosen at the first start or in
+                    // Settings): its releases, a new one being a zip of another name than the one installed.
+                    bool fork = PackageUpdate.ForkName(build) != null;
+                    bool forkRepo = fork && !sourceChanged && !repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase);
+                    if (fork && !forkRepo && !manual) return Tuple.Create(larp, ign, ignAsset, ignV, error);
                     Version mine = PackageUpdate.LarpVersion(build);
-                    if (sourceChanged) mine = null; // another build of larp: its newest release, as a FULL install
-                    larp = GitHub.FindLarp(GitHub.Releases(repo, manual), flavour, mine, sourceChanged ? null : PackageUpdate.LarpFlavour(build));
+                    if (sourceChanged || fork) mine = null; // another build of larp: its newest release, as a FULL install
+                    larp = GitHub.FindLarp(GitHub.Releases(repo, manual), flavour, mine, sourceChanged || fork ? null : PackageUpdate.LarpFlavour(build));
                     if (larp != null) larp.Repo = repo;
-                    if (larp != null && !sourceChanged)
+                    if (larp != null && forkRepo && string.Equals(PackageUpdate.ForkZip(build), larp.Asset?.Name, StringComparison.OrdinalIgnoreCase))
+                        larp = null; // the release installed
+                    if (larp != null && !sourceChanged && !fork)
                     {
                         bool newer;
                         if (mine != null) newer = larp.Version > mine || larp.Version == mine && PackageUpdate.LarpFlavour(build) is string f && f != larp.Flavour;

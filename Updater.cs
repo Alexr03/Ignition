@@ -70,8 +70,42 @@ namespace Ignition
                 var build = a.Entries.FirstOrDefault(e => string.Equals(Norm(e.FullName), u.prefix + "BUILD.txt", StringComparison.OrdinalIgnoreCase));
                 if (build != null)
                     using (var r = new StreamReader(build.Open())) u.BuildLine = (r.ReadLine() ?? "").Trim();
+                else if (!u.IsPatch)
+                {
+                    // a fork of larp (as GimzzyLarpV4.0.4.zip) brings no BUILD.txt: one is written for it, named after
+                    // the zip, so the old one doesn't go on naming the larp it replaced
+                    u.IsFork = true;
+                    u.BuildLine = ForkLine(Path.GetFileName(zip));
+                }
                 return u;
             }
+        }
+
+        /// <summary>A full package without a BUILD.txt: a fork of larp. Ignition writes a BUILD.txt for it (<see cref="ForkLine"/>).</summary>
+        public bool IsFork { get; private set; }
+
+        const string ForkMark = " - a larp fork without a BUILD.txt, installed by Ignition from ";
+
+        /// <summary>The BUILD.txt line Ignition writes for a fork: "GimzzyLarpV4.0.4 - a larp fork ... from GimzzyLarpV4.0.4.zip".</summary>
+        static string ForkLine(string zipName)
+        {
+            string name = Regex.Replace(Path.GetFileNameWithoutExtension(zipName), @"\s*\(\d+\)$", "").Trim(); // a second download's " (1)"
+            return (name.Length > 0 ? name : "larp fork") + ForkMark + zipName;
+        }
+
+        /// <summary>The fork's name a BUILD.txt line Ignition wrote for a fork gives ("GimzzyLarpV4.0.4"), or null for any other line.</summary>
+        public static string ForkName(string buildLine)
+        {
+            int i = (buildLine ?? "").IndexOf(ForkMark, StringComparison.Ordinal);
+            return i > 0 ? buildLine.Substring(0, i) : null;
+        }
+
+        /// <summary>The zip a fork was installed from, as that line names it ("GimzzyLarpV4.0.4.zip"), or null. A fork from
+        /// GitHub has a new release when its zip has another name.</summary>
+        public static string ForkZip(string buildLine)
+        {
+            int i = (buildLine ?? "").IndexOf(ForkMark, StringComparison.Ordinal);
+            return i > 0 ? buildLine.Substring(i + ForkMark.Length).Trim() : null;
         }
 
         static string Norm(string p) => p.Replace('\\', '/').TrimStart('/');
@@ -88,6 +122,7 @@ namespace Ignition
         /// "Larp Community Enhanced Fork v1.1.12 (Windows NVIDIA)": the first vX.Y.Z after "larp".</summary>
         public static Version LarpVersion(string buildLine)
         {
+            if (ForkName(buildLine) != null) return null; // a fork's numbers aren't larp's
             var m = Regex.Match(buildLine ?? "", @"\blarp\b.*?\b(v\d+(?:\.\d+){1,3}(?:-[a-z]+\.\d+)?)", RegexOptions.IgnoreCase);
             return m.Success ? ParseVersion(m.Groups[1].Value) : null;
         }
@@ -106,6 +141,7 @@ namespace Ignition
         /// <summary>"amd" or "nvidia" from a BUILD.txt line ("[Windows AMD ...]", "v1.1.11-amd", "(Windows NVIDIA)"), or null.</summary>
         public static string LarpFlavour(string buildLine)
         {
+            if (ForkName(buildLine) != null) return null;
             var m = Regex.Match(buildLine ?? "", @"\b(amd|nvidia)\b", RegexOptions.IgnoreCase);
             return m.Success ? m.Groups[1].Value.ToLowerInvariant() : null;
         }
@@ -113,6 +149,7 @@ namespace Ignition
         /// <summary>A BUILD.txt line in a few words: "v1.1.6 (NVIDIA)", "the build of 5 Dec 2026, 05:57", or null.</summary>
         public static string Describe(string buildLine)
         {
+            if (ForkName(buildLine) is string fork) return L.F("{0} (a larp fork)", fork);
             var v = LarpVersion(buildLine);
             if (v != null)
             {
@@ -200,6 +237,11 @@ namespace Ignition
                 if (mine.Count > 0) Package.WriteIni(Path.Combine(stage, "options.ini"), mine);
             }
             if (newReadme) TidyReadme(Path.Combine(stage, "README.txt"));
+            if (IsFork)
+            {
+                File.WriteAllText(Path.Combine(stage, "BUILD.txt"), BuildLine + "\r\n", Utf8);
+                targets.Add("BUILD.txt");
+            }
 
             // 2. move the old files aside and the new ones in; on any failure, put everything back
             say(L.T("Replacing files…"));

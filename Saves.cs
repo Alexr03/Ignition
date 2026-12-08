@@ -262,6 +262,16 @@ namespace Ignition
             add("LARP_DATA_DIR", () => Environment.GetEnvironmentVariable("LARP_DATA_DIR", EnvironmentVariableTarget.User)
                                        ?? Environment.GetEnvironmentVariable("LARP_DATA_DIR", EnvironmentVariableTarget.Machine));
             add("Darner", Darner.DataDir);
+            // a fork of larp started by its own scripts keeps its saves in a folder of its own, as GimzzyLarp's in
+            // %APPDATA%\GimzzyLarp\data: any folder with larp in its name there or in %LOCALAPPDATA%
+            string roaming = Environment.GetEnvironmentVariable("APPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            foreach (string root in new[] { roaming, local }.Where(r => !string.IsNullOrEmpty(r)).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                string[] dirs;
+                try { dirs = Directory.GetDirectories(root, "*larp*"); } catch { continue; }
+                foreach (string d in dirs.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                    add(Path.GetFileName(d), () => Path.Combine(d, "data"));
+            }
             return places;
         }
 

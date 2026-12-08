@@ -50,6 +50,9 @@ namespace Ignition
         public static readonly Color OnPictureMuted = Color.FromArgb(135, 135, 135);
         public static readonly Color Good = D.Light ? Color.FromArgb(22, 150, 70) : Color.FromArgb(110, 231, 140);
         public static readonly Color Bad = D.Light ? Color.FromArgb(210, 50, 40) : Color.FromArgb(255, 120, 110);
+        /// <summary>A link in running text that opens something else (the setup's "Is your fork not on GitHub?"): blue in every design.</summary>
+        public static readonly Color Link = D.Light ? Color.FromArgb(25, 105, 215) : Color.FromArgb(105, 170, 255);
+        public static readonly Color LinkHover = D.Light ? Color.FromArgb(10, 80, 180) : Color.FromArgb(150, 198, 255);
         public static readonly Color PictureGood = Color.FromArgb(110, 231, 140);
         public static readonly Color PictureBad = Color.FromArgb(255, 120, 110);
         public static readonly Color PictureWarn = D.Light ? Color.FromArgb(255, 190, 90) : D.Accent;

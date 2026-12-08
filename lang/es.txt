@@ -3243,3 +3243,99 @@ Transferred {0} saves.
 
 {0} couldn't be copied: the Log tab says why.
 {0} no se pudieron copiar: la pestaña Log dice por qué.
+
+Model {0}
+Modelo {0}
+
+DLSS model
+Modelo de DLSS
+
+The AI model DLSS draws the picture with. J and K are DLSS 4's; L and M are the newer DLSS 4.5 ones, M made for Performance and L for Ultra Performance. larp asks for M by itself.
+El modelo de IA con el que DLSS dibuja la imagen. J y K son de DLSS 4; L y M son los más nuevos de DLSS 4.5, M hecho para Rendimiento y L para Ultra rendimiento. larp pide M por sí mismo.
+
+FSR auto exposure
+Exposición automática de FSR
+
+FSR can work out the picture's brightness itself, where the game asks it to. Off leaves that to the game. Experimental: try Off if the brightness looks wrong under FSR.
+FSR puede calcular el brillo de la imagen por sí mismo, cuando el juego se lo pide. Desactivado lo deja al juego. Experimental: prueba Desactivado si el brillo se ve mal con FSR.
+
+{0} (a larp fork)
+{0} (un fork de larp)
+
+larp fork found
+Fork de larp encontrado
+
+Install the fork
+Instalar el fork
+
+{0} holds a fork of larp: a build someone else made from larp, with changes of its own.
+{0} contiene un fork de larp: una compilación que otra persona hizo a partir de larp, con cambios propios.
+
+Ignition starts the fork with its own options too (options.ini, bin\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.
+Ignition inicia el fork también con sus propias opciones (options.ini, bin\extra-env.txt). Tus partidas y ajustes se quedan en la carpeta data de Ignition; las partidas que el fork guardaba en otro sitio se pueden traer con Partidas guardadas > Transferir partidas. Mientras haya un fork instalado no se ofrecen las actualizaciones de larp: Comprobar ahora en Ajustes las sigue encontrando.
+
+The game asked to be started again. Starting it…
+El juego pidió iniciarse de nuevo. Iniciándolo…
+
+larp (CNF)
+larp (CNF)
+
+Custom…
+Personalizado…
+
+Choose what to install
+Elige qué instalar
+
+larp (CNF) below installs a community version ({0}), not the official build.
+larp (CNF), abajo, instala una versión de la comunidad ({0}), no la compilación oficial.
+
+Ignition is the launcher only. Choose what it starts the game with:
+Ignition es solo el lanzador. Elige con qué inicia el juego:
+
+larp (CNF): downloaded from its GitHub releases ({0}), the build for your {1} graphics card.
+larp (CNF): se descarga de sus versiones en GitHub ({0}), la compilación para tu tarjeta gráfica {1}.
+
+Darner: another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
+Darner: otra capa de traducción, de sus versiones en GitHub ({0}). Necesita una tarjeta gráfica NVIDIA RTX.
+
+Custom: a fork of larp, from its GitHub repository or a zip.
+Personalizado: un fork de larp, desde su repositorio de GitHub o un zip.
+
+A larp zip put in this folder, next to {0}, is installed as soon as it appears.
+Un zip de larp puesto en esta carpeta, junto a {0}, se instala en cuanto aparece.
+
+Looking up the releases of {0} on GitHub…
+Buscando las versiones de {0} en GitHub…
+
+{0} has no release with a zip to download. Download the fork's zip yourself and choose it with "Is your fork not on GitHub?".
+{0} no tiene ninguna versión con un zip para descargar. Descarga tú el zip del fork y elígelo con «¿Tu fork no está en GitHub?».
+
+Install a larp fork
+Instalar un fork de larp
+
+Type the GitHub repository of the larp fork as owner/name, or paste its link. Ignition downloads the zip of its newest release and installs it; its updates come from there too.
+Escribe el repositorio de GitHub del fork de larp como owner/name, o pega su enlace. Ignition descarga el zip de su versión más nueva y lo instala; sus actualizaciones también vienen de ahí.
+
+Is your fork not on GitHub?
+¿Tu fork no está en GitHub?
+
+Type the fork's repository first.
+Escribe primero el repositorio del fork.
+
+Install a fork from a zip
+Instalar un fork desde un zip
+
+Choose the fork's zip. Ignition looks for bin\larp.exe in it and puts every file where it keeps larp's own. A zip put next to {0} is installed as soon as it appears, too.
+Elige el zip del fork. Ignition busca bin\larp.exe dentro y pone cada archivo donde guarda los de larp. Un zip puesto junto a {0} también se instala en cuanto aparece.
+
+FORKS IGNITION SUPPORTS
+FORKS QUE IGNITION ADMITE
+
+GimzzyLarp (GimzzyLarpV4.0.4.zip and later): started with its own options in options.ini, bin\extra-env.txt, its keyboard bindings, its MFG Unlocker set-up and F10 > Restart now.
+GimzzyLarp (GimzzyLarpV4.0.4.zip y posteriores): se inicia con sus propias opciones de options.ini, bin\extra-env.txt, sus teclas, su configuración de MFG Unlocker y F10 > Restart now.
+
+Any other fork packaged like larp, with bin\larp.exe in its zip: installed and started the way larp is.
+Cualquier otro fork empaquetado como larp, con bin\larp.exe en su zip: se instala e inicia como larp.
+
+The fork's zip
+El zip del fork

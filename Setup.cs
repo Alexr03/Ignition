@@ -13,7 +13,7 @@ namespace Ignition
     {
         readonly string folder;
         readonly Label body, status;
-        readonly PillButton download, choose, close, darner;
+        readonly PillButton download, custom, close, darner;
         System.Threading.CancellationTokenSource downloading;
         readonly Timer recheck = new Timer { Interval = 1500 };
         FileSystemWatcher watch;
@@ -44,25 +44,25 @@ namespace Ignition
 
             int S(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
             // the buttons first: with long words (some languages) the window grows to fit all four in a row
-            download = new PillButton(L.T("Download larp"), true, 11f);
-            darner = new PillButton(L.T("Download Darner"), false, 11f);
-            choose = new PillButton(L.T("Choose zip…"), false, 11f);
+            download = new PillButton(L.T("larp (CNF)"), true, 11f);
+            darner = new PillButton("Darner", false, 11f);
+            custom = new PillButton(L.T("Custom…"), false, 11f);
             close = new PillButton(L.T("Close"), false, 11f);
             int dw = Math.Max(S(170), download.TextWidth + S(64)), nw = Math.Max(S(170), darner.TextWidth + S(64));
-            int cw = Math.Max(S(150), choose.TextWidth + S(64)), xw = Math.Max(S(120), close.TextWidth + S(64));
+            int cw = Math.Max(S(150), custom.TextWidth + S(64)), xw = Math.Max(S(120), close.TextWidth + S(64));
             int right = S(44);
             int W = Math.Max(S(780), dw + nw + cw + xw + 3 * S(16) + 2 * right);
 
-            var header = new DialogHeader(L.T("Install larp or Darner")) { Dock = DockStyle.Top };
+            var header = new DialogHeader(L.T("Choose what to install")) { Dock = DockStyle.Top };
             header.Height = header.PreferredHeight;
             header.CloseClicked += (s, e) => CloseNow();
             Controls.Add(header);
             Drag(header);
 
             int left = header.TextLeft, textW = W - left - right;
-            // first of all: where the official build of larp is (what Download larp gets is a community version)
+            // first of all: where the official build of larp is (what larp (CNF) gets is a community version)
             string recommendText = L.F("I recommend getting the official build of larp from larp's Fluxer server: {0}", GitHub.FluxerInvite)
-                                   + "\n" + L.F("Download larp below installs a community version ({0}), not the official build.", GitHub.DefaultLarpRepo);
+                                   + "\n" + L.F("larp (CNF) below installs a community version ({0}), not the official build.", GitHub.DefaultLarpRepo);
             var recommend = new LinkLabel
             {
                 Text = recommendText, Font = Theme.Z(Theme.Pick("Text Bold", 11.25f)), ForeColor = Theme.Heading, AutoSize = true,
@@ -94,15 +94,15 @@ namespace Ignition
             int bh = S(54), y = status.Bottom + S(24);
             download.Bounds = new Rectangle(W - right - dw, y, dw, bh);
             darner.Bounds = new Rectangle(download.Left - S(16) - nw, y, nw, bh);
-            choose.Bounds = new Rectangle(darner.Left - S(16) - cw, y, cw, bh);
-            close.Bounds = new Rectangle(choose.Left - S(16) - xw, y, xw, bh);
-            download.Click += (s, e) => Download();
+            custom.Bounds = new Rectangle(darner.Left - S(16) - cw, y, cw, bh);
+            close.Bounds = new Rectangle(custom.Left - S(16) - xw, y, xw, bh);
+            download.Click += (s, e) => Download(GitHub.DefaultLarpRepo);
             darner.Click += (s, e) => DownloadDarner();
-            choose.Click += (s, e) => ChooseZip();
+            custom.Click += (s, e) => Custom();
             close.Click += (s, e) => CloseNow();
             Controls.Add(download);
             Controls.Add(darner);
-            Controls.Add(choose);
+            Controls.Add(custom);
             Controls.Add(close);
             ClientSize = new Size(W, y + bh + S(36));
             Drag(this);
@@ -113,10 +113,11 @@ namespace Ignition
         }
 
         string WaitingText() =>
-            L.T("Ignition is the launcher only; larp itself comes from its own release.") + "\n\n"
-            + L.F("Download it from larp's GitHub releases (the build for your {0} graphics card), or put a larp zip in this folder, next to {1}, and it is installed as soon as it appears. Or choose the zip where it is.",
-                  GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA", Path.GetFileName(Application.ExecutablePath))
-            + "\n\n" + L.F("Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.", Darner.Repo)
+            L.T("Ignition is the launcher only. Choose what it starts the game with:") + "\n\n"
+            + L.F("larp (CNF): downloaded from its GitHub releases ({0}), the build for your {1} graphics card.", GitHub.DefaultLarpRepo, GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA")
+            + "\n" + L.F("Darner: another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.", Darner.Repo)
+            + "\n" + L.T("Custom: a fork of larp, from its GitHub repository or a zip.")
+            + "\n\n" + L.F("A larp zip put in this folder, next to {0}, is installed as soon as it appears.", Path.GetFileName(Application.ExecutablePath))
             + "\n\n" + folder;
 
         void Waiting(string note = null)
@@ -124,7 +125,7 @@ namespace Ignition
             body.Text = WaitingText();
             status.ForeColor = note != null ? Theme.Bad : Theme.DialogText;
             status.Text = note ?? L.T("Waiting for larp.zip…");
-            download.Enabled = choose.Enabled = close.Enabled = darner.Enabled = true;
+            download.Enabled = custom.Enabled = close.Enabled = darner.Enabled = true;
         }
 
         protected override void OnLoad(EventArgs e) { Opacity = 0; base.OnLoad(e); }
@@ -191,41 +192,57 @@ namespace Ignition
             catch { return false; }
         }
 
-        void ChooseZip()
+        /// <summary>Custom: a larp fork, from its GitHub repository or (Is your fork not on GitHub?) its zip.</summary>
+        void Custom()
         {
-            using (var dlg = new OpenFileDialog { Title = "larp.zip", Filter = L.T("larp package") + " (*.zip)|*.zip" })
+            if (installing || downloading != null) return;
+            using (var w = new ForkRepoWindow(folder))
             {
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                PackageUpdate u = null;
-                try { u = PackageUpdate.Read(dlg.FileName); } catch (Exception ex) { Waiting(L.T("Couldn't read that zip:") + " " + ex.Message); return; }
-                if (u == null) { Waiting(L.F("{0} isn't a larp package (it has no bin\\larp.exe).", Path.GetFileName(dlg.FileName))); return; }
-                if (u.IsPatch) { Waiting(L.F("{0} only updates an installed larp. Choose the FULL zip.", Path.GetFileName(dlg.FileName))); return; }
-                // a zip from elsewhere is left where it is; one dropped next to the launcher goes to the Recycle Bin
-                bool here = string.Equals(Path.GetDirectoryName(Path.GetFullPath(dlg.FileName)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
-                Install(u, keepZip: !here);
+                w.ShowDialog(this);
+                if (w.ZipPath != null) InstallZipFile(w.ZipPath);
+                else if (w.Repo != null) Download(w.Repo);
             }
         }
 
-        /// <summary>Downloads larp's newest FULL zip for this PC's graphics card from GitHub, then installs it.</summary>
-        void Download()
+        void InstallZipFile(string file)
         {
-            if (installing || downloading != null) return;
-            if (!GitHub.ConfirmCommunityLarp(this, update: false)) return;
+            PackageUpdate u = null;
+            try { u = PackageUpdate.Read(file); } catch (Exception ex) { Waiting(L.T("Couldn't read that zip:") + " " + ex.Message); return; }
+            if (u == null) { Waiting(L.F("{0} isn't a larp package (it has no bin\\larp.exe).", Path.GetFileName(file))); return; }
+            if (u.IsPatch) { Waiting(L.F("{0} only updates an installed larp. Choose the FULL zip.", Path.GetFileName(file))); return; }
             if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
                     L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                     + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
                     new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
-            download.Enabled = choose.Enabled = darner.Enabled = false;
+            // a zip from elsewhere is left where it is; one dropped next to the launcher goes to the Recycle Bin
+            bool here = string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            if (here) declined = file; // installed now, not again by the folder watch
+            Install(u, keepZip: !here);
+        }
+
+        /// <summary>Downloads larp's newest FULL zip for this PC's graphics card from GitHub, then installs it.</summary>
+        void Download(string repo)
+        {
+            if (installing || downloading != null) return;
+            bool fork = !repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase);
+            if (!fork && !GitHub.ConfirmCommunityLarp(this, update: false)) return;
+            if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
+                    L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
+                    + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
+                    new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
+            download.Enabled = custom.Enabled = darner.Enabled = false;
             status.ForeColor = Theme.DialogText;
-            status.Text = L.T("Looking up larp's releases on GitHub…");
+            status.Text = fork ? L.F("Looking up the releases of {0} on GitHub…", repo) : L.T("Looking up larp's releases on GitHub…");
             var cts = downloading = new System.Threading.CancellationTokenSource();
             string flavour = GitHub.GpuFlavour();
             GitHub.LarpOffer offer = null;
             Action<double> progress = p => { try { BeginInvoke((Action)(() => { if (offer != null && downloading == cts) status.Text = L.F("Downloading {0}…", offer.Asset.Name) + "  " + (int)(p * 100) + "%"; })); } catch { } };
             System.Threading.Tasks.Task.Run(() =>
             {
-                offer = GitHub.FindLarp(GitHub.Releases(GitHub.DefaultLarpRepo), flavour, null)
-                        ?? throw new InvalidOperationException(L.F("larp's GitHub page has no Windows {0} build to download.", flavour == "amd" ? "AMD" : "NVIDIA"));
+                offer = GitHub.FindLarp(GitHub.Releases(repo), flavour, null)
+                        ?? throw new InvalidOperationException(fork
+                            ? L.F("{0} has no release with a zip to download. Download the fork's zip yourself and choose it with \"Is your fork not on GitHub?\".", repo)
+                            : L.F("larp's GitHub page has no Windows {0} build to download.", flavour == "amd" ? "AMD" : "NVIDIA"));
                 return GitHub.Download(offer.Asset, progress, cts.Token);
             }).ContinueWith(t =>
             {
@@ -238,9 +255,12 @@ namespace Ignition
                         if (t.IsFaulted) { Waiting(L.T("The download failed:") + " " + t.Exception.GetBaseException().Message); return; }
                         PackageUpdate u = null;
                         try { u = PackageUpdate.Read(t.Result); } catch { }
-                        if (u == null || u.IsPatch) { Waiting(L.T("The download isn't a larp package.")); return; }
+                        if (u == null || u.IsPatch) { try { File.Delete(t.Result); } catch { } Waiting(L.T("The download isn't a larp package.")); return; }
                         string file = t.Result;
-                        Install(u, keepZip: true, done: () => { try { File.Delete(file); } catch { } });
+                        // a fork: its updates come from its repository from now on
+                        Action chosen = !fork ? (Action)null : () => Package.WriteIni(new Package(folder).LauncherIni,
+                            new System.Collections.Generic.Dictionary<string, string> { ["larp_repo"] = repo, ["larp_repo_installed"] = repo });
+                        Install(u, keepZip: true, done: () => { try { File.Delete(file); } catch { } }, installed: chosen);
                     }));
                 }
                 catch { }
@@ -253,7 +273,7 @@ namespace Ignition
         {
             if (installing || downloading != null) return;
             if (!Darner.Confirm(this, null)) return;
-            download.Enabled = choose.Enabled = darner.Enabled = false;
+            download.Enabled = custom.Enabled = darner.Enabled = false;
             status.ForeColor = Theme.DialogText;
             status.Text = L.T("Looking up Darner's releases on GitHub…");
             var cts = downloading = new System.Threading.CancellationTokenSource();
@@ -285,10 +305,10 @@ namespace Ignition
             });
         }
 
-        void Install(PackageUpdate u, bool keepZip, Action done = null)
+        void Install(PackageUpdate u, bool keepZip, Action done = null, Action installed = null)
         {
             installing = true;
-            download.Enabled = choose.Enabled = close.Enabled = darner.Enabled = false;
+            download.Enabled = custom.Enabled = close.Enabled = darner.Enabled = false;
             u.KeepZip = keepZip;
             u.KeepLauncher = true; // this launcher stays, even if the zip brings one of its own
             string which = PackageUpdate.Describe(u.BuildLine);
@@ -307,6 +327,7 @@ namespace Ignition
                     Waiting(L.T("The install failed; nothing was left behind.") + " " + ex.Message);
                     return;
                 }
+                try { installed?.Invoke(); } catch { }
                 Installed = true;
                 status.Text = L.T("Installed.");
                 CloseNow();

@@ -35,6 +35,13 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Set the game folder, frame-rate cap (30, 40 or 60 fps), streamed-texture budget and intro video.
 - Installs larp on first start, either downloaded from larp's GitHub releases or from a zip you
   already have.
+- Runs forks of larp too. Pick **Custom** on first start and give the fork's GitHub repository, or its
+  zip, or drop the zip next to `Launcher.exe` at any time. Ignition finds `bin\larp.exe` in it and lays
+  the files out the way it keeps larp's own. A fork without a `BUILD.txt` (like GimzzyLarp) gets one
+  naming it, so the version shown is the fork's and larp's updates don't replace it. Its own switches
+  are passed the way its launch script passes them (the extra keys in `options.ini`, `bin\extra-env.txt`,
+  its keyboard bindings, its MFG Unlocker set-up, F10 > Restart now). Saves and settings stay in
+  Ignition's `data\`, so Settings and the Saves tab work as with larp.
 - Also runs [Darner](https://github.com/tyr0nsur/Darner), another translation layer (NVIDIA RTX cards
   only). Pick larp or Darner under **Settings > Game > Translation layer**; Ignition downloads and
   updates Darner from its GitHub releases, starts it with `darner.exe play`, keeps its settings in
@@ -52,8 +59,8 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Backs up your saves before every larp update, or whenever you ask.
 - A save manager on the **Saves** tab: rename a save, play from it, export it to a zip and import it
   on another PC, restore a backup, open its folder, or delete it (to the Recycle Bin, after a backup).
-  Coming from another launcher? **Transfer saves** finds the saves it kept (larp's own folder, Darner, or a
-  folder you pick) and copies them in. The other launcher keeps its copies.
+  Coming from another launcher? **Transfer saves** finds the saves it kept (larp's own folder, Darner,
+  a fork's own folder such as `%APPDATA%\GimzzyLarp`, or a folder you pick) and copies them in. The other launcher keeps its copies.
 - All of larp's graphics settings in Settings, written into larp's `settings.ini`, in larp's own two parts:
   - **What larp confirms works:** resolution, upscaler and mode, sharpening, frame generation, Reflex, texture
     detail, motion blur, HUD and the like.
@@ -165,9 +172,11 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 ## Installation
 
 1. Put `Launcher.exe` in an empty folder and run it.
-2. Click **Download larp** (or **Download Darner**, for Darner). Ignition gets the newest FULL zip for your graphics card from larp's
-   GitHub releases and installs it into the folder. If you already have the zip, put it next to
-   `Launcher.exe` (it is installed as soon as it appears) or pick it with **Choose zip**.
+2. Pick what to install: **larp (CNF)** gets the newest FULL zip for your graphics card from
+   larp's GitHub releases and installs it into the folder; **Darner** gets Darner; **Custom** asks
+   for a larp fork's GitHub repository, and **Is your fork not on GitHub?** under it takes the
+   fork's zip instead. If you already have a zip, you can also put it next to `Launcher.exe`: it is
+   installed as soon as it appears.
 3. Click **Choose a folder** on the Play page and pick the game folder (the one that contains
    `game_scarlett_master.exe`). The button says **Play** from then on.
 

@@ -640,6 +640,12 @@ namespace Ignition
             var ini = Package.ReadIni(pkg.LauncherIni);
             foreach (var kv in ControlsWindow.Environment(ini)) psi.EnvironmentVariables[kv.Key] = kv.Value;
             if (ini.TryGetValue("no_mods", out string nm) && nm == "1") psi.EnvironmentVariables["LARP_NO_MODS"] = "1";
+            // the upscaler's own options from Settings > Graphics: DLSS's model (J to M; larp asks M when unset) and
+            // FSR's automatic exposure switched off
+            if (ini.TryGetValue("dlss_preset", out string dp) && System.Text.RegularExpressions.Regex.IsMatch(dp.Trim(), "^[JKLMjklm]$"))
+                psi.EnvironmentVariables["LARP_DLSS_PRESET"] = dp.Trim().ToUpperInvariant();
+            if (ini.TryGetValue("fsr_auto_exposure", out string fe) && fe.Trim().Equals("off", StringComparison.OrdinalIgnoreCase))
+                psi.EnvironmentVariables["LARP_FSR_AUTO_EXPOSURE"] = "0";
             string controls = Path.Combine(pkg.Root, "controls.ini");
             if (File.Exists(controls)) psi.EnvironmentVariables["LARP_CONTROLS_INI"] = controls;
             // a frame waits a few milliseconds for a pipeline being compiled instead of going on without it, then
@@ -648,6 +654,9 @@ namespace Ignition
             // VISE's own mouse and keyboard fights larp's (Vise.SetMnk): off unless turned on in Controls
             try { Vise.SetMnk(pkg, ini.TryGetValue("vise_mnk", out string vm) && vm == "1"); }
             catch (Exception ex) { Log("could not write VISE's vise-mnk.ini: " + ex.Message); }
+            // a fork of larp: what its own launch script passes (options.ini's extra keys, bin\extra-env.txt, ...)
+            try { if (ForkLaunch.Apply(pkg, psi) is string fork) Log(fork); }
+            catch (Exception ex) { Log("the fork's switches: " + ex.Message); }
         }
 
         // ---------------------------------------------------------------- the quit hotkey

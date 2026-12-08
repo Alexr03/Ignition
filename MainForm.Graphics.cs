@@ -218,6 +218,16 @@ namespace Ignition
             string upscalerDefault = Hardware.LarpCan(features, "upscaler", "dlss") == true ? "dlss" : "fsr";
             string generatorDefault = Hardware.LarpCan(features, "frame_generator", "dlss") == true ? "dlss" : "fsr";
             bool showing = false;
+            // DLSS's model and FSR's auto exposure, under the upscaler cards: each shown while its upscaler is the one used
+            Control[] dlssRows = null, fsrRows = null;
+            var launcherIni = Package.ReadIni(pkg.LauncherIni);
+            // launcher.ini's value for the key, as the allowed value it names (any case), else default
+            string LauncherValue(string key, string[] allowed) =>
+                launcherIni.TryGetValue(key, out string v) ? allowed.FirstOrDefault(a => a.Equals(v.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "default" : "default";
+            string[] dlssModels = { "default", "J", "K", "L", "M" }, fsrExposures = { "default", "off" };
+            string dlssPreset = LauncherValue("dlss_preset", dlssModels), fsrExposure = LauncherValue("fsr_auto_exposure", fsrExposures);
+            // the model DLSS will use: the one picked, else M, which larp asks for by itself (LARP_DLSS_PRESET unset)
+            string DlssModel() => dlssPreset == "default" ? "M (" + L.T("larp's default") + ")" : dlssPreset;
             string[] presets = { "default", "low", "medium", "high", "ultra" };
             var presetSeg = new Segments(presets.Select(v => v == "default" ? L.T("Default") : L.T(ValueNames[v])).Concat(new[] { L.T("Custom") }).ToArray());
             presetSeg.Enabled = file != null;
@@ -278,6 +288,7 @@ namespace Ignition
                     string mode = Effective("upscaler_mode");
                     double sc = ModeScale(mode);
                     text = ValueName(Opt("upscaler"), up) + ", " + ValueName(Opt("upscaler_mode"), mode) + Tag("upscaler");
+                    if (up == "dlss") text += "\n" + L.F("Model {0}", DlssModel());
                     var res = Picked("resolution").Split('x');
                     if (res.Length == 2 && int.TryParse(res[0], out int w) && int.TryParse(res[1], out int h))
                     {
@@ -313,6 +324,47 @@ namespace Ignition
                 useValue["reflex"].Text = ValueName(Opt("reflex"), reflex) + Tag("reflex")
                     + (reflex != "off" && card != null && !card.Nvidia ? "\n" + L.T("NVIDIA cards only: it does nothing on this card.") : "");
                 useValue["texture_detail"].Text = ValueName(Opt("texture_detail"), Effective("texture_detail")) + Tag("texture_detail");
+
+                // the upscaler's own options, for the upscaler the game will use
+                if (dlssRows != null) foreach (var c in dlssRows) c.Visible = up == "dlss";
+                if (fsrRows != null) foreach (var c in fsrRows) c.Visible = up == "fsr";
+            }
+
+            // Ignition's own (launcher.ini), passed to larp when the game starts (AddExtraEnvironment): not in larp's
+            // settings file, so not locked while the game runs, and not part of a preset
+            bool SaveLauncher(string key, string value)
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { [key] = value }); return true; }
+                catch (Exception ex) { SetStatus("launcher.ini: " + ex.Message, Theme.Bad); return false; }
+            }
+            void AddUpscalerOptions()
+            {
+                var model = new Picker(dlssModels.Select(m => m == "default" ? L.F("Default ({0})", "M")
+                                                             : m + " · " + (m == "J" || m == "K" ? "DLSS 4" : "DLSS 4.5")).ToArray());
+                model.Index = Array.IndexOf(dlssModels, dlssPreset);
+                model.Changed += (s, e) =>
+                {
+                    dlssPreset = dlssModels[model.Index];
+                    if (!SaveLauncher("dlss_preset", dlssPreset)) return;
+                    ShowUse(); Saved();
+                };
+                var modelRow = OptionRow(L.T("DLSS model"), model);
+                var modelHint = Hint(L.T("The AI model DLSS draws the picture with. J and K are DLSS 4's; L and M are the newer DLSS 4.5 ones, M made for Performance and L for Ultra Performance. larp asks for M by itself."));
+                add(modelRow); add(modelHint);
+                dlssRows = new Control[] { modelRow, modelHint };
+
+                var exposure = new Segments(new[] { L.T("Default"), L.T("Off") });
+                exposure.Index = Array.IndexOf(fsrExposures, fsrExposure);
+                exposure.Changed += (s, e) =>
+                {
+                    fsrExposure = fsrExposures[exposure.Index];
+                    if (!SaveLauncher("fsr_auto_exposure", fsrExposure)) return;
+                    Saved();
+                };
+                var exposureRow = OptionRow(L.T("FSR auto exposure"), exposure);
+                var exposureHint = Hint(L.T("FSR can work out the picture's brightness itself, where the game asks it to. Off leaves that to the game. Experimental: try Off if the brightness looks wrong under FSR."));
+                add(exposureRow); add(exposureHint);
+                fsrRows = new Control[] { exposureRow, exposureHint };
             }
 
             void ShowPreset()
@@ -452,6 +504,7 @@ namespace Ignition
                             c.Dock = DockStyle.Top; c.Margin = new Padding(0, 0, 0, S(12));
                             gameOptionRows.Add(c);
                             add(c);
+                            if (o.Key == "upscaler") AddUpscalerOptions();
                         }
                         else
                         {

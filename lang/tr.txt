@@ -3243,3 +3243,99 @@ Transferred {0} saves.
 
 {0} couldn't be copied: the Log tab says why.
 {0} kopyalanamadı: nedeni Log sekmesinde.
+
+Model {0}
+Model {0}
+
+DLSS model
+DLSS modeli
+
+The AI model DLSS draws the picture with. J and K are DLSS 4's; L and M are the newer DLSS 4.5 ones, M made for Performance and L for Ultra Performance. larp asks for M by itself.
+DLSS'in görüntüyü çizdiği yapay zekâ modeli. J ve K, DLSS 4'ün; L ve M, DLSS 4.5'in daha yeni modelleri: M Performans, L Ultra Performans için. larp kendiliğinden M'yi ister.
+
+FSR auto exposure
+FSR otomatik pozlama
+
+FSR can work out the picture's brightness itself, where the game asks it to. Off leaves that to the game. Experimental: try Off if the brightness looks wrong under FSR.
+FSR, oyun isterse görüntünün parlaklığını kendisi ayarlayabilir. Kapalı bunu oyuna bırakır. Deneysel: FSR'de parlaklık yanlış görünürse Kapalı'yı dene.
+
+{0} (a larp fork)
+{0} (bir larp çatalı)
+
+larp fork found
+larp çatalı bulundu
+
+Install the fork
+Çatalı yükle
+
+{0} holds a fork of larp: a build someone else made from larp, with changes of its own.
+{0} bir larp çatalı içeriyor: başka birinin larp'tan kendi değişiklikleriyle yaptığı bir sürüm.
+
+Ignition starts the fork with its own options too (options.ini, bin\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.
+Ignition çatalı kendi seçenekleriyle de başlatır (options.ini, bin\extra-env.txt). Kayıtların ve ayarların Ignition'ın data klasöründe kalır; çatalın başka bir yerde tuttuğu kayıtları Kayıtlar > Kayıtları aktar ile getirebilirsin. Bir çatal yüklüyken larp güncellemeleri önerilmez: Ayarlar'daki Şimdi denetle yine de bulur.
+
+The game asked to be started again. Starting it…
+Oyun yeniden başlatılmak istedi. Başlatılıyor…
+
+larp (CNF)
+larp (CNF)
+
+Custom…
+Özel…
+
+Choose what to install
+Ne yükleneceğini seç
+
+larp (CNF) below installs a community version ({0}), not the official build.
+Aşağıdaki larp (CNF) resmi sürümü değil, bir topluluk sürümünü ({0}) yükler.
+
+Ignition is the launcher only. Choose what it starts the game with:
+Ignition yalnızca başlatıcıdır. Oyunu neyle başlatacağını seç:
+
+larp (CNF): downloaded from its GitHub releases ({0}), the build for your {1} graphics card.
+larp (CNF): GitHub sürümlerinden ({0}) indirilir, {1} ekran kartın için olan sürüm.
+
+Darner: another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
+Darner: başka bir çeviri katmanı, GitHub sürümlerinden ({0}). NVIDIA RTX ekran kartı gerekir.
+
+Custom: a fork of larp, from its GitHub repository or a zip.
+Özel: bir larp çatalı, GitHub deposundan ya da bir zip'ten.
+
+A larp zip put in this folder, next to {0}, is installed as soon as it appears.
+Bu klasöre, {0} dosyasının yanına konan bir larp zip'i görünür görünmez yüklenir.
+
+Looking up the releases of {0} on GitHub…
+{0} için GitHub'daki sürümler aranıyor…
+
+{0} has no release with a zip to download. Download the fork's zip yourself and choose it with "Is your fork not on GitHub?".
+{0} için indirilecek zip'li bir sürüm yok. Çatalın zip'ini kendin indir ve "Çatalın GitHub'da değil mi?" ile seç.
+
+Install a larp fork
+Bir larp çatalı yükle
+
+Type the GitHub repository of the larp fork as owner/name, or paste its link. Ignition downloads the zip of its newest release and installs it; its updates come from there too.
+larp çatalının GitHub deposunu owner/name olarak yaz ya da bağlantısını yapıştır. Ignition en yeni sürümünün zip'ini indirip yükler; güncellemeleri de oradan gelir.
+
+Is your fork not on GitHub?
+Çatalın GitHub'da değil mi?
+
+Type the fork's repository first.
+Önce çatalın deposunu yaz.
+
+Install a fork from a zip
+Bir zip'ten çatal yükle
+
+Choose the fork's zip. Ignition looks for bin\larp.exe in it and puts every file where it keeps larp's own. A zip put next to {0} is installed as soon as it appears, too.
+Çatalın zip'ini seç. Ignition içinde bin\larp.exe arar ve her dosyayı larp'ınkileri tuttuğu yere koyar. {0} dosyasının yanına konan bir zip de görünür görünmez yüklenir.
+
+FORKS IGNITION SUPPORTS
+IGNITION'IN DESTEKLEDİĞİ ÇATALLAR
+
+GimzzyLarp (GimzzyLarpV4.0.4.zip and later): started with its own options in options.ini, bin\extra-env.txt, its keyboard bindings, its MFG Unlocker set-up and F10 > Restart now.
+GimzzyLarp (GimzzyLarpV4.0.4.zip ve sonrası): options.ini'deki kendi seçenekleri, bin\extra-env.txt, kendi tuş atamaları, MFG Unlocker ayarı ve F10 > Restart now ile başlatılır.
+
+Any other fork packaged like larp, with bin\larp.exe in its zip: installed and started the way larp is.
+larp gibi paketlenmiş, zip'inde bin\larp.exe olan başka her çatal: larp gibi yüklenir ve başlatılır.
+
+The fork's zip
+Çatalın zip'i
