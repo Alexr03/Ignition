@@ -18,6 +18,9 @@ namespace Ignition
     sealed class SaveInfo
     {
         public string Name, Display, Folder, Version;
+        public string Mission, ChapterHint;
+        public int Percent = -1;
+        public bool IsAutosave;
         public DateTime Modified;
         public long Size;
         public List<string> Files = new List<string>();
@@ -25,8 +28,18 @@ namespace Ignition
         public List<string> Blobs = new List<string>();
         /// <summary>The save's folder name ("&lt;name&gt;~&lt;hash&gt;").</summary>
         public string FolderName => Path.GetFileName(Folder);
-        /// <summary>What the list shows: the game's own name for it, else its name.</summary>
-        public string Title => !string.IsNullOrWhiteSpace(Display) ? Display : Name;
+        /// <summary>What the list shows: user/manifest name if customized, else ASAV mission title, else slot name.</summary>
+        public string Title
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(Display) && !Regex.IsMatch(Display.Trim(), @"^SARC\d{4}$", RegexOptions.IgnoreCase))
+                    return Display;
+                if (!string.IsNullOrWhiteSpace(Mission))
+                    return Mission;
+                return !string.IsNullOrWhiteSpace(Display) ? Display : Name;
+            }
+        }
     }
 
     static class Saves
@@ -70,6 +83,7 @@ namespace Ignition
                     s.Files.Add(f);
                     s.Size += new FileInfo(f).Length;
                 }
+                ReadAsavHeader(s);
                 // when it was saved, as larp tells the game: the manifest, written last
                 s.Modified = File.GetLastWriteTime(manifest);
                 return s;
@@ -330,8 +344,243 @@ namespace Ignition
             Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(s.Folder, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
                 Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
 
-        /// <summary>A picture kept inside the save (a JPEG or PNG among its data, as GTA V's saves had), or null.
-        /// Looked for in the first 16 MB of each data file.</summary>
+        static readonly (string Match, string File)[] MissionThumbRules =
+        {
+            // Chapter 1 + Milestone overrides (longest / exact matches first)
+            ("clean up after donnie", "clean-up-donnie.jpg"),
+            ("the end of the road", "end-of-the-road.jpg"),
+            ("unwanted attention", "unwanted-attention.jpg"),
+            ("discharge time", "discharge-time.jpg"),
+            ("home sweet home", "home-sweet-home.jpg"),
+            ("just a scratch", "just-a-scratch.jpg"),
+            ("island dreams", "island-dreams.jpg"),
+            ("recalibration", "recalibration.jpg"),
+            ("down to earth", "down-to-earth.jpg"),
+            ("company cars", "company-cars.jpg"),
+            ("gone fishing", "gone-fishing.jpg"),
+            ("coming home", "coming-home.jpg"),
+            ("clear skies", "clear-skies.jpg"),
+            ("day release", "day-release.jpg"),
+            ("tourist trap", "tourist-trap.jpg"),
+            ("bye bye don", "don-gone.jpg"),
+            ("hey arnold", "hey-arnold.jpg"),
+            ("jason house", "jason-house.jpg"),
+            ("fang shui", "fang-shui.jpg"),
+            ("prologue", "prologue.jpg"),
+            ("pipework", "pipework.jpg"),
+            ("lab fees", "lab-fees.jpg"),
+            ("gear up", "gear-up.jpg"),
+            ("buck me", "buck-me.jpg"),
+            ("swamped", "swamped.jpg"),
+            ("don gone", "don-gone.jpg"),
+            // Chapter 2: Paradise Lost
+            ("prepare for vice city", "prepare-for-vice-city.jpg"),
+            ("behind on payments", "behind-on-payments.jpg"),
+            ("painkiller supplier", "painkiller-supplier.jpg"),
+            ("take care of jason", "take-care-of-jason.jpg"),
+            ("overnight charges", "overnight-charges.jpg"),
+            ("what's in the bag", "whats-in-the-bag.jpg"),
+            ("afternoon delight", "afternoon-delight.jpg"),
+            ("ambulance chaser", "ambulance-chaser.jpg"),
+            ("how do i look", "how-do-i-look.jpg"),
+            ("breakfast run", "breakfast-run.jpg"),
+            ("just moved in", "just-moved-in.jpg"),
+            ("daily driver", "daily-driver.jpg"),
+            ("coffee break", "coffee-break.jpg"),
+            ("checking out", "checking-out.jpg"),
+            ("girls' trip", "girls-trip.jpg"),
+            ("girls trip", "girls-trip.jpg"),
+            ("slam dunk", "slam-dunk.jpg"),
+            ("new look", "new-look.jpg"),
+            ("moses", "chapter3-moses.jpg"),
+            // Chapter 3: TADM
+            ("sinfrontera national bank", "sinfrontera-national-bank.jpg"),
+            ("south leonida real estate", "south-leonida-real-estate.jpg"),
+            ("steal the zorruso", "clonin-keys.jpg"),
+            ("welcome to vice city", "welcome-to-vice-city.jpg"),
+            ("dubious provenance", "dubious-provenance.jpg"),
+            ("crosstown traffic", "crosstown-traffic.jpg"),
+            ("first impressions", "first-impressions.jpg"),
+            ("here, kitty kitty", "here-kitty-kitty.jpg"),
+            ("here kitty kitty", "here-kitty-kitty.jpg"),
+            ("the cartel heist", "the-cartel-heist.jpg"),
+            ("the missing link", "the-missing-link.jpg"),
+            ("company property", "company-property.jpg"),
+            ("security expert", "security-expert.jpg"),
+            ("mami knows best", "mami-knows-best.jpg"),
+            ("meet the heders", "meet-the-heders.jpg"),
+            ("caught slipping", "caught-slipping.jpg"),
+            ("dealer's choice", "dealers-choice.jpg"),
+            ("dealers choice", "dealers-choice.jpg"),
+            ("hidden charges", "hidden-charges.jpg"),
+            ("clonin' keys", "clonin-keys.jpg"),
+            ("credit check", "credit-check.jpg"),
+            ("boobie time", "boobie-time.jpg"),
+            ("top billing", "top-billing.jpg"),
+            ("car service", "car-service.jpg"),
+            ("ride or die", "ride-or-die.jpg"),
+            ("bricked up", "bricked-up.jpg"),
+            ("safe word", "safe-word.jpg"),
+            ("cooties", "cooties.jpg"),
+            ("tyrone", "tyrone.jpg"),
+            // Chapter 4: Vice City, Baby
+            ("adventures in babysitting", "adventures-in-babysitting.jpg"),
+            ("close surveillance", "close-surveillance.jpg"),
+            ("starting from zero", "starting-from-zero.jpg"),
+            ("too much baggage", "too-much-baggage.jpg"),
+            ("delivery method", "delivery-method.jpg"),
+            ("cash injections", "cash-injections.jpg"),
+            ("fresh evidence", "fresh-evidence.jpg"),
+            ("vcia takedown", "vcia-takedown.jpg"),
+            ("heavy lifting", "heavy-lifting.jpg"),
+            ("team building", "team-building.jpg"),
+            ("fully catered", "fully-catered.jpg"),
+            ("amateur hour", "amateur-hour.jpg"),
+            ("another life", "another-life.jpg"),
+            ("making gainz", "making-gainz.jpg"),
+            ("child's play", "childs-play.jpg"),
+            ("childs play", "childs-play.jpg"),
+            ("ocean beach", "ocean-beach.jpg"),
+            ("photo/shoot", "photo-shoot.jpg"),
+            ("photo shoot", "photo-shoot.jpg"),
+            ("party hard", "party-hard.jpg"),
+            ("dirty work", "dirty-work.jpg"),
+            ("power play", "power-play.jpg"),
+            ("headliners", "headliners.jpg"),
+            ("lawyer up", "lawyer-up.jpg"),
+            ("pool day", "pool-day.jpg"),
+            ("watch it", "watch-it.jpg"),
+            ("sunset", "sunset.jpg"),
+            // Chapter 5: Top of the World, Ma
+            ("operation savage glory", "operation-savage-glory.jpg"),
+            ("protective custody", "protective-custody.jpg"),
+            ("unfinished business", "unfinished-business.jpg"),
+            ("taking liberties", "taking-liberties.jpg"),
+            ("bird in the hand", "bird-in-the-hand.jpg"),
+            ("pay abe's fee", "pay-abes-fee.jpg"),
+            ("pay abes fee", "pay-abes-fee.jpg"),
+            ("honest abe", "honest-abe.jpg"),
+            ("doggie bag", "doggie-bag.jpg"),
+            ("vc baby", "vc-baby.jpg"),
+            // Milestones / starters
+            ("modded starter", "modded-starter.jpg"),
+            ("chapter 3", "chapter3-start.jpg"),
+            ("chapter 2", "chapter2-progress.jpg"),
+            ("chapter 1", "pipework.jpg"),
+        };
+
+        static readonly (string Match, string Label, int Pct)[] MissionHints =
+        {
+            ("the end of the road", "100% Story Complete", 100),
+            ("protective custody", "Chapter 5 Finale", 95),
+            ("operation savage glory", "Chapter 5", 88),
+            ("honest abe", "Chapter 5", 86),
+            ("bird in the hand", "Chapter 5 Start", 82),
+            ("vcia takedown", "Chapter 4", 76),
+            ("company cars", "Chapter 4 (~70% Story)", 70),
+            ("ocean beach", "Chapter 4 Start", 58),
+            ("the cartel heist", "Chapter 3 Finale", 55),
+            ("dubious provenance", "Chapter 3 (~50% Story)", 50),
+            ("down to earth", "Chapter 1 (~50% Header)", 50),
+            ("recalibration", "Chapter 1", 42),
+            ("welcome to vice city", "Chapter 3 Start", 34),
+            ("moses", "Chapter 2", 32),
+            ("checking out", "Chapter 2 Finale", 30),
+            ("coffee break", "Chapter 2", 26),
+            ("what's in the bag", "Chapter 2 Start", 22),
+            ("bye bye don", "Chapter 1 (~20% Story)", 20),
+            ("discharge time", "Chapter 1 Finale", 20),
+            ("home sweet home", "Chapter 1", 18),
+            ("pipework", "Chapter 1", 6),
+            ("just a scratch", "Chapter 1", 5),
+            ("lab fees", "Chapter 1", 4),
+            ("gone fishing", "Chapter 1", 3),
+            ("prologue", "Prologue", 1),
+        };
+
+        static void ReadAsavHeader(SaveInfo s)
+        {
+            bool isSarc = s.Name != null && Regex.IsMatch(s.Name, @"^SARC\d+$", RegexOptions.IgnoreCase);
+            s.IsAutosave = s.Name != null && s.Name.StartsWith("SARC0015", StringComparison.OrdinalIgnoreCase);
+
+            string mission = null;
+            int hdrPct = -1;
+
+            // Check Xbox Save Game Header (usually file "1", ~296 bytes, uint32 version = 6) first to match header %,
+            // then fall back to the ASAV container (usually file "0", magic "ASAV", UTF-16LE title at 0x28, float % at 0x158).
+            foreach (string f in s.Files.OrderBy(p => { try { return new FileInfo(p).Length; } catch { return long.MaxValue; } }))
+            {
+                byte[] buf = new byte[512];
+                int got = 0;
+                try
+                {
+                    using (var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    {
+                        int n;
+                        while (got < buf.Length && (n = fs.Read(buf, got, buf.Length - got)) > 0) got += n;
+                    }
+                }
+                catch { continue; }
+
+                if (got >= 40 && buf[0] == 6 && buf[1] == 0 && buf[2] == 0 && buf[3] == 0)
+                {
+                    int hdrWord = buf[26] | (buf[27] << 8);
+                    int p = (int)(hdrWord / 65535.0 * 100.0 + 0.5);
+                    if (buf[27] == 0xFF || p > 100) p = 100;
+                    string t = DecodeUtf16LeZ(buf, 36, got);
+                    if (!string.IsNullOrEmpty(t))
+                    {
+                        mission = t;
+                        hdrPct = p;
+                        break;
+                    }
+                }
+                else if (got >= 0x160 && buf[0] == 'A' && buf[1] == 'S' && buf[2] == 'A' && buf[3] == 'V')
+                {
+                    string t = DecodeUtf16LeZ(buf, 0x28, got);
+                    float rawPct = BitConverter.ToSingle(buf, 0x158);
+                    int p = (!float.IsNaN(rawPct) && !float.IsInfinity(rawPct) && rawPct >= 0f && rawPct <= 100f)
+                        ? (int)Math.Round(rawPct)
+                        : -1;
+                    if (!string.IsNullOrEmpty(t)) mission = t;
+                    if (p >= 0) hdrPct = p;
+                }
+            }
+
+            if (!isSarc && hdrPct <= 0) return;
+            s.Mission = mission;
+            s.Percent = hdrPct;
+            if (!string.IsNullOrEmpty(mission))
+            {
+                if (mission.IndexOf("autosave", StringComparison.OrdinalIgnoreCase) >= 0)
+                    s.IsAutosave = true;
+                string lower = mission.ToLowerInvariant();
+                foreach (var h in MissionHints)
+                {
+                    if (lower.Contains(h.Match))
+                    {
+                        s.ChapterHint = h.Label;
+                        if (s.Percent <= 0 && h.Pct > 0) s.Percent = h.Pct;
+                        break;
+                    }
+                }
+            }
+        }
+
+        static string DecodeUtf16LeZ(byte[] b, int offset, int length)
+        {
+            var sb = new StringBuilder();
+            for (int i = offset; i + 1 < length; i += 2)
+            {
+                char ch = (char)(b[i] | (b[i + 1] << 8));
+                if (ch == '\0') break;
+                if (ch >= 0x20 && ch < 0x7F) sb.Append(ch);
+            }
+            return sb.ToString().Trim();
+        }
+
+        /// <summary>A picture kept inside the save (a JPEG or PNG among its data, as GTA V's saves had), or
+        /// the embedded GTA VI mission thumbnail matching the ASAV mission name across all chapters.</summary>
         public static Image Picture(SaveInfo s)
         {
             foreach (string f in s.Files.OrderBy(f => new FileInfo(f).Length))
@@ -350,7 +599,29 @@ namespace Ignition
                 var img = Find(b, new byte[] { 0xFF, 0xD8, 0xFF }) ?? Find(b, new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
                 if (img != null) return img;
             }
-            return null;
+            return EmbeddedMissionThumb(s);
+        }
+
+        static Image EmbeddedMissionThumb(SaveInfo s)
+        {
+            string hay = string.Join(" ", new[] { s.Mission, s.Title, s.Display, s.Name }.Where(x => !string.IsNullOrWhiteSpace(x))).ToLowerInvariant();
+            if (hay.Length == 0) return null;
+            string file = null;
+            foreach (var r in MissionThumbRules)
+            {
+                if (hay.Contains(r.Match)) { file = r.File; break; }
+            }
+            if (file == null) return null;
+            try
+            {
+                using (var st = typeof(Saves).Assembly.GetManifestResourceStream("art/thumbs/" + file))
+                {
+                    if (st == null) return null;
+                    using (var raw = Image.FromStream(st, false, true))
+                        return new Bitmap(raw);
+                }
+            }
+            catch { return null; }
         }
 
         /// <summary>The first picture starting with <paramref name="sig"/> that decodes and isn't tiny (an icon).</summary>

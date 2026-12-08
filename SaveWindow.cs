@@ -58,6 +58,14 @@ namespace Ignition
             Add(details, Section(L.T("Name in the save list")));
             nameBox = new TextBox { Text = save.Display, BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Font = Theme.Z(Theme.Body), MaxLength = 200 };
             Add(details, Field(nameBox, w));
+            if (!string.IsNullOrWhiteSpace(save.Mission))
+                Add(details, Fact(L.T("Mission"), save.Mission));
+            if (save.Percent >= 0)
+            {
+                string pctText = save.Percent + "%" + (!string.IsNullOrWhiteSpace(save.ChapterHint) ? "  (" + save.ChapterHint + ")" : "");
+                Add(details, Fact(L.T("Progress"), pctText));
+                Add(details, Fact(L.T("Type"), save.IsAutosave ? L.T("Autosave") : L.T("Manual Save")));
+            }
             Add(details, Fact(L.T("Saved"), save.Modified.ToString("d MMM yyyy, HH:mm", L.Culture)));
             Add(details, Fact(L.T("Size"), Tools.Size(save.Size)));
             Add(details, Fact(L.T("Save slot"), save.Name));

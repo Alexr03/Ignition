@@ -81,7 +81,9 @@ namespace Ignition
                     refresh.Enabled = true;
                     var list = t.IsFaulted ? new List<SaveInfo>() : t.Result;
                     cards.Items = list;
-                    summary.Text = note ?? (list.Count == 0 ? "" : (list.Count == 1 ? L.T("1 save") : L.F("{0} saves", list.Count)) + "  ·  " + Tools.Size(list.Sum(s => s.Size)));
+                    string countText = list.Count == 1 ? L.T("1 save") : L.F("{0} saves", list.Count);
+                    string topText = list.Count > 0 && list[0].Percent >= 0 ? "  ·  " + list[0].Title + " (" + list[0].Percent + "%)" : "";
+                    summary.Text = note ?? (list.Count == 0 ? "" : countText + "  ·  " + Tools.Size(list.Sum(s => s.Size)) + topText);
                     empty.Text = list.Count > 0 ? "" : L.T("No saves yet. They show here once the game has saved.");
                     Arrange();
                     // the pictures the saves keep, one by one
@@ -394,7 +396,7 @@ namespace Ignition
         int Gap => (int)(16 * K);
         int Columns(int w) => Math.Max(1, (w + Gap) / ((int)(240 * K) + Gap));
         int CardW(int w) => (w - (Columns(w) - 1) * Gap) / Columns(w);
-        int CardH(int w) => CardW(w) * 9 / 16 + (int)(66 * K);
+        int CardH(int w) => CardW(w) * 9 / 16 + (int)(70 * K);
 
         public int HeightFor(int w) => items.Count == 0 ? 0 : (items.Count + Columns(w) - 1) / Columns(w) * (CardH(w) + Gap) - Gap;
 
@@ -411,6 +413,27 @@ namespace Ignition
         protected override void OnMouseClick(MouseEventArgs e) { base.OnMouseClick(e); int i = At(e.Location); if (i >= 0 && e.Button == MouseButtons.Left) Picked?.Invoke(items[i]); }
 
         static readonly Font Glyph = Theme.SystemFont("Segoe MDL2 Assets", 30f);
+        static readonly Font BadgeFont = Theme.Pick("Text Bold", 7.5f);
+
+        static void DrawBadgePill(Graphics g, string text, Font font, RectangleF bounds, Color back, Color border, Color fore, float radius)
+        {
+            using (var bp = Theme.Rounded(bounds, radius))
+            {
+                using (var bb = new SolidBrush(back)) g.FillPath(bb, bp);
+                if (border.A > 0)
+                    using (var pen = new Pen(border, 1f)) g.DrawPath(pen, bp);
+            }
+            TextRenderer.DrawText(g, text, font, Rectangle.Round(bounds), fore,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+
+        static string CleanTitle(SaveInfo s)
+        {
+            string t = s.Title ?? "";
+            if (t.StartsWith("(Autosave)", StringComparison.OrdinalIgnoreCase))
+                t = t.Substring(10).Trim();
+            return t.Length > 0 ? t : s.Title;
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -418,7 +441,7 @@ namespace Ignition
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             float k = K;
-            var title = Theme.Z(Theme.BodyBold); var small = Theme.Z(Theme.Small);
+            var title = Theme.Z(Theme.BodyBold); var small = Theme.Z(Theme.Small); var bf = Theme.Z(BadgeFont);
             for (int i = 0; i < items.Count; i++)
             {
                 var r = CardRect(i);
@@ -439,11 +462,43 @@ namespace Ignition
                     TextRenderer.DrawText(g, "", Theme.Z(Glyph), Rectangle.Round(pic), Theme.Label,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
-                int tx = (int)(r.X + 10 * k), ty = (int)(pic.Bottom + 8 * k), tw = (int)(r.Width - 20 * k);
-                TextRenderer.DrawText(g, s.Title, title, new Rectangle(tx, ty, tw, title.Height + 2), Theme.Heading,
+
+                int tx = (int)(r.X + 10 * k), ty = (int)(pic.Bottom + 9 * k), tw = (int)(r.Width - 20 * k);
+                string cardTitle = CleanTitle(s);
+                int titleW = tw;
+                if (s.Percent >= 0)
+                {
+                    string pctText = s.Percent + "%";
+                    var ps = TextRenderer.MeasureText(pctText, bf);
+                    float pw = ps.Width + 12 * k, ph = Math.Max(bf.Height + 5 * k, title.Height - 2 * k);
+                    var pctRect = new RectangleF(r.Right - 10 * k - pw, ty + (title.Height - ph) / 2f, pw, ph);
+                    DrawBadgePill(g, pctText, bf, pctRect,
+                        Color.FromArgb(42, Theme.Accent), Color.FromArgb(140, Theme.Accent), Theme.Accent, 5 * k);
+                    titleW = Math.Max(40, (int)(pctRect.Left - tx - 6 * k));
+                }
+                TextRenderer.DrawText(g, cardTitle, title, new Rectangle(tx, ty, titleW, title.Height + 2), Theme.Heading,
                     TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-                string sub = s.Modified.ToString("d MMM yyyy, HH:mm", L.Culture) + "  ·  " + Tools.Size(s.Size);
-                TextRenderer.DrawText(g, sub, small, new Rectangle(tx, ty + title.Height + (int)(4 * k), tw, small.Height + 2), Theme.Label,
+
+                int ry = ty + title.Height + (int)(5 * k);
+                int subX = tx;
+                if (s.Percent >= 0)
+                {
+                    string kindRaw = s.IsAutosave ? L.T("Autosave") : L.T("Manual");
+                    string kindText = Design.Current.Caps ? kindRaw.ToUpperInvariant() : kindRaw;
+                    var ks = TextRenderer.MeasureText(kindText, bf);
+                    float kw = ks.Width + 11 * k, kh = Math.Max(bf.Height + 4 * k, small.Height);
+                    var kindRect = new RectangleF(tx, ry + (small.Height - kh) / 2f, kw, kh);
+                    Color kBack = s.IsAutosave ? Color.FromArgb(42, 56, 189, 248) : Color.FromArgb(42, 255, 255, 255);
+                    Color kLine = s.IsAutosave ? Color.FromArgb(130, 56, 189, 248) : Color.FromArgb(75, 255, 255, 255);
+                    Color kFore = s.IsAutosave ? Color.FromArgb(125, 211, 252) : Theme.DialogText;
+                    DrawBadgePill(g, kindText, bf, kindRect, kBack, kLine, kFore, 4 * k);
+                    subX = (int)(kindRect.Right + 6 * k);
+                }
+
+                string slotPart = !string.IsNullOrEmpty(s.Name) && !string.Equals(cardTitle, s.Name, StringComparison.OrdinalIgnoreCase) ? s.Name + " · " : "";
+                string sub = slotPart + s.Modified.ToString("d MMM, HH:mm", L.Culture) + " · " + Tools.Size(s.Size);
+                int subW = Math.Max(20, (int)(r.Right - 10 * k - subX));
+                TextRenderer.DrawText(g, sub, small, new Rectangle(subX, ry, subW, small.Height + 2), Theme.Label,
                     TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
             }
         }

@@ -32,6 +32,7 @@
          other backgrounds (art\backgrounds, full size) are fetched from the repository on the first start: 24 MB of
          pictures inside the exe made antivirus models take it for a packed program. -->
     <EmbeddedResource Include="art\logos\*.*" LogicalName="art/logos/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="art\thumbs\*.jpg" LogicalName="art/thumbs/%(Filename)%(Extension)" />
     <EmbeddedResource Include="art-built-in\background.jpg" LogicalName="art/backgrounds/background.jpg" />
     <!-- the translations (Lang.cs) -->
     <EmbeddedResource Include="lang\*.txt" LogicalName="lang/%(Filename)%(Extension)" />
