@@ -92,7 +92,7 @@ namespace Ignition
             if (game != null || updating || layerInstalling != null)
             {
                 RevertLayerPills();
-                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("Ignition is installing an update. Pick the translation layer when it's done."), Theme.PictureWarn);
                 return;
             }
             ShowCustomPanel(false);
@@ -177,7 +177,7 @@ namespace Ignition
         {
             if (game != null || updating || layerInstalling != null)
             {
-                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("Ignition is installing an update. Pick the translation layer when it's done."), Theme.PictureWarn);
                 return;
             }
             string file = ForkZipWindow.Pick(this, folder);
@@ -191,9 +191,9 @@ namespace Ignition
             string mine = PackageUpdate.Describe(pkg.BuildInfo()) ?? (File.Exists(pkg.LarpExe) ? L.T("unknown") : L.T("none"));
             string body = (u.IsFolder ? L.F("Yours: {0}\nIn the folder: {1}", mine, which) : L.F("Yours: {0}\nIn the zip: {1}", mine, which)) + "\n\n"
                         + u.Findings(pkg) + "\n\n"
-                        + (u.IsFolder ? L.T("Your saves, settings, options and game folder are kept, and so is the folder.")
-                                      : L.T("Your saves, settings, options and game folder are kept, and so is the zip."))
-                        + (u.IsFork ? "\n\n" + L.T("Ignition starts the fork with its own options too (options.ini, bin\\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.") : "");
+                        + (u.IsFolder ? L.T("Ignition keeps your saves, settings, options and game folder, and it leaves the folder where it is.")
+                                      : L.T("Ignition keeps your saves, settings, options and game folder, and it leaves the zip where it is."))
+                        + (u.IsFork ? "\n\n" + L.T("Ignition starts the fork with its own options (options.ini and bin\\extra-env.txt). Your saves and settings stay in Ignition's data folder. If the fork kept saves somewhere else, bring them over with Saves > Transfer saves. Ignition doesn't offer larp updates while a fork is installed, but Check now in Settings still finds them.") : "");
             if (Dialog.Show(this, L.T("Install the fork"), body, new[] { L.T("Cancel"), L.T("Install the fork") }) != 1) return;
             // a fork from a zip: no repository of its own, so larp's updates are left as they were
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_repo"] = GitHub.DefaultLarpRepo, ["larp_repo_installed"] = GitHub.DefaultLarpRepo }); }
@@ -219,10 +219,10 @@ namespace Ignition
             if (chosenLayer != pkg.Layer)
                 layerNote.Text = L.F("Ignition starts with {0} the next time it opens.", chosenLayer == "darner" ? "Darner" : "larp");
             else if (darner)
-                layerNote.Text = L.F("The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder, {2}, not in this one. Picking larp starts Ignition again with larp.",
+                layerNote.Text = L.F("The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder ({2}) instead of this one. If you pick larp, Ignition restarts with larp.",
                                      Darner.Describe(pkg), Darner.Repo, Darner.Shown(Darner.Home()));
             else
-                layerNote.Text = L.F("The game starts with larp. Darner is another translation layer, made by its own authors: picking it gets darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, and Ignition starts again with it. Your larp stays as it is.",
+                layerNote.Text = L.F("The game starts with larp. Darner is another translation layer, made by different authors. If you pick it, Ignition downloads darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, then restarts with it. Your larp stays as it is.",
                                      Darner.Repo);
         }
 
@@ -232,7 +232,7 @@ namespace Ignition
             if (game != null || updating || layerInstalling != null)
             {
                 RevertLayerPills();
-                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("Ignition is installing an update. Pick the translation layer when it's done."), Theme.PictureWarn);
                 return;
             }
             if (target == "darner" && !File.Exists(pkg.DarnerExe))
@@ -245,7 +245,7 @@ namespace Ignition
             if (target == "larp" && !File.Exists(pkg.LarpExe))
             {
                 if (Dialog.Show(this, L.T("Download larp?"),
-                        L.T("larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases and installs it here, then starts again with it. Darner stays as it is."),
+                        L.T("larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases, installs it here and restarts with it. Darner stays as it is."),
                         new[] { L.T("Cancel"), L.T("Download larp") }) != 1) { RevertLayerPills(); return; }
                 layerInstalling = "larp";
                 DownloadLarpForLayer();
@@ -338,7 +338,7 @@ namespace Ignition
             if (updating) return;
             if (game != null)
             {
-                SetStatus(L.T("Stop the game first: darner.exe can't be replaced while it runs."), Theme.Bad);
+                SetStatus(L.T("Stop the game first, because Ignition can't replace darner.exe while it runs."), Theme.Bad);
                 LayerInstallEnded(false);
                 return;
             }
@@ -360,7 +360,7 @@ namespace Ignition
                     // an update never touches the saves (they are in Darner's own folder), but a copy costs little
                     say(L.T("Backing up your saves…"));
                     try { Tools.BackupSaves(pkg); }
-                    catch (Exception ex) { throw new IOException(L.T("Couldn't back up your saves first, so the update was not started.") + " " + ex.Message, ex); }
+                    catch (Exception ex) { throw new IOException(L.T("Ignition couldn't back up your saves, so it didn't start the update.") + " " + ex.Message, ex); }
                 }
                 say(L.F("Downloading {0}…", "Darner " + offer.Tag));
                 Darner.Install(pkg, offer, progress, System.Threading.CancellationToken.None);
@@ -380,7 +380,7 @@ namespace Ignition
                         {
                             var ex = t.Exception.GetBaseException();
                             Log("Darner install failed: " + ex);
-                            SetStatus(L.T("Darner wasn't installed; nothing was changed."), Theme.Bad);
+                            SetStatus(L.T("Darner wasn't installed, and nothing changed."), Theme.Bad);
                             Dialog.Show(this, L.T("Darner wasn't installed"), L.T("Nothing was changed.") + "\n\n" + ex.Message
                                 + (ex is IOException || ex is UnauthorizedAccessException ? "\n\n" + L.T("darner.exe may be open in another program.") : ""));
                             LayerInstallEnded(false);
@@ -418,7 +418,7 @@ namespace Ignition
             int a = Dialog.Show(this, L.F("Darner {0} is out", o.Tag),
                 L.F("Yours: {0}\nNew: {1}, released {2}", mine, o.Tag, o.Release.Published.ToLocalTime().ToString("d MMM yyyy", L.Culture))
                 + (notes != null ? "\n\n" + L.T("What's new:") + "\n" + notes : "")
-                + "\n\n" + L.F("darner.exe{0} is downloaded from Darner's GitHub releases ({1}) and put in place of yours. Your saves are backed up first; Darner's settings and your game folder are kept. Its first start prepares every shader before the game, which takes a while.", mb, Darner.Repo),
+                + "\n\n" + L.F("Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) and replaces yours with it. It backs up your saves first and keeps Darner's settings and your game folder. The first start of a new Darner prepares every shader before the game opens, which takes a while.", mb, Darner.Repo),
                 new[] { L.T("Skip this version"), L.T("Not now"), L.T("Download and update") }, primary: 2, cancel: 1);
             if (a == 0) RememberSkip("skip_darner", o.Version);
             if (a == 2) InstallDarner(o, update: true);
@@ -436,11 +436,11 @@ namespace Ignition
             folder.Click += (s, e) => OpenFolder(Darner.Home());
             var zip = Pill(L.T("ZIP LOGS"));
             zip.Margin = new Padding(S(12), 0, 0, 0);
-            zip.Click += (s, e) => RunDarnerTool("zip-logs", L.T("Zipping Darner's logs…"), L.T("Darner's logs are zipped: File Explorer shows the zip to attach to a bug report."));
+            zip.Click += (s, e) => RunDarnerTool("zip-logs", L.T("Zipping Darner's logs…"), L.T("Ignition zipped Darner's logs. File Explorer shows the zip so you can attach it to a bug report."));
             row.Controls.Add(folder);
             row.Controls.Add(zip);
             add(row);
-            add(Note(L.T("Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.")));
+            add(Note(L.T("Darner's picture settings are in Settings > Graphics, and its F1 menu in the game has all of them. Zip logs packs Darner's newest logs for a bug report.")));
 
             var files = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, S(6), 0, 0), Dock = DockStyle.Top };
             bool nvidia = Tools.Gpus().Any(g => g.Vendor == "nvidia");
@@ -450,7 +450,7 @@ namespace Ignition
                 dlss.Click += (s, e) =>
                 {
                     if (Dialog.Show(this, L.T("Get NVIDIA's DLSS files?"),
-                            L.T("Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). They are NVIDIA's, under NVIDIA's licences, and not part of Darner or Ignition."),
+                            L.T("Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). NVIDIA owns and licenses them. They aren't part of Darner or Ignition."),
                             new[] { L.T("Cancel"), L.T("Download") }) == 1)
                         RunDarnerTool("get-dlss", L.T("Getting NVIDIA's DLSS files…"), L.T("NVIDIA's DLSS files are in. Turn DLSS on in F1 in the game."));
                 };
@@ -461,13 +461,13 @@ namespace Ignition
             fsr.Click += (s, e) =>
             {
                 if (Dialog.Show(this, L.T("Get AMD's FSR 3 files?"),
-                        L.T("Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are AMD's, under AMD's licence, and not part of Darner or Ignition."),
+                        L.T("Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). AMD owns and licenses them. They aren't part of Darner or Ignition."),
                         new[] { L.T("Cancel"), L.T("Download") }) == 1)
                     RunDarnerTool("get-fsr", L.T("Getting AMD's FSR 3 files…"), L.T("AMD's FSR 3 files are in. Pick FSR 3 frame generation in F1 in the game."));
             };
             files.Controls.Add(fsr);
             add(files);
-            add(Note(L.T("Started from Ignition, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also gets NVIDIA's files at the next start.")));
+            add(Note(L.T("When Ignition starts Darner, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also downloads NVIDIA's files at the next start.")));
         }
 
         /// <summary>Runs one of darner.exe's own commands, its output into the Log tab.</summary>
@@ -475,7 +475,7 @@ namespace Ignition
         {
             if (darnerToolRunning || updating) return;
             if (!File.Exists(pkg.DarnerExe)) { OfferDarnerInstall(missing: true); return; }
-            if (game != null && command != "zip-logs") { SetStatus(L.T("Stop the game first: Darner's files are in use while it runs."), Theme.PictureWarn); return; }
+            if (game != null && command != "zip-logs") { SetStatus(L.T("Stop the game first, because Darner's files are in use while it runs."), Theme.PictureWarn); return; }
             var psi = new ProcessStartInfo(pkg.DarnerExe, command)
             {
                 UseShellExecute = false,
@@ -598,8 +598,8 @@ namespace Ignition
                 {
                     string preset = DarnerSettings.PresetOf(f);
                     darnerPresetNote.Text = preset == "ultra"
-                        ? L.T("Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.")
-                        : L.T("A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.");
+                        ? L.T("Ultra performance plays as a Series S at 960×540. It also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.")
+                        : L.T("A preset sets the console, resolution, DLSS, ray tracing, light and texture rows all at once, from Ultra performance (most frames) to Max (best picture). If you change one of those rows yourself, the preset becomes Custom.");
                 }
             }
             finally { darnerRowsLoading = false; }
@@ -642,14 +642,14 @@ namespace Ignition
         /// display rows, and auto-detect.</summary>
         void AddDarnerGraphics(Action<Control> add)
         {
-            add(Note(L.T("Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.")));
+            add(Note(L.T("These are Darner's own settings, the same ones as in its F1 menu in the game. When you change one here, Ignition saves it to Darner's settings file right away, and the game uses it the next time it starts. Anything you save in F1 shows up here.")));
             add(SectionLabel(L.T("PICTURE")));
             AddDarnerRows(add, "picture");
             var auto = Pill(L.T("AUTO-DETECT FOR THIS PC"));
             auto.Click += (s, e) =>
             {
                 if (Dialog.Show(this, L.T("Auto-detect Darner's settings?"),
-                        L.T("Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included."),
+                        L.T("Darner looks at this PC (graphics card, video memory, memory and monitor) and picks a preset and settings for it. They replace all the picture settings you set yourself."),
                         new[] { L.T("Cancel"), L.T("Auto-detect") }) == 1)
                     RunDarnerTool("rig --apply", L.T("Darner is picking settings for this PC…"), L.T("Darner picked settings for this PC. The Log tab says what changed and why."),
                                   after: ReloadDarnerSettings);
@@ -657,12 +657,12 @@ namespace Ignition
             add(auto);
             add(SectionLabel(L.T("FRAME GENERATION")));
             AddDarnerRows(add, "framegen");
-            add(Note(L.T("Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.")));
+            add(Note(L.T("Frame generation adds frames between the game's own. The picture gets smoother, with a little more delay. 3× and higher need an RTX 50 card. FSR 3 needs DLSS on.")));
             add(SectionLabel(L.T("LIGHTING")));
             AddDarnerRows(add, "lighting");
             add(SectionLabel(L.T("SCREEN EFFECTS")));
             AddDarnerRows(add, "effects");
-            add(Note(L.T("Turning an effect off translates the game's shaders again, once.")));
+            add(Note(L.T("Turning an effect off makes Darner translate the game's shaders again, once.")));
             add(SectionLabel(L.T("MEMORY")));
             AddDarnerRows(add, "memory");
             add(SectionLabel(L.T("DISPLAY")));
@@ -675,7 +675,7 @@ namespace Ignition
         {
             add(SectionLabel(L.T("CONTROLS")));
             AddDarnerRows(add, "controls");
-            add(Note(L.T("Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).")));
+            add(Note(L.T("These are Darner's own controls. You change the mouse and keyboard keys in its F1 menu in the game (Controls > Key bindings).")));
         }
 
         // ---------------------------------------------------------------- the choices shared with F1

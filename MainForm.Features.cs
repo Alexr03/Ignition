@@ -70,7 +70,7 @@ namespace Ignition
             Add(GroupHeading(L.T("Common issues")));
             Add(Note(darner
                 ? L.T("Problems people often meet with Darner, and what helps.")
-                : L.T("Problems people often meet, above all when coming from other launchers or the .cmd scripts.")));
+                : L.T("Problems people often run into, especially when they come from other launchers or the .cmd scripts.")));
             foreach (var (problem, solution) in CrashHelp.Common(darner))
             {
                 Add(new Label { Text = L.T(problem), AutoSize = true, Font = Theme.BodyBold, ForeColor = Theme.Text, MaximumSize = new Size(S(660), 0), Margin = new Padding(S(1), S(16), 0, 0) });
@@ -102,7 +102,7 @@ namespace Ignition
             }
             // not a code, or one this list doesn't know
             string place = darner ? L.T("Darner Discord server") : L.T("larp Fluxer server");
-            string msg = L.F("Error code not recognized, or uncommon. Please search for support in the {0}.", place);
+            string msg = L.F("Ignition doesn't know this error code, or it's uncommon. Please ask for help in the {0}.", place);
             crashUnknown.Text = msg;
             int at = msg.IndexOf(place, StringComparison.Ordinal);
             crashUnknown.LinkArea = at >= 0 ? new LinkArea(at, place.Length) : new LinkArea(0, msg.Length);
@@ -368,11 +368,11 @@ namespace Ignition
             }
             modList.ResumeLayout(true);
             modNote.Text = darner
-                ? (files.Count == 0 ? L.T("No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\\darner\\mods) when the game starts.")
-                                    : L.T("Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded."))
+                ? (files.Count == 0 ? L.T("No mods yet. When the game starts, Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\\darner\\mods).")
+                                    : L.T("Darner loads the ticked mods when it starts the game. Unticked mods stay in its mods folder but don't load."))
                 : files.Count == 0
-                ? L.T("No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\\ when the game starts.")
-                : L.T("Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\\ but aren't loaded.");
+                ? L.T("No mods yet. When the game starts, larp builds with the mods loader load the .dll and .asi files in mods\\.")
+                : L.T("larp builds with the mods loader load the ticked mods when the game starts. Unticked mods stay in mods\\ but don't load.");
         }
 
         void ToggleMod(string file, bool on)
@@ -426,7 +426,7 @@ namespace Ignition
             lang.Index = Math.Max(0, Array.FindIndex(L.Languages, x => x.Item1 == L.Code));
             lang.Changed += (s, e) => PickLanguage(L.Languages[lang.Index].Item1);
             add(OptionRow(L.Sentence(L.T("LANGUAGE")), lang));
-            add(Note(L.T("Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.")));
+            add(Note(L.T("Ignition restarts in the new language. The translations are new, so tell me in the Fluxer server if something reads wrong.")));
         }
 
         void PickLanguage(string code)
@@ -434,7 +434,7 @@ namespace Ignition
             if (code == L.Code) return;
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["language"] = code }); }
             catch (Exception ex) { Log("launcher.ini: " + ex.Message); return; }
-            if (game != null) { SetStatus(L.T("The new language is used the next time Ignition starts."), Theme.Good); return; }
+            if (game != null) { SetStatus(L.T("Ignition uses the new language the next time it starts."), Theme.Good); return; }
             AskRestart();
         }
 
@@ -445,7 +445,7 @@ namespace Ignition
             {
                 if (IsDisposed || Disposing) return;
                 int r = Dialog.Show(this, L.T("Restart Ignition?"),
-                    L.T("Ignition has to start again to use this. It's saved, so you can also restart later."),
+                    L.T("Ignition has to restart to use this. Your choice is saved, so you can restart later."),
                     new[] { L.T("Later"), L.T("Restart now") });
                 if (r == 1) Restart();
                 else SetStatus(L.T("Saved. Ignition uses it the next time it starts."), Theme.Good);
@@ -460,7 +460,7 @@ namespace Ignition
             if (game == null || gameRestartShown) return;
             gameRestartShown = true;
             BeginInvoke(new Action(() => Dialog.Show(this, L.T("Restart GTA VI to see this"),
-                L.T("GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game."))));
+                L.T("GTA VI reads these settings when it starts. Ignition saved your change, and the game uses it the next time you start it."))));
         }
 
         /// <summary>Starts Ignition again (for a new language, design or translation layer), with the settings saved
@@ -505,14 +505,14 @@ namespace Ignition
             style.Index = Math.Max(0, Design.Styles.FindIndex(d => d.Code == cur.Code));
             style.Changed += (s, e) => PickLook(Design.Styles[style.Index].Code, cur.ColorsCode);
             add(OptionRow(L.Sentence(L.T("DESIGN")), style));
-            add(Note(L.T("How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.")));
+            add(Note(L.T("How the window is laid out, with its own fonts and corners. Classic has the sidebar, the picture and labels in capitals. Showcase has a top bar and a play card. Dashboard frames the picture beside a status column. Library has an icon rail, a banner and posters.")));
 
             // the colors, apart from the design
             var colors = new Picker(Design.Palettes.Select(d => L.T(d.Name)).ToArray());
             colors.Index = Math.Max(0, Design.Palettes.FindIndex(d => d.Code == cur.ColorsCode));
             colors.Changed += (s, e) => PickLook(cur.Code, Design.Palettes[colors.Index].Code);
             add(OptionRow(L.Sentence(L.T("COLORS")), colors));
-            add(Note(L.T("Any colors go with any design. Ignition starts again with them.")));
+            add(Note(L.T("Any colors work with any design. Ignition restarts to use them.")));
         }
 
         /// <summary>Saves the design and colors (both, so changing one keeps the other) and starts Ignition again in them.</summary>
@@ -522,7 +522,7 @@ namespace Ignition
             if (design == cur.Code && colors == cur.ColorsCode) return;
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["design"] = design, ["colors"] = colors }); }
             catch (Exception ex) { Log("launcher.ini: " + ex.Message); SetStatus(ex.Message, Theme.Bad); return; }
-            if (game != null) { SetStatus(L.T("The new design is used the next time Ignition starts."), Theme.Good); return; }
+            if (game != null) { SetStatus(L.T("Ignition uses the new design the next time it starts."), Theme.Good); return; }
             AskRestart();
         }
 
@@ -536,8 +536,8 @@ namespace Ignition
             centered.CheckedChanged += (s, e) => { if (centered.Checked) SetLayout("centered"); };
             add(SegmentRow(classic, minimal, centered));
             if (Shelled) foreach (var p in new[] { classic, minimal, centered }) p.Enabled = false;
-            add(Note(Shelled ? L.F("{0} arranges the window its own way: these layouts are for the Classic design.", L.T(Design.Current.Name))
-                             : L.T("Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.")));
+            add(Note(Shelled ? L.F("{0} lays out the window its own way. These layouts are for the Classic design.", L.T(Design.Current.Name))
+                             : L.T("Classic puts Play on the left with shortcut tiles beside it. Minimal shows only the left column. Centered puts everything in the middle, over the picture.")));
         }
 
         void AddDiscordSection(Action<Control> add)
@@ -554,8 +554,8 @@ namespace Ignition
             };
             add(discordBox);
             add(Note(hasId
-                ? L.T("Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.")
-                : L.T("Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).")));
+                ? L.T("Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Ignition only talks to the Discord app on this PC.")
+                : L.T("This build doesn't support it, because it has no Discord application ID (discord_app_id in launcher.ini).")));
         }
 
         TextBox repoBox;
@@ -604,10 +604,10 @@ namespace Ignition
             repoNote.ForeColor = Theme.DialogText;
             string fork = PackageUpdate.ForkName(pkg.BuildInfo());
             repoNote.Text = !GitHub.KnownLarp(repo)
-                ? L.F("Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.", repo, GitHub.DefaultLarpRepo)
+                ? L.F("Updates come from {0}, whatever the layout of its zips. If you pick larp, updates come from {1} again.", repo, GitHub.DefaultLarpRepo)
                 : fork != null
-                ? L.F("{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.", PackageUpdate.Describe(pkg.BuildInfo()), Path.GetFileName(Application.ExecutablePath))
-                : L.T("Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.");
+                ? L.F("Ignition installed {0} from a zip or folder. Install a newer one the same way, by choosing it below or by putting its zip next to {1}.", PackageUpdate.Describe(pkg.BuildInfo()), Path.GetFileName(Application.ExecutablePath))
+                : L.T("Type the GitHub repository of a larp fork as owner/name, or paste its link, then press Use. Ignition finds its newest release and offers to install it in place of yours. It backs up your saves first.");
         }
 
         /// <summary>Takes a fork's repository (owner/name or its link) for larp's downloads and updates; with
@@ -619,13 +619,13 @@ namespace Ignition
             if (repo == null)
             {
                 repoNote.Text = (text ?? "").Trim().Length == 0 ? L.T("Type the fork's repository first.")
-                              : L.T("That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.");
+                              : L.T("That isn't a GitHub repository. Type it as owner/name, for example gamingwithhomie/larp.");
                 repoNote.ForeColor = Theme.Bad;
                 return;
             }
             if (lookUp && (game != null || updating || layerInstalling != null))
             {
-                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("Ignition is installing an update. Pick the translation layer when it's done."), Theme.PictureWarn);
                 return;
             }
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_repo"] = repo }); }
@@ -708,8 +708,8 @@ namespace Ignition
             row.Controls.Add(quitKeyButton);
             row.Controls.Add(reset);
             add(row);
-            add(Note(darner ? L.T("Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")
-                            : L.T("Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")));
+            add(Note(darner ? L.T("Press it in the game to close the game the same way Stop does. Darner then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.")
+                            : L.T("Press it in the game to close the game the same way Stop does. larp then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.")));
         }
 
         /// <summary>While the game runs: its quit keys, pressed in its window, close it gently; its hide-cursor keys hide
@@ -758,7 +758,7 @@ namespace Ignition
             row.Controls.Add(keyButton);
             row.Controls.Add(reset);
             add(row);
-            add(Note(L.T("Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.")));
+            add(Note(L.T("Press it in the game to hide the mouse pointer, and press it again to show it. The pointer comes back on its own when you switch to another window or the game closes. Click the button, then press the keys. Backspace turns it off.")));
         }
 
         // ---------------------------------------------------------------- shader stutter
@@ -820,7 +820,7 @@ namespace Ignition
             if (!ini.TryGetValue("shaders_for", out string key) || key != ShaderKey()) return true;
             if (!Directory.Exists(pkg.CacheDir)) return true;
             return Dialog.Show(this, L.T("The shaders are compiled already"),
-                L.F("The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.", made.ToString("N0")),
+                L.F("The last start found all {0} of the game's shaders in the cache for this larp and this graphics driver, so there's nothing to compile. Each start loads them from the cache. larp compiles them again after a larp or driver update, or after you clear the cache.", made.ToString("N0")),
                 new[] { L.T("Cancel"), L.T("Run it anyway") }) == 1;
         }
         PillButton prepareButton;
@@ -836,7 +836,7 @@ namespace Ignition
                 if (Tools.OnHardDisk(pkg.CacheDir) == true)
                 {
                     add(SectionLabel(L.T("STUTTERING")));
-                    var hdd = Note(L.T("Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD."));
+                    var hdd = Note(L.T("Darner's shader cache is on a hard disk instead of an SSD, so loading shaders from it stutters a lot more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD."));
                     hdd.ForeColor = Theme.Accent;
                     add(hdd);
                 }
@@ -846,7 +846,7 @@ namespace Ignition
             prepareButton = Pill(L.T("PREPARE SHADERS"));
             prepareButton.Click += (s, e) => { if (game == null && AskPrepareShaders()) Launch(preload: true); };
             add(prepareButton);
-            add(Note(L.T("Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.")));
+            add(Note(L.T("This compiles every shader the game makes while it loads, without playing, then closes. It only has work to do after a larp or graphics driver update, or after you clear the cache. Otherwise every start loads them all from the cache, and this one does as well.")));
             smoothBox = new BoxCheck(L.T("Smoother shader loading")) { Margin = new Padding(0, S(10), 0, S(4)) };
             smoothBox.Checked = Package.ReadIni(pkg.LauncherIni).TryGetValue("smooth_shaders", out string v) && v == "1";
             smoothBox.CheckedChanged += (s, e) =>
@@ -856,10 +856,10 @@ namespace Ignition
                 NoteGameRestart();
             };
             add(smoothBox);
-            add(Note(L.T("A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.")));
+            add(Note(L.T("A frame waits a moment for a shader that's still compiling instead of skipping it. You get fewer long freezes and a few short hitches instead.")));
             if (Tools.OnHardDisk(pkg.CacheDir) == true)
             {
-                var w = Note(L.T("The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD."));
+                var w = Note(L.T("The larp folder is on a hard disk instead of an SSD, so loading shaders from it stutters a lot more. Move the larp folder (with cache and data) to an SSD."));
                 w.ForeColor = Theme.Accent;
                 add(w);
             }
@@ -876,7 +876,7 @@ namespace Ignition
             using (var w = new ControlsWindow(pkg))
             {
                 WithPresence(L.T("Changing the controls"), () => w.ShowDialog(this));
-                if (w.Saved) { SetStatus(game != null ? L.T("Controls saved. They're used the next time the game starts.") : L.T("Controls saved."), Theme.Good); NoteGameRestart(); }
+                if (w.Saved) { SetStatus(game != null ? L.T("Controls saved. The game uses them the next time it starts.") : L.T("Controls saved."), Theme.Good); NoteGameRestart(); }
             }
         }
     }

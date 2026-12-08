@@ -70,7 +70,7 @@ Touches
 Click a key, then press the new key or mouse button. Right-click puts back larp's default.
 Clique sur une touche, puis appuie sur la nouvelle touche ou le bouton de souris. Le clic droit remet la valeur de larp.
 
-Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.
+Ignition saves these to controls.ini next to options.ini, and larp reads it when the game starts. Older larp builds don't read it. Newer builds also let you edit it in the game under F10 > Controls.
 Enregistré dans controls.ini à côté d'options.ini et lu au lancement du jeu. Les anciennes versions de larp ne le lisent pas ; les nouvelles le modifient aussi en jeu dans F10 > Controls.
 
 PRESS A KEY…
@@ -88,7 +88,7 @@ AUTO
 CONTROLLER ONLY
 MANETTE SEULE
 
-Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.
+Auto uses whatever you touched last. A controller wins while you use it, and the keyboard and mouse take over once it has been idle for a moment. Keyboard & mouse keeps your keys working with a pad plugged in. Controller ignores the keyboard and mouse.
 Auto : la manette utilisée l'emporte, et le clavier et la souris reprennent la main quand elle reste inactive un moment. Clavier et souris garde tes touches actives avec une manette branchée ; Manette seule ignore le clavier et la souris.
 
 Button prompts
@@ -130,7 +130,7 @@ PERSO…
 Gamepads
 Manettes
 
-Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.
+Xbox pads, plus DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before you play, because they hide the pad from larp.
 Les manettes Xbox, et les DualShock 4 et DualSense en USB ou Bluetooth, marchent sans réglage. Ferme Steam et DS4Windows avant de jouer : ils cachent la manette à larp.
 
 These are handed to larp when the game starts. Builds without these switches ignore them.
@@ -442,7 +442,7 @@ CHERCHER
 Common issues
 Problèmes courants
 
-Problems people often meet, above all when coming from other launchers or the .cmd scripts.
+Problems people often run into, especially when they come from other launchers or the .cmd scripts.
 Les problèmes que beaucoup rencontrent, surtout en venant d'autres launchers ou des scripts .cmd.
 
 Ask in larp's Fluxer server
@@ -451,7 +451,7 @@ Demander sur le serveur Fluxer de larp
 larp Fluxer server
 serveur Fluxer de larp
 
-Error code not recognized, or uncommon. Please search for support in the {0}.
+Ignition doesn't know this error code, or it's uncommon. Please ask for help in the {0}.
 Code d'erreur non reconnu ou peu courant. Cherche de l'aide sur le {0}.
 
 PLAY TIME
@@ -475,10 +475,10 @@ Dans le launcher
 {0} played
 {0} de jeu
 
-No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\ when the game starts.
+No mods yet. When the game starts, larp builds with the mods loader load the .dll and .asi files in mods\.
 Aucun mod pour l'instant. Les versions de larp avec le chargeur de mods chargent les fichiers .dll et .asi de mods\ au lancement du jeu.
 
-Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\ but aren't loaded.
+larp builds with the mods loader load the ticked mods when the game starts. Unticked mods stay in mods\ but don't load.
 Les mods cochés sont chargés au lancement du jeu (par les versions de larp avec le chargeur de mods). Les autres restent dans mods\ mais ne sont pas chargés.
 
 Couldn't change the mod:
@@ -499,10 +499,10 @@ Lancer le jeu sans aucun mod
 LANGUAGE
 LANGUE
 
-Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.
+Ignition restarts in the new language. The translations are new, so tell me in the Fluxer server if something reads wrong.
 Ignition redémarre dans la nouvelle langue. Les traductions sont nouvelles : dis-moi sur le serveur Fluxer où l'une sonne faux.
 
-The new language is used the next time Ignition starts.
+Ignition uses the new language the next time it starts.
 La nouvelle langue sera utilisée au prochain lancement d'Ignition.
 
 PLAY PAGE LAYOUT
@@ -517,7 +517,7 @@ MINIMALE
 CENTERED
 CENTRÉE
 
-Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.
+Classic puts Play on the left with shortcut tiles beside it. Minimal shows only the left column. Centered puts everything in the middle, over the picture.
 Classique : Jouer à gauche, tuiles de raccourcis à côté. Minimale : la colonne de gauche seule. Centrée : tout au milieu, par-dessus l'image.
 
 DISCORD
@@ -529,7 +529,7 @@ Afficher dans Discord à quoi tu joues
 Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.
 Ton profil Discord montre quand tu es dans le launcher ou en jeu, et depuis combien de temps. Seule l'appli Discord de ce PC est informée.
 
-Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).
+This build doesn't support it, because it has no Discord application ID (discord_app_id in launcher.ini).
 Indisponible dans cette version : elle n'a pas d'ID d'application Discord (discord_app_id dans launcher.ini).
 
 LARP SOURCE
@@ -547,10 +547,10 @@ Les mises à jour viennent de {0}, les versions officielles de larp. Pour utilis
 Updates come from {0}, not larp's own releases. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
 Les mises à jour viennent de {0}, pas des versions officielles de larp. Ses zips doivent contenir bin\larp.exe comme ceux de larp. Par défaut revient à {1}.
 
-That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.
+That isn't a GitHub repository. Type it as owner/name, for example gamingwithhomie/larp.
 Ce n'est pas un dépôt GitHub : tape-le sous la forme owner/name, par exemple gamingwithhomie/larp.
 
-Controls saved. They're used the next time the game starts.
+Controls saved. The game uses them the next time it starts.
 Commandes enregistrées. Elles servent au prochain lancement du jeu.
 
 Controls saved.
@@ -595,7 +595,7 @@ COMMANDES
 EDIT CONTROLS
 MODIFIER LES COMMANDES
 
-Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.
+Keyboard and mouse keys, mouse sensitivity and controller options (input mode, button prompts, DualSense). The game reads them when it starts.
 Touches du clavier et de la souris, sensibilité de la souris et options de la manette (mode d'entrée, icônes des boutons, DualSense). Lu au lancement du jeu.
 
 SAVES
@@ -628,7 +628,7 @@ BUDGET DE STREAMING
 Game default
 Valeur du jeu
 
-Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.
+Lower it if your card's memory fills up (the VRAM row of the F9 panel). The game's own value is 6236 MB as a Series X and 3977 MB as a Series S. A value at or above that changes nothing.
 Baisse-le si la mémoire de ta carte se remplit (la ligne VRAM du panneau F9). Celui du jeu est de 6236 Mo en Series X et 3977 Mo en Series S ; une valeur égale ou supérieure ne change rien.
 
 Launcher
@@ -637,7 +637,7 @@ Launcher
 OPENING ANIMATION
 ANIMATION D'OUVERTURE
 
-Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere.
+Pick one to play it. Ctrl+1 to Ctrl+7 play them from anywhere.
 En choisir une la lance. Ctrl+1 à Ctrl+7 les lancent de partout.
 
 BACKGROUND PICTURE
@@ -664,7 +664,7 @@ Chercher sur GitHub de nouvelles versions de larp et d'Ignition au démarrage
 CHECK NOW
 VÉRIFIER
 
-Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.
+Ignition checks the release pages of larp and Ignition on GitHub. It asks you before it installs anything.
 Consulte les pages de versions de larp et d'Ignition sur GitHub. On te demande avant toute installation.
 
 LARP BUILD
@@ -676,7 +676,7 @@ About
 BUILD
 VERSION
 
-Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Ignition.exe is found too, and the launcher asks before installing it.
+Ignition {0}. Ignition finds new versions of larp and Ignition on GitHub (see Updates above). It also finds a larp zip you put next to Ignition.exe, and asks before installing it.
 Ignition {0}. Les nouvelles versions de larp et d'Ignition sont trouvées sur GitHub (voir Mises à jour plus haut). Un zip de larp posé à côté de Ignition.exe est trouvé aussi, et le launcher demande avant de l'installer.
 
 GRAPHICS
@@ -712,7 +712,7 @@ intro
 Game: {0}
 Jeu : {0}
 
-No game folder yet: choose the one that holds {0}.
+No game folder yet. Choose the one that holds {0}.
 Pas encore de dossier du jeu : choisis celui qui contient {0}.
 
 The game's folder: the one with {0}
@@ -733,7 +733,7 @@ Pas de {0} dans ce dossier
 Showing the one picture in the backgrounds folder.
 Affiche la seule image du dossier backgrounds.
 
-A slideshow of the {0} pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.
+A slideshow of the {0} pictures in the backgrounds folder. Ignition picks a new one at random every 15 seconds. Empty that folder to use the picture below instead.
 Un diaporama des {0} images du dossier backgrounds : une nouvelle, tirée au hasard, toutes les 15 secondes. Vide ce dossier pour utiliser l'image ci-dessous.
 
 Showing {0} from the package's folder.
@@ -742,7 +742,7 @@ Affiche {0} depuis le dossier du paquet.
 {0} could not be read; showing the default.
 Impossible de lire {0} ; l'image par défaut est affichée.
 
-Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.
+Showing the default picture. Pick any picture you like (a wide one, 1920×1080 or larger, looks best). Ignition copies it into the package's folder as background.jpg or .png.
 Image par défaut. Choisis n'importe quelle image (une large, 1920×1080 ou plus, rend le mieux) ; elle est copiée dans le dossier du paquet sous le nom background.jpg ou .png.
 
 Background picture
@@ -751,10 +751,10 @@ Image de fond
 Background
 Fond
 
-That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp.
+Ignition can't read that file as a picture. Pick a .jpg, .png or .bmp.
 Ce fichier n'est pas une image que le launcher sait lire. Choisis un .jpg, .png ou .bmp.
 
-bin\larp.exe is missing. Unpack the package again.
+bin\larp.exe is missing. Unzip the package again.
 bin\larp.exe est introuvable. Décompresse de nouveau le paquet.
 
 Could not start the game. See the Log tab.
@@ -766,7 +766,7 @@ Ouvrir le dossier du jeu
 Force the game to stop?
 Forcer l'arrêt du jeu ?
 
-The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again.
+The game is still saving its compiled pipelines. If you stop it now, you lose them and the next start compiles them again.
 Le jeu enregistre encore ses pipelines compilés. L'arrêter maintenant les perd, et le prochain lancement les recompile.
 
 Wait
@@ -778,13 +778,13 @@ Forcer l'arrêt
 Stop the game?
 Arrêter le jeu ?
 
-Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
+You lose any progress since your last save. Ignition closes the game like its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
 La progression depuis ta dernière sauvegarde est perdue. Le jeu est fermé comme par le bouton de fermeture de sa fenêtre, donc larp garde les pipelines compilés et le prochain lancement est plus rapide.
 
 Stop game
 Arrêter le jeu
 
-Closing the game: larp is saving its compiled pipelines…
+Closing the game. larp is saving its compiled pipelines…
 Fermeture du jeu : larp enregistre ses pipelines compilés…
 
 The game ended after {0}.
@@ -793,10 +793,10 @@ Le jeu s'est terminé après {0}.
 The game ended.
 Le jeu s'est terminé.
 
-The game ended with code {0}. The Crash tab says what it usually means; the Log tab has the details.
+The game closed with code {0}. The Crash tab explains what it usually means, and the Log tab has the details.
 Le jeu s'est terminé avec le code {0}. L'onglet Plantage dit ce qu'il signifie d'habitude ; l'onglet Journal a les détails.
 
-Running. The first runs translate shaders, so loading is slow at first.
+Running. The first few runs translate shaders, so loading is slow at first.
 En cours. Les premières sessions traduisent les shaders, le chargement est donc lent au début.
 
 Not there yet: {0}
@@ -817,7 +817,7 @@ la version du zip
 Updated
 Mis à jour
 
-The launcher was updated too. Restart it now to use the new one?
+Ignition also updated the launcher. Restart now to use the new version?
 Le launcher a aussi été mis à jour. Le redémarrer maintenant pour utiliser le nouveau ?
 
 Later
@@ -841,7 +841,7 @@ Aucune sauvegarde à copier pour l'instant.
 Saves backed up to {0}.
 Sauvegardes copiées dans {0}.
 
-A copy of data\ (the game's saves and settings) is zipped into backups\ before each larp update; the newest 10 are kept.
+Before each larp update, Ignition zips a copy of data\ (the game's saves and settings) into backups\. It keeps the newest 10.
 Une copie de data\ (sauvegardes et réglages du jeu) est zippée dans backups\ avant chaque mise à jour de larp ; les 10 plus récentes sont gardées.
 
 No backups yet.
@@ -850,10 +850,10 @@ Pas encore de copie.
 Newest: {0}
 La plus récente : {0}
 
-The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.
+The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics. The first loads are slow again while larp rebuilds it.
 Les shaders traduits et les pipelines compilés dans cache\ : {0}. Le vider peut aider après une mise à jour de larp ou avec des graphismes cassés ; les premiers chargements sont de nouveau lents pendant sa reconstruction.
 
-Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.
+Close the game with its own close button or Stop instead of Task Manager, so it keeps what it compiled for the next start.
 Ferme le jeu avec son propre bouton de fermeture ou Arrêter, pas avec le Gestionnaire des tâches, pour garder ce qu'il a compilé pour le prochain lancement.
 
 Clear the shader cache?
@@ -922,16 +922,16 @@ Le téléchargement a échoué ; rien n'a été modifié.
 Download failed
 Échec du téléchargement
 
-The download isn't a larp package; nothing was changed.
+The download isn't a larp package, so Ignition didn't change anything.
 Le téléchargement n'est pas un paquet larp ; rien n'a été modifié.
 
-The launcher update failed; nothing was changed.
+The launcher update failed, and nothing changed.
 La mise à jour du launcher a échoué ; rien n'a été modifié.
 
 Close the launcher?
 Fermer le launcher ?
 
-The game is still running, and closing the launcher stops it. Progress since your last save is lost.
+The game is still running, and closing the launcher stops it. You lose any progress since your last save.
 Le jeu tourne encore, et fermer le launcher l'arrête. La progression depuis ta dernière sauvegarde est perdue.
 
 Stop and close
@@ -967,7 +967,7 @@ Sobre
 Logo + scene
 Logo + scène
 
-Ignition ran into a problem and has to close. What happened is in logs\launcher-crash.log.
+Ignition ran into a problem and has to close. logs\launcher-crash.log says what happened.
 Ignition a rencontré un problème et doit se fermer. Les détails sont dans logs\launcher-crash.log.
 
 PLAY
@@ -979,7 +979,7 @@ inconnue
 Yours: {0}\nIn the zip: {1}
 La tienne : {0}\nDans le zip : {1}
 
-Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.
+Ignition keeps your saves, settings, options and game folder, then moves the zip to the Recycle Bin.
 Tes sauvegardes, paramètres, options et dossier du jeu sont conservés. Le zip part ensuite à la Corbeille.
 
 Same build
@@ -1009,7 +1009,7 @@ Mettre à jour
 {0} holds a new build of larp.
 {0} contient une nouvelle version de larp.
 
-Couldn't back up your saves first, so the update was not started.
+Ignition couldn't back up your saves, so it didn't start the update.
 Impossible de copier d'abord tes sauvegardes, la mise à jour n'a donc pas été lancée.
 
 Nothing was changed.
@@ -1021,22 +1021,22 @@ Un fichier de bin\ est peut-être ouvert dans un autre programme.
 AMD (test)
 AMD (test)
 
-Auto picks the build for your graphics card: {0}.
+Auto picks the build for your graphics card, which is {0}.
 Auto choisit la version pour ta carte graphique : {0}.
 
-Updates use the {0} build, not the one Auto would pick ({1}).
+Updates use the {0} build instead of the one Auto would pick ({1}).
 Les mises à jour utilisent la version {0}, pas celle qu'Auto choisirait ({1}).
 
 Updates use the {0} build.
 Les mises à jour utilisent la version {0}.
 
-You have the {0} build installed: Check now offers the other one.
+You have the {0} build installed. Check now offers the other one.
 Tu as la version {0} installée : Vérifier propose l'autre.
 
 Ignition {0} is out
 Ignition {0} est disponible
 
-You have {0}. The new launcher is downloaded from GitHub{1}, put in place of this one, and started. Your settings are kept.
+You have {0}. Ignition downloads the new launcher from GitHub{1}, replaces this one with it and starts it. Your settings stay as they are.
 Tu as la {0}. Le nouveau launcher est téléchargé depuis GitHub{1}, remplace celui-ci et démarre. Tes paramètres sont conservés.
 
 What's new:
@@ -1048,13 +1048,13 @@ larp {0} est disponible
 Yours: {0}\nNew: {1}, released {2}
 La tienne : {0}\nNouvelle : {1}, publiée le {2}
 
-This is larp's AMD build (chosen in Settings), which larp publishes as a test.
+This is larp's AMD build (chosen in Settings), which larp publishes as a test version.
 C'est la version AMD de larp (choisie dans les Paramètres), que larp publie à titre de test.
 
-Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.
+Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test version.
 Ton PC a une carte graphique AMD, c'est donc la version AMD de larp, que larp publie à titre de test.
 
-{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.
+Ignition downloads {0}{1} from larp's GitHub releases and installs it. It backs up your saves first and keeps your settings, options and game folder.
 {0}{1} est téléchargé depuis les versions de larp sur GitHub puis installé. Tes sauvegardes sont d'abord copiées ; tes paramètres, options et dossier du jeu sont conservés.
 
 the build of {0}
@@ -1066,7 +1066,7 @@ DESIGN
 A whole look: its own colors, shapes and font. Ignition starts again in it. Neon: violet and pink. Terminal: green on black, square corners. Daylight: light and plain.
 Un style complet : ses propres couleurs, formes et police. Ignition redémarre avec. Neon : violet et rose. Terminal : vert sur noir, coins carrés. Daylight : clair et sobre.
 
-The new design is used the next time Ignition starts.
+Ignition uses the new design the next time it starts.
 Le nouveau design sera utilisé au prochain lancement d'Ignition.
 
 Now
@@ -1159,13 +1159,13 @@ En cours de jeu
 COLORS
 COULEURS
 
-How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.
+How the window is laid out, with its own fonts and corners. Classic has the sidebar, the picture and labels in capitals. Showcase has a top bar and a play card. Dashboard frames the picture beside a status column. Library has an icon rail, a banner and posters.
 L'agencement de la fenêtre, avec ses propres polices et coins. Classic : la barre latérale et l'image, libellés en majuscules. Showcase : une barre en haut et une carte de jeu. Dashboard : l'image encadrée à côté d'une colonne d'état. Library : une barre d'icônes, une bannière et des affiches.
 
-Any colors go with any design. Ignition starts again with them.
+Any colors work with any design. Ignition restarts to use them.
 Toutes les couleurs vont avec tous les designs. Ignition redémarre avec elles.
 
-{0} arranges the window its own way: these layouts are for the Classic design.
+{0} lays out the window its own way. These layouts are for the Classic design.
 {0} organise la fenêtre à sa façon : ces dispositions sont pour le design Classic.
 
 GTA VI: not played yet
@@ -1198,7 +1198,7 @@ Modifie les commandes
 Installing an update
 Installe une mise à jour
 
-Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
+Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Ignition only talks to the Discord app on this PC.
 Ton profil Discord montre ce que tu fais (tu joues, ou où tu es dans le launcher) et ton temps de jeu sur GTA VI. Seule l'application Discord de ce PC en est informée.
 
 Graphics
@@ -1312,7 +1312,7 @@ Enregistré.
 Saved. The game uses it the next time it starts.
 Enregistré. Le jeu l'utilise au prochain démarrage.
 
-These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.
+Ignition writes these into larp's settings file. larp creates that file the first time the game runs, so start the game once, then set them here.
 Ils sont écrits dans le fichier de réglages de larp, que larp crée au premier lancement du jeu : lance le jeu une fois, puis règle-les ici.
 
 Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.
@@ -1321,7 +1321,7 @@ Lu au démarrage du jeu ; le menu F10 du jeu les change aussi. Par défaut garde
 The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
 Les réglages de qualité du jeu lui-même. larp les transmet sans avoir testé ce que chacun change : certains changent peu ou rien.
 
-GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).
+GitHub's check limit for your internet address is used up for now. Everyone on the same VPN or network shares it.
 La limite de GitHub pour les vérifications depuis ton adresse internet est atteinte pour l'instant (elle est partagée avec tout le monde sur le même VPN ou réseau).
 
 Try again after {0}.
@@ -1339,7 +1339,7 @@ Personnalisé
 Unlimited
 Illimité
 
-The game is made for 30 and 60. Above 60 it may run too fast in places.
+The game is made for 30 and 60 fps. Above 60, it may run too fast in places.
 Le jeu est fait pour 30 et 60. Au-delà de 60, il peut aller trop vite par endroits.
 
 Saved. Ignition uses it the next time it starts.
@@ -1351,22 +1351,22 @@ Redémarrer maintenant
 Restart GTA VI to see this
 Redémarre GTA VI pour le voir
 
-Ignition has to start again to use this. It's saved, so you can also restart later.
+Ignition has to restart to use this. Your choice is saved, so you can restart later.
 Ignition doit redémarrer pour l'utiliser. C'est enregistré, tu peux donc aussi redémarrer plus tard.
 
-GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game.
+GTA VI reads these settings when it starts. Ignition saved your change, and the game uses it the next time you start it.
 GTA VI lit ces réglages au démarrage. Ta modification est enregistrée et sera utilisée au prochain lancement du jeu.
 
 Restart Ignition?
 Redémarrer Ignition ?
 
-{0} cache files are in use and were left. Close what uses them and clear again.
+{0} cache files are in use, so Ignition left them. Close whatever is using them and clear again.
 {0} fichiers du cache sont utilisés et ont été laissés. Ferme ce qui les utilise et vide à nouveau.
 
-Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game at once, is in the ⋯ menu beside Play.
+Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game right away, is in the ⋯ menu next to Play.
 Place Ignition sur le bureau. Le raccourci Grand Theft Auto VI, qui lance le jeu directement, est dans le menu ⋯ à côté de Jouer.
 
-Made Grand Theft Auto VI on the desktop. It starts the game through Ignition.
+Ignition put a Grand Theft Auto VI shortcut on the desktop. It starts the game through Ignition.
 Grand Theft Auto VI est sur le bureau. Il lance le jeu via Ignition.
 
 DESKTOP SHORTCUT
@@ -1390,7 +1390,7 @@ installé
 The download has nothing that matches {0}.
 Le téléchargement ne contient rien qui corresponde à {0}.
 
-Stop the game first: mods change while it isn't running.
+Stop the game first. Mods can only change while it isn't running.
 Arrête d'abord le jeu : les mods ne changent que quand il ne tourne pas.
 
 Downloading… {0}%
@@ -1399,7 +1399,7 @@ Téléchargement… {0} %
 Installing…
 Installation…
 
-Its files are taken out and any file it replaced is put back.
+Ignition removes its files and puts back any file it replaced.
 Ses fichiers sont retirés et tout fichier qu'il a remplacé est remis.
 
 Mods
@@ -1432,7 +1432,7 @@ Parcourt les mods
 Mods are added to the list as they are checked. Look again later.
 Les mods sont ajoutés à la liste une fois vérifiés. Repasse plus tard.
 
-{0} is installed. It's used the next time the game starts.
+{0} is installed. The game uses it the next time it starts.
 {0} est installé. Il sera utilisé au prochain lancement du jeu.
 
 Loading mods…
@@ -1444,7 +1444,7 @@ Désinstaller
 Install
 Installer
 
-Choose the game folder first: this mod installs into it.
+Choose the game folder first, because this mod installs into it.
 Choisis d'abord le dossier du jeu : ce mod s'y installe.
 
 {0} is uninstalled.
@@ -1465,13 +1465,13 @@ La v{0} est sortie
 Install VISE
 Installer VISE
 
-Mods are off: the game starts without VISE and every mod.
+Mods are off. The game starts without VISE and every mod.
 Mods désactivés : le jeu démarre sans VISE ni aucun mod.
 
 Update VISE
 Mettre à jour VISE
 
-VISE, the mod loader, isn't installed yet. Mods need it.
+VISE, the mod loader, isn't installed yet, and mods need it.
 VISE, le chargeur de mods, n'est pas encore installé. Les mods en ont besoin.
 
 Downloading VISE… {0}%
@@ -1486,13 +1486,13 @@ F4 ou Inser ouvre son menu en jeu.
 All
 Tous
 
-No VISE release with a Windows bundle was found.
+Ignition found no VISE release with a Windows bundle.
 Aucune version de VISE avec un paquet Windows n'a été trouvée.
 
 Mods are on. They load the next time the game starts.
 Mods activés. Ils se chargent au prochain lancement du jeu.
 
-No mods yet. Mods are added to the list as they are checked. Look again later.
+No mods yet. Mods show up in the list once they've been checked. Check again later.
 Pas encore de mods. Ils sont ajoutés à la liste une fois vérifiés. Revenez plus tard.
 
 Mods on (VISE)
@@ -1507,10 +1507,10 @@ Une mise à jour est disponible
 Load order
 Ordre de chargement
 
-Mods higher up load first. A mod that's off stays installed but isn't loaded.
+Mods higher up load first. A mod that's off stays installed but doesn't load.
 Les mods en haut se chargent en premier. Un mod désactivé reste installé mais n'est pas chargé.
 
-{0} is off. It stays installed but isn't loaded.
+{0} is off. It stays installed but doesn't load.
 {0} est désactivé. Il reste installé mais n'est pas chargé.
 
 This mod has no download right now. Try again later.
@@ -1528,7 +1528,7 @@ Installé, désactivé
 Turn on
 Activer
 
-{0} is on. It's used the next time the game starts.
+{0} is on. The game uses it the next time it starts.
 {0} est activé. Il sera utilisé au prochain lancement du jeu.
 
 Clear the search to change the order.
@@ -1657,13 +1657,13 @@ Se lit dans votre navigateur
 Video
 Vidéo
 
-The mod list isn't online yet. Look again later.
+The mod list isn't online yet. Check again later.
 La liste des mods n'est pas encore en ligne. Revenez plus tard.
 
 VISE is updated to v{0}.
 VISE est mis à jour en v{0}.
 
-A mod or VISE is being installed. Play when it's done.
+Ignition is installing a mod or VISE. Play when it's done.
 Un mod ou VISE est en cours d'installation. Jouez quand c'est fini.
 
 NVIDIA: the driver's shader heap is too small. Make it bigger with NVIDIA Profile Inspector (download it with the link below):\n1. Unzip it and start nvidiaProfileInspector.exe.\n2. Top left, click New and name the profile cnf.\n3. Right of the search box, click the sort icon (three lines) and tick all the boxes.\n4. Search the settings for 0x001abc0f and change 0x00000000 to 0x40000000.\n5. Click Apply changes.\n6. In the top bar, click Add application (the green button), browse to the game and choose game_scarlett_master.exe, then OK.\n7. Click Add application again and choose bin\larp.exe in your larp folder, then OK.\n8. Top right, click Apply changes.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
@@ -1672,7 +1672,7 @@ NVIDIA : le tas de shaders du pilote est trop petit. Agrandissez-le avec NVIDIA 
 Download NVIDIA Profile Inspector
 Télécharger NVIDIA Profile Inspector
 
-Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.
+This picks which buttons the game shows, and the game checks it when it starts. Auto only shows keys when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy all make it show controller buttons. To always see your keys, pick Keyboard here or Keyboard & mouse above.
 Les boutons que le jeu affiche, choisis au démarrage. Auto n'affiche les touches que si aucune manette n'est connectée : une manette branchée, Steam Input, DS4Windows ou vJoy lui font afficher des boutons de manette. Choisissez Clavier, ou Clavier et souris plus haut, pour toujours voir vos touches.
 
 Looking at saves
@@ -1681,7 +1681,7 @@ Regarde les sauvegardes
 Smoother shader loading
 Chargement des shaders plus fluide
 
-{0} mods you use have updates: open Mods to get them.
+{0} mods you use have updates. Open Mods to get them.
 {0} mods que vous utilisez ont des mises à jour : ouvrez Mods pour les obtenir.
 
 Mod list checked.
@@ -1693,7 +1693,7 @@ Rien à sauvegarder pour l'instant.
 Back up now
 Sauvegarder maintenant
 
-A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.
+A frame waits a moment for a shader that's still compiling instead of skipping it. You get fewer long freezes and a few short hitches instead.
 Une image attend un instant un shader encore en compilation au lieu de le sauter : moins de longs gels, et quelques courtes saccades à la place.
 
 Backed up to {0}
@@ -1711,13 +1711,13 @@ Shaders préparés.
 Looking for saves…
 Recherche des sauvegardes…
 
-Start the game and save once first: this mod goes beside your saves.
+Start the game and save once first, because this mod goes next to your saves.
 Lancez le jeu et sauvegardez une fois d'abord : ce mod se place à côté de vos sauvegardes.
 
 Preparing shaders ended with code {0}. The Log tab has the details.
 La préparation des shaders s'est terminée avec le code {0}. L'onglet Journal contient les détails.
 
-Preparing shaders. larp ends by itself when they're done.
+Preparing shaders. larp closes on its own when they're done.
 Préparation des shaders. larp se ferme tout seul une fois terminé.
 
 Saves: your saves, with their pictures
@@ -1729,13 +1729,13 @@ PRÉPARER LES SHADERS
 {0} saves
 {0} sauvegardes
 
-A mod you use has an update: open Mods to get it.
+A mod you use has an update. Open Mods to get it.
 Un mod que vous utilisez a une mise à jour : ouvrez Mods pour l'obtenir.
 
 No saves yet. They show here once the game has saved.
 Pas encore de sauvegarde. Elles apparaissent ici dès que le jeu a sauvegardé.
 
-The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD.
+The larp folder is on a hard disk instead of an SSD, so loading shaders from it stutters a lot more. Move the larp folder (with cache and data) to an SSD.
 Le dossier de larp est sur un disque dur, pas un SSD : y charger les shaders saccade bien plus. Déplacez le dossier de larp (avec cache et data) sur un SSD.
 
 Preparing shaders
@@ -1759,13 +1759,13 @@ SACCADES
 Press the keys…
 Appuyez sur les touches…
 
-Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Press it in the game to close the game the same way Stop does. larp then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.
 Pressé en jeu, il ferme le jeu comme Arrêter, pour que larp garde les shaders compilés et que le prochain lancement soit plus rapide. Cliquez sur le bouton puis appuyez sur les touches ; Retour arrière le désactive. La progression depuis la dernière sauvegarde est perdue.
 
 QUIT HOTKEY
 RACCOURCI POUR QUITTER
 
-Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.
+Note: the larp Ignition installs ({0}) is a community version of larp made by its own authors. It isn't the original larp, and Ignition didn't make it.
 Remarque : le larp qu'installe Ignition ({0}) est une version communautaire de larp, pas l'original. Il est fait par ses propres auteurs, pas par Ignition.
 
 Updates come from {0}, a community version of larp. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
@@ -1795,7 +1795,7 @@ Are you sure?
 I recommend getting the official build of larp from larp's Fluxer server: {0}
 Je recommande de récupérer la version officielle de larp sur le serveur Fluxer de larp : {0}
 
-The download isn't darner.exe; nothing was changed.
+The download isn't darner.exe, so Ignition didn't change anything.
 Le téléchargement n'est pas darner.exe ; rien n'a été modifié.
 
 Download Darner?
@@ -1810,28 +1810,28 @@ Darner garde ses réglages, ses sauvegardes et son cache de shaders dans son pro
 Download Darner
 Télécharger Darner
 
-For Darner this is F1's FRAME RATE CAP: a change in either shows in the other.
+For Darner, this is F1's FRAME RATE CAP. If you change one, the other changes with it.
 Avec Darner, c'est le FRAME RATE CAP de F1 : un changement dans l'un se voit dans l'autre.
 
 Check GitHub for new versions of Darner and Ignition at start
 Chercher sur GitHub de nouvelles versions de Darner et d'Ignition au démarrage
 
-Looks at the release pages of Darner and Ignition on GitHub. You're asked before anything is installed.
+Ignition checks the release pages of Darner and Ignition on GitHub. It asks you before it installs anything.
 Consulte les pages de versions de Darner et d'Ignition sur GitHub. On te demande avant toute installation.
 
-Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).
+Ignition {0}. Ignition finds new versions of Darner and Ignition on GitHub (see Updates above).
 Ignition {0}. Les nouvelles versions de Darner et d'Ignition sont trouvées sur GitHub (voir Mises à jour plus haut).
 
-An update is being installed. Play when it's done.
+Ignition is installing an update. Play when it's done.
 Une mise à jour est en cours d'installation. Joue quand elle est finie.
 
 Darner is starting the game again. Stop it once it's running.
 Darner relance le jeu. Arrête-le une fois qu'il tourne.
 
-Progress since your last save is lost. The game is closed the way its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
+You lose any progress since your last save. Ignition closes the game like its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
 La progression depuis ta dernière sauvegarde est perdue. Le jeu est fermé comme par le bouton de fermeture de sa fenêtre, donc Darner garde les pipelines compilés et le prochain lancement est plus rapide.
 
-Closing the game: Darner is saving its compiled pipelines…
+Closing the game. Darner is saving its compiled pipelines…
 Fermeture du jeu : Darner enregistre ses pipelines compilés…
 
 Darner is starting the game again…
@@ -1840,16 +1840,16 @@ Darner relance le jeu…
 Running.
 En cours.
 
-Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.
+Running. The first start of each Darner version prepares every shader in a separate window before the game opens. That takes a while.
 En cours. Le premier lancement de chaque version de Darner prépare tous les shaders avant le jeu, dans sa propre fenêtre : cela prend un moment.
 
-A copy of Darner's data folder (the game's saves and settings) is zipped into backups\ before each Darner update; the newest 10 are kept.
+Before each Darner update, Ignition zips a copy of Darner's data folder (the game's saves and settings) into backups\. It keeps the newest 10.
 Une copie du dossier de données de Darner (sauvegardes et réglages du jeu) est zippée dans backups\ avant chaque mise à jour de Darner ; les 10 plus récentes sont gardées.
 
-Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can help with broken graphics; the next start makes them again before the game, which takes a while.
+Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can fix broken graphics. The next start makes them again before the game opens, which takes a while.
 Les shaders traduits et les pipelines compilés de Darner, dans {0} : {1}. Les vider peut aider avec des graphismes cassés ; le prochain lancement les refait avant le jeu, ce qui prend un moment.
 
-Darner's translated shaders and compiled pipelines are deleted. Its next start makes them again before the game, which takes a while. Your saves and Darner's settings aren't touched.
+Ignition deleted Darner's translated shaders and compiled pipelines. Its next start makes them again before the game opens, which takes a while. Ignition didn't touch your saves or Darner's settings.
 Les shaders traduits et les pipelines compilés de Darner sont supprimés. Son prochain lancement les refait avant le jeu, ce qui prend un moment. Tes sauvegardes et les réglages de Darner ne sont pas touchés.
 
 Clearing the shader cache…
@@ -1867,28 +1867,28 @@ COUCHE DE TRADUCTION
 Ignition starts with {0} the next time it opens.
 Ignition démarre avec {0} à sa prochaine ouverture.
 
-The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder, {2}, not in this one. Picking larp starts Ignition again with larp.
+The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder ({2}) instead of this one. If you pick larp, Ignition restarts with larp.
 Le jeu démarre avec {0}, des versions GitHub de Darner ({1}). Darner garde ses réglages, ses sauvegardes et son cache de shaders dans son propre dossier, {2}, pas dans celui-ci. Choisir larp relance Ignition avec larp.
 
-The game starts with larp. Darner is another translation layer, made by its own authors: picking it gets darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, and Ignition starts again with it. Your larp stays as it is.
+The game starts with larp. Darner is another translation layer, made by different authors. If you pick it, Ignition downloads darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, then restarts with it. Your larp stays as it is.
 Le jeu démarre avec larp. Darner est une autre couche de traduction, faite par ses propres auteurs : la choisir récupère darner.exe depuis les versions GitHub de Darner ({0}) s'il n'est pas encore ici, et Ignition redémarre avec elle. Ton larp reste tel quel.
 
 Stop the game first, then pick the translation layer.
 Arrête d'abord le jeu, puis choisis la couche de traduction.
 
-An update is being installed. Pick the translation layer when it's done.
+Ignition is installing an update. Pick the translation layer when it's done.
 Une mise à jour est en cours d'installation. Choisis la couche de traduction quand elle est finie.
 
 Download larp?
 Télécharger larp ?
 
-larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases and installs it here, then starts again with it. Darner stays as it is.
+larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases, installs it here and restarts with it. Darner stays as it is.
 larp n'est pas encore dans ce dossier. Ignition le télécharge depuis les versions GitHub de larp, l'installe ici, puis redémarre avec lui. Darner reste tel quel.
 
 Ignition stays with {0}.
 Ignition reste avec {0}.
 
-Stop the game first: darner.exe can't be replaced while it runs.
+Stop the game first, because Ignition can't replace darner.exe while it runs.
 Arrête d'abord le jeu : darner.exe ne peut pas être remplacé pendant qu'il tourne.
 
 Looking up Darner's releases on GitHub…
@@ -1897,7 +1897,7 @@ Recherche des versions de Darner sur GitHub…
 Darner's GitHub page has no darner.exe to download.
 La page GitHub de Darner n'a aucun darner.exe à télécharger.
 
-Darner wasn't installed; nothing was changed.
+Darner wasn't installed, and nothing changed.
 Darner n'a pas été installé ; rien n'a été modifié.
 
 Darner wasn't installed
@@ -1912,7 +1912,7 @@ Installed {0}.
 Darner {0} is out
 Darner {0} est disponible
 
-darner.exe{0} is downloaded from Darner's GitHub releases ({1}) and put in place of yours. Your saves are backed up first; Darner's settings and your game folder are kept. Its first start prepares every shader before the game, which takes a while.
+Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) and replaces yours with it. It backs up your saves first and keeps Darner's settings and your game folder. The first start of a new Darner prepares every shader before the game opens, which takes a while.
 darner.exe{0} est téléchargé depuis les versions GitHub de Darner ({1}) et remplace le tien. Tes sauvegardes sont d'abord copiées ; les réglages de Darner et ton dossier du jeu sont gardés. Son premier lancement prépare tous les shaders avant le jeu, ce qui prend un moment.
 
 DARNER
@@ -1927,7 +1927,7 @@ ZIPPER LES JOURNAUX
 Zipping Darner's logs…
 Zippage des journaux de Darner…
 
-Darner's logs are zipped: File Explorer shows the zip to attach to a bug report.
+Ignition zipped Darner's logs. File Explorer shows the zip so you can attach it to a bug report.
 Les journaux de Darner sont zippés : l'Explorateur de fichiers montre le zip à joindre à un rapport de bug.
 
 Darner's own settings (resolution, DLSS, frame generation, ray tracing, controls and more) are in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
@@ -1939,7 +1939,7 @@ OBTENIR LES FICHIERS DLSS
 Get NVIDIA's DLSS files?
 Obtenir les fichiers DLSS de NVIDIA ?
 
-Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). They are NVIDIA's, under NVIDIA's licences, and not part of Darner or Ignition.
+Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). NVIDIA owns and licenses them. They aren't part of Darner or Ignition.
 Darner télécharge les fichiers DLSS et de génération d'images de NVIDIA (environ 70 Mo) depuis la propre page GitHub de NVIDIA (github.com/NVIDIA-RTX/Streamline). Ils appartiennent à NVIDIA, sous les licences de NVIDIA, et ne font pas partie de Darner ni d'Ignition.
 
 Download
@@ -1957,7 +1957,7 @@ OBTENIR LES FICHIERS FSR
 Get AMD's FSR 3 files?
 Obtenir les fichiers FSR 3 d'AMD ?
 
-Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are AMD's, under AMD's licence, and not part of Darner or Ignition.
+Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). AMD owns and licenses them. They aren't part of Darner or Ignition.
 Darner télécharge les fichiers de génération d'images FSR 3 d'AMD (environ 85 Mo) depuis la propre page GitHub d'AMD (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). Ils appartiennent à AMD, sous la licence d'AMD, et ne font pas partie de Darner ni d'Ignition.
 
 Getting AMD's FSR 3 files…
@@ -1966,10 +1966,10 @@ Récupération des fichiers FSR 3 d'AMD…
 AMD's FSR 3 files are in. Pick FSR 3 frame generation in F1 in the game.
 Les fichiers FSR 3 d'AMD sont là. Choisis la génération d'images FSR 3 dans F1 en jeu.
 
-Started from Ignition, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also gets NVIDIA's files at the next start.
+When Ignition starts Darner, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also downloads NVIDIA's files at the next start.
 Lancé depuis Ignition, Darner ne s'arrête pas pour demander ces téléchargements : le jeu tourne donc sans eux jusqu'à ce que tu les récupères ici. Activer DLSS dans F1 récupère aussi les fichiers de NVIDIA au lancement suivant.
 
-Stop the game first: Darner's files are in use while it runs.
+Stop the game first, because Darner's files are in use while it runs.
 Arrête d'abord le jeu : les fichiers de Darner sont utilisés pendant qu'il tourne.
 
 Darner couldn't be started. See the Log tab.
@@ -1990,10 +1990,10 @@ Demander sur le serveur Discord de Darner
 Darner Discord server
 serveur Discord de Darner
 
-Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Press it in the game to close the game the same way Stop does. Darner then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.
 Pressé en jeu, il ferme le jeu comme Arrêter, pour que Darner garde les shaders compilés et que le prochain lancement soit plus rapide. Cliquez sur le bouton puis appuyez sur les touches ; Retour arrière le désactive. La progression depuis la dernière sauvegarde est perdue.
 
-Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
+Darner's shader cache is on a hard disk instead of an SSD, so loading shaders from it stutters a lot more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
 Le cache de shaders de Darner est sur un disque dur, pas un SSD : y charger les shaders saccade bien plus. En jeu, F1 > TOOLS > SHADER CACHE FOLDER le déplace sur un SSD.
 
 Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
@@ -2095,25 +2095,25 @@ Appuie sur ZIPPER LES JOURNAUX (Paramètres > Jeu) après la session qui a mal t
 Install larp or Darner
 Installer larp ou Darner
 
-This PC has no NVIDIA graphics card: Darner may not run on it.
+This PC has no NVIDIA graphics card, so Darner may not run on it.
 Ce PC n'a pas de carte graphique NVIDIA : Darner risque de ne pas y fonctionner.
 
-Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Darner's picture settings are in Settings > Graphics, and its F1 menu in the game has all of them. Zip logs packs Darner's newest logs for a bug report.
 Les réglages d'image de Darner sont dans Paramètres > Graphismes, et tous dans son menu F1 en jeu. Zipper les journaux rassemble les journaux les plus récents de Darner pour un rapport de bug.
 
 Not set
 Non défini
 
-Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
+Ultra performance plays as a Series S at 960×540. It also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
 Ultra performance joue en Series S à 960×540 et coupe aussi le ray tracing, la lumière de l'eau, les estimations de lumière, de reflets et de brouillard, les textures repeintes et l'éclaircissement gris des ombres, quoi que disent les lignes en dessous. La mémoire vidéo reste sous 6 Go.
 
-A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.
+A preset sets the console, resolution, DLSS, ray tracing, light and texture rows all at once, from Ultra performance (most frames) to Max (best picture). If you change one of those rows yourself, the preset becomes Custom.
 Un préréglage règle d'un coup la console, la résolution, DLSS, le ray tracing, la lumière et les textures, d'Ultra performance (le plus d'images) à Max (la meilleure image). Changer une de ces lignes à la main le passe en Personnalisé.
 
 Darner's settings file couldn't be written.
 Le fichier de réglages de Darner n'a pas pu être écrit.
 
-Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.
+These are Darner's own settings, the same ones as in its F1 menu in the game. When you change one here, Ignition saves it to Darner's settings file right away, and the game uses it the next time it starts. Anything you save in F1 shows up here.
 Les réglages propres à Darner, les mêmes que dans son menu F1 en jeu : modifiés ici, ils sont enregistrés aussitôt dans le fichier de réglages de Darner et utilisés au prochain lancement du jeu. Ce que F1 enregistre s'affiche ici aussi.
 
 PICTURE
@@ -2125,7 +2125,7 @@ DÉTECTER POUR CE PC
 Auto-detect Darner's settings?
 Détecter automatiquement les réglages de Darner ?
 
-Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included.
+Darner looks at this PC (graphics card, video memory, memory and monitor) and picks a preset and settings for it. They replace all the picture settings you set yourself.
 Darner examine ce PC (carte graphique, mémoire vidéo, mémoire, écran) et choisit un préréglage et des réglages pour lui. Ils remplacent les réglages d'image, les vôtres compris.
 
 Auto-detect
@@ -2137,13 +2137,13 @@ Darner choisit des réglages pour ce PC…
 Darner picked settings for this PC. The Log tab says what changed and why.
 Darner a choisi des réglages pour ce PC. L'onglet Journal indique ce qui a changé et pourquoi.
 
-Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.
+Frame generation adds frames between the game's own. The picture gets smoother, with a little more delay. 3× and higher need an RTX 50 card. FSR 3 needs DLSS on.
 La génération d'images ajoute des images entre celles du jeu : plus fluide, avec un peu plus de latence. 3× et plus demandent une carte RTX 50. FSR 3 demande DLSS activé.
 
 SCREEN EFFECTS
 EFFETS D'ÉCRAN
 
-Turning an effect off translates the game's shaders again, once.
+Turning an effect off makes Darner translate the game's shaders again, once.
 Couper un effet retraduit les shaders du jeu, une fois.
 
 MEMORY
@@ -2155,7 +2155,7 @@ AFFICHAGE
 HDR needs HDR turned on in Windows first.
 HDR demande d'abord d'activer HDR dans Windows.
 
-Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).
+These are Darner's own controls. You change the mouse and keyboard keys in its F1 menu in the game (Controls > Key bindings).
 Les commandes propres à Darner. Les touches clavier et souris se changent dans son menu F1 en jeu (Commandes > Affectation des touches).
 
 PRESET
@@ -2374,13 +2374,13 @@ DIRECTE
 AS A STICK
 COMME UN STICK
 
-Direct turns the camera by exactly as much as the mouse moves, with no smoothing or dead zone: pick it when the mouse feels jittery or slow to start. As a stick makes the mouse a controller's right stick, as older larp builds did.
+Direct moves the camera exactly as far as the mouse moves, with no smoothing or dead zone. Pick it if the mouse feels jittery or slow to start. As a stick treats the mouse like a controller's right stick, the way older larp builds did.
 Directe tourne la caméra d'exactement autant que la souris bouge, sans lissage ni zone morte : choisissez-la si la souris saccade ou démarre lentement. Comme un stick fait de la souris le stick droit d'une manette, comme les anciennes versions de larp.
 
 Also VISE's own mouse and keyboard (vise-mnk)
 Aussi la souris et le clavier propres à VISE (vise-mnk)
 
-VISE, the mod loader, has a mouse and keyboard of its own that acts as a second controller. With larp's it makes the camera jitter, the prompts flip between keys and pad buttons and presses go in twice, so Ignition keeps it off. Turn it on only if larp's mouse and keyboard don't work for you.
+VISE, the mod loader, has its own mouse and keyboard that acts as a second controller. Together with larp's, it makes the camera jitter, flips the prompts between keys and pad buttons, and counts presses twice. That's why Ignition keeps it off. Only turn it on if larp's mouse and keyboard don't work for you.
 VISE, le chargeur de mods, a sa propre souris et son propre clavier, qui agissent comme une seconde manette. Avec ceux de larp, la caméra saccade, les invites alternent entre touches et boutons de manette et les appuis comptent deux fois : Ignition les laisse donc coupés. Activez-les seulement si la souris et le clavier de larp ne marchent pas chez vous.
 
 Auto-detect larp's settings?
@@ -2407,7 +2407,7 @@ Restaurer…
 Import…
 Importer…
 
-Close the game first: it may write the save while it runs.
+Close the game first, because it may write the save while it runs.
 Fermez d'abord le jeu : il peut écrire la sauvegarde pendant qu'il tourne.
 
 Restore saves from a backup
@@ -2416,13 +2416,13 @@ Restaurer les sauvegardes depuis une copie
 Zip files
 Fichiers zip
 
-That zip holds no backup of saves. An exported save goes in with Import.
+That zip doesn't hold a backup of saves. Use Import for an exported save.
 Ce zip ne contient pas de copie de sauvegardes. Une sauvegarde exportée s'ajoute avec Importer.
 
 Restore saves
 Restaurer les sauvegardes
 
-Put back the {0} saves from {1}? Each one replaces the save of the same name; saves made since stay. Every save is backed up first.
+Put back the {0} saves from {1}? Each one replaces the save with the same name, and saves made since then stay. Ignition backs up every save first.
 Remettre les {0} sauvegardes de {1} ? Chacune remplace la sauvegarde du même nom ; celles faites depuis restent. Toutes sont copiées avant.
 
 Restore
@@ -2434,10 +2434,10 @@ Restored {0} saves.
 Couldn't restore the saves:
 Impossible de restaurer les sauvegardes :
 
-Save once in the game first: then Ignition knows where its saves go.
+Save once in the game first, so Ignition knows where its saves go.
 Sauvegardez d'abord une fois dans le jeu : Ignition saura alors où vont ses sauvegardes.
 
-The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder.
+The game keeps saves in more than one place, so Ignition can't tell where to put it. Use Open folder to copy it in.
 Le jeu garde des sauvegardes à plusieurs endroits, Ignition ne sait donc pas où la mettre. Copiez-la avec Ouvrir le dossier.
 
 Import a save
@@ -2449,7 +2449,7 @@ Ce zip ne contient aucune sauvegarde.
 Replace saves?
 Remplacer des sauvegardes ?
 
-{0} of the saves in the zip replace a save you have: {1}. Every save is backed up first.
+{0} of the saves in the zip replace saves you have: {1}. Ignition backs up every save first.
 {0} des sauvegardes du zip remplacent une que vous avez : {1}. Toutes sont copiées avant.
 
 Replace
@@ -2485,7 +2485,7 @@ Exporter…
 Delete…
 Supprimer…
 
-Play from this save makes it the newest save larp tells the game about, then starts the game: load it from the game's menu if it doesn't start there. The name is the one larp keeps for the save; the game may show its own. What is inside a save (money, progress) is the game's own format and can't be changed here.
+Play from this save makes it the newest save larp tells the game about, then starts the game. If the game doesn't start on it, load it from the game's menu. The name is the one larp keeps for the save, and the game may show a different one. Ignition can't change what's inside a save (money, progress), because that's the game's own format.
 Jouer depuis cette sauvegarde en fait la plus récente que larp signale au jeu, puis lance le jeu : chargez-la depuis le menu du jeu s'il ne démarre pas dessus. Le nom est celui que larp garde pour la sauvegarde ; le jeu peut afficher le sien. Le contenu d'une sauvegarde (argent, progression) est au format propre au jeu et ne peut pas être modifié ici.
 
 Give the save a name.
@@ -2506,7 +2506,7 @@ Impossible d'exporter la sauvegarde :
 Delete the save?
 Supprimer la sauvegarde ?
 
-"{0}" goes to the Recycle Bin, and every save is backed up first, so you can get it back.
+"{0}" goes to the Recycle Bin. Ignition backs up every save first, so you can get it back.
 « {0} » va dans la Corbeille, et toutes les sauvegardes sont copiées avant : vous pouvez la récupérer.
 
 Delete
@@ -2788,19 +2788,19 @@ Centré
 Screen edges
 Bords de l'écran
 
-Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+The game reads these when it starts. While it runs, they're locked here, so change them in its F10 menu, which saves them as well. Default keeps the game's own value.
 Lus au démarrage du jeu. Pendant qu'il tourne, ils sont verrouillés ici : changez-les dans son menu F10, qui les enregistre aussi. Par défaut garde ceux du jeu.
 
 A preset sets texture detail and the game's quality levels, which are among the untested settings below.
 Un préréglage fixe le détail des textures et les niveaux de qualité du jeu, qui font partie des réglages non testés ci-dessous.
 
-Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace all the settings you set yourself.
 Ignition examine ce PC (carte graphique, mémoire vidéo, écran) et choisit la résolution, l'upscaler et son mode, Reflex, le détail des textures et un préréglage. Ils remplacent vos réglages, y compris les vôtres.
 
 UNTESTED GAME SETTINGS
 RÉGLAGES DU JEU NON TESTÉS
 
-larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed that the game uses them. Many may change nothing, including render distance and shadows. For more frames, lower the resolution, the upscaler mode or texture detail above.
 larp les place dans les réglages du jeu au démarrage, mais ses auteurs n'ont pas confirmé que le jeu les utilise : beaucoup ne changent peut-être rien, distance d'affichage et ombres comprises. Pour plus d'images par seconde, baissez plus haut la résolution, le mode de l'upscaler ou le détail des textures.
 
 How far away things keep their detail, as a part of the game's own distance.
@@ -2836,7 +2836,7 @@ Le jeu utilise
 Windows' own graphics setting for the game (Settings > System > Display > Graphics).
 Le paramètre graphique de Windows lui-même pour le jeu (Paramètres > Système > Écran > Graphiques).
 
-larp asks Windows for the high performance card itself, so it may use that one whatever is picked here.
+larp asks Windows for the high performance card itself, so it may use that one whatever you pick here.
 larp demande lui-même à Windows la carte hautes performances, il peut donc l'utiliser quoi que vous choisissiez ici.
 
 This PC has one graphics card, so the game runs on it.
@@ -2863,7 +2863,7 @@ Sortie enregistrée
 Sound output
 Sortie audio
 
-The output GTA VI plays on, set as Windows' volume mixer sets it. Ignition sets it each time the game starts, as soon as the game makes a sound.
+The output GTA VI plays sound on, as the Windows volume mixer sets it. Ignition sets it every time the game starts, as soon as the game plays a sound.
 La sortie sur laquelle GTA VI joue, réglée comme le fait le mélangeur de volume de Windows. Ignition la règle à chaque démarrage du jeu, dès que le jeu émet un son.
 
 DLSS upscaling
@@ -2929,28 +2929,28 @@ PERSONNALISÉ
 PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.
 PC : Espace saute, Maj court, Ctrl s'accroupit, R recharge, F et E interagissent, comme dans les jeux PC, pour le schéma de contrôle Par défaut du jeu. Le réglage par défaut de larp met le saut sur Maj et le rechargement sur Espace, sauf si le schéma du jeu est sur Classique : ne le choisissez qu'alors. Changer une touche le rend Personnalisé.
 
-Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.
+Click a key, then press the new key or mouse button. Right-click a key to put the PC layout's key back.
 Cliquez sur une touche, puis appuyez sur la nouvelle touche ou le bouton de souris. Un clic droit remet la touche de la disposition PC.
 
 Stopped before the shaders were done.
 Arrêté avant la fin des shaders.
 
-Compiled {0} new shaders; {1} were compiled already.
+Compiled {0} new shaders. {1} were already compiled.
 {0} nouveaux shaders compilés ; {1} l'étaient déjà.
 
-Nothing new to compile: all {0} shaders were compiled already.
+Nothing new to compile. All {0} shaders were already compiled.
 Rien de nouveau à compiler : les {0} shaders l'étaient déjà.
 
 The shaders are compiled already
 Les shaders sont déjà compilés
 
-The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.
+The last start found all {0} of the game's shaders in the cache for this larp and this graphics driver, so there's nothing to compile. Each start loads them from the cache. larp compiles them again after a larp or driver update, or after you clear the cache.
 Le dernier démarrage a trouvé les {0} shaders du jeu dans le cache, pour ce larp et ce pilote graphique, il n'y a donc rien à compiler : chaque démarrage les charge depuis le cache. Ils sont recompilés après une mise à jour de larp ou du pilote, ou après avoir vidé le cache.
 
 Run it anyway
 Lancer quand même
 
-Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.
+This compiles every shader the game makes while it loads, without playing, then closes. It only has work to do after a larp or graphics driver update, or after you clear the cache. Otherwise every start loads them all from the cache, and this one does as well.
 Compile chaque shader que le jeu crée pendant son chargement, sans jouer, puis s'arrête. Il n'y a du travail qu'après une mise à jour de larp ou du pilote graphique, ou après avoir vidé le cache : sinon chaque démarrage les charge tous depuis le cache, et ceci aussi.
 
 Jump / climb (A)
@@ -3013,7 +3013,7 @@ Prêt sur ce PC
 larp's pick
 Choix de larp
 
-{0} on this PC: larp takes DLSS where the card has it, else FSR.
+{0} on this PC. larp uses DLSS if the card supports it, and FSR otherwise.
 {0} sur ce PC : larp prend DLSS si la carte l'a, sinon FSR.
 
 The game's own
@@ -3070,7 +3070,7 @@ Rend en {0} et remplit {1}.
 Renders at {0} % of the game's resolution each way, then fills the screen.
 Rend à {0} % de la résolution du jeu dans chaque sens, puis remplit l'écran.
 
-{0}, but it needs an upscaler: off while the upscaler is off.
+{0}, but it needs an upscaler, so it's off while the upscaler is off.
 {0}, mais il faut un upscaler : désactivé tant que le upscaler l'est.
 
 {0} by {1}
@@ -3079,7 +3079,7 @@ Rend à {0} % de la résolution du jeu dans chaque sens, puis remplit l'écran.
 FSR and DittoSR make 2x at most.
 FSR et DittoSR font 2x au plus.
 
-NVIDIA cards only: it does nothing on this card.
+NVIDIA cards only, so it does nothing on this card.
 Cartes NVIDIA uniquement : sans effet sur cette carte.
 
 Default ({0})
@@ -3208,7 +3208,7 @@ Recherche des sauvegardes d'autres launchers…
 Transfer saves
 Transférer les sauvegardes
 
-Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.
+Saves from another launcher:\n{0}\n\nTransfer copies them here and leaves the originals where they are. If your other launcher keeps them somewhere else, pick its folder.
 Sauvegardes d'un autre launcher :\n{0}\n\nTransférer les copie ici ; elles restent aussi là où elles sont. Si ton autre launcher les garde ailleurs, choisis son dossier.
 
 Pick a folder…
@@ -3217,7 +3217,7 @@ Choisir un dossier…
 Transfer
 Transférer
 
-No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.
+Ignition found no saves from other launchers in the usual places. Pick the other launcher's folder, or the folder its saves are in.
 Aucune sauvegarde d'autres launchers aux endroits habituels. Choisis le dossier de l'autre launcher, ou celui de ses sauvegardes.
 
 The other launcher's folder, or the folder its saves are in
@@ -3229,7 +3229,7 @@ Ce sont les sauvegardes que ce launcher a déjà.
 No saves in that folder.
 Aucune sauvegarde dans ce dossier.
 
-You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.
+You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Ignition backs up every save first.
 Tu as déjà {0} de ces sauvegardes ici : {1}. Les remplacer par les copies de l'autre launcher ? Toutes les sauvegardes sont d'abord copiées.
 
 Keep mine
@@ -3241,7 +3241,7 @@ Transferred 1 save.
 Transferred {0} saves.
 {0} sauvegardes transférées.
 
-{0} couldn't be copied: the Log tab says why.
+Ignition couldn't copy {0}. The Log tab says why.
 {0} n'ont pas pu être copiées : l'onglet Log dit pourquoi.
 
 Model {0}
@@ -3250,13 +3250,13 @@ Modèle {0}
 DLSS model
 Modèle DLSS
 
-The AI model DLSS draws the picture with. J and K are DLSS 4's; L and M are the newer DLSS 4.5 ones, M made for Performance and L for Ultra Performance. larp asks for M by itself.
+The AI model DLSS uses to draw the picture. J and K are from DLSS 4. L and M are the newer DLSS 4.5 models. M is made for Performance and L for Ultra Performance. larp picks M by default.
 Le modèle d'IA avec lequel DLSS dessine l'image. J et K sont ceux de DLSS 4 ; L et M sont les plus récents de DLSS 4.5, M fait pour Performance et L pour Ultra performance. larp demande M de lui-même.
 
 FSR auto exposure
 Exposition auto de FSR
 
-FSR can work out the picture's brightness itself, where the game asks it to. Off leaves that to the game. Experimental: try Off if the brightness looks wrong under FSR.
+FSR can work out the picture's brightness itself when the game asks it to. Off leaves that to the game. This is experimental, so try Off if the brightness looks wrong with FSR.
 FSR peut déterminer lui-même la luminosité de l'image, quand le jeu le lui demande. Désactivé laisse cela au jeu. Expérimental : essaie Désactivé si la luminosité semble fausse avec FSR.
 
 {0} (a larp fork)
@@ -3268,10 +3268,10 @@ Fork de larp trouvé
 Install the fork
 Installer le fork
 
-{0} holds a fork of larp: a build someone else made from larp, with changes of its own.
+{0} holds a fork of larp, which is a build someone else made from larp with their own changes.
 {0} contient un fork de larp : une version que quelqu'un d'autre a faite à partir de larp, avec ses propres changements.
 
-Ignition starts the fork with its own options too (options.ini, bin\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.
+Ignition starts the fork with its own options (options.ini and bin\extra-env.txt). Your saves and settings stay in Ignition's data folder. If the fork kept saves somewhere else, bring them over with Saves > Transfer saves. Ignition doesn't offer larp updates while a fork is installed, but Check now in Settings still finds them.
 Ignition lance aussi le fork avec ses propres options (options.ini, bin\extra-env.txt). Tes sauvegardes et réglages restent dans le dossier data d'Ignition ; les sauvegardes que le fork gardait ailleurs peuvent être ramenées avec Sauvegardes > Transférer les sauvegardes. Les mises à jour de larp ne sont pas proposées tant qu'un fork est installé : Vérifier maintenant dans les Réglages les trouve toujours.
 
 The game asked to be started again. Starting it…
@@ -3301,7 +3301,7 @@ Darner : une autre couche de traduction, depuis ses versions GitHub ({0}). Il fa
 Custom: a fork of larp, from its GitHub repository or a zip.
 Personnalisé : un fork de larp, depuis son dépôt GitHub ou un zip.
 
-A larp zip put in this folder, next to {0}, is installed as soon as it appears.
+If you put a larp zip in this folder, next to {0}, Ignition installs it as soon as it appears.
 Un zip de larp mis dans ce dossier, à côté de {0}, est installé dès qu'il apparaît.
 
 Looking up the releases of {0} on GitHub…
@@ -3313,7 +3313,7 @@ Recherche des versions de {0} sur GitHub…
 Install a larp fork
 Installer un fork de larp
 
-Type the GitHub repository of the larp fork as owner/name, or paste its link. Ignition downloads the zip of its newest release and installs it; its updates come from there too.
+Type the fork's GitHub repository as owner/name, or paste its link. Ignition downloads the zip from its newest release and installs it. Updates for it also come from there.
 Tape le dépôt GitHub du fork de larp sous la forme owner/name, ou colle son lien. Ignition télécharge le zip de sa version la plus récente et l'installe ; ses mises à jour viennent aussi de là.
 
 Is your fork not on GitHub?
@@ -3355,31 +3355,31 @@ Les mises à jour viennent de {0}. Ses zips doivent contenir bin\larp.exe comme 
 {0} is installed from a zip. A newer one installs the same way: choose it below, or put it next to {1}.
 {0} est installé depuis un zip. Un plus récent s'installe de la même façon : choisis-le ci-dessous ou mets-le à côté de {1}.
 
-Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.
+Type the GitHub repository of a larp fork as owner/name, or paste its link, then press Use. Ignition finds its newest release and offers to install it in place of yours. It backs up your saves first.
 Tape le dépôt GitHub d'un fork de larp sous la forme owner/name, ou colle son lien, puis appuie sur Utiliser. Ignition cherche sa version la plus récente et propose de l'installer à la place de la tienne ; tes sauvegardes sont copiées avant.
 
 Updates come from larp again. Check now in Settings offers its newest release.
 Les mises à jour viennent de nouveau de larp. Vérifier maintenant dans les Réglages propose sa version la plus récente.
 
-Your saves, settings, options and game folder are kept, and so is the zip.
+Ignition keeps your saves, settings, options and game folder, and it leaves the zip where it is.
 Tes sauvegardes, réglages, options et dossier du jeu sont conservés, et le zip aussi.
 
 Install a fork from a zip or folder
 Installer un fork depuis un zip ou un dossier
 
-Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.
+Choose the fork's zip, or the folder you unzipped it into. If you put a zip next to {0}, Ignition also installs it as soon as it appears.
 Choisis le zip du fork, ou le dossier où il a été décompressé. Un zip posé à côté de {0} est aussi installé dès qu'il apparaît.
 
 HOW IGNITION READS A FORK
 COMMENT IGNITION LIT UN FORK
 
-larp.exe is looked for anywhere in it: in a bin\ folder, or with its files around it. Each file goes where Ignition keeps larp's own.
+Ignition looks for larp.exe anywhere inside it, in a bin\ folder or loose with its files around it. It puts each file where it keeps larp's own files.
 larp.exe est cherché partout dedans : dans un dossier bin\, ou avec ses fichiers autour. Chaque fichier va là où Ignition range ceux de larp.
 
-Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes.
+Ignition takes the version from its BUILD.txt. If a fork has no BUILD.txt, or one that isn't larp's, Ignition names it after the zip, the folder or its notes.
 Sa version vient de son BUILD.txt. Un fork dont le BUILD.txt n'est pas celui de larp, ou qui n'en a pas, est nommé d'après le nom du zip ou du dossier, ou ses notes.
 
-Its launch script (bin\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\extra-env.txt's.
+Ignition reads its launch script (bin\launch.ps1) but never runs it. Instead, Ignition passes larp the same switches from options.ini and from bin\extra-env.txt.
 Son script de lancement (bin\launch.ps1) est lu, jamais exécuté : les options qu'il donnerait à larp depuis options.ini sont passées par Ignition, et celles de bin\extra-env.txt aussi.
 
 Choose folder…
@@ -3394,16 +3394,16 @@ Choisis un dossier
 Yours: {0}\nIn the folder: {1}
 Le tien : {0}\nDans le dossier : {1}
 
-Your saves, settings, options and game folder are kept, and so is the folder.
+Ignition keeps your saves, settings, options and game folder, and it leaves the folder where it is.
 Tes sauvegardes, réglages, options et dossier du jeu sont gardés, et le dossier aussi.
 
-Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.
+Updates come from {0}, whatever the layout of its zips. If you pick larp, updates come from {1} again.
 Les mises à jour viennent de {0}, quelle que soit l'organisation de ses zips. Choisir larp revient à {1}.
 
-{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.
+Ignition installed {0} from a zip or folder. Install a newer one the same way, by choosing it below or by putting its zip next to {1}.
 {0} est installé depuis un zip ou un dossier. Un plus récent s'installe de la même façon : choisis-le ci-dessous, ou pose son zip à côté de {1}.
 
-The builds of larp below are community versions, not the official build.
+The larp builds below are community versions. None of them is the official build.
 Les builds de larp ci-dessous sont des versions communautaires, pas la build officielle.
 
 larp: a build of larp from its GitHub releases, the one for your {0} graphics card. Pick which: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) or dilih ({4}).
@@ -3412,13 +3412,13 @@ larp : une build de larp depuis ses releases GitHub, celle pour ta carte graphiq
 Custom: a fork of larp, from its GitHub repository, a zip or a folder.
 Personnalisé : un fork de larp, depuis son dépôt GitHub, un zip ou un dossier.
 
-An installation of larp was found next to Ignition:
+Ignition found a larp installation next to it:
 Une installation de larp a été trouvée à côté d'Ignition :
 
-Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\) too if it has some; the folder itself is left as it is.
+Do you want to use it? Ignition copies its files into its own folder, along with its saves and settings (data\) if it has any. The original folder stays as it is.
 Veux-tu l'utiliser ? Ses fichiers sont copiés dans le dossier d'Ignition, ses sauvegardes et réglages (data\) aussi s'il y en a ; le dossier lui-même reste tel quel.
 
-Do you want to use it? It is installed into Ignition's folder; the zip is left as it is.
+Do you want to use it? Ignition installs it into its own folder and leaves the zip as it is.
 Veux-tu l'utiliser ? Elle est installée dans le dossier d'Ignition ; le zip reste tel quel.
 
 larp found
@@ -3439,13 +3439,13 @@ Ce dossier contient trop de fichiers pour être un larp. Choisis le dossier où 
 Couldn't read that folder:
 Impossible de lire ce dossier :
 
-{0} holds no larp: there is no larp.exe in it.
+There's no larp.exe in {0}, so it holds no larp.
 {0} ne contient pas de larp : il n'y a pas de larp.exe dedans.
 
 larp.exe: {0}
 larp.exe : {0}
 
-It has no bin\ folder: the files around larp.exe go into bin\.
+It has no bin\ folder, so Ignition puts the files around larp.exe into bin\.
 Il n'a pas de dossier bin\ : les fichiers autour de larp.exe vont dans bin\.
 
 and
@@ -3460,19 +3460,19 @@ le nom du dossier
 Build: {0}, a larp fork, from its BUILD.txt.
 Build : {0}, un fork de larp, d'après son BUILD.txt.
 
-Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.
+Build: {0}. It has no BUILD.txt, so Ignition names it after {1}.
 Build : {0}. Il n'a pas de BUILD.txt, donc Ignition le nomme d'après {1}.
 
-Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.
+Build: {0}. Its BUILD.txt isn't larp's, so it's a fork. Ignition names it after {1}.
 Build : {0}. Son BUILD.txt n'est pas celui de larp, c'est donc un fork ; Ignition le nomme d'après {1}.
 
 Build: {0}, from its BUILD.txt.
 Build : {0}, d'après son BUILD.txt.
 
-It brings no {0}: those of your larp are kept.
+It doesn't bring {0}, so Ignition keeps your larp's.
 Il n'apporte pas {0} : ceux de ton larp sont gardés.
 
-It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\) once after installing.
+It doesn't bring {0}, which larp needs to start. Run its configure.cmd (in scripts\) once after installing.
 Il n'apporte pas {0}, dont larp a besoin pour démarrer : lance son configure.cmd (dans scripts\) une fois après l'installation.
 
 Launch script (bin\launch.ps1): its switches are passed too, as options.ini sets them: {0}.
@@ -3481,13 +3481,13 @@ Script de lancement (bin\launch.ps1) : ses options sont aussi passées, comme op
 Launch script (bin\launch.ps1): it sets nothing Ignition doesn't set itself.
 Script de lancement (bin\launch.ps1) : il ne règle rien qu'Ignition ne règle pas déjà.
 
-bin\extra-env.txt: its LARP_ lines are passed too.
+bin\extra-env.txt: Ignition also passes its LARP_ lines.
 bin\extra-env.txt : ses lignes LARP_ sont aussi passées.
 
 That folder is Ignition's own, or holds it. Choose the folder the fork is in.
 Ce dossier est celui d'Ignition, ou le contient. Choisis le dossier où est le fork.
 
-That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.
+That folder is inside the larp Ignition runs, and the install replaces it. Copy it somewhere else first.
 Ce dossier est dans le larp qu'Ignition lance, que l'installation remplace. Copie-le d'abord ailleurs.
 
 Copying its saves and settings…
@@ -3499,7 +3499,7 @@ Ses sauvegardes n'ont pas pu être copiées :
 Mod browser
 Navigateur de mods
 
-ReShade is being set up. Play when it's done.
+Ignition is setting up ReShade. Play when it's done.
 ReShade est en cours d'installation. Joue quand c'est fini.
 
 INSTALL RESHADE
@@ -3574,10 +3574,10 @@ Capture d'écran
 Show the frame rate in a corner (ReShade's own counter)
 Afficher les FPS dans un coin (le compteur de ReShade)
 
-Performance mode: the effects run faster, but can't be changed in the game
+Performance mode (the effects run faster, but you can't change them in the game)
 Mode performance : les effets tournent plus vite, mais ne peuvent pas être changés en jeu
 
-ReShade's menu in the game sets every effect and its values; what you change there is saved into the look in use. Its controls are the mouse and keyboard: the controller stays the game's.
+ReShade's menu in the game sets every effect and its values, and saves your changes into the look you're using. You control it with the mouse and keyboard, and the controller keeps controlling the game.
 Le menu de ReShade en jeu règle chaque effet et ses valeurs ; ce que tu y changes est enregistré dans le rendu utilisé. Il se pilote à la souris et au clavier : la manette reste au jeu.
 
 SCREENSHOTS
@@ -3592,25 +3592,25 @@ CHANGER…
 EFFECT PACKAGES
 PAQUETS D'EFFETS
 
-The packages ReShade's own setup offers, each downloaded from its GitHub repository. The looks above use SweetFX's effects. A package you untick is taken out again.
+The packages ReShade's own setup offers. Ignition downloads each one from its GitHub repository. The looks above use SweetFX's effects. If you untick a package, Ignition removes it.
 Les paquets que propose l'installeur de ReShade lui-même, chacun téléchargé depuis son dépôt GitHub. Les rendus ci-dessus utilisent les effets de SweetFX. Un paquet que tu décoches est retiré.
 
 ABOUT RESHADE
 À PROPOS DE RESHADE
 
-ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it beside {1} as dxgi.dll; it is never run outside the game. If the game doesn't start or its picture goes wrong with ReShade, turn it off here.
+ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it next to {1} as dxgi.dll. It only ever runs inside the game. If the game doesn't start or its picture looks wrong with ReShade, turn it off here.
 ReShade est fait par crosire et ne fait partie ni d'Ignition ni de {0}. Ignition le télécharge depuis reshade.me et le place à côté de {1} sous le nom dxgi.dll ; il n'est jamais lancé hors du jeu. Si le jeu ne démarre pas ou si l'image déraille avec ReShade, désactive-le ici.
 
-{0} already has a dxgi.dll that isn't ReShade (another tool's). Ignition leaves it alone, so ReShade can't go in beside it.
+{0} already has a dxgi.dll from another tool. Ignition leaves it alone, so ReShade can't go next to it.
 {0} contient déjà un dxgi.dll qui n'est pas ReShade (celui d'un autre outil). Ignition n'y touche pas, donc ReShade ne peut pas y aller.
 
-ReShade isn't installed. It draws effects over the game's picture: sharper, more colourful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}: Home opens its menu in the game.
+ReShade isn't installed. It draws effects over the game's picture to make it sharper, more colorful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}. Press Home in the game to open its menu.
 ReShade n'est pas installé. Il dessine des effets par-dessus l'image du jeu : plus nette, plus colorée ou plus cinéma. Ignition le télécharge depuis reshade.me et le règle pour {0} : Début ouvre son menu en jeu.
 
-ReShade {0} is installed and on. Home, or the key below, opens its menu in the game.
+ReShade {0} is installed and on. Press Home, or the key below, in the game to open its menu.
 ReShade {0} est installé et activé. Début, ou la touche ci-dessous, ouvre son menu en jeu.
 
-ReShade {0} is installed but off: the game starts without it.
+ReShade {0} is installed but off, so the game starts without it.
 ReShade {0} est installé mais désactivé : le jeu démarre sans lui.
 
 ReShade {0} is out.
@@ -3619,7 +3619,7 @@ ReShade {0} est sorti.
 ReShade saves screenshots (PNG) into {0}
 ReShade enregistre les captures (PNG) dans {0}
 
-Stop the game first: ReShade reads its settings when the game starts.
+Stop the game first, because ReShade reads its settings when the game starts.
 Arrête d'abord le jeu : ReShade lit ses réglages au démarrage du jeu.
 
 Saved. ReShade uses it the next time the game starts.
@@ -3634,16 +3634,16 @@ Impossible d'installer ReShade :
 Downloading {0}… {1}%
 Téléchargement de {0}… {1} %
 
-reshade.me didn't say which ReShade is the newest.
+reshade.me didn't say which ReShade version is the newest.
 reshade.me n'a pas indiqué quel ReShade est le plus récent.
 
-ReShade is installed with the Sharper look. Home opens its menu in the game.
+ReShade is installed with the Sharper look. Press Home in the game to open its menu.
 ReShade est installé avec le rendu Plus net. Début ouvre son menu en jeu.
 
-ReShade is installed. It's used the next time the game starts.
+ReShade is installed. The game uses it the next time it starts.
 ReShade est installé. Il est utilisé au prochain lancement du jeu.
 
-ReShade is on. It's used the next time the game starts.
+ReShade is on. The game uses it the next time it starts.
 ReShade est activé. Il est utilisé au prochain lancement du jeu.
 
 ReShade is off: the game starts without it.
@@ -3652,25 +3652,25 @@ ReShade est désactivé : le jeu démarre sans lui.
 Uninstall ReShade?
 Désinstaller ReShade ?
 
-ReShade, its settings, effects and looks are taken out of {0} and go to the Recycle Bin. The game starts without it.
+Ignition moves ReShade, its settings, effects and looks out of {0} to the Recycle Bin. The game starts without it.
 ReShade, ses réglages, ses effets et ses rendus sont retirés de {0} et vont dans la Corbeille. Le jeu démarre sans lui.
 
 ReShade is uninstalled.
 ReShade est désinstallé.
 
-The {0} look is set. It's used the next time the game starts.
+The {0} look is set. The game uses it the next time it starts.
 Le rendu {0} est choisi. Il est utilisé au prochain lancement du jeu.
 
-{0} is installed. Its effects are in ReShade's menu the next time the game starts.
+Ignition installed {0}. Its effects show in ReShade's menu the next time the game starts.
 {0} est installé. Ses effets sont dans le menu de ReShade au prochain lancement du jeu.
 
 {0} is taken out.
 {0} est retiré.
 
-The look is None now: the others need its effects.
+The look is now None, because the other looks need its effects.
 Le rendu est maintenant Aucun : les autres ont besoin de ses effets.
 
-{0} already has a dxgi.dll that isn't ReShade. Take it out first.
+{0} already has a dxgi.dll that isn't ReShade. Remove it first.
 {0} contient déjà un dxgi.dll qui n'est pas ReShade. Retire-le d'abord.
 
 The download from reshade.me isn't ReShade.
@@ -3685,10 +3685,10 @@ Garder tes mods ?
 Installing this larp replaces bin\, where these are kept: {0}.
 Installer ce larp remplace bin\, où se trouvent : {0}.
 
-Update with mods: they come along into the new build, as they are.
+Update with mods. They move into the new build as they are.
 Mettre à jour avec les mods : ils passent dans le nouveau build tels quels.
 
-Update without mods: every mod is uninstalled and VISE and ReShade go with the old bin\. Install them again from Mods whenever you like.
+Update without mods. Ignition uninstalls every mod, and VISE and ReShade stay with the old bin\. You can install them again from Mods whenever you like.
 Mettre à jour sans les mods : chaque mod est désinstallé, VISE et ReShade partent avec l'ancien bin\. Réinstalle-les depuis Mods quand tu veux.
 
 Mods made for one larp build usually work on the next. If the game crashes after the update, update without them.
@@ -3703,22 +3703,22 @@ Mettre à jour avec mods
 Not updated; nothing was changed.
 Pas de mise à jour ; rien n'a changé.
 
-Mods are off: the game starts without VISE, ReShade and every mod.
+Mods are off. The game starts without VISE, ReShade and every mod.
 Les mods sont désactivés : le jeu démarre sans VISE, ReShade ni aucun mod.
 
-ReShade {0} is off with the other mods (Mods on (VISE) is unticked). It comes back with them.
+ReShade {0} is off because the other mods are off (Mods on (VISE) is unticked). It comes back when you turn them on.
 ReShade {0} est désactivé avec les autres mods (« Mods activés (VISE) » n'est pas coché). Il revient avec eux.
 
-No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods) when the game starts.
+No mods yet. When the game starts, Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods).
 Pas encore de mods. Darner charge les fichiers .dll de son dossier de mods (%LOCALAPPDATA%\darner\mods) au démarrage du jeu.
 
-Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded.
+Darner loads the ticked mods when it starts the game. Unticked mods stay in its mods folder but don't load.
 Les mods cochés sont chargés quand Darner démarre le jeu. Les autres restent dans son dossier de mods mais ne sont pas chargés.
 
 OPEN EFFECTS FOLDER
 OUVRIR LE DOSSIER DES EFFETS
 
-Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
+Put your own effects (.fx files, with their .fxh files) in this folder. ReShade's menu lists them the next time the game starts.
 Tes propres effets (fichiers .fx, avec leurs .fxh) vont dans ce dossier : le menu de ReShade les affiche au prochain démarrage du jeu.
 
 This mod needs {0}, and it isn't there.
@@ -3727,10 +3727,10 @@ Ce mod a besoin de {0}, et le fichier n'est pas là.
 HIDE CURSOR HOTKEY
 RACCOURCI POUR MASQUER LE CURSEUR
 
-Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Press it in the game to hide the mouse pointer, and press it again to show it. The pointer comes back on its own when you switch to another window or the game closes. Click the button, then press the keys. Backspace turns it off.
 Appuyé dans le jeu, il masque le pointeur de la souris, et appuyé de nouveau il le réaffiche. Le pointeur revient tout seul quand tu passes à une autre fenêtre ou que le jeu se ferme. Clique sur le bouton, puis appuie sur les touches ; Retour arrière le désactive.
 
-A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+A folder of its own keeps them together. New folder makes one here, Choose folder lets you pick or make one somewhere else, and then {0} moves there.
 Un dossier à part les garde ensemble. Nouveau dossier en crée un ici, Choisir un dossier te permet d'en choisir ou d'en créer un ailleurs, et {0} y est déplacé.
 
 New folder
@@ -3742,28 +3742,28 @@ Choisis ou crée le dossier où ira larp.
 Ignition couldn't be moved there:
 Ignition n'a pas pu être déplacé là :
 
-Your settings and saves were brought over from {0}.
+Ignition brought your settings and saves over from {0}.
 Tes réglages et sauvegardes ont été repris de {0}.
 
 MODERN
 MODERNE
 
-PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.
+PC is larp's own Classic PC layout and matches the game's Default control scheme. Space jumps, Shift runs, Ctrl crouches, B is melee, and F and E interact. larp adds the keys of newer builds to it automatically. Modern is larp's older layout, which puts jump on Shift. Only pick it if the game's control scheme is set to Classic. If you change a key, the layout becomes Custom.
 PC est la disposition Classic PC de larp, pour le schéma de contrôle Par défaut du jeu : Espace saute, Maj court, Ctrl s'accroupit, B attaque au corps à corps, F et E interagissent, et larp y ajoute lui-même les touches des nouvelles versions. Moderne est l'ancienne disposition de larp, qui met Maj sur le saut : choisis-la seulement si le schéma de contrôle du jeu est sur Classique. Changer une touche la rend Personnalisée.
 
-SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game.
+SDL3.dll is in larp's bin folder. While it's there, larp reads controllers through SDL, and the adaptive triggers and light bar don't get anything from the game.
 SDL3.dll est dans le dossier bin de larp. Tant qu'il y est, larp lit les manettes via SDL, et les gâchettes adaptatives et la barre lumineuse ne reçoivent rien du jeu.
 
 Turn SDL3.dll off
 Désactiver SDL3.dll
 
-SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.
+Ignition renamed SDL3.dll to SDL3.dll.off. The adaptive triggers and light bar will work the next time you start the game.
 SDL3.dll est désactivé (renommé en SDL3.dll.off) : les gâchettes adaptatives et la barre lumineuse marchent dès le prochain lancement.
 
 Couldn't rename SDL3.dll:
 Impossible de renommer SDL3.dll :
 
-Haptics over USB: the game's vibration through the DualSense's own motors
+Haptics over USB (the game's vibration through the DualSense's own motors)
 Haptique en USB : les vibrations du jeu par les moteurs du DualSense
 
 Trigger strength
@@ -3778,7 +3778,7 @@ MOYENNE
 WEAK
 FAIBLE
 
-Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.
+Ignition only passes a setting to larp if you changed it from the default. A setting passed this way overrides larp's own F10 > Controls. If you leave everything at the defaults, F10 decides. Builds that don't have these settings ignore them.
 Seul ce que tu changes par rapport au défaut est transmis à larp au lancement du jeu, et cela passe alors avant F10 > Controls de larp. Laissé par défaut, c'est F10 qui décide. Les versions sans ces options les ignorent.
 
 Changelog

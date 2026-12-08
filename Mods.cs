@@ -331,12 +331,12 @@ namespace Ignition
                 case "root": baseDir = pkg.Root; break;
                 case "saves":                                                         // the game's saves (a save mod); every save is backed up first
                     baseDir = Saves.Home(pkg);
-                    if (baseDir == null) throw new InvalidOperationException(L.T("Start the game and save once first: this mod goes beside your saves."));
+                    if (baseDir == null) throw new InvalidOperationException(L.T("Start the game and save once first, because this mod goes next to your saves."));
                     if (!savesBackedUp) { Tools.BackupSaves(pkg); savesBackedUp = true; }
                     break;
                 case "game":
                     baseDir = gameDir();
-                    if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir)) throw new InvalidOperationException(L.T("Choose the game folder first: this mod installs into it."));
+                    if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir)) throw new InvalidOperationException(L.T("Choose the game folder first, because this mod installs into it."));
                     break;
                 default: throw new InvalidOperationException("Unknown place in the mod's steps: " + to);
             }

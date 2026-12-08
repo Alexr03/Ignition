@@ -75,7 +75,7 @@ namespace Ignition
             actions.Controls.AddRange(new Control[] { play, export, open, delete });
             var note = new Label
             {
-                Text = L.T("Play from this save makes it the newest save larp tells the game about, then starts the game: load it from the game's menu if it doesn't start there. The name is the one larp keeps for the save; the game may show its own. What is inside a save (money, progress) is the game's own format and can't be changed here."),
+                Text = L.T("Play from this save makes it the newest save larp tells the game about, then starts the game. If the game doesn't start on it, load it from the game's menu. The name is the one larp keeps for the save, and the game may show a different one. Ignition can't change what's inside a save (money, progress), because that's the game's own format."),
                 AutoSize = true, MaximumSize = new Size(W - right - left, 0), ForeColor = Theme.DialogText, UseMnemonic = false,
                 Location = new Point(left, 0), Margin = new Padding(0),
             };
@@ -115,7 +115,7 @@ namespace Ignition
         bool Refused()
         {
             if (!gameRunning()) return false;
-            Say(L.T("Close the game first: it may write the save while it runs."), Theme.PictureWarn);
+            Say(L.T("Close the game first, because it may write the save while it runs."), Theme.PictureWarn);
             return true;
         }
 
@@ -158,7 +158,7 @@ namespace Ignition
         {
             if (Refused()) return;
             if (Dialog.Show(this, L.T("Delete the save?"),
-                    L.F("\"{0}\" goes to the Recycle Bin, and every save is backed up first, so you can get it back.", save.Title),
+                    L.F("\"{0}\" goes to the Recycle Bin. Ignition backs up every save first, so you can get it back.", save.Title),
                     new[] { L.T("Cancel"), L.T("Delete") }, 1, 0) != 1) return;
             try
             {

@@ -63,7 +63,7 @@ namespace Ignition
             int left = header.TextLeft, textW = W - left - right;
             // first of all: where the official build of larp is (the builds below are community versions)
             string recommendText = L.F("I recommend getting the official build of larp from larp's Fluxer server: {0}", GitHub.FluxerInvite)
-                                   + "\n" + L.T("The builds of larp below are community versions, not the official build.");
+                                   + "\n" + L.T("The larp builds below are community versions. None of them is the official build.");
             var recommend = new LinkLabel
             {
                 Text = recommendText, Font = Theme.Z(Theme.Pick("Text Bold", 11.25f)), ForeColor = Theme.Heading, AutoSize = true,
@@ -123,7 +123,7 @@ namespace Ignition
                   GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA", GitHub.Builds[0].Repo, GitHub.Builds[1].Repo, GitHub.Builds[2].Repo, GitHub.Builds[3].Repo)
             + "\n" + L.F("Darner: another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.", Darner.Repo)
             + "\n" + L.T("Custom: a fork of larp, from its GitHub repository, a zip or a folder.")
-            + "\n\n" + L.F("A larp zip put in this folder, next to {0}, is installed as soon as it appears.", Path.GetFileName(Application.ExecutablePath))
+            + "\n\n" + L.F("If you put a larp zip in this folder, next to {0}, Ignition installs it as soon as it appears.", Path.GetFileName(Application.ExecutablePath))
             + "\n\n" + folder;
 
         void Waiting(string note = null)
@@ -195,10 +195,10 @@ namespace Ignition
         bool AskFound(PackageUpdate u)
         {
             string what = u.IsFork ? PackageUpdate.Describe(u.BuildLine) : "larp " + (PackageUpdate.Describe(u.BuildLine) ?? u.BuildLine);
-            string text = L.T("An installation of larp was found next to Ignition:") + "\n\n" + what.Trim() + "\n" + u.ZipPath
+            string text = L.T("Ignition found a larp installation next to it:") + "\n\n" + what.Trim() + "\n" + u.ZipPath
                 + (u.IsFork || u.Flat ? "\n\n" + u.Findings() : "")
-                + "\n\n" + (u.IsFolder ? L.T("Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\\) too if it has some; the folder itself is left as it is.")
-                                       : L.T("Do you want to use it? It is installed into Ignition's folder; the zip is left as it is."));
+                + "\n\n" + (u.IsFolder ? L.T("Do you want to use it? Ignition copies its files into its own folder, along with its saves and settings (data\\) if it has any. The original folder stays as it is.")
+                                       : L.T("Do you want to use it? Ignition installs it into its own folder and leaves the zip as it is."));
             if (Dialog.Show(null, L.T("larp found"), text, new[] { L.T("No, see other options"), L.T("Use it") }) != 1) return false;
             if (!FolderIsFree(u.ZipPath))
             {
@@ -225,7 +225,7 @@ namespace Ignition
             int r = Dialog.Show(Opacity > 0 ? this : null, L.T("Install here?"),
                 L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                 + "\n\n" + folder + "\n\n"
-                + L.F("A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.", self),
+                + L.F("A folder of its own keeps them together. New folder makes one here, Choose folder lets you pick or make one somewhere else, and then {0} moves there.", self),
                 new[] { L.T("Cancel"), L.T("Choose folder…"), L.T("New folder"), L.T("Install here") });
             if (r == 3) return true;
             string target;

@@ -113,7 +113,7 @@ namespace Ignition
 
         public ForkRepoWindow(string folder) : base(L.T("Install a larp fork"))
         {
-            AddText(L.T("Type the GitHub repository of the larp fork as owner/name, or paste its link. Ignition downloads the zip of its newest release and installs it; its updates come from there too."));
+            AddText(L.T("Type the fork's GitHub repository as owner/name, or paste its link. Ignition downloads the zip from its newest release and installs it. Updates for it also come from there."));
             var frame = new Panel { BackColor = Theme.Field, Location = new Point(left, y), Size = new Size(textW, S(48)) };
             box = new TextBox
             {
@@ -178,7 +178,7 @@ namespace Ignition
             if (repo == null)
             {
                 error.Text = box.Text.Trim().Length == 0 ? L.T("Type the fork's repository first.")
-                                                          : L.T("That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.");
+                                                          : L.T("That isn't a GitHub repository. Type it as owner/name, for example gamingwithhomie/larp.");
                 box.Focus();
                 return;
             }
@@ -199,12 +199,12 @@ namespace Ignition
         public ForkZipWindow(string folder) : base(L.T("Install a fork from a zip or folder"))
         {
             this.folder = folder;
-            AddText(L.F("Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.",
+            AddText(L.F("Choose the fork's zip, or the folder you unzipped it into. If you put a zip next to {0}, Ignition also installs it as soon as it appears.",
                         Path.GetFileName(Application.ExecutablePath)));
             AddText(L.T("HOW IGNITION READS A FORK"), Theme.Pick("Text Bold", 8.25f), Theme.Label, after: 8);
-            AddText("•  " + L.T("larp.exe is looked for anywhere in it: in a bin\\ folder, or with its files around it. Each file goes where Ignition keeps larp's own."), after: 8);
-            AddText("•  " + L.T("Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes."), after: 8);
-            AddText("•  " + L.T("Its launch script (bin\\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\\extra-env.txt's."));
+            AddText("•  " + L.T("Ignition looks for larp.exe anywhere inside it, in a bin\\ folder or loose with its files around it. It puts each file where it keeps larp's own files."), after: 8);
+            AddText("•  " + L.T("Ignition takes the version from its BUILD.txt. If a fork has no BUILD.txt, or one that isn't larp's, Ignition names it after the zip, the folder or its notes."), after: 8);
+            AddText("•  " + L.T("Ignition reads its launch script (bin\\launch.ps1) but never runs it. Instead, Ignition passes larp the same switches from options.ini and from bin\\extra-env.txt."));
             error = new Label { AutoSize = false, Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.Bad, Location = new Point(left, y), Size = new Size(textW, S(48)), BackColor = Color.Transparent };
             Controls.Add(error);
             y = error.Bottom;

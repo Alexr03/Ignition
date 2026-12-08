@@ -57,7 +57,7 @@ namespace Ignition
         /// <summary>Said wherever larp is installed from its default repository: that larp is a community version.</summary>
         public static string CommunityNote(string repo) =>
             KnownLarp(repo)
-                ? L.F("Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.", KnownLarp(repo) ? repo : DefaultLarpRepo)
+                ? L.F("Note: the larp Ignition installs ({0}) is a community version of larp made by its own authors. It isn't the original larp, and Ignition didn't make it.", KnownLarp(repo) ? repo : DefaultLarpRepo)
                 : null;
         public const string IgnitionRepo = "zro-zro-zro-zro/Ignition";
 
@@ -138,7 +138,7 @@ namespace Ignition
                         string when = "";
                         if (r.Headers["X-RateLimit-Remaining"] == "0" && long.TryParse(r.Headers["X-RateLimit-Reset"], out long reset))
                             when = " " + L.F("Try again after {0}.", DateTimeOffset.FromUnixTimeSeconds(reset).ToLocalTime().ToString("t", L.Culture));
-                        throw new IOException(L.T("GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).") + when, ex);
+                        throw new IOException(L.T("GitHub's check limit for your internet address is used up for now. Everyone on the same VPN or network shares it.") + when, ex);
                     }
                     throw;
                 }

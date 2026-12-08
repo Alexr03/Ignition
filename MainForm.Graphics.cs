@@ -187,12 +187,12 @@ namespace Ignition
                 c.Good = Can(src);
                 switch (key + "/" + v)
                 {
-                    case "upscaler/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC: larp takes DLSS where the card has it, else FSR.", Name(byDefault)); break;
+                    case "upscaler/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC. larp uses DLSS if the card supports it, and FSR otherwise.", Name(byDefault)); break;
                     case "upscaler/off": c.Maker = L.T("The game's own"); c.About = L.T("The game's own upscaler, from two thirds of the screen's size."); break;
                     case "upscaler/dlss": c.Maker = "NVIDIA"; c.About = L.T("AI upscaling, the sharpest picture. NVIDIA RTX cards."); break;
                     case "upscaler/fsr": c.Maker = "AMD"; c.About = L.T("FSR 4 on the AMD cards that have it, else FSR 3.1. Runs on any card."); break;
                     case "upscaler/dittosr": c.Maker = L.T("Add-on"); c.About = L.T("An upscaler of its own, in bin\\dittosr, set up by its dittosr.ini."); break;
-                    case "frame_generator/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC: larp takes DLSS where the card has it, else FSR.", Name(byDefault)); break;
+                    case "frame_generator/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC. larp uses DLSS if the card supports it, and FSR otherwise.", Name(byDefault)); break;
                     case "frame_generator/dlss": c.Maker = "NVIDIA"; c.About = L.T("Up to 6x on RTX 50 cards, 2x on RTX 40."); break;
                     case "frame_generator/fsr": c.Maker = "AMD"; c.About = L.T("2x, on any card."); break;
                     case "frame_generator/mvfg": c.Maker = L.T("larp's own"); c.About = L.T("Up to 6x, on any card."); break;
@@ -307,7 +307,7 @@ namespace Ignition
                 string n = Effective("frame_generation");
                 bad = false;
                 if (n == "off") text = L.T("Off") + Tag("frame_generation");
-                else if (up == "off") { text = L.F("{0}, but it needs an upscaler: off while the upscaler is off.", n); bad = true; }
+                else if (up == "off") { text = L.F("{0}, but it needs an upscaler, so it's off while the upscaler is off.", n); bad = true; }
                 else
                 {
                     string gen = Effective("frame_generator");
@@ -322,7 +322,7 @@ namespace Ignition
 
                 string reflex = Effective("reflex");
                 useValue["reflex"].Text = ValueName(Opt("reflex"), reflex) + Tag("reflex")
-                    + (reflex != "off" && card != null && !card.Nvidia ? "\n" + L.T("NVIDIA cards only: it does nothing on this card.") : "");
+                    + (reflex != "off" && card != null && !card.Nvidia ? "\n" + L.T("NVIDIA cards only, so it does nothing on this card.") : "");
                 useValue["texture_detail"].Text = ValueName(Opt("texture_detail"), Effective("texture_detail")) + Tag("texture_detail");
 
                 // the upscaler's own options, for the upscaler the game will use
@@ -349,7 +349,7 @@ namespace Ignition
                     ShowUse(); Saved();
                 };
                 var modelRow = OptionRow(L.T("DLSS model"), model);
-                var modelHint = Hint(L.T("The AI model DLSS draws the picture with. J and K are DLSS 4's; L and M are the newer DLSS 4.5 ones, M made for Performance and L for Ultra Performance. larp asks for M by itself."));
+                var modelHint = Hint(L.T("The AI model DLSS uses to draw the picture. J and K are from DLSS 4. L and M are the newer DLSS 4.5 models. M is made for Performance and L for Ultra Performance. larp picks M by default."));
                 add(modelRow); add(modelHint);
                 dlssRows = new Control[] { modelRow, modelHint };
 
@@ -362,7 +362,7 @@ namespace Ignition
                     Saved();
                 };
                 var exposureRow = OptionRow(L.T("FSR auto exposure"), exposure);
-                var exposureHint = Hint(L.T("FSR can work out the picture's brightness itself, where the game asks it to. Off leaves that to the game. Experimental: try Off if the brightness looks wrong under FSR."));
+                var exposureHint = Hint(L.T("FSR can work out the picture's brightness itself when the game asks it to. Off leaves that to the game. This is experimental, so try Off if the brightness looks wrong with FSR."));
                 add(exposureRow); add(exposureHint);
                 fsrRows = new Control[] { exposureRow, exposureHint };
             }
@@ -414,8 +414,8 @@ namespace Ignition
 
             add(SectionLabel(L.T("PRESET")));
             add(Note(file == null
-                ? L.T("These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.")
-                : L.T("Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.")));
+                ? L.T("Ignition writes these into larp's settings file. larp creates that file the first time the game runs, so start the game once, then set them here.")
+                : L.T("The game reads these when it starts. While it runs, they're locked here, so change them in its F10 menu, which saves them as well. Default keeps the game's own value.")));
             presetSeg.Changed += (s, e) =>
             {
                 if (presetSeg.Index >= presets.Length) { ShowPreset(); return; } // Custom: what the options below say
@@ -430,7 +430,7 @@ namespace Ignition
             auto.Click += (s, e) =>
             {
                 if (Dialog.Show(this, L.T("Auto-detect larp's settings?"),
-                        L.T("Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included."),
+                        L.T("Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace all the settings you set yourself."),
                         new[] { L.T("Cancel"), L.T("Auto-detect") }) != 1) return;
                 var screen = System.Windows.Forms.Screen.FromControl(this).Bounds;
                 var (values, why) = LarpSettings.Detect(LarpSettings.DetectCard(), screen.Width, screen.Height);
@@ -446,7 +446,7 @@ namespace Ignition
                 if (!tested)
                 {
                     add(SectionLabel(L.T("UNTESTED GAME SETTINGS")));
-                    add(Note(L.T("larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.")));
+                    add(Note(L.T("larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed that the game uses them. Many may change nothing, including render distance and shadows. For more frames, lower the resolution, the upscaler mode or texture detail above.")));
                 }
                 foreach (var (group, title) in LarpSettings.Groups)
                 {

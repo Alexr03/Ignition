@@ -59,7 +59,7 @@ namespace Ignition
                 };
                 add(OptionRow(L.T("Game runs on"), gpu));
                 add(Note(L.T("Windows' own graphics setting for the game (Settings > System > Display > Graphics).")
-                         + (darner ? "" : " " + L.T("larp asks Windows for the high performance card itself, so it may use that one whatever is picked here."))));
+                         + (darner ? "" : " " + L.T("larp asks Windows for the high performance card itself, so it may use that one whatever you pick here."))));
             }
             else if (cards.Count == 1) add(Note(L.T("This PC has one graphics card, so the game runs on it.")));
 
@@ -106,7 +106,7 @@ namespace Ignition
                 if (game != null) ApplyGameAudio(game);
             };
             add(OptionRow(L.T("Sound output"), pick));
-            add(Note(L.T("The output GTA VI plays on, set as Windows' volume mixer sets it. Ignition sets it each time the game starts, as soon as the game makes a sound.")));
+            add(Note(L.T("The output GTA VI plays sound on, as the Windows volume mixer sets it. Ignition sets it every time the game starts, as soon as the game plays a sound.")));
         }
 
         /// <summary>Puts the game's sound on the output picked in Settings: Windows takes it once the game has opened

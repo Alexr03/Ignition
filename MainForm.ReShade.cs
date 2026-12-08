@@ -94,10 +94,10 @@ namespace Ignition
             rsFps = new BoxCheck(L.T("Show the frame rate in a corner (ReShade's own counter)")) { Margin = new Padding(0, S(6), 0, S(4)) };
             rsFps.CheckedChanged += (s, e) => SetReShadeValue("OVERLAY", "ShowFPS", rsFps.Checked ? "1" : "0");
             Add(rsFps);
-            rsPerformance = new BoxCheck(L.T("Performance mode: the effects run faster, but can't be changed in the game")) { Margin = new Padding(0, S(6), 0, S(4)) };
+            rsPerformance = new BoxCheck(L.T("Performance mode (the effects run faster, but you can't change them in the game)")) { Margin = new Padding(0, S(6), 0, S(4)) };
             rsPerformance.CheckedChanged += (s, e) => SetReShadeValue("GENERAL", "PerformanceMode", rsPerformance.Checked ? "1" : "0");
             Add(rsPerformance);
-            Add(Note(L.T("ReShade's menu in the game sets every effect and its values; what you change there is saved into the look in use. Its controls are the mouse and keyboard: the controller stays the game's.")));
+            Add(Note(L.T("ReShade's menu in the game sets every effect and its values, and saves your changes into the look you're using. You control it with the mouse and keyboard, and the controller keeps controlling the game.")));
 
             Add(SectionLabel(L.T("SCREENSHOTS")));
             rsShots = Note("");
@@ -109,18 +109,18 @@ namespace Ignition
             Add(Row(rsShotsOpen, rsShotsChange));
 
             Add(SectionLabel(L.T("EFFECT PACKAGES")));
-            Add(Note(L.T("The packages ReShade's own setup offers, each downloaded from its GitHub repository. The looks above use SweetFX's effects. A package you untick is taken out again.")));
+            Add(Note(L.T("The packages ReShade's own setup offers. Ignition downloads each one from its GitHub repository. The looks above use SweetFX's effects. If you untick a package, Ignition removes it.")));
             rsPackages = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Dock = DockStyle.Top, Margin = new Padding(0) };
             Add(rsPackages);
             var effectsOpen = Pill(L.T("OPEN EFFECTS FOLDER"));
             effectsOpen.Click += (s, e) => { string d = ReShade.EffectsFolder(pkg); try { Directory.CreateDirectory(d); } catch { } OpenFolder(d); };
             Add(Row(effectsOpen));
-            Add(Note(L.T("Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.")));
+            Add(Note(L.T("Put your own effects (.fx files, with their .fxh files) in this folder. ReShade's menu lists them the next time the game starts.")));
             try { if (ReShade.HasPackageCache) FillReShadePackages(ReShade.Packages(false)); } catch { }
 
             rsWhenInstalled.AddRange(t.Controls.Cast<Control>().Skip(installedFrom));
             Add(SectionLabel(L.T("ABOUT RESHADE")));
-            Add(Note(L.F("ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it beside {1} as dxgi.dll; it is never run outside the game. If the game doesn't start or its picture goes wrong with ReShade, turn it off here.", ReShade.LayerName(pkg), Path.GetFileName(pkg.LayerExe))));
+            Add(Note(L.F("ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it next to {1} as dxgi.dll. It only ever runs inside the game. If the game doesn't start or its picture looks wrong with ReShade, turn it off here.", ReShade.LayerName(pkg), Path.GetFileName(pkg.LayerExe))));
             var site = Link("reshade.me", () => { try { Process.Start(ReShade.Site); } catch { } });
             site.Margin = new Padding(S(1), 0, 0, S(8));
             Add(site);
@@ -188,11 +188,11 @@ namespace Ignition
             bool have = ReShade.Installed(pkg), on = have && ReShade.Enabled(pkg), foreign = ReShade.Foreign(pkg);
             var mine = have ? ReShade.InstalledVersion(pkg) : null;
             bool newer = rsLatest.HasValue && (!have || mine == null || rsLatest.Value.Version > mine);
-            rsState.Text = foreign ? L.F("{0} already has a dxgi.dll that isn't ReShade (another tool's). Ignition leaves it alone, so ReShade can't go in beside it.", ReShade.FolderName(pkg))
-                : !have ? L.F("ReShade isn't installed. It draws effects over the game's picture: sharper, more colourful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}: Home opens its menu in the game.", ReShade.LayerName(pkg))
-                : (on ? L.F("ReShade {0} is installed and on. Home, or the key below, opens its menu in the game.", mine)
-                      : ReShade.Paused(pkg) ? L.F("ReShade {0} is off with the other mods (Mods on (VISE) is unticked). It comes back with them.", mine)
-                      : L.F("ReShade {0} is installed but off: the game starts without it.", mine))
+            rsState.Text = foreign ? L.F("{0} already has a dxgi.dll from another tool. Ignition leaves it alone, so ReShade can't go next to it.", ReShade.FolderName(pkg))
+                : !have ? L.F("ReShade isn't installed. It draws effects over the game's picture to make it sharper, more colorful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}. Press Home in the game to open its menu.", ReShade.LayerName(pkg))
+                : (on ? L.F("ReShade {0} is installed and on. Press Home, or the key below, in the game to open its menu.", mine)
+                      : ReShade.Paused(pkg) ? L.F("ReShade {0} is off because the other mods are off (Mods on (VISE) is unticked). It comes back when you turn them on.", mine)
+                      : L.F("ReShade {0} is installed but off, so the game starts without it.", mine))
                   + (newer ? " " + L.F("ReShade {0} is out.", rsLatest.Value.Version) : "");
             rsInstall.Text = Theme.Case(have ? (newer ? L.F("UPDATE TO {0}", rsLatest.Value.Version) : L.T("REINSTALL")) : L.T("INSTALL RESHADE"));
             rsInstall.Size = rsInstall.MinimumSize = new Size(rsInstall.TextWidth + S(52), S(44));
@@ -235,7 +235,7 @@ namespace Ignition
         bool ReShadeWaits()
         {
             if (game == null) return false;
-            SayReShade(L.T("Stop the game first: ReShade reads its settings when the game starts."), Theme.Bad);
+            SayReShade(L.T("Stop the game first, because ReShade reads its settings when the game starts."), Theme.Bad);
             ShowReShade();
             return true;
         }
@@ -321,7 +321,7 @@ namespace Ignition
             bool first = !ReShade.Installed(pkg) && !File.Exists(ReShade.Ini(pkg));
             RunReShade(token =>
             {
-                var latest = rsLatest ?? ReShade.Latest() ?? throw new InvalidOperationException(L.T("reshade.me didn't say which ReShade is the newest."));
+                var latest = rsLatest ?? ReShade.Latest() ?? throw new InvalidOperationException(L.T("reshade.me didn't say which ReShade version is the newest."));
                 rsLatest = latest;
                 ReShade.Install(pkg, latest.Version, latest.Url, f => Progress("ReShade", f), token);
                 Log("ReShade " + latest.Version + " installed in " + ReShade.FolderName(pkg) + " as dxgi.dll");
@@ -329,8 +329,8 @@ namespace Ignition
                 EnsurePackage(ReShade.SweetFX, token);
                 if (first) ReShade.SetLook(pkg, "sharp"); // set up with a look to start with: Sharper
                 if (IsHandleCreated) BeginInvoke((Action)(() => { var l = rsPackageList; if (l != null && rsPackageBoxes.Count == 0) FillReShadePackages(l); }));
-            }, first ? L.T("ReShade is installed with the Sharper look. Home opens its menu in the game.")
-                     : L.T("ReShade is installed. It's used the next time the game starts."));
+            }, first ? L.T("ReShade is installed with the Sharper look. Press Home in the game to open its menu.")
+                     : L.T("ReShade is installed. The game uses it the next time it starts."));
         }
 
         void ToggleReShade()
@@ -341,7 +341,7 @@ namespace Ignition
             {
                 ReShade.SetEnabled(pkg, on);
                 ReShade.ForgetPause(pkg);
-                SayReShade(on ? L.T("ReShade is on. It's used the next time the game starts.") : L.T("ReShade is off: the game starts without it."), Theme.Good);
+                SayReShade(on ? L.T("ReShade is on. The game uses it the next time it starts.") : L.T("ReShade is off: the game starts without it."), Theme.Good);
             }
             catch (Exception ex) { SayReShade(ex.Message, Theme.Bad); }
             ShowReShade();
@@ -351,7 +351,7 @@ namespace Ignition
         {
             if (reshadeBusy || ReShadeWaits()) return;
             if (Dialog.Show(this, L.T("Uninstall ReShade?"),
-                    L.F("ReShade, its settings, effects and looks are taken out of {0} and go to the Recycle Bin. The game starts without it.", ReShade.FolderName(pkg)),
+                    L.F("Ignition moves ReShade, its settings, effects and looks out of {0} to the Recycle Bin. The game starts without it.", ReShade.FolderName(pkg)),
                     new[] { L.T("Cancel"), L.T("Uninstall") }) != 1) return;
             try { ReShade.Uninstall(pkg); ReShade.ForgetPause(pkg); Log("ReShade uninstalled"); SayReShade(L.T("ReShade is uninstalled."), Theme.Good); }
             catch (Exception ex) { SayReShade(ex.Message, Theme.Bad); }
@@ -364,7 +364,7 @@ namespace Ignition
             string id = ReShade.LookIds[i];
             if (ReShade.CurrentLook(pkg) == id) return;
             if (ReShadeWaits()) return;
-            string done = L.F("The {0} look is set. It's used the next time the game starts.", L.T(RsLookNames[i]));
+            string done = L.F("The {0} look is set. The game uses it the next time it starts.", L.T(RsLookNames[i]));
             if (ReShade.LookNeedsSweetFX(id) && !ReShade.HasPackage(pkg, ReShade.SweetFX))
                 RunReShade(token => { EnsurePackage(ReShade.SweetFX, token); ReShade.SetLook(pkg, id); }, done);
             else
@@ -380,7 +380,7 @@ namespace Ignition
             if (reshadeBusy || ReShadeWaits()) return;
             if (box.Checked)
                 RunReShade(token => { ReShade.InstallPackage(pkg, p, f => Progress(p.Name, f), token); Log("ReShade: " + p.Name + " installed"); },
-                           L.F("{0} is installed. Its effects are in ReShade's menu the next time the game starts.", p.Name));
+                           L.F("Ignition installed {0}. Its effects show in ReShade's menu the next time the game starts.", p.Name));
             else
             {
                 try
@@ -389,7 +389,7 @@ namespace Ignition
                     // the looks are made of SweetFX's effects: without it, the look in use would show nothing
                     bool lookGone = p.Name == ReShade.SweetFX && ReShade.LookNeedsSweetFX(ReShade.CurrentLook(pkg));
                     if (lookGone) ReShade.SetLook(pkg, "none");
-                    SayReShade(L.F("{0} is taken out.", p.Name) + (lookGone ? " " + L.T("The look is None now: the others need its effects.") : ""), Theme.Good);
+                    SayReShade(L.F("{0} is taken out.", p.Name) + (lookGone ? " " + L.T("The look is now None, because the other looks need its effects.") : ""), Theme.Good);
                 }
                 catch (Exception ex) { SayReShade(ex.Message, Theme.Bad); }
                 ShowReShade();

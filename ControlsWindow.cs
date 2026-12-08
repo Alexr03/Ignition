@@ -390,9 +390,9 @@ namespace Ignition
             Add(t, Section(L.T("Mouse camera")));
             camDirect = new PillRadio(L.T("DIRECT")); camStick = new PillRadio(L.T("AS A STICK"));
             Add(t, Segments(camDirect, camStick));
-            Add(t, Note(L.T("Direct turns the camera by exactly as much as the mouse moves, with no smoothing or dead zone: pick it when the mouse feels jittery or slow to start. As a stick makes the mouse a controller's right stick, as older larp builds did.")));
+            Add(t, Note(L.T("Direct moves the camera exactly as far as the mouse moves, with no smoothing or dead zone. Pick it if the mouse feels jittery or slow to start. As a stick treats the mouse like a controller's right stick, the way older larp builds did.")));
             viseMnk = Check(L.T("Also VISE's own mouse and keyboard (vise-mnk)")); Add(t, viseMnk);
-            Add(t, Note(L.T("VISE, the mod loader, has a mouse and keyboard of its own that acts as a second controller. With larp's it makes the camera jitter, the prompts flip between keys and pad buttons and presses go in twice, so Ignition keeps it off. Turn it on only if larp's mouse and keyboard don't work for you.")));
+            Add(t, Note(L.T("VISE, the mod loader, has its own mouse and keyboard that acts as a second controller. Together with larp's, it makes the camera jitter, flips the prompts between keys and pad buttons, and counts presses twice. That's why Ignition keeps it off. Only turn it on if larp's mouse and keyboard don't work for you.")));
 
             Add(t, Section(L.T("Driving")));
             keyboardDriving = Check(L.T("Keyboard driving: move forward and back are gas and brake at the wheel")); Add(t, keyboardDriving);
@@ -403,8 +403,8 @@ namespace Ignition
             Add(t, Segments(layoutPc, layoutModern, layoutCustom));
             layoutPc.Click += (s, e) => ApplyLayout(Layout.Pc);
             layoutModern.Click += (s, e) => ApplyLayout(Layout.Modern);
-            Add(t, Note(L.T("PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.")));
-            Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.")));
+            Add(t, Note(L.T("PC is larp's own Classic PC layout and matches the game's Default control scheme. Space jumps, Shift runs, Ctrl crouches, B is melee, and F and E interact. larp adds the keys of newer builds to it automatically. Modern is larp's older layout, which puts jump on Shift. Only pick it if the game's control scheme is set to Classic. If you change a key, the layout becomes Custom.")));
+            Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click a key to put the PC layout's key back.")));
             var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0) };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(190)));
@@ -419,7 +419,7 @@ namespace Ignition
                 grid.Controls.Add(b);
             }
             Add(t, grid);
-            Add(t, Note(L.T("Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.")));
+            Add(t, Note(L.T("Ignition saves these to controls.ini next to options.ini, and larp reads it when the game starts. Older larp builds don't read it. Newer builds also let you edit it in the game under F10 > Controls.")));
         }
 
         void KeyButtonMouse(string key, PillButton b, MouseEventArgs e)
@@ -558,12 +558,12 @@ namespace Ignition
             Add(t, Section(L.T("Input")));
             modeAuto = new PillRadio(L.T("AUTO")); modeMnk = new PillRadio(L.T("KEYBOARD & MOUSE")); modePad = new PillRadio(L.T("CONTROLLER ONLY"));
             Add(t, Segments(modeAuto, modeMnk, modePad));
-            Add(t, Note(L.T("Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.")));
+            Add(t, Note(L.T("Auto uses whatever you touched last. A controller wins while you use it, and the keyboard and mouse take over once it has been idle for a moment. Keyboard & mouse keeps your keys working with a pad plugged in. Controller ignores the keyboard and mouse.")));
 
             Add(t, Section(L.T("Button prompts")));
             promptAuto = new PillRadio(L.T("AUTO")); promptKeys = new PillRadio(L.T("KEYBOARD")); promptXbox = new PillRadio(L.T("XBOX")); promptPs = new PillRadio(L.T("PLAYSTATION"));
             Add(t, Segments(promptAuto, promptKeys, promptXbox, promptPs));
-            Add(t, Note(L.T("Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.")));
+            Add(t, Note(L.T("This picks which buttons the game shows, and the game checks it when it starts. Auto only shows keys when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy all make it show controller buttons. To always see your keys, pick Keyboard here or Keyboard & mouse above.")));
 
             Add(t, Section(L.T("DualSense")));
             // SDL3.dll in bin\ makes larp read pads through SDL, and then its own DualSense reader (the triggers, the
@@ -571,7 +571,7 @@ namespace Ignition
             string sdl = Path.Combine(pkg.Bin, "SDL3.dll");
             if (File.Exists(sdl))
             {
-                var sdlNote = Note(L.T("SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game."));
+                var sdlNote = Note(L.T("SDL3.dll is in larp's bin folder. While it's there, larp reads controllers through SDL, and the adaptive triggers and light bar don't get anything from the game."));
                 sdlNote.ForeColor = Theme.PictureWarn;
                 Add(t, sdlNote);
                 var sdlOff = new PillButton(L.T("Turn SDL3.dll off"), false, 9.75f) { Margin = new Padding(0, S(2), 0, S(8)) };
@@ -583,7 +583,7 @@ namespace Ignition
                         string off = sdl + ".off";
                         if (File.Exists(off)) File.Delete(off);
                         File.Move(sdl, off);
-                        sdlNote.Text = L.T("SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.");
+                        sdlNote.Text = L.T("Ignition renamed SDL3.dll to SDL3.dll.off. The adaptive triggers and light bar will work the next time you start the game.");
                         sdlNote.ForeColor = Theme.Good;
                         sdlOff.Visible = false;
                     }
@@ -592,7 +592,7 @@ namespace Ignition
                 Add(t, sdlOff);
             }
             dsTriggers = Check(L.T("Adaptive triggers")); Add(t, dsTriggers);
-            dsRumble = Check(L.T("Haptics over USB: the game's vibration through the DualSense's own motors")); Add(t, dsRumble);
+            dsRumble = Check(L.T("Haptics over USB (the game's vibration through the DualSense's own motors)")); Add(t, dsRumble);
             Add(t, Section(L.T("Trigger strength")));
             strengthPills = new[] { new PillRadio(L.T("STRONG")), new PillRadio(L.T("MEDIUM")), new PillRadio(L.T("WEAK")) };
             Add(t, Segments(strengthPills));
@@ -603,8 +603,8 @@ namespace Ignition
             Add(t, Segments(lightPills));
 
             Add(t, Section(L.T("Gamepads")));
-            Add(t, Note(L.T("Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.")));
-            Add(t, Note(L.T("Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.")));
+            Add(t, Note(L.T("Xbox pads, plus DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before you play, because they hide the pad from larp.")));
+            Add(t, Note(L.T("Ignition only passes a setting to larp if you changed it from the default. A setting passed this way overrides larp's own F10 > Controls. If you leave everything at the defaults, F10 decides. Builds that don't have these settings ignore them.")));
         }
 
         void PickLightColour()

@@ -124,7 +124,7 @@ namespace Ignition
             refresh.Click += (s, e) => Scan(true);
             orderList = new ModOrderList { Visible = false };
             orderList.Toggled += id => Change(() => installer.SetEnabled(id, installer.IsOff(id)),
-                id2 => installer.IsOff(id2) ? L.F("{0} is off. It stays installed but isn't loaded.", NameOf(id2)) : L.F("{0} is on. It's used the next time the game starts.", NameOf(id2)), id);
+                id2 => installer.IsOff(id2) ? L.F("{0} is off. It stays installed but doesn't load.", NameOf(id2)) : L.F("{0} is on. The game uses it the next time it starts.", NameOf(id2)), id);
             orderList.Moved += (id, by) => Change(() => installer.Move(id, by), null, id);
             orderList.Removed += id => Uninstall(id, NameOf(id));
             orderList.Opened += id => { var m = mods.FirstOrDefault(x => x.Id == id); if (m != null) OpenMod(m); };
@@ -150,7 +150,7 @@ namespace Ignition
             action.Click += (s, e) => Act();
             toggle = new PillButton(L.T("Turn off"), false, 11f) { Visible = false };
             toggle.Click += (s, e) => { if (open != null) { string id = open.Id; Change(() => installer.SetEnabled(id, installer.IsOff(id)),
-                id2 => installer.IsOff(id2) ? L.F("{0} is off. It stays installed but isn't loaded.", NameOf(id2)) : L.F("{0} is on. It's used the next time the game starts.", NameOf(id2)), id); } };
+                id2 => installer.IsOff(id2) ? L.F("{0} is off. It stays installed but doesn't load.", NameOf(id2)) : L.F("{0} is on. The game uses it the next time it starts.", NameOf(id2)), id); } };
             status = new Label { AutoSize = true, ForeColor = Theme.DialogText, UseMnemonic = false };
 
             pageHost = new StayPanel { AutoScroll = true, BackColor = Theme.Dialog, Visible = false };
@@ -213,7 +213,7 @@ namespace Ignition
                         if (error is System.Net.WebException we && we.Response is System.Net.HttpWebResponse r && r.StatusCode == System.Net.HttpStatusCode.NotFound)
                         {
                             // the list isn't published (yet): no mods to show, not a fault
-                            empty.Text = L.T("The mod list isn't online yet. Look again later.");
+                            empty.Text = L.T("The mod list isn't online yet. Check again later.");
                             loaded = false;
                             Arrange();
                             return;
@@ -245,7 +245,7 @@ namespace Ignition
             settingSwitch = false;
             viseOn.Enabled = have && !busy && !gameRunning();
             bool newer = viseLatest.HasValue && (!have || mine == null || !Version.TryParse(mine, out var v) || viseLatest.Value.Version > v);
-            viseState.Text = !have ? L.T("VISE, the mod loader, isn't installed yet. Mods need it.")
+            viseState.Text = !have ? L.T("VISE, the mod loader, isn't installed yet, and mods need it.")
                 : (mine != null ? "VISE v" + mine : "VISE") + "  ·  " + L.F("by {0}", "Letilav") + (newer ? "  ·  " + L.F("v{0} is out", viseLatest.Value.Version) : "")
                   + "  ·  " + L.T("F4 or Insert opens its menu in the game.");
             viseButton.Text = have ? L.T("Update VISE") : L.T("Install VISE");
@@ -258,7 +258,7 @@ namespace Ignition
         void ToggleVise()
         {
             if (settingSwitch) return;
-            if (gameRunning()) { ShowVise(); Say(L.T("Stop the game first: mods change while it isn't running."), Theme.Bad); return; }
+            if (gameRunning()) { ShowVise(); Say(L.T("Stop the game first. Mods can only change while it isn't running."), Theme.Bad); return; }
             try
             {
                 Vise.SetEnabled(pkg, viseOn.Checked);
@@ -266,7 +266,7 @@ namespace Ignition
                 bool reshade = ReShade.Installed(pkg);
                 ReShade.Pause(pkg, !viseOn.Checked); // and ReShade
                 Say(viseOn.Checked ? L.T("Mods are on. They load the next time the game starts.")
-                    : reshade ? L.T("Mods are off: the game starts without VISE, ReShade and every mod.") : L.T("Mods are off: the game starts without VISE and every mod."), Theme.Good);
+                    : reshade ? L.T("Mods are off. The game starts without VISE, ReShade and every mod.") : L.T("Mods are off. The game starts without VISE and every mod."), Theme.Good);
                 Changed?.Invoke(this, EventArgs.Empty); UpdatesFound?.Invoke(mods.Count(HasUpdate));
             }
             catch (Exception ex) { Say(ex.Message, Theme.Bad); }
@@ -312,7 +312,7 @@ namespace Ignition
 
         void InstallViseNow(CancellationToken token)
         {
-            var latest = viseLatest ?? Vise.Latest(true) ?? throw new InvalidOperationException(L.T("No VISE release with a Windows bundle was found."));
+            var latest = viseLatest ?? Vise.Latest(true) ?? throw new InvalidOperationException(L.T("Ignition found no VISE release with a Windows bundle."));
             viseLatest = latest;
             Vise.Install(pkg, latest.Version, latest.Asset, p => Say(L.F("Downloading VISE… {0}%", (int)(p * 100)), Theme.DialogText), token);
             log?.Invoke("VISE " + latest.Version + " installed in bin\\");
@@ -354,7 +354,7 @@ namespace Ignition
             }
             else
                 empty.Text = !loaded ? L.T("Loading mods…")
-                    : mods.Count == 0 ? L.T("No mods yet. Mods are added to the list as they are checked. Look again later.")
+                    : mods.Count == 0 ? L.T("No mods yet. Mods show up in the list once they've been checked. Check again later.")
                     : list.Count == 0 ? L.T("No mods match.") : "";
             foreach (var m in list) PictureOf(m); // start fetching the pictures
             Arrange();
@@ -427,7 +427,7 @@ namespace Ignition
         void Change(Action work, Func<string, string> done, string id)
         {
             if (busy) return;
-            if (gameRunning()) { Say(L.T("Stop the game first: mods change while it isn't running."), Theme.Bad); return; }
+            if (gameRunning()) { Say(L.T("Stop the game first. Mods can only change while it isn't running."), Theme.Bad); return; }
             try
             {
                 work();
@@ -443,8 +443,8 @@ namespace Ignition
         void Uninstall(string id, string title)
         {
             if (busy) return;
-            if (gameRunning()) { Say(L.T("Stop the game first: mods change while it isn't running."), Theme.Bad); return; }
-            if (Dialog.Show(FindForm(), L.F("Uninstall {0}?", title), L.T("Its files are taken out and any file it replaced is put back."), new[] { L.T("Cancel"), L.T("Uninstall") }) != 1) return;
+            if (gameRunning()) { Say(L.T("Stop the game first. Mods can only change while it isn't running."), Theme.Bad); return; }
+            if (Dialog.Show(FindForm(), L.F("Uninstall {0}?", title), L.T("Ignition removes its files and puts back any file it replaced."), new[] { L.T("Cancel"), L.T("Uninstall") }) != 1) return;
             Run(token => { installer.Uninstall(id); log?.Invoke("mod " + id + " uninstalled"); }, L.F("{0} is uninstalled.", title));
         }
 
@@ -493,7 +493,7 @@ namespace Ignition
         {
             var m = open;
             if (m == null || busy) return;
-            if (gameRunning()) { Say(L.T("Stop the game first: mods change while it isn't running."), Theme.Bad); return; }
+            if (gameRunning()) { Say(L.T("Stop the game first. Mods can only change while it isn't running."), Theme.Bad); return; }
             bool remove = installer.Installed(m.Id) != null && !HasUpdate(m);
             if (remove) { Uninstall(m.Id, m.Name); return; }
             Run(token =>
@@ -502,7 +502,7 @@ namespace Ignition
                 installer.Install(m, text => Say(text, Theme.DialogText), token);
                 if (ViseOff) installer.PauseAll(true); // VISE is off: so is the new mod, until VISE is on
                 log?.Invoke("mod " + m.Id + (m.Version != null ? " " + m.Version : "") + " installed");
-            }, remove ? L.F("{0} is uninstalled.", m.Name) : L.F("{0} is installed. It's used the next time the game starts.", m.Name));
+            }, remove ? L.F("{0} is uninstalled.", m.Name) : L.F("{0} is installed. The game uses it the next time it starts.", m.Name));
         }
 
         /// <summary>Runs an install or uninstall on a worker thread, with the page's buttons off meanwhile.</summary>
@@ -794,7 +794,7 @@ namespace Ignition
             var sf = Theme.Z(SmallFont);
             string hint = Locked ? L.T("VISE is off, so every mod is off. Turn VISE on to use them.")
                 : Searching ? L.T("Clear the search to change the order.")
-                : L.T("Mods higher up load first. A mod that's off stays installed but isn't loaded.");
+                : L.T("Mods higher up load first. A mod that's off stays installed but doesn't load.");
             TextRenderer.DrawText(g, hint, sf, new Rectangle(0, 0, Width, Head - (int)(8 * k)), Theme.Label, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
             for (int i = 0; i < items.Count; i++)
             {

@@ -97,7 +97,7 @@ namespace Ignition
         /// stays off). ReShade.ini is written the first time, and kept after that.</summary>
         public static void Install(Package p, Version version, string url, Action<double> progress, CancellationToken cancel)
         {
-            if (Foreign(p)) throw new InvalidOperationException(L.F("{0} already has a dxgi.dll that isn't ReShade. Take it out first.", FolderName(p)));
+            if (Foreign(p)) throw new InvalidOperationException(L.F("{0} already has a dxgi.dll that isn't ReShade. Remove it first.", FolderName(p)));
             string file = GitHub.Download(new GitHub.Asset { Name = "ReShade_Setup_" + version + ".exe", Url = url }, progress, cancel);
             byte[] dll = ReShade64From(file);
             bool wasOff = File.Exists(DllOff(p)) && !File.Exists(Dll(p));

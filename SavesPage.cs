@@ -121,7 +121,7 @@ namespace Ignition
         bool Refused()
         {
             if (!gameRunning()) return false;
-            Say(L.T("Close the game first: it may write the save while it runs."));
+            Say(L.T("Close the game first, because it may write the save while it runs."));
             return true;
         }
 
@@ -159,9 +159,9 @@ namespace Ignition
                 using (var zip = System.IO.Compression.ZipFile.OpenRead(file))
                 {
                     var found = Saves.SavesIn(zip).Where(x => x.Path.Contains("/")).ToList();
-                    if (found.Count == 0) { Say(L.T("That zip holds no backup of saves. An exported save goes in with Import.")); return; }
+                    if (found.Count == 0) { Say(L.T("That zip doesn't hold a backup of saves. Use Import for an exported save.")); return; }
                     if (Dialog.Show(FindForm(), L.T("Restore saves"),
-                            L.F("Put back the {0} saves from {1}? Each one replaces the save of the same name; saves made since stay. Every save is backed up first.", found.Count, System.IO.Path.GetFileName(file)),
+                            L.F("Put back the {0} saves from {1}? Each one replaces the save with the same name, and saves made since then stay. Ignition backs up every save first.", found.Count, System.IO.Path.GetFileName(file)),
                             new[] { L.T("Cancel"), L.T("Restore") }, 1, 0) != 1) return;
                     string root = System.IO.Path.GetFullPath(pkg.DataDir).TrimEnd('\\') + "\\";
                     Tools.BackupSaves(pkg);
@@ -190,8 +190,8 @@ namespace Ignition
             string home = Saves.Home(pkg);
             if (home == null)
             {
-                Say(Saves.Find(pkg).Count == 0 ? L.T("Save once in the game first: then Ignition knows where its saves go.")
-                                               : L.T("The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder."));
+                Say(Saves.Find(pkg).Count == 0 ? L.T("Save once in the game first, so Ignition knows where its saves go.")
+                                               : L.T("The game keeps saves in more than one place, so Ignition can't tell where to put it. Use Open folder to copy it in."));
                 return;
             }
             string file;
@@ -209,7 +209,7 @@ namespace Ignition
                     var have = new HashSet<string>(Saves.Find(pkg).Select(x => x.FolderName), StringComparer.OrdinalIgnoreCase);
                     var replaced = found.Where(x => have.Contains(x.FolderName)).ToList();
                     if (replaced.Count > 0 && Dialog.Show(FindForm(), L.T("Replace saves?"),
-                            L.F("{0} of the saves in the zip replace a save you have: {1}. Every save is backed up first.", replaced.Count, string.Join(", ", replaced.Select(x => x.Display.Length > 0 ? x.Display : x.Name))),
+                            L.F("{0} of the saves in the zip replace saves you have: {1}. Ignition backs up every save first.", replaced.Count, string.Join(", ", replaced.Select(x => x.Display.Length > 0 ? x.Display : x.Name))),
                             new[] { L.T("Cancel"), L.T("Replace") }, 1, 0) != 1) return;
                     if (replaced.Count > 0) Tools.BackupSaves(pkg);
                     foreach (var save in found) Saves.PutBack(save, home);
@@ -240,7 +240,7 @@ namespace Ignition
                     {
                         string list = string.Join("\n", found.Select(p => "•  " + p.Name + ": " + (p.Saves.Count == 1 ? L.T("1 save") : L.F("{0} saves", p.Saves.Count))));
                         int pick = Dialog.Show(FindForm(), L.T("Transfer saves"),
-                            L.F("Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.", list),
+                            L.F("Saves from another launcher:\n{0}\n\nTransfer copies them here and leaves the originals where they are. If your other launcher keeps them somewhere else, pick its folder.", list),
                             new[] { L.T("Cancel"), L.T("Pick a folder…"), L.T("Transfer") }, 2, 0);
                         if (pick == 2) { Bring(found); return; }
                         if (pick != 1) { Reload(); return; }
@@ -256,7 +256,7 @@ namespace Ignition
             string folder;
             using (var dlg = new FolderBrowserDialog
             {
-                Description = noneFound ? L.T("No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.")
+                Description = noneFound ? L.T("Ignition found no saves from other launchers in the usual places. Pick the other launcher's folder, or the folder its saves are in.")
                                         : L.T("The other launcher's folder, or the folder its saves are in"),
                 ShowNewFolderButton = false,
             })
@@ -294,12 +294,12 @@ namespace Ignition
                 string target = System.IO.Path.Combine(dest, s.FolderName);
                 if (!plan.TryGetValue(target, out var had) || had.Save.Modified < s.Modified) plan[target] = (s, dest);
             }
-            if (plan.Count == 0) { Say(L.T("The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder.")); return; }
+            if (plan.Count == 0) { Say(L.T("The game keeps saves in more than one place, so Ignition can't tell where to put it. Use Open folder to copy it in.")); return; }
             var clash = plan.Where(kv => System.IO.Directory.Exists(kv.Key)).ToList();
             if (clash.Count > 0)
             {
                 int pick = Dialog.Show(FindForm(), L.T("Replace saves?"),
-                    L.F("You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.",
+                    L.F("You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Ignition backs up every save first.",
                         clash.Count, string.Join(", ", clash.Select(kv => kv.Value.Save.Title))),
                     new[] { L.T("Cancel"), L.T("Keep mine"), L.T("Replace") }, 2, 0);
                 if (pick == 0) { Reload(); return; }
@@ -318,7 +318,7 @@ namespace Ignition
             catch (Exception ex) { Say(L.T("Couldn't back up:") + " " + ex.Message); log?.Invoke("saves transfer backup: " + ex.Message); return; }
             log?.Invoke("saves: transferred " + done + " from " + string.Join(", ", places.Select(p => p.Dir)));
             string note = done == 1 ? L.T("Transferred 1 save.") : L.F("Transferred {0} saves.", done);
-            if (failed + nowhere > 0) note += "  " + L.F("{0} couldn't be copied: the Log tab says why.", failed + nowhere);
+            if (failed + nowhere > 0) note += "  " + L.F("Ignition couldn't copy {0}. The Log tab says why.", failed + nowhere);
             Reload(note);
         }
 

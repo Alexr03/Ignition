@@ -309,7 +309,7 @@ namespace Ignition
             {
                 using (var f = File.OpenRead(file))
                     if (f.Length < 1 << 20 || f.ReadByte() != 'M' || f.ReadByte() != 'Z')
-                        throw new InvalidDataException(L.T("The download isn't darner.exe; nothing was changed."));
+                        throw new InvalidDataException(L.T("The download isn't darner.exe, so Ignition didn't change anything."));
                 cancel.ThrowIfCancellationRequested();
                 Directory.CreateDirectory(pkg.DarnerDir);
                 string part = pkg.DarnerExe + ".new";
@@ -339,7 +339,7 @@ namespace Ignition
             return Dialog.Show(owner, L.T("Download Darner?"),
                 L.F("Darner is another translation layer, made by its own authors. Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) into the darner folder here.", size, Repo)
                 + "\n\n" + L.F("Darner keeps its settings, saves and shader cache in its own folder ({0}). It needs an NVIDIA RTX graphics card, 32 GB of RAM and an SSD. Its first start prepares every shader before the game, which takes a while.", Shown(Home()))
-                + (NoNvidia() ? "\n\n" + L.T("This PC has no NVIDIA graphics card: Darner may not run on it.") : ""),
+                + (NoNvidia() ? "\n\n" + L.T("This PC has no NVIDIA graphics card, so Darner may not run on it.") : ""),
                 new[] { L.T("Cancel"), L.T("Download Darner") }) == 1;
         }
 

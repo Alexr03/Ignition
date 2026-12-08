@@ -37,7 +37,7 @@ namespace Ignition
             Application.ThreadException += (s, e) =>
             {
                 Report(e.Exception);
-                MessageBox.Show(L.T("Ignition ran into a problem and has to close. What happened is in logs\\launcher-crash.log.") + "\n\n" + e.Exception.Message, "Ignition");
+                MessageBox.Show(L.T("Ignition ran into a problem and has to close. logs\\launcher-crash.log says what happened.") + "\n\n" + e.Exception.Message, "Ignition");
                 Environment.Exit(1);
             };
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Report(e.ExceptionObject);

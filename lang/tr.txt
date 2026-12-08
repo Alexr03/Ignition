@@ -70,7 +70,7 @@ Tuşlar
 Click a key, then press the new key or mouse button. Right-click puts back larp's default.
 Bir tuşa tıkla, sonra yeni tuşa veya fare düğmesine bas. Sağ tık larp'ın varsayılanını geri getirir.
 
-Saved to controls.ini next to options.ini and read when the game starts. Older larp builds don't read it; newer ones also edit it in the game under F10 > Controls.
+Ignition saves these to controls.ini next to options.ini, and larp reads it when the game starts. Older larp builds don't read it. Newer builds also let you edit it in the game under F10 > Controls.
 options.ini'nin yanındaki controls.ini'ye kaydedilir ve oyun başlarken okunur. Eski larp sürümleri onu okumaz; yenileri onu oyunda F10 > Controls altında da düzenler.
 
 PRESS A KEY…
@@ -88,7 +88,7 @@ OTOMATİK
 CONTROLLER ONLY
 YALNIZCA KONTROLCÜ
 
-Auto: a controller in use wins, and the keyboard and mouse take over when it has been idle a moment. Keyboard & mouse keeps your keys working with a pad plugged in; Controller only ignores the keyboard and mouse.
+Auto uses whatever you touched last. A controller wins while you use it, and the keyboard and mouse take over once it has been idle for a moment. Keyboard & mouse keeps your keys working with a pad plugged in. Controller ignores the keyboard and mouse.
 Otomatik: kullanılan kontrolcü önceliklidir, bir süre boşta kalınca klavye ve fare devralır. Klavye ve fare, bir gamepad takılıyken de tuşlarını çalışır tutar; Yalnızca kontrolcü klavyeyi ve fareyi yok sayar.
 
 Button prompts
@@ -130,7 +130,7 @@ CUSTOM…
 Gamepads
 Gamepad'ler
 
-Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.
+Xbox pads, plus DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before you play, because they hide the pad from larp.
 Xbox gamepad'leri ile USB veya Bluetooth üzerinden DualShock 4 ve DualSense hiçbir ayar gerekmeden çalışır. Oynamadan önce Steam'i ve DS4Windows'u kapat: gamepad'i larp'tan gizlerler.
 
 These are handed to larp when the game starts. Builds without these switches ignore them.
@@ -442,7 +442,7 @@ ARA
 Common issues
 Sık karşılaşılan sorunlar
 
-Problems people often meet, above all when coming from other launchers or the .cmd scripts.
+Problems people often run into, especially when they come from other launchers or the .cmd scripts.
 Pek çok kişinin karşılaştığı sorunlar, özellikle başka başlatıcılardan veya .cmd betiklerinden gelirken.
 
 Ask in larp's Fluxer server
@@ -451,7 +451,7 @@ larp'ın Fluxer sunucusunda sor
 larp Fluxer server
 larp Fluxer sunucusunda
 
-Error code not recognized, or uncommon. Please search for support in the {0}.
+Ignition doesn't know this error code, or it's uncommon. Please ask for help in the {0}.
 Hata kodu tanınmadı veya nadir. Lütfen {0} destek ara.
 
 PLAY TIME
@@ -475,10 +475,10 @@ Başlatıcıda
 {0} played
 {0} oynandı
 
-No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\ when the game starts.
+No mods yet. When the game starts, larp builds with the mods loader load the .dll and .asi files in mods\.
 Henüz mod yok. Mod yükleyicili larp sürümleri, oyun başlarken mods\ içindeki .dll ve .asi dosyalarını yükler.
 
-Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\ but aren't loaded.
+larp builds with the mods loader load the ticked mods when the game starts. Unticked mods stay in mods\ but don't load.
 İşaretli modlar oyun başlarken yüklenir (mod yükleyicili larp sürümlerinde). İşaretsizler mods\ içinde kalır ama yüklenmez.
 
 Couldn't change the mod:
@@ -499,10 +499,10 @@ Oyunu hiç mod olmadan başlat
 LANGUAGE
 DİL
 
-Ignition starts again in the new language. Translations are new: tell me in the Fluxer server where one reads wrong.
+Ignition restarts in the new language. The translations are new, so tell me in the Fluxer server if something reads wrong.
 Ignition yeni dilde yeniden başlar. Çeviriler yeni: yanlış görünen bir yer varsa Fluxer sunucusunda bana söyle.
 
-The new language is used the next time Ignition starts.
+Ignition uses the new language the next time it starts.
 Yeni dil, Ignition bir sonraki açılışında kullanılır.
 
 PLAY PAGE LAYOUT
@@ -517,7 +517,7 @@ SADE
 CENTERED
 ORTALI
 
-Classic: Play on the left, shortcut tiles beside it. Minimal: the left column only. Centered: everything in the middle, over the picture.
+Classic puts Play on the left with shortcut tiles beside it. Minimal shows only the left column. Centered puts everything in the middle, over the picture.
 Klasik: Oyna solda, kısayol kutucukları yanında. Sade: yalnızca sol sütun. Ortalı: her şey ortada, resmin üzerinde.
 
 DISCORD
@@ -529,7 +529,7 @@ Ne oynadığını Discord'da göster
 Your Discord profile shows when you're in the launcher or playing, and for how long. Only the Discord app on this PC is told.
 Discord profilin başlatıcıda veya oyunda olduğunu ve ne kadar süredir olduğunu gösterir. Yalnızca bu PC'deki Discord uygulaması bilgilendirilir.
 
-Not available in this build: it has no Discord application ID (discord_app_id in launcher.ini).
+This build doesn't support it, because it has no Discord application ID (discord_app_id in launcher.ini).
 Bu sürümde yok: Discord uygulama kimliği yok (launcher.ini içinde discord_app_id).
 
 LARP SOURCE
@@ -547,10 +547,10 @@ Güncellemeler {0} adresinden, larp'ın kendi sürümlerinden gelir. Başka bir 
 Updates come from {0}, not larp's own releases. Its zips must hold bin\larp.exe like larp's. Default goes back to {1}.
 Güncellemeler larp'ın kendi sürümlerinden değil, {0} adresinden gelir. Zip'leri, larp'ınkiler gibi bin\larp.exe içermelidir. Varsayılan, {1} adresine döner.
 
-That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.
+That isn't a GitHub repository. Type it as owner/name, for example gamingwithhomie/larp.
 Bu bir GitHub deposu değil: owner/name olarak yaz, örneğin gamingwithhomie/larp.
 
-Controls saved. They're used the next time the game starts.
+Controls saved. The game uses them the next time it starts.
 Kontroller kaydedildi. Oyun bir sonraki başladığında kullanılır.
 
 Controls saved.
@@ -595,7 +595,7 @@ KONTROLLER
 EDIT CONTROLS
 KONTROLLERİ DÜZENLE
 
-Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.
+Keyboard and mouse keys, mouse sensitivity and controller options (input mode, button prompts, DualSense). The game reads them when it starts.
 Klavye ve fare tuşları, fare hassasiyeti ve kontrolcü seçenekleri (giriş modu, düğme simgeleri, DualSense). Oyun başlarken okunur.
 
 SAVES
@@ -628,7 +628,7 @@ AKIŞ BÜTÇESİ
 Game default
 Oyun varsayılanı
 
-Lower it if your card's memory fills (the VRAM row of the F9 panel). The game's own is 6236 MB as a Series X, 3977 MB as a Series S; a value at or above that changes nothing.
+Lower it if your card's memory fills up (the VRAM row of the F9 panel). The game's own value is 6236 MB as a Series X and 3977 MB as a Series S. A value at or above that changes nothing.
 Kartının belleği doluyorsa düşür (F9 panelindeki VRAM satırı). Oyununki Series X olarak 6236 MB, Series S olarak 3977 MB'dir; bu değer veya üstü hiçbir şeyi değiştirmez.
 
 Launcher
@@ -637,7 +637,7 @@ Başlatıcı
 OPENING ANIMATION
 AÇILIŞ ANİMASYONU
 
-Picking one plays it. Ctrl+1 to Ctrl+7 play them from anywhere.
+Pick one to play it. Ctrl+1 to Ctrl+7 play them from anywhere.
 Birini seçmek onu oynatır. Ctrl+1 ile Ctrl+7 onları her yerden oynatır.
 
 BACKGROUND PICTURE
@@ -664,7 +664,7 @@ Açılışta GitHub'da larp ve Ignition'ın yeni sürümlerini denetle
 CHECK NOW
 ŞİMDİ DENETLE
 
-Looks at the release pages of larp and Ignition on GitHub. You're asked before anything is installed.
+Ignition checks the release pages of larp and Ignition on GitHub. It asks you before it installs anything.
 GitHub'da larp ve Ignition'ın sürüm sayfalarına bakar. Herhangi bir şey kurulmadan önce sana sorulur.
 
 LARP BUILD
@@ -676,7 +676,7 @@ Hakkında
 BUILD
 SÜRÜM
 
-Ignition {0}. New versions of larp and Ignition are found on GitHub (see Updates above). A larp zip put next to Ignition.exe is found too, and the launcher asks before installing it.
+Ignition {0}. Ignition finds new versions of larp and Ignition on GitHub (see Updates above). It also finds a larp zip you put next to Ignition.exe, and asks before installing it.
 Ignition {0}. larp ve Ignition'ın yeni sürümleri GitHub'da bulunur (yukarıdaki Güncellemeler'e bak). Ignition.exe'nin yanına konan bir larp zip'i de bulunur ve başlatıcı kurmadan önce sorar.
 
 GRAPHICS
@@ -712,7 +712,7 @@ giriş
 Game: {0}
 Oyun: {0}
 
-No game folder yet: choose the one that holds {0}.
+No game folder yet. Choose the one that holds {0}.
 Henüz oyun klasörü yok: {0} içeren klasörü seç.
 
 The game's folder: the one with {0}
@@ -733,7 +733,7 @@ Bu klasörde {0} yok
 Showing the one picture in the backgrounds folder.
 backgrounds klasöründeki tek resim gösteriliyor.
 
-A slideshow of the {0} pictures in the backgrounds folder: a new one, picked at random, every 15 seconds. Empty that folder to use the picture below instead.
+A slideshow of the {0} pictures in the backgrounds folder. Ignition picks a new one at random every 15 seconds. Empty that folder to use the picture below instead.
 backgrounds klasöründeki {0} resimden bir slayt gösterisi: her 15 saniyede rastgele seçilen yeni bir resim. Bunun yerine aşağıdaki resmi kullanmak için o klasörü boşalt.
 
 Showing {0} from the package's folder.
@@ -742,7 +742,7 @@ Paket klasöründen {0} gösteriliyor.
 {0} could not be read; showing the default.
 {0} okunamadı; varsayılan gösteriliyor.
 
-Showing the default. Pick any picture (a wide one, 1920×1080 or larger, looks best); it is copied into the package's folder as background.jpg or .png.
+Showing the default picture. Pick any picture you like (a wide one, 1920×1080 or larger, looks best). Ignition copies it into the package's folder as background.jpg or .png.
 Varsayılan gösteriliyor. Herhangi bir resim seç (geniş bir resim, 1920×1080 veya daha büyük, en iyi görünür); paket klasörüne background.jpg veya .png olarak kopyalanır.
 
 Background picture
@@ -751,10 +751,10 @@ Arka plan resmi
 Background
 Arka plan
 
-That file isn't a picture the launcher can read. Pick a .jpg, .png or .bmp.
+Ignition can't read that file as a picture. Pick a .jpg, .png or .bmp.
 Bu dosya başlatıcının okuyabildiği bir resim değil. Bir .jpg, .png veya .bmp seç.
 
-bin\larp.exe is missing. Unpack the package again.
+bin\larp.exe is missing. Unzip the package again.
 bin\larp.exe eksik. Paketi yeniden aç.
 
 Could not start the game. See the Log tab.
@@ -766,7 +766,7 @@ Oyun klasörünü aç
 Force the game to stop?
 Oyun zorla durdurulsun mu?
 
-The game is still saving its compiled pipelines. Stopping it now loses them, and the next start compiles them again.
+The game is still saving its compiled pipelines. If you stop it now, you lose them and the next start compiles them again.
 Oyun hâlâ derlenmiş pipeline'larını kaydediyor. Şimdi durdurmak onları kaybettirir ve sonraki açılış onları yeniden derler.
 
 Wait
@@ -778,13 +778,13 @@ Zorla durdur
 Stop the game?
 Oyun durdurulsun mu?
 
-Progress since your last save is lost. The game is closed the way its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
+You lose any progress since your last save. Ignition closes the game like its window's close button does, so larp keeps the pipelines it compiled and the next start is quicker.
 Son kaydından bu yana olan ilerleme kaybolur. Oyun, penceresinin kapatma düğmesi gibi kapatılır; böylece larp derlediği pipeline'ları saklar ve sonraki açılış daha hızlı olur.
 
 Stop game
 Oyunu durdur
 
-Closing the game: larp is saving its compiled pipelines…
+Closing the game. larp is saving its compiled pipelines…
 Oyun kapatılıyor: larp derlenmiş pipeline'larını kaydediyor…
 
 The game ended after {0}.
@@ -793,10 +793,10 @@ Oyun {0} sonra bitti.
 The game ended.
 Oyun bitti.
 
-The game ended with code {0}. The Crash tab says what it usually means; the Log tab has the details.
+The game closed with code {0}. The Crash tab explains what it usually means, and the Log tab has the details.
 Oyun {0} koduyla bitti. Çökme sekmesi bunun genelde ne anlama geldiğini söyler; ayrıntılar Günlük sekmesinde.
 
-Running. The first runs translate shaders, so loading is slow at first.
+Running. The first few runs translate shaders, so loading is slow at first.
 Çalışıyor. İlk açılışlar gölgelendiricileri çevirir, bu yüzden başta yükleme yavaştır.
 
 Not there yet: {0}
@@ -817,7 +817,7 @@ zip'teki sürüm
 Updated
 Güncellendi
 
-The launcher was updated too. Restart it now to use the new one?
+Ignition also updated the launcher. Restart now to use the new version?
 Başlatıcı da güncellendi. Yenisini kullanmak için şimdi yeniden başlatılsın mı?
 
 Later
@@ -841,7 +841,7 @@ Henüz yedeklenecek kayıt yok.
 Saves backed up to {0}.
 Kayıtlar {0} konumuna yedeklendi.
 
-A copy of data\ (the game's saves and settings) is zipped into backups\ before each larp update; the newest 10 are kept.
+Before each larp update, Ignition zips a copy of data\ (the game's saves and settings) into backups\. It keeps the newest 10.
 Her larp güncellemesinden önce data\ klasörünün (oyunun kayıtları ve ayarları) bir kopyası backups\ içine zip'lenir; en yeni 10 tanesi saklanır.
 
 No backups yet.
@@ -850,10 +850,10 @@ Henüz yedek yok.
 Newest: {0}
 En yeni: {0}
 
-The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics; the first loads are slow again while it is rebuilt.
+The translated shaders and compiled pipelines in cache\: {0}. Clearing it can help after a larp update or with broken graphics. The first loads are slow again while larp rebuilds it.
 cache\ içindeki çevrilmiş gölgelendiriciler ve derlenmiş pipeline'lar: {0}. Temizlemek bir larp güncellemesinden sonra veya bozuk grafiklerde yardımcı olabilir; yeniden oluşturulurken ilk yüklemeler yine yavaştır.
 
-Close the game with its own close button or Stop, not Task Manager, so what it compiled is kept for the next start.
+Close the game with its own close button or Stop instead of Task Manager, so it keeps what it compiled for the next start.
 Derlenenlerin sonraki açılışa kalması için oyunu Görev Yöneticisi ile değil, kendi kapatma düğmesiyle veya Durdur ile kapat.
 
 Clear the shader cache?
@@ -922,16 +922,16 @@ The download failed; nothing was changed.
 Download failed
 İndirme başarısız
 
-The download isn't a larp package; nothing was changed.
+The download isn't a larp package, so Ignition didn't change anything.
 İndirilen dosya bir larp paketi değil; hiçbir şey değiştirilmedi.
 
-The launcher update failed; nothing was changed.
+The launcher update failed, and nothing changed.
 Başlatıcı güncellemesi başarısız oldu; hiçbir şey değiştirilmedi.
 
 Close the launcher?
 Başlatıcı kapatılsın mı?
 
-The game is still running, and closing the launcher stops it. Progress since your last save is lost.
+The game is still running, and closing the launcher stops it. You lose any progress since your last save.
 Oyun hâlâ çalışıyor ve başlatıcıyı kapatmak onu durdurur. Son kaydından bu yana olan ilerleme kaybolur.
 
 Stop and close
@@ -967,7 +967,7 @@ Sakin
 Logo + scene
 Logo + sahne
 
-Ignition ran into a problem and has to close. What happened is in logs\launcher-crash.log.
+Ignition ran into a problem and has to close. logs\launcher-crash.log says what happened.
 Ignition bir sorunla karşılaştı ve kapanması gerekiyor. Ne olduğu logs\launcher-crash.log içinde.
 
 PLAY
@@ -979,7 +979,7 @@ bilinmiyor
 Yours: {0}\nIn the zip: {1}
 Seninki: {0}\nZip'teki: {1}
 
-Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.
+Ignition keeps your saves, settings, options and game folder, then moves the zip to the Recycle Bin.
 Kayıtların, ayarların, seçeneklerin ve oyun klasörün korunur. Zip ardından Geri Dönüşüm Kutusu'na gider.
 
 Same build
@@ -1009,7 +1009,7 @@ Güncelle
 {0} holds a new build of larp.
 {0} yeni bir larp sürümü içeriyor.
 
-Couldn't back up your saves first, so the update was not started.
+Ignition couldn't back up your saves, so it didn't start the update.
 Önce kayıtların yedeklenemedi, bu yüzden güncelleme başlatılmadı.
 
 Nothing was changed.
@@ -1021,22 +1021,22 @@ bin\ içindeki bir dosya başka bir programda açık olabilir.
 AMD (test)
 AMD (test)
 
-Auto picks the build for your graphics card: {0}.
+Auto picks the build for your graphics card, which is {0}.
 Otomatik, ekran kartın için sürümü seçer: {0}.
 
-Updates use the {0} build, not the one Auto would pick ({1}).
+Updates use the {0} build instead of the one Auto would pick ({1}).
 Güncellemeler {0} sürümünü kullanır, Otomatik'in seçeceğini değil ({1}).
 
 Updates use the {0} build.
 Güncellemeler {0} sürümünü kullanır.
 
-You have the {0} build installed: Check now offers the other one.
+You have the {0} build installed. Check now offers the other one.
 {0} sürümü kurulu: Şimdi denetle diğerini önerir.
 
 Ignition {0} is out
 Ignition {0} çıktı
 
-You have {0}. The new launcher is downloaded from GitHub{1}, put in place of this one, and started. Your settings are kept.
+You have {0}. Ignition downloads the new launcher from GitHub{1}, replaces this one with it and starts it. Your settings stay as they are.
 Sende {0} var. Yeni başlatıcı GitHub'dan indirilir{1}, bunun yerine konur ve başlatılır. Ayarların korunur.
 
 What's new:
@@ -1048,13 +1048,13 @@ larp {0} çıktı
 Yours: {0}\nNew: {1}, released {2}
 Seninki: {0}\nYeni: {1}, yayın tarihi {2}
 
-This is larp's AMD build (chosen in Settings), which larp publishes as a test.
+This is larp's AMD build (chosen in Settings), which larp publishes as a test version.
 Bu, larp'ın AMD sürümü (Ayarlar'da seçildi); larp bunu test olarak yayınlar.
 
-Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test.
+Your PC has an AMD graphics card, so this is larp's AMD build, which larp publishes as a test version.
 PC'nde AMD ekran kartı var, bu yüzden bu larp'ın AMD sürümü; larp bunu test olarak yayınlar.
 
-{0}{1} is downloaded from larp's GitHub releases and installed. Your saves are backed up first; your settings, options and game folder are kept.
+Ignition downloads {0}{1} from larp's GitHub releases and installs it. It backs up your saves first and keeps your settings, options and game folder.
 {0}{1} larp'ın GitHub sürümlerinden indirilip kurulur. Önce kayıtların yedeklenir; ayarların, seçeneklerin ve oyun klasörün korunur.
 
 the build of {0}
@@ -1066,7 +1066,7 @@ TASARIM
 A whole look: its own colors, shapes and font. Ignition starts again in it. Neon: violet and pink. Terminal: green on black, square corners. Daylight: light and plain.
 Bütün bir görünüm: kendi renkleri, şekilleri ve yazı tipi. Ignition onunla yeniden başlar. Neon: mor ve pembe. Terminal: siyah üzerine yeşil, köşeli. Daylight: açık ve sade.
 
-The new design is used the next time Ignition starts.
+Ignition uses the new design the next time it starts.
 Yeni tasarım, Ignition bir sonraki açılışında kullanılır.
 
 Now
@@ -1159,13 +1159,13 @@ Oyunda
 COLORS
 RENKLER
 
-How the window is arranged, with its own fonts and corners. Classic: the sidebar and the picture, labels in capitals. Showcase: a top bar and a play card. Dashboard: the picture framed beside a status column. Library: an icon rail, a banner and posters.
+How the window is laid out, with its own fonts and corners. Classic has the sidebar, the picture and labels in capitals. Showcase has a top bar and a play card. Dashboard frames the picture beside a status column. Library has an icon rail, a banner and posters.
 Pencerenin nasıl yerleştiği, kendi yazı tipleri ve köşeleriyle. Classic: kenar çubuğu ve resim, büyük harfli etiketler. Showcase: üst çubuk ve bir oyun kartı. Dashboard: bir durum sütununun yanında çerçeveli resim. Library: bir simge çubuğu, bir afiş ve posterler.
 
-Any colors go with any design. Ignition starts again with them.
+Any colors work with any design. Ignition restarts to use them.
 Her renk her tasarıma uyar. Ignition bunlarla yeniden başlar.
 
-{0} arranges the window its own way: these layouts are for the Classic design.
+{0} lays out the window its own way. These layouts are for the Classic design.
 {0} pencereyi kendi düzenine göre yerleştirir: bu düzenler Classic tasarımı içindir.
 
 GTA VI: not played yet
@@ -1198,7 +1198,7 @@ Kontrolleri değiştiriyor
 Installing an update
 Güncelleme yüklüyor
 
-Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Only the Discord app on this PC is told.
+Your Discord profile shows what you're doing (playing, or where you are in the launcher) and your GTA VI play time. Ignition only talks to the Discord app on this PC.
 Discord profilin ne yaptığını (oynuyor musun, başlatıcıda nerede olduğun) ve GTA VI oynama süreni gösterir. Yalnızca bu PC'deki Discord uygulaması bilgilendirilir.
 
 Graphics
@@ -1312,7 +1312,7 @@ Kaydedildi.
 Saved. The game uses it the next time it starts.
 Kaydedildi. Oyun bir sonraki açılışta kullanır.
 
-These are written into larp's settings file, which larp makes the first time the game runs: start the game once, then set them here.
+Ignition writes these into larp's settings file. larp creates that file the first time the game runs, so start the game once, then set them here.
 Bunlar larp'ın ayar dosyasına yazılır; larp bu dosyayı oyun ilk çalıştığında oluşturur: oyunu bir kez başlat, sonra burada ayarla.
 
 Read when the game starts; the F10 menu in the game changes them too. Default leaves the game's own.
@@ -1321,7 +1321,7 @@ Oyun başlarken okunur; oyundaki F10 menüsü de bunları değiştirir. Varsayı
 The game's own quality settings. larp passes them on but hasn't tested what each one changes: some may change little or nothing.
 Oyunun kendi kalite ayarları. larp bunları iletir ama her birinin neyi değiştirdiğini test etmedi: bazıları az ya da hiç değiştirmeyebilir.
 
-GitHub's limit of checks from your internet address is used up for now (it is shared with everyone on the same VPN or network).
+GitHub's check limit for your internet address is used up for now. Everyone on the same VPN or network shares it.
 GitHub'ın internet adresinden yapılan denetim sınırı şimdilik doldu (aynı VPN veya ağdaki herkesle paylaşılır).
 
 Try again after {0}.
@@ -1339,7 +1339,7 @@ Custom
 Unlimited
 Sınırsız
 
-The game is made for 30 and 60. Above 60 it may run too fast in places.
+The game is made for 30 and 60 fps. Above 60, it may run too fast in places.
 Oyun 30 ve 60 için yapıldı. 60 üstünde bazı yerlerde fazla hızlı çalışabilir.
 
 Saved. Ignition uses it the next time it starts.
@@ -1351,22 +1351,22 @@ Restart now
 Restart GTA VI to see this
 Bunu görmek için GTA VI'yı yeniden başlat
 
-Ignition has to start again to use this. It's saved, so you can also restart later.
+Ignition has to restart to use this. Your choice is saved, so you can restart later.
 Bunu kullanmak için Ignition yeniden başlamalı. Kaydedildi, istersen daha sonra da yeniden başlatabilirsin.
 
-GTA VI reads these settings when it starts. Your change is saved and is used the next time you start the game.
+GTA VI reads these settings when it starts. Ignition saved your change, and the game uses it the next time you start it.
 GTA VI bu ayarları açılışta okur. Değişikliğin kaydedildi ve oyunu bir sonraki başlatışında kullanılacak.
 
 Restart Ignition?
 Ignition yeniden başlatılsın mı?
 
-{0} cache files are in use and were left. Close what uses them and clear again.
+{0} cache files are in use, so Ignition left them. Close whatever is using them and clear again.
 {0} önbellek dosyası kullanımda olduğu için kaldı. Onları kullananı kapat ve yeniden temizle.
 
-Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game at once, is in the ⋯ menu beside Play.
+Puts Ignition on the desktop. The Grand Theft Auto VI shortcut, which starts the game right away, is in the ⋯ menu next to Play.
 Ignition'ı masaüstüne koyar. Oyunu hemen başlatan Grand Theft Auto VI kısayolu, Oyna'nın yanındaki ⋯ menüsündedir.
 
-Made Grand Theft Auto VI on the desktop. It starts the game through Ignition.
+Ignition put a Grand Theft Auto VI shortcut on the desktop. It starts the game through Ignition.
 Grand Theft Auto VI masaüstünde. Oyunu Ignition üzerinden başlatır.
 
 DESKTOP SHORTCUT
@@ -1390,7 +1390,7 @@ yüklü
 The download has nothing that matches {0}.
 İndirilen dosyada {0} ile eşleşen bir şey yok.
 
-Stop the game first: mods change while it isn't running.
+Stop the game first. Mods can only change while it isn't running.
 Önce oyunu durdur: modlar yalnızca oyun çalışmıyorken değişir.
 
 Downloading… {0}%
@@ -1399,7 +1399,7 @@ Downloading… {0}%
 Installing…
 Yükleniyor…
 
-Its files are taken out and any file it replaced is put back.
+Ignition removes its files and puts back any file it replaced.
 Dosyaları kaldırılır ve değiştirdiği her dosya geri konur.
 
 Mods
@@ -1432,7 +1432,7 @@ Modlara göz atıyor
 Mods are added to the list as they are checked. Look again later.
 Modlar kontrol edildikçe listeye eklenir. Daha sonra tekrar bak.
 
-{0} is installed. It's used the next time the game starts.
+{0} is installed. The game uses it the next time it starts.
 {0} yüklendi. Oyun bir sonraki başlatılışında kullanılacak.
 
 Loading mods…
@@ -1444,7 +1444,7 @@ Kaldır
 Install
 Yükle
 
-Choose the game folder first: this mod installs into it.
+Choose the game folder first, because this mod installs into it.
 Önce oyun klasörünü seç: bu mod oraya yüklenir.
 
 {0} is uninstalled.
@@ -1465,13 +1465,13 @@ v{0} çıktı
 Install VISE
 VISE'yi kur
 
-Mods are off: the game starts without VISE and every mod.
+Mods are off. The game starts without VISE and every mod.
 Modlar kapalı: oyun VISE ve hiçbir mod olmadan başlar.
 
 Update VISE
 VISE'yi güncelle
 
-VISE, the mod loader, isn't installed yet. Mods need it.
+VISE, the mod loader, isn't installed yet, and mods need it.
 Mod yükleyici VISE henüz kurulu değil. Modların ona ihtiyacı var.
 
 Downloading VISE… {0}%
@@ -1486,13 +1486,13 @@ F4 veya Insert oyunda menüsünü açar.
 All
 Tümü
 
-No VISE release with a Windows bundle was found.
+Ignition found no VISE release with a Windows bundle.
 Windows paketi olan bir VISE sürümü bulunamadı.
 
 Mods are on. They load the next time the game starts.
 Modlar açık. Oyun bir sonraki açılışta yüklenirler.
 
-No mods yet. Mods are added to the list as they are checked. Look again later.
+No mods yet. Mods show up in the list once they've been checked. Check again later.
 Henüz mod yok. Modlar kontrol edildikçe listeye eklenir. Daha sonra tekrar bak.
 
 Mods on (VISE)
@@ -1507,10 +1507,10 @@ Bir güncelleme var
 Load order
 Yükleme sırası
 
-Mods higher up load first. A mod that's off stays installed but isn't loaded.
+Mods higher up load first. A mod that's off stays installed but doesn't load.
 Üstteki modlar önce yüklenir. Kapalı bir mod kurulu kalır ama yüklenmez.
 
-{0} is off. It stays installed but isn't loaded.
+{0} is off. It stays installed but doesn't load.
 {0} kapalı. Kurulu kalır ama yüklenmez.
 
 This mod has no download right now. Try again later.
@@ -1528,7 +1528,7 @@ Kurulu, kapalı
 Turn on
 Aç
 
-{0} is on. It's used the next time the game starts.
+{0} is on. The game uses it the next time it starts.
 {0} açık. Oyun bir sonraki açılışta kullanılır.
 
 Clear the search to change the order.
@@ -1657,13 +1657,13 @@ Tarayıcında oynatılır
 Video
 Video
 
-The mod list isn't online yet. Look again later.
+The mod list isn't online yet. Check again later.
 Mod listesi henüz çevrimiçi değil. Daha sonra tekrar bak.
 
 VISE is updated to v{0}.
 VISE v{0} sürümüne güncellendi.
 
-A mod or VISE is being installed. Play when it's done.
+Ignition is installing a mod or VISE. Play when it's done.
 Bir mod ya da VISE kuruluyor. Bitince oyna.
 
 NVIDIA: the driver's shader heap is too small. Make it bigger with NVIDIA Profile Inspector (download it with the link below):\n1. Unzip it and start nvidiaProfileInspector.exe.\n2. Top left, click New and name the profile cnf.\n3. Right of the search box, click the sort icon (three lines) and tick all the boxes.\n4. Search the settings for 0x001abc0f and change 0x00000000 to 0x40000000.\n5. Click Apply changes.\n6. In the top bar, click Add application (the green button), browse to the game and choose game_scarlett_master.exe, then OK.\n7. Click Add application again and choose bin\larp.exe in your larp folder, then OK.\n8. Top right, click Apply changes.\nAMD or little video memory: play as Series S, set the stream budget to 2500 MB, and clear the shader cache once.
@@ -1672,7 +1672,7 @@ NVIDIA: sürücünün gölgelendirici yığını çok küçük. NVIDIA Profile I
 Download NVIDIA Profile Inspector
 NVIDIA Profile Inspector'ı indir
 
-Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.
+This picks which buttons the game shows, and the game checks it when it starts. Auto only shows keys when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy all make it show controller buttons. To always see your keys, pick Keyboard here or Keyboard & mouse above.
 Oyunun gösterdiği tuşlar, başlarken seçilir. Otomatik, yalnızca hiçbir kumanda bağlı değilken klavye tuşlarını gösterir; takılı bir kumanda, Steam Input, DS4Windows veya vJoy kumanda tuşlarını göstermesine yol açar: tuşlarını her zaman görmek için Klavye'yi ya da yukarıda Klavye ve fare'yi seç.
 
 Looking at saves
@@ -1681,7 +1681,7 @@ Kayıtlara bakıyor
 Smoother shader loading
 Daha akıcı shader yükleme
 
-{0} mods you use have updates: open Mods to get them.
+{0} mods you use have updates. Open Mods to get them.
 Kullandığın {0} modun güncellemesi var: almak için Modlar'ı aç.
 
 Mod list checked.
@@ -1693,7 +1693,7 @@ Henüz yedeklenecek bir şey yok.
 Back up now
 Şimdi yedekle
 
-A frame waits a moment for a shader still compiling instead of skipping it, so there are fewer long freezes and a few short hitches instead.
+A frame waits a moment for a shader that's still compiling instead of skipping it. You get fewer long freezes and a few short hitches instead.
 Bir kare, hâlâ derlenen bir shader'ı atlamak yerine kısa bir süre bekler: daha az uzun donma, onun yerine birkaç kısa takılma.
 
 Backed up to {0}
@@ -1711,13 +1711,13 @@ Shader'lar hazırlandı.
 Looking for saves…
 Kayıtlar aranıyor…
 
-Start the game and save once first: this mod goes beside your saves.
+Start the game and save once first, because this mod goes next to your saves.
 Önce oyunu başlatıp bir kez kaydet: bu mod kayıtlarının yanına konur.
 
 Preparing shaders ended with code {0}. The Log tab has the details.
 Shader hazırlama {0} koduyla bitti. Ayrıntılar Günlük sekmesinde.
 
-Preparing shaders. larp ends by itself when they're done.
+Preparing shaders. larp closes on its own when they're done.
 Shader'lar hazırlanıyor. larp bitince kendiliğinden kapanır.
 
 Saves: your saves, with their pictures
@@ -1729,13 +1729,13 @@ SHADER'LARI HAZIRLA
 {0} saves
 {0} kayıt
 
-A mod you use has an update: open Mods to get it.
+A mod you use has an update. Open Mods to get it.
 Kullandığın bir modun güncellemesi var: almak için Modlar'ı aç.
 
 No saves yet. They show here once the game has saved.
 Henüz kayıt yok. Oyun kaydettiğinde burada görünürler.
 
-The larp folder is on a hard disk, not an SSD: loading shaders from it stutters much more. Move the larp folder (with cache and data) to an SSD.
+The larp folder is on a hard disk instead of an SSD, so loading shaders from it stutters a lot more. Move the larp folder (with cache and data) to an SSD.
 larp klasörü SSD'de değil, sabit diskte: shader'ları oradan yüklemek çok daha fazla takılır. larp klasörünü (cache ve data ile) bir SSD'ye taşı.
 
 Preparing shaders
@@ -1759,13 +1759,13 @@ TAKILMA
 Press the keys…
 Tuşlara bas…
 
-Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Press it in the game to close the game the same way Stop does. larp then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.
 Oyunda basıldığında oyunu Durdur gibi kapatır, böylece larp derlediği shader'ları saklar ve sonraki açılış daha hızlı olur. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır. Son kayıttan beri olan ilerleme kaybolur.
 
 QUIT HOTKEY
 ÇIKIŞ KISAYOLU
 
-Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.
+Note: the larp Ignition installs ({0}) is a community version of larp made by its own authors. It isn't the original larp, and Ignition didn't make it.
 Not: Ignition'ın kurduğu larp ({0}), larp'ın orijinali değil, bir topluluk sürümüdür. Onu Ignition değil, kendi yazarları yapar.
 
 Updates come from {0}, a community version of larp. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).
@@ -1795,7 +1795,7 @@ Emin misin?
 I recommend getting the official build of larp from larp's Fluxer server: {0}
 larp'ın resmi sürümünü larp'ın Fluxer sunucusundan almanı öneririm: {0}
 
-The download isn't darner.exe; nothing was changed.
+The download isn't darner.exe, so Ignition didn't change anything.
 İndirilen dosya darner.exe değil; hiçbir şey değiştirilmedi.
 
 Download Darner?
@@ -1810,28 +1810,28 @@ Darner ayarlarını, kayıtlarını ve gölgelendirici önbelleğini kendi klas�
 Download Darner
 Darner'ı indir
 
-For Darner this is F1's FRAME RATE CAP: a change in either shows in the other.
+For Darner, this is F1's FRAME RATE CAP. If you change one, the other changes with it.
 Darner'da bu, F1'deki FRAME RATE CAP'tir: birindeki değişiklik diğerinde de görünür.
 
 Check GitHub for new versions of Darner and Ignition at start
 Açılışta GitHub'da Darner ve Ignition'ın yeni sürümlerini denetle
 
-Looks at the release pages of Darner and Ignition on GitHub. You're asked before anything is installed.
+Ignition checks the release pages of Darner and Ignition on GitHub. It asks you before it installs anything.
 GitHub'da Darner ve Ignition'ın sürüm sayfalarına bakar. Herhangi bir şey kurulmadan önce sana sorulur.
 
-Ignition {0}. New versions of Darner and Ignition are found on GitHub (see Updates above).
+Ignition {0}. Ignition finds new versions of Darner and Ignition on GitHub (see Updates above).
 Ignition {0}. Darner ve Ignition'ın yeni sürümleri GitHub'da bulunur (yukarıdaki Güncellemeler'e bak).
 
-An update is being installed. Play when it's done.
+Ignition is installing an update. Play when it's done.
 Bir güncelleme kuruluyor. Bitince oyna.
 
 Darner is starting the game again. Stop it once it's running.
 Darner oyunu yeniden başlatıyor. Çalışmaya başlayınca durdur.
 
-Progress since your last save is lost. The game is closed the way its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
+You lose any progress since your last save. Ignition closes the game like its window's close button does, so Darner keeps the pipelines it compiled and the next start is quicker.
 Son kaydından bu yana olan ilerleme kaybolur. Oyun, penceresinin kapatma düğmesi gibi kapatılır; böylece Darner derlediği pipeline'ları saklar ve sonraki açılış daha hızlı olur.
 
-Closing the game: Darner is saving its compiled pipelines…
+Closing the game. Darner is saving its compiled pipelines…
 Oyun kapatılıyor: Darner derlenmiş pipeline'larını kaydediyor…
 
 Darner is starting the game again…
@@ -1840,16 +1840,16 @@ Darner oyunu yeniden başlatıyor…
 Running.
 Çalışıyor.
 
-Running. The first start of each Darner version prepares every shader before the game, in a window of its own: that takes a while.
+Running. The first start of each Darner version prepares every shader in a separate window before the game opens. That takes a while.
 Çalışıyor. Her Darner sürümünün ilk açılışı, oyundan önce kendi penceresinde tüm gölgelendiricileri hazırlar: bu biraz sürer.
 
-A copy of Darner's data folder (the game's saves and settings) is zipped into backups\ before each Darner update; the newest 10 are kept.
+Before each Darner update, Ignition zips a copy of Darner's data folder (the game's saves and settings) into backups\. It keeps the newest 10.
 Her Darner güncellemesinden önce Darner'ın veri klasörünün (oyunun kayıtları ve ayarları) bir kopyası backups\ içine zip'lenir; en yeni 10 tanesi saklanır.
 
-Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can help with broken graphics; the next start makes them again before the game, which takes a while.
+Darner's translated shaders and compiled pipelines, in {0}: {1}. Clearing them can fix broken graphics. The next start makes them again before the game opens, which takes a while.
 Darner'ın çevrilmiş gölgelendiricileri ve derlenmiş pipeline'ları, {0} içinde: {1}. Temizlemek bozuk grafiklerde yardımcı olabilir; sonraki açılış onları oyundan önce yeniden yapar, bu biraz sürer.
 
-Darner's translated shaders and compiled pipelines are deleted. Its next start makes them again before the game, which takes a while. Your saves and Darner's settings aren't touched.
+Ignition deleted Darner's translated shaders and compiled pipelines. Its next start makes them again before the game opens, which takes a while. Ignition didn't touch your saves or Darner's settings.
 Darner'ın çevrilmiş gölgelendiricileri ve derlenmiş pipeline'ları silinir. Sonraki açılışı onları oyundan önce yeniden yapar, bu biraz sürer. Kayıtlarına ve Darner'ın ayarlarına dokunulmaz.
 
 Clearing the shader cache…
@@ -1867,28 +1867,28 @@ TRANSLATION LAYER
 Ignition starts with {0} the next time it opens.
 Ignition bir sonraki açılışta {0} ile başlar.
 
-The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder, {2}, not in this one. Picking larp starts Ignition again with larp.
+The game starts with {0}, from Darner's GitHub releases ({1}). Darner keeps its settings, saves and shader cache in its own folder ({2}) instead of this one. If you pick larp, Ignition restarts with larp.
 Oyun, Darner'ın GitHub sürümlerinden ({1}) gelen {0} ile başlar. Darner ayarlarını, kayıtlarını ve gölgelendirici önbelleğini bu klasörde değil, kendi klasöründe, {2} içinde tutar. larp'ı seçmek Ignition'ı larp ile yeniden başlatır.
 
-The game starts with larp. Darner is another translation layer, made by its own authors: picking it gets darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, and Ignition starts again with it. Your larp stays as it is.
+The game starts with larp. Darner is another translation layer, made by different authors. If you pick it, Ignition downloads darner.exe from Darner's GitHub releases ({0}) if it isn't here yet, then restarts with it. Your larp stays as it is.
 Oyun larp ile başlar. Darner, kendi yazarlarının yaptığı başka bir çeviri katmanıdır: onu seçmek, burada değilse darner.exe'yi Darner'ın GitHub sürümlerinden ({0}) indirir ve Ignition onunla yeniden başlar. larp'ın olduğu gibi kalır.
 
 Stop the game first, then pick the translation layer.
 Önce oyunu durdur, sonra çeviri katmanını seç.
 
-An update is being installed. Pick the translation layer when it's done.
+Ignition is installing an update. Pick the translation layer when it's done.
 Bir güncelleme kuruluyor. Bitince çeviri katmanını seç.
 
 Download larp?
 larp indirilsin mi?
 
-larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases and installs it here, then starts again with it. Darner stays as it is.
+larp isn't in this folder yet. Ignition downloads it from larp's GitHub releases, installs it here and restarts with it. Darner stays as it is.
 larp henüz bu klasörde değil. Ignition onu larp'ın GitHub sürümlerinden indirir, buraya kurar ve onunla yeniden başlar. Darner olduğu gibi kalır.
 
 Ignition stays with {0}.
 Ignition {0} ile kalıyor.
 
-Stop the game first: darner.exe can't be replaced while it runs.
+Stop the game first, because Ignition can't replace darner.exe while it runs.
 Önce oyunu durdur: darner.exe çalışırken değiştirilemez.
 
 Looking up Darner's releases on GitHub…
@@ -1897,7 +1897,7 @@ Darner'ın GitHub sürümleri aranıyor…
 Darner's GitHub page has no darner.exe to download.
 Darner'ın GitHub sayfasında indirilecek bir darner.exe yok.
 
-Darner wasn't installed; nothing was changed.
+Darner wasn't installed, and nothing changed.
 Darner kurulmadı; hiçbir şey değiştirilmedi.
 
 Darner wasn't installed
@@ -1912,7 +1912,7 @@ Installed {0}.
 Darner {0} is out
 Darner {0} çıktı
 
-darner.exe{0} is downloaded from Darner's GitHub releases ({1}) and put in place of yours. Your saves are backed up first; Darner's settings and your game folder are kept. Its first start prepares every shader before the game, which takes a while.
+Ignition downloads darner.exe{0} from Darner's GitHub releases ({1}) and replaces yours with it. It backs up your saves first and keeps Darner's settings and your game folder. The first start of a new Darner prepares every shader before the game opens, which takes a while.
 darner.exe{0}, Darner'ın GitHub sürümlerinden ({1}) indirilir ve seninkinin yerine konur. Önce kayıtların yedeklenir; Darner'ın ayarları ve oyun klasörün korunur. İlk açılışı oyundan önce tüm gölgelendiricileri hazırlar, bu biraz sürer.
 
 DARNER
@@ -1927,7 +1927,7 @@ GÜNLÜKLERİ ZİPLE
 Zipping Darner's logs…
 Darner'ın günlükleri zip'leniyor…
 
-Darner's logs are zipped: File Explorer shows the zip to attach to a bug report.
+Ignition zipped Darner's logs. File Explorer shows the zip so you can attach it to a bug report.
 Darner'ın günlükleri zip'lendi: Dosya Gezgini, hata raporuna eklenecek zip'i gösteriyor.
 
 Darner's own settings (resolution, DLSS, frame generation, ray tracing, controls and more) are in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
@@ -1939,7 +1939,7 @@ DLSS DOSYALARINI AL
 Get NVIDIA's DLSS files?
 NVIDIA'nın DLSS dosyaları alınsın mı?
 
-Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). They are NVIDIA's, under NVIDIA's licences, and not part of Darner or Ignition.
+Darner downloads NVIDIA's DLSS and frame generation files (about 70 MB) from NVIDIA's own GitHub page (github.com/NVIDIA-RTX/Streamline). NVIDIA owns and licenses them. They aren't part of Darner or Ignition.
 Darner, NVIDIA'nın DLSS ve kare üretimi dosyalarını (yaklaşık 70 MB) NVIDIA'nın kendi GitHub sayfasından (github.com/NVIDIA-RTX/Streamline) indirir. Bunlar NVIDIA'nındır, NVIDIA'nın lisansları altındadır ve Darner'ın veya Ignition'ın parçası değildir.
 
 Download
@@ -1957,7 +1957,7 @@ FSR DOSYALARINI AL
 Get AMD's FSR 3 files?
 AMD'nin FSR 3 dosyaları alınsın mı?
 
-Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are AMD's, under AMD's licence, and not part of Darner or Ignition.
+Darner downloads AMD's FSR 3 frame generation files (about 85 MB) from AMD's own GitHub page (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). AMD owns and licenses them. They aren't part of Darner or Ignition.
 Darner, AMD'nin FSR 3 kare üretimi dosyalarını (yaklaşık 85 MB) AMD'nin kendi GitHub sayfasından (github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) indirir. Bunlar AMD'nindir, AMD'nin lisansı altındadır ve Darner'ın veya Ignition'ın parçası değildir.
 
 Getting AMD's FSR 3 files…
@@ -1966,10 +1966,10 @@ AMD'nin FSR 3 dosyaları alınıyor…
 AMD's FSR 3 files are in. Pick FSR 3 frame generation in F1 in the game.
 AMD'nin FSR 3 dosyaları hazır. Oyunda F1'den FSR 3 kare üretimini seç.
 
-Started from Ignition, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also gets NVIDIA's files at the next start.
+When Ignition starts Darner, Darner doesn't stop to ask about these downloads, so the game runs without them until you get them here. Turning DLSS on in F1 also downloads NVIDIA's files at the next start.
 Ignition'dan başlatıldığında Darner bu indirmeler için durup sormaz, bu yüzden sen onları burada alana kadar oyun onlarsız çalışır. F1'de DLSS'i açmak da NVIDIA'nın dosyalarını bir sonraki açılışta alır.
 
-Stop the game first: Darner's files are in use while it runs.
+Stop the game first, because Darner's files are in use while it runs.
 Önce oyunu durdur: Darner'ın dosyaları oyun çalışırken kullanımda.
 
 Darner couldn't be started. See the Log tab.
@@ -1990,10 +1990,10 @@ Darner'ın Discord sunucusunda sor
 Darner Discord server
 Darner'ın Discord sunucusunda
 
-Pressed in the game, it closes the game the way Stop does, so Darner keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.
+Press it in the game to close the game the same way Stop does. Darner then keeps the shaders it compiled, so the next start is quicker. Click the button, then press the keys. Backspace turns it off. You lose any progress since your last save.
 Oyunda basıldığında oyunu Durdur gibi kapatır, böylece Darner derlediği shader'ları saklar ve sonraki açılış daha hızlı olur. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır. Son kayıttan beri olan ilerleme kaybolur.
 
-Darner's shader cache is on a hard disk, not an SSD: loading shaders from it stutters much more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
+Darner's shader cache is on a hard disk instead of an SSD, so loading shaders from it stutters a lot more. In the game, F1 > TOOLS > SHADER CACHE FOLDER moves it to an SSD.
 Darner'ın gölgelendirici önbelleği SSD'de değil, sabit diskte: shader'ları oradan yüklemek çok daha fazla takılır. Oyunda F1 > TOOLS > SHADER CACHE FOLDER onu bir SSD'ye taşır.
 
 Or download Darner, another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.
@@ -2095,25 +2095,25 @@ Kötü giden oturumdan sonra GÜNLÜKLERİ ZİPLE'ye (Ayarlar > Oyun) bas ve Dos
 Install larp or Darner
 larp veya Darner'ı kur
 
-This PC has no NVIDIA graphics card: Darner may not run on it.
+This PC has no NVIDIA graphics card, so Darner may not run on it.
 Bu PC'de NVIDIA ekran kartı yok: Darner bunda çalışmayabilir.
 
-Darner's picture settings are in Settings > Graphics, and all of them in its F1 menu in the game. Zip logs packs Darner's newest logs for a bug report.
+Darner's picture settings are in Settings > Graphics, and its F1 menu in the game has all of them. Zip logs packs Darner's newest logs for a bug report.
 Darner'ın görüntü ayarları Ayarlar > Grafik bölümünde, hepsi de oyundaki F1 menüsünde. Günlükleri sıkıştır, hata bildirimi için Darner'ın en yeni günlüklerini paketler.
 
 Not set
 Ayarlanmadı
 
-Ultra performance plays as a Series S at 960×540 and also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
+Ultra performance plays as a Series S at 960×540. It also turns off ray tracing, the water light, the light, reflection and fog estimates, repainted textures and the gray shadow lift, whatever the rows below say. It keeps video memory under 6 GB.
 Ultra performans, Series S olarak 960×540'ta oynatır; ayrıca aşağıdaki satırlar ne derse desin ışın izlemeyi, su ışığını, ışık, yansıma ve sis tahminlerini, yeniden boyanan dokuları ve gri gölge açmayı kapatır. Video belleğini 6 GB'ın altında tutar.
 
-A preset sets the console, resolution, DLSS, ray tracing, light and texture rows at once, from Ultra performance (most frames) to Max (best picture). Changing one of those rows by hand makes it Custom.
+A preset sets the console, resolution, DLSS, ray tracing, light and texture rows all at once, from Ultra performance (most frames) to Max (best picture). If you change one of those rows yourself, the preset becomes Custom.
 Ön ayar; konsolu, çözünürlüğü, DLSS'i, ışın izlemeyi, ışığı ve dokuları birlikte ayarlar: Ultra performanstan (en çok kare) Maksimuma (en iyi görüntü) kadar. Bu satırlardan birini elle değiştirmek onu Özel yapar.
 
 Darner's settings file couldn't be written.
 Darner'ın ayar dosyası yazılamadı.
 
-Darner's own settings, the same as in its F1 menu in the game: changed here, they're saved into Darner's settings file at once and used the next time the game starts. What F1 saves shows here too.
+These are Darner's own settings, the same ones as in its F1 menu in the game. When you change one here, Ignition saves it to Darner's settings file right away, and the game uses it the next time it starts. Anything you save in F1 shows up here.
 Darner'ın kendi ayarları, oyundaki F1 menüsündekilerle aynı: burada değiştirilince hemen Darner'ın ayar dosyasına kaydedilir ve oyun bir sonraki açılışta bunları kullanır. F1'in kaydettikleri de burada görünür.
 
 PICTURE
@@ -2125,7 +2125,7 @@ BU PC İÇİN ALGILA
 Auto-detect Darner's settings?
 Darner'ın ayarları otomatik algılansın mı?
 
-Darner looks at this PC (graphics card, video memory, memory, monitor) and picks a preset and settings for it. They replace the picture settings you set, your own included.
+Darner looks at this PC (graphics card, video memory, memory and monitor) and picks a preset and settings for it. They replace all the picture settings you set yourself.
 Darner bu PC'ye bakar (ekran kartı, video belleği, bellek, monitör) ve ona uygun bir ön ayar ile ayarlar seçer. Bunlar, sizin kendi ayarlarınız dahil, görüntü ayarlarının yerini alır.
 
 Auto-detect
@@ -2137,13 +2137,13 @@ Darner bu PC için ayarları seçiyor…
 Darner picked settings for this PC. The Log tab says what changed and why.
 Darner bu PC için ayarları seçti. Neyin neden değiştiği Günlük sekmesinde yazıyor.
 
-Frame generation adds frames between the game's own: smoother, with a little more delay. 3× and more need an RTX 50 card. FSR 3 needs DLSS on.
+Frame generation adds frames between the game's own. The picture gets smoother, with a little more delay. 3× and higher need an RTX 50 card. FSR 3 needs DLSS on.
 Kare oluşturma, oyunun kareleri arasına kare ekler: daha akıcı, biraz daha fazla gecikmeyle. 3× ve üstü için RTX 50 kart gerekir. FSR 3 için DLSS açık olmalıdır.
 
 SCREEN EFFECTS
 EKRAN EFEKTLERİ
 
-Turning an effect off translates the game's shaders again, once.
+Turning an effect off makes Darner translate the game's shaders again, once.
 Bir efekti kapatmak oyunun gölgelendiricilerini bir kez yeniden çevirir.
 
 MEMORY
@@ -2155,7 +2155,7 @@ EKRAN
 HDR needs HDR turned on in Windows first.
 HDR için önce Windows'ta HDR'yi açın.
 
-Darner's own controls. The keys for mouse and keyboard are changed in its F1 menu in the game (Controls > Key bindings).
+These are Darner's own controls. You change the mouse and keyboard keys in its F1 menu in the game (Controls > Key bindings).
 Darner'ın kendi kontrolleri. Fare ve klavye tuşları oyundaki F1 menüsünden değiştirilir (Kontroller > Tuş atamaları).
 
 PRESET
@@ -2374,13 +2374,13 @@ DOĞRUDAN
 AS A STICK
 ÇUBUK GİBİ
 
-Direct turns the camera by exactly as much as the mouse moves, with no smoothing or dead zone: pick it when the mouse feels jittery or slow to start. As a stick makes the mouse a controller's right stick, as older larp builds did.
+Direct moves the camera exactly as far as the mouse moves, with no smoothing or dead zone. Pick it if the mouse feels jittery or slow to start. As a stick treats the mouse like a controller's right stick, the way older larp builds did.
 Doğrudan, kamerayı fare ne kadar hareket ederse tam o kadar çevirir; yumuşatma ve ölü bölge yoktur: fare titriyor ya da geç tepki veriyorsa bunu seç. Çubuk gibi, eski larp sürümlerindeki gibi fareyi bir kumandanın sağ çubuğu yapar.
 
 Also VISE's own mouse and keyboard (vise-mnk)
 VISE'ın kendi fare ve klavyesi de (vise-mnk)
 
-VISE, the mod loader, has a mouse and keyboard of its own that acts as a second controller. With larp's it makes the camera jitter, the prompts flip between keys and pad buttons and presses go in twice, so Ignition keeps it off. Turn it on only if larp's mouse and keyboard don't work for you.
+VISE, the mod loader, has its own mouse and keyboard that acts as a second controller. Together with larp's, it makes the camera jitter, flips the prompts between keys and pad buttons, and counts presses twice. That's why Ignition keeps it off. Only turn it on if larp's mouse and keyboard don't work for you.
 Mod yükleyici VISE'ın ikinci bir kumanda gibi davranan kendi fare ve klavyesi var. larp'ınkiyle birlikte kamera titrer, ipuçları tuşlarla kumanda düğmeleri arasında gidip gelir ve basışlar iki kez gider; bu yüzden Ignition onu kapalı tutar. Yalnızca larp'ın fare ve klavyesi sende çalışmıyorsa aç.
 
 Auto-detect larp's settings?
@@ -2407,7 +2407,7 @@ Geri yükle…
 Import…
 İçe aktar…
 
-Close the game first: it may write the save while it runs.
+Close the game first, because it may write the save while it runs.
 Önce oyunu kapat: çalışırken kaydı yazabilir.
 
 Restore saves from a backup
@@ -2416,13 +2416,13 @@ Kayıtları bir yedekten geri yükle
 Zip files
 Zip dosyaları
 
-That zip holds no backup of saves. An exported save goes in with Import.
+That zip doesn't hold a backup of saves. Use Import for an exported save.
 Bu zip bir kayıt yedeği içermiyor. Dışa aktarılmış bir kayıt İçe aktar ile eklenir.
 
 Restore saves
 Kayıtları geri yükle
 
-Put back the {0} saves from {1}? Each one replaces the save of the same name; saves made since stay. Every save is backed up first.
+Put back the {0} saves from {1}? Each one replaces the save with the same name, and saves made since then stay. Ignition backs up every save first.
 {1} içindeki {0} kayıt geri konulsun mu? Her biri aynı adlı kaydın yerini alır; sonradan yapılanlar kalır. Önce tüm kayıtlar yedeklenir.
 
 Restore
@@ -2434,10 +2434,10 @@ Restored {0} saves.
 Couldn't restore the saves:
 Kayıtlar geri yüklenemedi:
 
-Save once in the game first: then Ignition knows where its saves go.
+Save once in the game first, so Ignition knows where its saves go.
 Önce oyunda bir kez kaydet: o zaman Ignition kayıtların nereye gittiğini bilir.
 
-The game keeps saves in more than one place, so Ignition can't tell where to put it. Copy it in with Open folder.
+The game keeps saves in more than one place, so Ignition can't tell where to put it. Use Open folder to copy it in.
 Oyun kayıtları birden fazla yerde tutuyor, bu yüzden Ignition nereye koyacağını bilemiyor. Klasörü aç ile kopyala.
 
 Import a save
@@ -2449,7 +2449,7 @@ Bu zip bir kayıt içermiyor.
 Replace saves?
 Kayıtlar değiştirilsin mi?
 
-{0} of the saves in the zip replace a save you have: {1}. Every save is backed up first.
+{0} of the saves in the zip replace saves you have: {1}. Ignition backs up every save first.
 Zip içindeki kayıtlardan {0} tanesi sendeki bir kaydın yerini alıyor: {1}. Önce tüm kayıtlar yedeklenir.
 
 Replace
@@ -2485,7 +2485,7 @@ Dışa aktar…
 Delete…
 Sil…
 
-Play from this save makes it the newest save larp tells the game about, then starts the game: load it from the game's menu if it doesn't start there. The name is the one larp keeps for the save; the game may show its own. What is inside a save (money, progress) is the game's own format and can't be changed here.
+Play from this save makes it the newest save larp tells the game about, then starts the game. If the game doesn't start on it, load it from the game's menu. The name is the one larp keeps for the save, and the game may show a different one. Ignition can't change what's inside a save (money, progress), because that's the game's own format.
 Bu kayıttan oyna, onu larp'ın oyuna bildirdiği en yeni kayıt yapar ve oyunu başlatır: oradan başlamazsa oyunun menüsünden yükle. Ad, larp'ın kayıt için tuttuğu addır; oyun kendi adını gösterebilir. Kaydın içindekiler (para, ilerleme) oyunun kendi biçimindedir ve burada değiştirilemez.
 
 Give the save a name.
@@ -2506,7 +2506,7 @@ Kayıt dışa aktarılamadı:
 Delete the save?
 Kayıt silinsin mi?
 
-"{0}" goes to the Recycle Bin, and every save is backed up first, so you can get it back.
+"{0}" goes to the Recycle Bin. Ignition backs up every save first, so you can get it back.
 "{0}" Geri Dönüşüm Kutusu'na gider ve önce tüm kayıtlar yedeklenir, yani geri alabilirsin.
 
 Delete
@@ -2788,19 +2788,19 @@ Ortada
 Screen edges
 Ekran kenarları
 
-Read when the game starts. While it runs they are locked here: change them in its F10 menu, which saves them too. Default leaves the game's own.
+The game reads these when it starts. While it runs, they're locked here, so change them in its F10 menu, which saves them as well. Default keeps the game's own value.
 Oyun başlarken okunur. Oyun çalışırken burada kilitlidir: oyunun F10 menüsünden değiştirin, o da kaydeder. Varsayılan oyunun kendi değerini bırakır.
 
 A preset sets texture detail and the game's quality levels, which are among the untested settings below.
 Bir hazır ayar doku ayrıntısını ve oyunun kalite seviyelerini ayarlar; bunlar aşağıdaki test edilmemiş ayarlar arasındadır.
 
-Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace the settings you set, your own included.
+Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace all the settings you set yourself.
 Ignition bu bilgisayara (ekran kartı, video belleği, ekran) bakar ve çözünürlüğü, yükselticiyi ve modunu, Reflex'i, doku ayrıntısını ve bir hazır ayarı seçer. Bunlar kendi ayarlarınız dahil ayarlarınızın yerine geçer.
 
 UNTESTED GAME SETTINGS
 TEST EDİLMEMİŞ OYUN AYARLARI
 
-larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed the game uses them: many may change nothing, render distance and shadows included. For more frames, lower the resolution or the upscaler mode, or texture detail, above.
+larp puts these into the game's own settings when it starts, but larp's authors haven't confirmed that the game uses them. Many may change nothing, including render distance and shadows. For more frames, lower the resolution, the upscaler mode or texture detail above.
 larp bunları oyun başlarken oyunun kendi ayarlarına koyar, ancak larp'ın yazarları oyunun bunları kullandığını doğrulamadı: çoğu hiçbir şeyi değiştirmeyebilir, görüş mesafesi ve gölgeler dahil. Daha fazla kare için yukarıdan çözünürlüğü, yükseltici modunu veya doku ayrıntısını düşürün.
 
 How far away things keep their detail, as a part of the game's own distance.
@@ -2836,7 +2836,7 @@ Oyunun kullandığı
 Windows' own graphics setting for the game (Settings > System > Display > Graphics).
 Windows'un oyun için kendi grafik ayarı (Ayarlar > Sistem > Ekran > Grafik).
 
-larp asks Windows for the high performance card itself, so it may use that one whatever is picked here.
+larp asks Windows for the high performance card itself, so it may use that one whatever you pick here.
 larp yüksek performanslı kartı Windows'tan kendisi ister, bu yüzden burada ne seçilirse seçilsin onu kullanabilir.
 
 This PC has one graphics card, so the game runs on it.
@@ -2863,7 +2863,7 @@ Kayıtlı çıkış
 Sound output
 Ses çıkışı
 
-The output GTA VI plays on, set as Windows' volume mixer sets it. Ignition sets it each time the game starts, as soon as the game makes a sound.
+The output GTA VI plays sound on, as the Windows volume mixer sets it. Ignition sets it every time the game starts, as soon as the game plays a sound.
 GTA VI'ın sesinin çaldığı çıkış, Windows ses karıştırıcısının yaptığı gibi ayarlanır. Ignition bunu oyun her başladığında, oyun ses çıkarır çıkarmaz ayarlar.
 
 DLSS upscaling
@@ -2929,28 +2929,28 @@ CUSTOM
 PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.
 PC: Boşluk zıplar, Shift koşar, Ctrl çömelir, R şarjör değiştirir, F ve E etkileşir, PC oyunlarındaki gibi, oyunun Varsayılan kontrol şeması için. larp varsayılanı, oyunun kontrol şeması Klasik değilse zıplamayı Shift'e, şarjörü Boşluk'a koyar: onu yalnızca o zaman seçin. Bir tuşu değiştirmek onu Özel yapar.
 
-Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.
+Click a key, then press the new key or mouse button. Right-click a key to put the PC layout's key back.
 Bir tuşa tıklayın, sonra yeni tuşa veya fare düğmesine basın. Sağ tık PC düzeninin tuşunu geri koyar.
 
 Stopped before the shaders were done.
 Gölgelendiriciler bitmeden durduruldu.
 
-Compiled {0} new shaders; {1} were compiled already.
+Compiled {0} new shaders. {1} were already compiled.
 {0} yeni gölgelendirici derlendi; {1} zaten derlenmişti.
 
-Nothing new to compile: all {0} shaders were compiled already.
+Nothing new to compile. All {0} shaders were already compiled.
 Derlenecek yeni bir şey yok: {0} gölgelendiricinin hepsi zaten derlenmişti.
 
 The shaders are compiled already
 Gölgelendiriciler zaten derlendi
 
-The last start found all {0} of the game's shaders in the cache, for this larp and this graphics driver, so there is nothing to compile: each start loads them from the cache. They're compiled again after a larp or driver update, or after the cache is cleared.
+The last start found all {0} of the game's shaders in the cache for this larp and this graphics driver, so there's nothing to compile. Each start loads them from the cache. larp compiles them again after a larp or driver update, or after you clear the cache.
 Son başlatma, oyunun {0} gölgelendiricisinin hepsini bu larp ve bu ekran kartı sürücüsü için önbellekte buldu, yani derlenecek bir şey yok: her başlatma onları önbellekten yükler. larp veya sürücü güncellemesinden ya da önbellek temizlendikten sonra yeniden derlenirler.
 
 Run it anyway
 Yine de çalıştır
 
-Compiles every shader the game makes while it loads, without playing, then ends. There is only work to do after a larp or graphics driver update, or after clearing the cache: otherwise each start loads them all from the cache, and so does this.
+This compiles every shader the game makes while it loads, without playing, then closes. It only has work to do after a larp or graphics driver update, or after you clear the cache. Otherwise every start loads them all from the cache, and this one does as well.
 Oyunun yüklenirken oluşturduğu her gölgelendiriciyi oynamadan derler, sonra kapanır. Yalnızca larp veya ekran kartı sürücüsü güncellemesinden ya da önbellek temizlendikten sonra yapılacak iş vardır: aksi halde her başlatma hepsini önbellekten yükler, bu da öyle.
 
 Jump / climb (A)
@@ -3013,7 +3013,7 @@ Bu PC'de hazır
 larp's pick
 larp'ın seçimi
 
-{0} on this PC: larp takes DLSS where the card has it, else FSR.
+{0} on this PC. larp uses DLSS if the card supports it, and FSR otherwise.
 Bu PC'de {0}: larp, kart destekliyorsa DLSS, yoksa FSR kullanır.
 
 The game's own
@@ -3070,7 +3070,7 @@ Renders at {0} and fills {1}.
 Renders at {0} % of the game's resolution each way, then fills the screen.
 Her yönde oyun çözünürlüğünün %{0} kadarında işler, sonra ekranı doldurur.
 
-{0}, but it needs an upscaler: off while the upscaler is off.
+{0}, but it needs an upscaler, so it's off while the upscaler is off.
 {0}, ama bir ölçekleyici gerekir: ölçekleyici kapalıyken kapalıdır.
 
 {0} by {1}
@@ -3079,7 +3079,7 @@ Her yönde oyun çözünürlüğünün %{0} kadarında işler, sonra ekranı dol
 FSR and DittoSR make 2x at most.
 FSR ve DittoSR en fazla 2x yapar.
 
-NVIDIA cards only: it does nothing on this card.
+NVIDIA cards only, so it does nothing on this card.
 Yalnızca NVIDIA kartlar: bu kartta bir şey yapmaz.
 
 Default ({0})
@@ -3208,7 +3208,7 @@ Diğer başlatıcıların kayıtları aranıyor…
 Transfer saves
 Kayıtları aktar
 
-Saves from another launcher:\n{0}\n\nTransfer copies them here; they stay where they are too. If your other launcher keeps them somewhere else, pick its folder.
+Saves from another launcher:\n{0}\n\nTransfer copies them here and leaves the originals where they are. If your other launcher keeps them somewhere else, pick its folder.
 Başka bir başlatıcının kayıtları:\n{0}\n\nAktar onları buraya kopyalar; oldukları yerde de kalırlar. Diğer başlatıcın onları başka yerde tutuyorsa klasörünü seç.
 
 Pick a folder…
@@ -3217,7 +3217,7 @@ Klasör seç…
 Transfer
 Aktar
 
-No saves from other launchers were found in the usual places. Pick the other launcher's folder, or the folder its saves are in.
+Ignition found no saves from other launchers in the usual places. Pick the other launcher's folder, or the folder its saves are in.
 Olağan yerlerde başka başlatıcıların kaydı bulunamadı. Diğer başlatıcının klasörünü ya da kayıtlarının olduğu klasörü seç.
 
 The other launcher's folder, or the folder its saves are in
@@ -3229,7 +3229,7 @@ Bunlar bu başlatıcıda zaten olan kayıtlar.
 No saves in that folder.
 O klasörde kayıt yok.
 
-You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Every save is backed up first.
+You already have {0} of these saves here: {1}. Replace them with the other launcher's copies? Ignition backs up every save first.
 Bu kayıtlardan {0} tanesi zaten burada: {1}. Diğer başlatıcının kopyalarıyla değiştirilsin mi? Önce tüm kayıtlar yedeklenir.
 
 Keep mine
@@ -3241,7 +3241,7 @@ Transferred 1 save.
 Transferred {0} saves.
 {0} kayıt aktarıldı.
 
-{0} couldn't be copied: the Log tab says why.
+Ignition couldn't copy {0}. The Log tab says why.
 {0} kopyalanamadı: nedeni Log sekmesinde.
 
 Model {0}
@@ -3250,13 +3250,13 @@ Model {0}
 DLSS model
 DLSS modeli
 
-The AI model DLSS draws the picture with. J and K are DLSS 4's; L and M are the newer DLSS 4.5 ones, M made for Performance and L for Ultra Performance. larp asks for M by itself.
+The AI model DLSS uses to draw the picture. J and K are from DLSS 4. L and M are the newer DLSS 4.5 models. M is made for Performance and L for Ultra Performance. larp picks M by default.
 DLSS'in görüntüyü çizdiği yapay zekâ modeli. J ve K, DLSS 4'ün; L ve M, DLSS 4.5'in daha yeni modelleri: M Performans, L Ultra Performans için. larp kendiliğinden M'yi ister.
 
 FSR auto exposure
 FSR otomatik pozlama
 
-FSR can work out the picture's brightness itself, where the game asks it to. Off leaves that to the game. Experimental: try Off if the brightness looks wrong under FSR.
+FSR can work out the picture's brightness itself when the game asks it to. Off leaves that to the game. This is experimental, so try Off if the brightness looks wrong with FSR.
 FSR, oyun isterse görüntünün parlaklığını kendisi ayarlayabilir. Kapalı bunu oyuna bırakır. Deneysel: FSR'de parlaklık yanlış görünürse Kapalı'yı dene.
 
 {0} (a larp fork)
@@ -3268,10 +3268,10 @@ larp çatalı bulundu
 Install the fork
 Çatalı yükle
 
-{0} holds a fork of larp: a build someone else made from larp, with changes of its own.
+{0} holds a fork of larp, which is a build someone else made from larp with their own changes.
 {0} bir larp çatalı içeriyor: başka birinin larp'tan kendi değişiklikleriyle yaptığı bir sürüm.
 
-Ignition starts the fork with its own options too (options.ini, bin\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.
+Ignition starts the fork with its own options (options.ini and bin\extra-env.txt). Your saves and settings stay in Ignition's data folder. If the fork kept saves somewhere else, bring them over with Saves > Transfer saves. Ignition doesn't offer larp updates while a fork is installed, but Check now in Settings still finds them.
 Ignition çatalı kendi seçenekleriyle de başlatır (options.ini, bin\extra-env.txt). Kayıtların ve ayarların Ignition'ın data klasöründe kalır; çatalın başka bir yerde tuttuğu kayıtları Kayıtlar > Kayıtları aktar ile getirebilirsin. Bir çatal yüklüyken larp güncellemeleri önerilmez: Ayarlar'daki Şimdi denetle yine de bulur.
 
 The game asked to be started again. Starting it…
@@ -3301,7 +3301,7 @@ Darner: başka bir çeviri katmanı, GitHub sürümlerinden ({0}). NVIDIA RTX ek
 Custom: a fork of larp, from its GitHub repository or a zip.
 Özel: bir larp çatalı, GitHub deposundan ya da bir zip'ten.
 
-A larp zip put in this folder, next to {0}, is installed as soon as it appears.
+If you put a larp zip in this folder, next to {0}, Ignition installs it as soon as it appears.
 Bu klasöre, {0} dosyasının yanına konan bir larp zip'i görünür görünmez yüklenir.
 
 Looking up the releases of {0} on GitHub…
@@ -3313,7 +3313,7 @@ Looking up the releases of {0} on GitHub…
 Install a larp fork
 Bir larp çatalı yükle
 
-Type the GitHub repository of the larp fork as owner/name, or paste its link. Ignition downloads the zip of its newest release and installs it; its updates come from there too.
+Type the fork's GitHub repository as owner/name, or paste its link. Ignition downloads the zip from its newest release and installs it. Updates for it also come from there.
 larp çatalının GitHub deposunu owner/name olarak yaz ya da bağlantısını yapıştır. Ignition en yeni sürümünün zip'ini indirip yükler; güncellemeleri de oradan gelir.
 
 Is your fork not on GitHub?
@@ -3355,31 +3355,31 @@ Güncellemeler {0} deposundan gelir. Zip'lerinde larp'ınkiler gibi bin\larp.exe
 {0} is installed from a zip. A newer one installs the same way: choose it below, or put it next to {1}.
 {0} bir zip'ten yüklendi. Daha yenisi de aynı şekilde yüklenir: aşağıdan seç ya da {1} dosyasının yanına koy.
 
-Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.
+Type the GitHub repository of a larp fork as owner/name, or paste its link, then press Use. Ignition finds its newest release and offers to install it in place of yours. It backs up your saves first.
 Bir larp çatalının GitHub deposunu owner/name olarak yaz ya da bağlantısını yapıştır ve Kullan'a bas. Ignition en yeni sürümünü arar ve seninkinin yerine yüklemeyi önerir; kayıtların önce yedeklenir.
 
 Updates come from larp again. Check now in Settings offers its newest release.
 Güncellemeler yeniden larp'tan gelir. Ayarlar'daki Şimdi denetle en yeni sürümünü önerir.
 
-Your saves, settings, options and game folder are kept, and so is the zip.
+Ignition keeps your saves, settings, options and game folder, and it leaves the zip where it is.
 Kayıtların, ayarların, seçeneklerin ve oyun klasörün korunur, zip de öyle.
 
 Install a fork from a zip or folder
 Bir zip ya da klasörden çatal kur
 
-Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.
+Choose the fork's zip, or the folder you unzipped it into. If you put a zip next to {0}, Ignition also installs it as soon as it appears.
 Çatalın zip'ini ya da açıldığı klasörü seç. {0} yanına konan bir zip de belirir belirmez kurulur.
 
 HOW IGNITION READS A FORK
 IGNITION BİR ÇATALI NASIL OKUR
 
-larp.exe is looked for anywhere in it: in a bin\ folder, or with its files around it. Each file goes where Ignition keeps larp's own.
+Ignition looks for larp.exe anywhere inside it, in a bin\ folder or loose with its files around it. It puts each file where it keeps larp's own files.
 larp.exe içinde her yerde aranır: bir bin\ klasöründe ya da dosyalarıyla yan yana. Her dosya, Ignition'ın larp'ın kendi dosyalarını tuttuğu yere gider.
 
-Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes.
+Ignition takes the version from its BUILD.txt. If a fork has no BUILD.txt, or one that isn't larp's, Ignition names it after the zip, the folder or its notes.
 Sürümü BUILD.txt dosyasından gelir. BUILD.txt'si larp'ınki olmayan ya da hiç olmayan bir çatal, zip'in ya da klasörün adından veya notlarından adlandırılır.
 
-Its launch script (bin\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\extra-env.txt's.
+Ignition reads its launch script (bin\launch.ps1) but never runs it. Instead, Ignition passes larp the same switches from options.ini and from bin\extra-env.txt.
 Başlatma betiği (bin\launch.ps1) okunur, asla çalıştırılmaz: options.ini'den larp'a vereceği anahtarları Ignition geçirir, bin\extra-env.txt'dekileri de.
 
 Choose folder…
@@ -3394,16 +3394,16 @@ Bir klasör seç
 Yours: {0}\nIn the folder: {1}
 Seninki: {0}\nKlasörde: {1}
 
-Your saves, settings, options and game folder are kept, and so is the folder.
+Ignition keeps your saves, settings, options and game folder, and it leaves the folder where it is.
 Kayıtların, ayarların, seçeneklerin ve oyun klasörün korunur, klasör de.
 
-Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.
+Updates come from {0}, whatever the layout of its zips. If you pick larp, updates come from {1} again.
 Güncellemeler, zip'lerinin düzeni ne olursa olsun {0} kaynağından gelir. larp'ı seçmek {1} kaynağına döner.
 
-{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.
+Ignition installed {0} from a zip or folder. Install a newer one the same way, by choosing it below or by putting its zip next to {1}.
 {0} bir zip ya da klasörden kuruldu. Daha yenisi de aynı şekilde kurulur: aşağıda seç ya da zip'ini {1} yanına koy.
 
-The builds of larp below are community versions, not the official build.
+The larp builds below are community versions. None of them is the official build.
 Aşağıdaki larp derlemeleri topluluk sürümleridir, resmi derleme değil.
 
 larp: a build of larp from its GitHub releases, the one for your {0} graphics card. Pick which: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) or dilih ({4}).
@@ -3412,13 +3412,13 @@ larp: GitHub sürümlerinden bir larp derlemesi, {0} ekran kartın için olanı.
 Custom: a fork of larp, from its GitHub repository, a zip or a folder.
 Özel: larp'ın bir çatalı, GitHub deposundan, bir zip'ten ya da bir klasörden.
 
-An installation of larp was found next to Ignition:
+Ignition found a larp installation next to it:
 Ignition'ın yanında bir larp kurulumu bulundu:
 
-Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\) too if it has some; the folder itself is left as it is.
+Do you want to use it? Ignition copies its files into its own folder, along with its saves and settings (data\) if it has any. The original folder stays as it is.
 Kullanmak ister misin? Dosyaları Ignition'ın klasörüne kopyalanır, varsa kayıtları ve ayarları (data\) da; klasörün kendisi olduğu gibi kalır.
 
-Do you want to use it? It is installed into Ignition's folder; the zip is left as it is.
+Do you want to use it? Ignition installs it into its own folder and leaves the zip as it is.
 Kullanmak ister misin? Ignition'ın klasörüne kurulur; zip olduğu gibi kalır.
 
 larp found
@@ -3439,13 +3439,13 @@ Bu klasörde bir larp olamayacak kadar çok dosya var. Çatalın bulunduğu klas
 Couldn't read that folder:
 Bu klasör okunamadı:
 
-{0} holds no larp: there is no larp.exe in it.
+There's no larp.exe in {0}, so it holds no larp.
 {0} larp içermiyor: içinde larp.exe yok.
 
 larp.exe: {0}
 larp.exe: {0}
 
-It has no bin\ folder: the files around larp.exe go into bin\.
+It has no bin\ folder, so Ignition puts the files around larp.exe into bin\.
 bin\ klasörü yok: larp.exe'nin yanındaki dosyalar bin\ içine gider.
 
 and
@@ -3460,19 +3460,19 @@ klasörün adı
 Build: {0}, a larp fork, from its BUILD.txt.
 Derleme: {0}, bir larp çatalı, BUILD.txt dosyasına göre.
 
-Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.
+Build: {0}. It has no BUILD.txt, so Ignition names it after {1}.
 Derleme: {0}. BUILD.txt'si yok, bu yüzden Ignition onu şuna göre adlandırır: {1}.
 
-Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.
+Build: {0}. Its BUILD.txt isn't larp's, so it's a fork. Ignition names it after {1}.
 Derleme: {0}. BUILD.txt'si larp'ınki değil, yani bir çatal; Ignition onu şuna göre adlandırır: {1}.
 
 Build: {0}, from its BUILD.txt.
 Derleme: {0}, BUILD.txt dosyasına göre.
 
-It brings no {0}: those of your larp are kept.
+It doesn't bring {0}, so Ignition keeps your larp's.
 {0} getirmiyor: senin larp'ınınkiler korunur.
 
-It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\) once after installing.
+It doesn't bring {0}, which larp needs to start. Run its configure.cmd (in scripts\) once after installing.
 larp'ın başlamak için ihtiyaç duyduğu {0} yok: kurduktan sonra bir kez configure.cmd'sini (scripts\ içinde) çalıştır.
 
 Launch script (bin\launch.ps1): its switches are passed too, as options.ini sets them: {0}.
@@ -3481,13 +3481,13 @@ Başlatma betiği (bin\launch.ps1): anahtarları da options.ini'nin ayarladığ�
 Launch script (bin\launch.ps1): it sets nothing Ignition doesn't set itself.
 Başlatma betiği (bin\launch.ps1): Ignition'ın kendisinin ayarlamadığı hiçbir şeyi ayarlamaz.
 
-bin\extra-env.txt: its LARP_ lines are passed too.
+bin\extra-env.txt: Ignition also passes its LARP_ lines.
 bin\extra-env.txt: LARP_ satırları da geçirilir.
 
 That folder is Ignition's own, or holds it. Choose the folder the fork is in.
 Bu klasör Ignition'ın kendisi ya da onu içeriyor. Çatalın bulunduğu klasörü seç.
 
-That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.
+That folder is inside the larp Ignition runs, and the install replaces it. Copy it somewhere else first.
 Bu klasör Ignition'ın çalıştırdığı ve kurulumun değiştireceği larp'ın içinde. Önce başka bir yere kopyala.
 
 Copying its saves and settings…
@@ -3499,7 +3499,7 @@ Kayıtları kopyalanamadı:
 Mod browser
 Mod tarayıcısı
 
-ReShade is being set up. Play when it's done.
+Ignition is setting up ReShade. Play when it's done.
 ReShade kuruluyor. Bitince oyna.
 
 INSTALL RESHADE
@@ -3574,10 +3574,10 @@ Ekran görüntüsü
 Show the frame rate in a corner (ReShade's own counter)
 Kare hızını bir köşede göster (ReShade'in kendi sayacı)
 
-Performance mode: the effects run faster, but can't be changed in the game
+Performance mode (the effects run faster, but you can't change them in the game)
 Performans modu: efektler daha hızlı çalışır, ama oyunda değiştirilemez
 
-ReShade's menu in the game sets every effect and its values; what you change there is saved into the look in use. Its controls are the mouse and keyboard: the controller stays the game's.
+ReShade's menu in the game sets every effect and its values, and saves your changes into the look you're using. You control it with the mouse and keyboard, and the controller keeps controlling the game.
 ReShade'in oyundaki menüsü her efekti ve değerlerini ayarlar; orada değiştirdiğin şey kullanılan görünüme kaydedilir. Fare ve klavyeyle kullanılır: kontrolcü oyunda kalır.
 
 SCREENSHOTS
@@ -3592,25 +3592,25 @@ DEĞİŞTİR…
 EFFECT PACKAGES
 EFEKT PAKETLERİ
 
-The packages ReShade's own setup offers, each downloaded from its GitHub repository. The looks above use SweetFX's effects. A package you untick is taken out again.
+The packages ReShade's own setup offers. Ignition downloads each one from its GitHub repository. The looks above use SweetFX's effects. If you untick a package, Ignition removes it.
 ReShade'in kendi kurulumunun sunduğu paketler, her biri kendi GitHub deposundan indirilir. Yukarıdaki görünümler SweetFX'in efektlerini kullanır. İşaretini kaldırdığın paket yeniden çıkarılır.
 
 ABOUT RESHADE
 RESHADE HAKKINDA
 
-ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it beside {1} as dxgi.dll; it is never run outside the game. If the game doesn't start or its picture goes wrong with ReShade, turn it off here.
+ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it next to {1} as dxgi.dll. It only ever runs inside the game. If the game doesn't start or its picture looks wrong with ReShade, turn it off here.
 ReShade'i crosire yapar; Ignition'ın ya da {0}'ın parçası değildir. Ignition onu reshade.me'den indirir ve {1}'nin yanına dxgi.dll olarak koyar; oyun dışında asla çalıştırılmaz. Oyun ReShade ile açılmazsa ya da görüntü bozulursa, buradan kapat.
 
-{0} already has a dxgi.dll that isn't ReShade (another tool's). Ignition leaves it alone, so ReShade can't go in beside it.
+{0} already has a dxgi.dll from another tool. Ignition leaves it alone, so ReShade can't go next to it.
 {0} içinde ReShade olmayan bir dxgi.dll zaten var (başka bir aracın). Ignition ona dokunmaz, bu yüzden ReShade yanına giremez.
 
-ReShade isn't installed. It draws effects over the game's picture: sharper, more colourful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}: Home opens its menu in the game.
+ReShade isn't installed. It draws effects over the game's picture to make it sharper, more colorful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}. Press Home in the game to open its menu.
 ReShade kurulu değil. Oyunun görüntüsünün üstüne efektler çizer: daha keskin, daha renkli ya da daha film gibi. Ignition onu reshade.me'den indirir ve {0} için ayarlar: Home oyunda menüsünü açar.
 
-ReShade {0} is installed and on. Home, or the key below, opens its menu in the game.
+ReShade {0} is installed and on. Press Home, or the key below, in the game to open its menu.
 ReShade {0} kurulu ve açık. Home ya da aşağıdaki tuş oyunda menüsünü açar.
 
-ReShade {0} is installed but off: the game starts without it.
+ReShade {0} is installed but off, so the game starts without it.
 ReShade {0} kurulu ama kapalı: oyun onsuz başlar.
 
 ReShade {0} is out.
@@ -3619,7 +3619,7 @@ ReShade {0} çıktı.
 ReShade saves screenshots (PNG) into {0}
 ReShade ekran görüntülerini (PNG) şuraya kaydeder: {0}
 
-Stop the game first: ReShade reads its settings when the game starts.
+Stop the game first, because ReShade reads its settings when the game starts.
 Önce oyunu durdur: ReShade ayarlarını oyun başlarken okur.
 
 Saved. ReShade uses it the next time the game starts.
@@ -3634,16 +3634,16 @@ ReShade kurulamadı:
 Downloading {0}… {1}%
 {0} indiriliyor… %{1}
 
-reshade.me didn't say which ReShade is the newest.
+reshade.me didn't say which ReShade version is the newest.
 reshade.me en yeni ReShade'in hangisi olduğunu söylemedi.
 
-ReShade is installed with the Sharper look. Home opens its menu in the game.
+ReShade is installed with the Sharper look. Press Home in the game to open its menu.
 ReShade, Daha keskin görünümüyle kuruldu. Home oyunda menüsünü açar.
 
-ReShade is installed. It's used the next time the game starts.
+ReShade is installed. The game uses it the next time it starts.
 ReShade kuruldu. Oyun bir sonraki başladığında kullanılır.
 
-ReShade is on. It's used the next time the game starts.
+ReShade is on. The game uses it the next time it starts.
 ReShade açık. Oyun bir sonraki başladığında kullanılır.
 
 ReShade is off: the game starts without it.
@@ -3652,25 +3652,25 @@ ReShade kapalı: oyun onsuz başlar.
 Uninstall ReShade?
 ReShade kaldırılsın mı?
 
-ReShade, its settings, effects and looks are taken out of {0} and go to the Recycle Bin. The game starts without it.
+Ignition moves ReShade, its settings, effects and looks out of {0} to the Recycle Bin. The game starts without it.
 ReShade, ayarları, efektleri ve görünümleri {0} içinden alınıp Geri Dönüşüm Kutusu'na gider. Oyun onsuz başlar.
 
 ReShade is uninstalled.
 ReShade kaldırıldı.
 
-The {0} look is set. It's used the next time the game starts.
+The {0} look is set. The game uses it the next time it starts.
 {0} görünümü ayarlandı. Oyun bir sonraki başladığında kullanılır.
 
-{0} is installed. Its effects are in ReShade's menu the next time the game starts.
+Ignition installed {0}. Its effects show in ReShade's menu the next time the game starts.
 {0} kuruldu. Efektleri oyun bir sonraki başladığında ReShade menüsünde olur.
 
 {0} is taken out.
 {0} çıkarıldı.
 
-The look is None now: the others need its effects.
+The look is now None, because the other looks need its effects.
 Görünüm artık Yok: diğerlerinin onun efektlerine ihtiyacı var.
 
-{0} already has a dxgi.dll that isn't ReShade. Take it out first.
+{0} already has a dxgi.dll that isn't ReShade. Remove it first.
 {0} içinde ReShade olmayan bir dxgi.dll zaten var. Önce onu çıkar.
 
 The download from reshade.me isn't ReShade.
@@ -3685,10 +3685,10 @@ Modların kalsın mı?
 Installing this larp replaces bin\, where these are kept: {0}.
 Bu larp'ı kurmak, şunların durduğu bin\ klasörünü değiştirir: {0}.
 
-Update with mods: they come along into the new build, as they are.
+Update with mods. They move into the new build as they are.
 Modlarla güncelle: yeni sürüme oldukları gibi geçerler.
 
-Update without mods: every mod is uninstalled and VISE and ReShade go with the old bin\. Install them again from Mods whenever you like.
+Update without mods. Ignition uninstalls every mod, and VISE and ReShade stay with the old bin\. You can install them again from Mods whenever you like.
 Modsuz güncelle: her mod kaldırılır, VISE ve ReShade eski bin\ ile gider. İstediğin zaman Modlar'dan yeniden kur.
 
 Mods made for one larp build usually work on the next. If the game crashes after the update, update without them.
@@ -3703,22 +3703,22 @@ Modlarla güncelle
 Not updated; nothing was changed.
 Güncellenmedi; hiçbir şey değişmedi.
 
-Mods are off: the game starts without VISE, ReShade and every mod.
+Mods are off. The game starts without VISE, ReShade and every mod.
 Modlar kapalı: oyun VISE, ReShade ve hiçbir mod olmadan başlar.
 
-ReShade {0} is off with the other mods (Mods on (VISE) is unticked). It comes back with them.
+ReShade {0} is off because the other mods are off (Mods on (VISE) is unticked). It comes back when you turn them on.
 ReShade {0} diğer modlarla birlikte kapalı ("Modlar açık (VISE)" işaretli değil). Onlarla birlikte geri gelir.
 
-No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods) when the game starts.
+No mods yet. When the game starts, Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods).
 Henüz mod yok. Darner, oyun başlarken mod klasöründeki (%LOCALAPPDATA%\darner\mods) .dll dosyalarını yükler.
 
-Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded.
+Darner loads the ticked mods when it starts the game. Unticked mods stay in its mods folder but don't load.
 İşaretli modlar Darner oyunu başlattığında yüklenir. İşaretsiz olanlar mod klasöründe kalır ama yüklenmez.
 
 OPEN EFFECTS FOLDER
 EFEKT KLASÖRÜNÜ AÇ
 
-Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
+Put your own effects (.fx files, with their .fxh files) in this folder. ReShade's menu lists them the next time the game starts.
 Kendi efektlerin (.fx dosyaları, .fxh dosyalarıyla birlikte) bu klasöre gider: ReShade menüsü onları oyun bir sonraki başladığında listeler.
 
 This mod needs {0}, and it isn't there.
@@ -3727,10 +3727,10 @@ Bu mod {0} dosyasına ihtiyaç duyuyor, ama dosya yok.
 HIDE CURSOR HOTKEY
 İMLECİ GİZLEME KISAYOLU
 
-Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Press it in the game to hide the mouse pointer, and press it again to show it. The pointer comes back on its own when you switch to another window or the game closes. Click the button, then press the keys. Backspace turns it off.
 Oyunda basıldığında fare imlecini gizler, tekrar basıldığında gösterir. Başka bir pencereye geçtiğinde veya oyun kapandığında imleç kendiliğinden geri gelir. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır.
 
-A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+A folder of its own keeps them together. New folder makes one here, Choose folder lets you pick or make one somewhere else, and then {0} moves there.
 Ayrı bir klasör onları bir arada tutar. Yeni klasör burada bir tane oluşturur, Klasör seç başka bir yerde birini seçmeni ya da oluşturmanı sağlar ve {0} oraya taşınır.
 
 New folder
@@ -3742,28 +3742,28 @@ larp'ın gideceği klasörü seç ya da oluştur.
 Ignition couldn't be moved there:
 Ignition oraya taşınamadı:
 
-Your settings and saves were brought over from {0}.
+Ignition brought your settings and saves over from {0}.
 Ayarların ve kayıtların {0} konumundan aktarıldı.
 
 MODERN
 MODERN
 
-PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.
+PC is larp's own Classic PC layout and matches the game's Default control scheme. Space jumps, Shift runs, Ctrl crouches, B is melee, and F and E interact. larp adds the keys of newer builds to it automatically. Modern is larp's older layout, which puts jump on Shift. Only pick it if the game's control scheme is set to Classic. If you change a key, the layout becomes Custom.
 PC, larp'ın kendi Classic PC düzenidir, oyunun Varsayılan kontrol şeması için: Boşluk zıplar, Shift koşar, Ctrl çömelir, B yakın dövüştür, F ve E etkileşimdir ve larp yeni sürümlerin tuşlarını kendisi ekler. Modern, larp'ın Shift'i zıplamaya koyan eski düzenidir: yalnızca oyunun kontrol şeması Klasik ise seç. Bir tuşu değiştirmek onu Özel yapar.
 
-SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game.
+SDL3.dll is in larp's bin folder. While it's there, larp reads controllers through SDL, and the adaptive triggers and light bar don't get anything from the game.
 SDL3.dll, larp'ın bin klasöründe. Orada olduğu sürece larp kontrolcüleri SDL üzerinden okur ve uyarlanabilir tetikler ile ışık çubuğu oyundan hiçbir şey almaz.
 
 Turn SDL3.dll off
 SDL3.dll'i kapat
 
-SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.
+Ignition renamed SDL3.dll to SDL3.dll.off. The adaptive triggers and light bar will work the next time you start the game.
 SDL3.dll kapalı (adı SDL3.dll.off oldu): uyarlanabilir tetikler ve ışık çubuğu bir sonraki başlatmadan itibaren çalışır.
 
 Couldn't rename SDL3.dll:
 SDL3.dll yeniden adlandırılamadı:
 
-Haptics over USB: the game's vibration through the DualSense's own motors
+Haptics over USB (the game's vibration through the DualSense's own motors)
 USB üzerinden dokunsal geri bildirim: oyunun titreşimi DualSense'in kendi motorlarıyla
 
 Trigger strength
@@ -3778,7 +3778,7 @@ ORTA
 WEAK
 ZAYIF
 
-Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.
+Ignition only passes a setting to larp if you changed it from the default. A setting passed this way overrides larp's own F10 > Controls. If you leave everything at the defaults, F10 decides. Builds that don't have these settings ignore them.
 Oyun başlarken larp'a yalnızca varsayılandan değiştirdiğin şeyler verilir ve o zaman larp'ın kendi F10 > Controls ayarından önce gelir. Varsayılanda bırakılırsa F10 karar verir. Bu anahtarları olmayan sürümler onları yok sayar.
 
 Changelog

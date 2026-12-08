@@ -67,11 +67,9 @@ namespace Ignition
             {
                 string top = Path.GetFullPath(source).TrimEnd('\\') + "\\";
                 var list = new List<Entry>();
-                foreach (string f in Directory.EnumerateFiles(top, "*", SearchOption.AllDirectories))
+                foreach (string f in PackageFiles(top))
                 {
                     string rel = f.Substring(top.Length).Replace('\\', '/');
-                    string first = rel.Split('/')[0];
-                    if (first.StartsWith(".update", StringComparison.OrdinalIgnoreCase)) continue;
                     string file = f;
                     long size = 0;
                     try { size = new FileInfo(f).Length; } catch { }
@@ -83,6 +81,34 @@ namespace Ignition
             using (var a = ZipFile.OpenRead(source))
                 return use(a.Entries.Where(e => !e.FullName.EndsWith("/") && !e.FullName.EndsWith("\\"))
                                     .Select(e => new Entry { Rel = Norm(e.FullName), Size = e.Length, Open = e.Open }).ToList());
+        }
+
+        /// <summary>The files of a larp folder, without the player's own folders (cache, data, logs, backups, .update)
+        /// at its top or beside a bin folder further down. Ignition never copies those, and a warmed-up shader cache
+        /// alone can hold hundreds of thousands of files, which hit the file limit before (issue #1).</summary>
+        static IEnumerable<string> PackageFiles(string top)
+        {
+            var dirs = new Stack<string>();
+            dirs.Push(top.TrimEnd('\\'));
+            while (dirs.Count > 0)
+            {
+                string dir = dirs.Pop();
+                bool root = dir.Length + 1 == top.Length;
+                string[] subs;
+                try { subs = Directory.GetDirectories(dir); } catch { subs = new string[0]; }
+                // a package's top: the folder itself, or one that holds bin\ (a fork inside a folder of its own)
+                bool packageTop = root || subs.Any(s => Path.GetFileName(s).Equals("bin", StringComparison.OrdinalIgnoreCase));
+                foreach (string s in subs)
+                {
+                    string name = Path.GetFileName(s);
+                    if (packageTop && (UserTop.Contains(name, StringComparer.OrdinalIgnoreCase) || name.StartsWith(".update", StringComparison.OrdinalIgnoreCase))) continue;
+                    try { if ((File.GetAttributes(s) & FileAttributes.ReparsePoint) != 0) continue; } catch { continue; }
+                    dirs.Push(s);
+                }
+                IEnumerable<string> files;
+                try { files = Directory.GetFiles(dir); } catch { continue; }
+                foreach (string f in files) yield return f;
+            }
         }
 
         /// <summary>Whether a program holds larp's own words (it reads LARP_DATA_DIR): larp under another name.</summary>
@@ -144,7 +170,7 @@ namespace Ignition
             PackageUpdate u;
             try { u = Read(path); }
             catch (Exception ex) { error = (folder ? L.T("Couldn't read that folder:") : L.T("Couldn't read that zip:")) + " " + ex.Message; return null; }
-            if (u == null) { error = L.F("{0} holds no larp: there is no larp.exe in it.", name); return null; }
+            if (u == null) { error = L.F("There's no larp.exe in {0}, so it holds no larp.", name); return null; }
             if (u.IsPatch) { error = L.F("{0} only updates an installed larp. Choose the FULL zip.", name); return null; }
             return u;
         }
@@ -383,22 +409,22 @@ namespace Ignition
         public string Findings(Package pkg = null)
         {
             var lines = new List<string> { L.F("larp.exe: {0}", ExeFound) };
-            if (Flat) lines.Add(L.T("It has no bin\\ folder: the files around larp.exe go into bin\\."));
+            if (Flat) lines.Add(L.T("It has no bin\\ folder, so Ignition puts the files around larp.exe into bin\\."));
             if (IsFork)
             {
                 string from = string.Join(" " + L.T("and") + " ", (NamedFrom ?? "").Split('+').Select(n =>
                     n == "zip" ? L.T("the zip's name") : n == "folder" ? L.T("the folder's name") : n));
                 lines.Add(ForkBuild == null ? L.F("Build: {0}, a larp fork, from its BUILD.txt.", ForkName(BuildLine))
-                        : ForkBuild.Length == 0 ? L.F("Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.", ForkName(BuildLine), from)
-                        : L.F("Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.", ForkName(BuildLine), from));
+                        : ForkBuild.Length == 0 ? L.F("Build: {0}. It has no BUILD.txt, so Ignition names it after {1}.", ForkName(BuildLine), from)
+                        : L.F("Build: {0}. Its BUILD.txt isn't larp's, so it's a fork. Ignition names it after {1}.", ForkName(BuildLine), from));
             }
             else lines.Add(L.F("Build: {0}, from its BUILD.txt.", Describe(BuildLine) ?? BuildLine));
             if (Missing.Count > 0 && !IsPatch)
             {
                 string names = string.Join(", ", Missing.Select(m => m.Replace('/', '\\')));
                 lines.Add(pkg != null && Missing.All(m => File.Exists(Path.Combine(pkg.Bin, m.Replace('/', '\\'))))
-                    ? L.F("It brings no {0}: those of your larp are kept.", names)
-                    : L.F("It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\\) once after installing.", names));
+                    ? L.F("It doesn't bring {0}, so Ignition keeps your larp's.", names)
+                    : L.F("It doesn't bring {0}, which larp needs to start. Run its configure.cmd (in scripts\\) once after installing.", names));
             }
             if (LaunchScript.Length > 0)
             {
@@ -407,7 +433,7 @@ namespace Ignition
                     ? L.F("Launch script (bin\\launch.ps1): its switches are passed too, as options.ini sets them: {0}.", string.Join(", ", names))
                     : L.T("Launch script (bin\\launch.ps1): it sets nothing Ignition doesn't set itself."));
             }
-            if (HasExtraEnv) lines.Add(L.T("bin\\extra-env.txt: its LARP_ lines are passed too."));
+            if (HasExtraEnv) lines.Add(L.T("bin\\extra-env.txt: Ignition also passes its LARP_ lines."));
             return string.Join("\n", lines);
         }
 
@@ -529,7 +555,7 @@ namespace Ignition
                 return L.T("That folder is Ignition's own, or holds it. Choose the folder the fork is in.");
             foreach (string inside in new[] { "bin", ".update", ".update-old" })
                 if (f.StartsWith(r + inside + "\\", StringComparison.OrdinalIgnoreCase))
-                    return L.T("That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.");
+                    return L.T("That folder is inside the larp Ignition runs, and the install replaces it. Copy it somewhere else first.");
             return null;
         }
 
