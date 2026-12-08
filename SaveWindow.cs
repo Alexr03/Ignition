@@ -61,11 +61,9 @@ namespace Ignition
             if (!string.IsNullOrWhiteSpace(save.Mission))
                 Add(details, Fact(L.T("Mission"), save.Mission));
             if (save.Percent >= 0)
-            {
-                string pctText = save.Percent + "%" + (!string.IsNullOrWhiteSpace(save.ChapterHint) ? "  (" + save.ChapterHint + ")" : "");
-                Add(details, Fact(L.T("Progress"), pctText));
-                Add(details, Fact(L.T("Type"), save.IsAutosave ? L.T("Autosave") : L.T("Manual Save")));
-            }
+                Add(details, Fact(L.T("Progress"), save.Percent + "%"));
+            if (!string.IsNullOrWhiteSpace(save.Mission))
+                Add(details, Fact(L.T("Type"), save.IsAutosave ? L.T("Autosave") : L.T("Manual save")));
             Add(details, Fact(L.T("Saved"), save.Modified.ToString("d MMM yyyy, HH:mm", L.Culture)));
             Add(details, Fact(L.T("Size"), Tools.Size(save.Size)));
             Add(details, Fact(L.T("Save slot"), save.Name));
@@ -83,7 +81,8 @@ namespace Ignition
             actions.Controls.AddRange(new Control[] { play, export, open, delete });
             var note = new Label
             {
-                Text = L.T("Play from this save makes it the newest save larp tells the game about, then starts the game. If the game doesn't start on it, load it from the game's menu. The name is the one larp keeps for the save, and the game may show a different one. Ignition can't change what's inside a save (money, progress), because that's the game's own format."),
+                Text = L.T("Play from this save makes it the newest save larp tells the game about, then starts the game. If the game doesn't start on it, load it from the game's menu. The name is the one larp keeps for the save, and the game may show a different one. Ignition can't change what's inside a save (money, progress), because that's the game's own format.")
+                    + " " + L.F("{0} added the mission names, progress and pictures.", "ZeroNuxi"),
                 AutoSize = true, MaximumSize = new Size(W - right - left, 0), ForeColor = Theme.DialogText, UseMnemonic = false,
                 Location = new Point(left, 0), Margin = new Padding(0),
             };

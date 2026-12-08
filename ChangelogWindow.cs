@@ -144,6 +144,8 @@ namespace Ignition
 
         static readonly Font TitleFont = Theme.Pick("Display Bold", 13f);
         static readonly Regex Bold = new Regex(@"\*\*(.+?)\*\*");
+        /// <summary>A markdown link, of which only its text shows.</summary>
+        static readonly Regex Link = new Regex(@"\[([^\]]+)\]\([^)\s]+\)");
 
         readonly List<Block> blocks = new List<Block>();
         readonly List<Word> words = new List<Word>();
@@ -214,7 +216,7 @@ namespace Ignition
 
         static void AddRuns(Block b, string text)
         {
-            text = text.Replace("`", "");
+            text = Link.Replace(text.Replace("`", ""), "$1");
             int at = 0;
             foreach (Match m in Bold.Matches(text))
             {

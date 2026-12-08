@@ -5,6 +5,7 @@
 // The save manager's changes are made as larp makes a save: a new version is written as "v<n>.new" and renamed to
 // "v<n>" when whole, so a save is never half-written; larp drops the older versions when it next reads the save. What
 // is inside the data files is the game's own and isn't known, so nothing here changes it.
+// Mission names, progress and the mission pictures (art\thumbs) are by ZeroNuxi (github.com/ZeroNuxi, pull request #2).
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -18,7 +19,7 @@ namespace Ignition
     sealed class SaveInfo
     {
         public string Name, Display, Folder, Version;
-        public string Mission, ChapterHint;
+        public string Mission;
         public int Percent = -1;
         public bool IsAutosave;
         public DateTime Modified;
@@ -469,39 +470,9 @@ namespace Ignition
             ("chapter 1", "pipework.jpg"),
         };
 
-        static readonly (string Match, string Label, int Pct)[] MissionHints =
-        {
-            ("the end of the road", "100% Story Complete", 100),
-            ("protective custody", "Chapter 5 Finale", 95),
-            ("operation savage glory", "Chapter 5", 88),
-            ("honest abe", "Chapter 5", 86),
-            ("bird in the hand", "Chapter 5 Start", 82),
-            ("vcia takedown", "Chapter 4", 76),
-            ("company cars", "Chapter 4 (~70% Story)", 70),
-            ("ocean beach", "Chapter 4 Start", 58),
-            ("the cartel heist", "Chapter 3 Finale", 55),
-            ("dubious provenance", "Chapter 3 (~50% Story)", 50),
-            ("down to earth", "Chapter 1 (~50% Header)", 50),
-            ("recalibration", "Chapter 1", 42),
-            ("welcome to vice city", "Chapter 3 Start", 34),
-            ("moses", "Chapter 2", 32),
-            ("checking out", "Chapter 2 Finale", 30),
-            ("coffee break", "Chapter 2", 26),
-            ("what's in the bag", "Chapter 2 Start", 22),
-            ("bye bye don", "Chapter 1 (~20% Story)", 20),
-            ("discharge time", "Chapter 1 Finale", 20),
-            ("home sweet home", "Chapter 1", 18),
-            ("pipework", "Chapter 1", 6),
-            ("just a scratch", "Chapter 1", 5),
-            ("lab fees", "Chapter 1", 4),
-            ("gone fishing", "Chapter 1", 3),
-            ("prologue", "Prologue", 1),
-        };
-
         static void ReadAsavHeader(SaveInfo s)
         {
             bool isSarc = s.Name != null && Regex.IsMatch(s.Name, @"^SARC\d+$", RegexOptions.IgnoreCase);
-            s.IsAutosave = s.Name != null && s.Name.StartsWith("SARC0015", StringComparison.OrdinalIgnoreCase);
 
             string mission = null;
             int hdrPct = -1;
@@ -550,21 +521,8 @@ namespace Ignition
             if (!isSarc && hdrPct <= 0) return;
             s.Mission = mission;
             s.Percent = hdrPct;
-            if (!string.IsNullOrEmpty(mission))
-            {
-                if (mission.IndexOf("autosave", StringComparison.OrdinalIgnoreCase) >= 0)
-                    s.IsAutosave = true;
-                string lower = mission.ToLowerInvariant();
-                foreach (var h in MissionHints)
-                {
-                    if (lower.Contains(h.Match))
-                    {
-                        s.ChapterHint = h.Label;
-                        if (s.Percent <= 0 && h.Pct > 0) s.Percent = h.Pct;
-                        break;
-                    }
-                }
-            }
+            // The game names its own autosaves "... (Autosave)"; nothing else marks one.
+            s.IsAutosave = !string.IsNullOrEmpty(mission) && mission.IndexOf("autosave", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         static string DecodeUtf16LeZ(byte[] b, int offset, int length)
@@ -579,9 +537,9 @@ namespace Ignition
             return sb.ToString().Trim();
         }
 
-        /// <summary>A picture kept inside the save (a JPEG or PNG among its data, as GTA V's saves had), or
-        /// the embedded GTA VI mission thumbnail matching the ASAV mission name across all chapters.</summary>
-        public static Image Picture(SaveInfo s)
+        /// <summary>A picture kept inside the save (a JPEG or PNG among its data, as GTA V's saves had), or else
+        /// the mission picture for its mission name, from <paramref name="thumbsDir"/> or the repository's art\thumbs.</summary>
+        public static Image Picture(SaveInfo s, string thumbsDir)
         {
             foreach (string f in s.Files.OrderBy(f => new FileInfo(f).Length))
             {
@@ -599,27 +557,52 @@ namespace Ignition
                 var img = Find(b, new byte[] { 0xFF, 0xD8, 0xFF }) ?? Find(b, new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
                 if (img != null) return img;
             }
-            return EmbeddedMissionThumb(s);
+            return MissionThumb(s, thumbsDir);
         }
 
-        static Image EmbeddedMissionThumb(SaveInfo s)
+        /// <summary>Mission pictures that failed to download this run, so each is tried once.</summary>
+        static readonly HashSet<string> missingThumbs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The picture for the save's mission: kept in <paramref name="dir"/> once downloaded from the
+        /// repository's art\thumbs, so it comes from GitHub only the first time.</summary>
+        static Image MissionThumb(SaveInfo s, string dir)
         {
             string hay = string.Join(" ", new[] { s.Mission, s.Title, s.Display, s.Name }.Where(x => !string.IsNullOrWhiteSpace(x))).ToLowerInvariant();
-            if (hay.Length == 0) return null;
+            if (hay.Length == 0 || string.IsNullOrEmpty(dir)) return null;
             string file = null;
             foreach (var r in MissionThumbRules)
             {
                 if (hay.Contains(r.Match)) { file = r.File; break; }
             }
             if (file == null) return null;
+            string path = Path.Combine(dir, file);
             try
             {
-                using (var st = typeof(Saves).Assembly.GetManifestResourceStream("art/thumbs/" + file))
+                if (File.Exists(path)) return Decode(File.ReadAllBytes(path));
+                lock (missingThumbs) if (missingThumbs.Contains(file)) return null;
+                byte[] bytes = ModCatalog.GetBytes("https://raw.githubusercontent.com/" + GitHub.IgnitionRepo + "/main/art/thumbs/" + file);
+                var img = Decode(bytes);
+                if (img == null) { lock (missingThumbs) missingThumbs.Add(file); return null; }
+                try
                 {
-                    if (st == null) return null;
-                    using (var raw = Image.FromStream(st, false, true))
-                        return new Bitmap(raw);
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(path + ".new", bytes);
+                    if (File.Exists(path)) File.Delete(path + ".new"); else File.Move(path + ".new", path);
                 }
+                catch { } // shown this time, fetched again next time
+                return img;
+            }
+            catch { lock (missingThumbs) missingThumbs.Add(file); return null; }
+        }
+
+        /// <summary>A copy of the picture in <paramref name="bytes"/>, holding no stream open; null if it isn't one.</summary>
+        static Image Decode(byte[] bytes)
+        {
+            try
+            {
+                using (var ms = new MemoryStream(bytes))
+                using (var raw = Image.FromStream(ms, false, true))
+                    return new Bitmap(raw);
             }
             catch { return null; }
         }

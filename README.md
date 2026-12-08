@@ -32,7 +32,8 @@ copy of the game.
   One switch turns them all off.
 - **ReShade.** Installed and set up in one click, with a few ready-made looks.
 - **Saves.** Back up, restore, export, import and rename saves, or bring them over from another
-  launcher.
+  launcher. Each save shows its mission, progress and a picture of the mission (by
+  [ZeroNuxi](https://github.com/ZeroNuxi)).
 - **Crash help.** Type in the code the game closed with and get what it means and how to fix it.
 - **Your look.** Four designs, seven color sets and nine languages.
 - **Discord status** and your play time.
@@ -123,6 +124,7 @@ powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 - [VISE][vise], the mod loader, by [Letilav](https://github.com/letilav0).
 - [ReShade][reshade] by crosire, and the effect packages it lists, by their authors.
 - The mods in the mod browser, by their authors: each one links to its own repository.
+- The save manager's mission names, progress and mission pictures, by [ZeroNuxi](https://github.com/ZeroNuxi).
 - Ignition is made by zro.
 
 ## Disclaimer

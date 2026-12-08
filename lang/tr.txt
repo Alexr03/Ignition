@@ -3810,3 +3810,24 @@ GitHub'da henüz Ignition sürümü yok.
 
 The version you have
 Senin sürümün
+
+Mission
+Görev
+
+Progress
+İlerleme
+
+Type
+Tür
+
+Autosave
+Otomatik kayıt
+
+Manual save
+Elle kayıt
+
+Manual
+Elle
+
+{0} added the mission names, progress and pictures.
+Görev adlarını, ilerlemeyi ve resimleri {0} ekledi.

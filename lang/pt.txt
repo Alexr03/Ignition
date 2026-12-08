@@ -3810,3 +3810,24 @@ O GitHub ainda não lista versões do Ignition.
 
 The version you have
 A sua versão
+
+Mission
+Missão
+
+Progress
+Progresso
+
+Type
+Tipo
+
+Autosave
+Salvamento automático
+
+Manual save
+Salvamento manual
+
+Manual
+Manual
+
+{0} added the mission names, progress and pictures.
+{0} adicionou os nomes das missões, o progresso e as imagens.

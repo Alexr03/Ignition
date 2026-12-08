@@ -90,7 +90,7 @@ namespace Ignition
                     foreach (var s in list.Where(x => !pictures.ContainsKey(x.Version)))
                     {
                         var save = s;
-                        Task.Run(() => { try { return Saves.Picture(save); } catch { return null; } }).ContinueWith(p =>
+                        Task.Run(() => { try { return Saves.Picture(save, System.IO.Path.Combine(pkg.AssetsDir, "thumbs")); } catch { return null; } }).ContinueWith(p =>
                         {
                             if (IsDisposed || !IsHandleCreated) return;
                             BeginInvoke((Action)(() => { pictures[save.Version] = p.Result; cards.Invalidate(); }));
@@ -481,22 +481,21 @@ namespace Ignition
 
                 int ry = ty + title.Height + (int)(5 * k);
                 int subX = tx;
-                if (s.Percent >= 0)
+                if (!string.IsNullOrWhiteSpace(s.Mission))
                 {
-                    string kindRaw = s.IsAutosave ? L.T("Autosave") : L.T("Manual");
-                    string kindText = Design.Current.Caps ? kindRaw.ToUpperInvariant() : kindRaw;
+                    string kindText = Theme.Case(s.IsAutosave ? L.T("Autosave") : L.T("Manual"));
                     var ks = TextRenderer.MeasureText(kindText, bf);
                     float kw = ks.Width + 11 * k, kh = Math.Max(bf.Height + 4 * k, small.Height);
                     var kindRect = new RectangleF(tx, ry + (small.Height - kh) / 2f, kw, kh);
-                    Color kBack = s.IsAutosave ? Color.FromArgb(42, 56, 189, 248) : Color.FromArgb(42, 255, 255, 255);
-                    Color kLine = s.IsAutosave ? Color.FromArgb(130, 56, 189, 248) : Color.FromArgb(75, 255, 255, 255);
-                    Color kFore = s.IsAutosave ? Color.FromArgb(125, 211, 252) : Theme.DialogText;
+                    Color kBack = s.IsAutosave ? Color.FromArgb(42, Theme.Accent) : Theme.Dialog;
+                    Color kLine = s.IsAutosave ? Color.FromArgb(140, Theme.Accent) : Theme.FieldLine;
+                    Color kFore = s.IsAutosave ? Theme.Accent : Theme.Label;
                     DrawBadgePill(g, kindText, bf, kindRect, kBack, kLine, kFore, 4 * k);
                     subX = (int)(kindRect.Right + 6 * k);
                 }
 
                 string slotPart = !string.IsNullOrEmpty(s.Name) && !string.Equals(cardTitle, s.Name, StringComparison.OrdinalIgnoreCase) ? s.Name + " · " : "";
-                string sub = slotPart + s.Modified.ToString("d MMM, HH:mm", L.Culture) + " · " + Tools.Size(s.Size);
+                string sub = slotPart + s.Modified.ToString("d MMM yyyy, HH:mm", L.Culture) + " · " + Tools.Size(s.Size);
                 int subW = Math.Max(20, (int)(r.Right - 10 * k - subX));
                 TextRenderer.DrawText(g, sub, small, new Rectangle(subX, ry, subW, small.Height + 2), Theme.Label,
                     TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);

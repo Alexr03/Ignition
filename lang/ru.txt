@@ -3810,3 +3810,24 @@ GitHub lists no releases of Ignition yet.
 
 The version you have
 Твоя версия
+
+Mission
+Миссия
+
+Progress
+Прогресс
+
+Type
+Тип
+
+Autosave
+Автосохранение
+
+Manual save
+Ручное сохранение
+
+Manual
+Вручную
+
+{0} added the mission names, progress and pictures.
+Автор названий миссий, прогресса и картинок: {0}.
