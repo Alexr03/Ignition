@@ -25,7 +25,8 @@ copy of the game.
 - **Installs and updates larp.** Pick a build (CNF, LarpCity, DelusionFix or dilih), use a zip you
   already have, or point it at any larp fork. Darner works too.
 - **Settings in one place.** Resolution, upscaler, frame generation, frame rate, controls, sound
-  output and which graphics card to use, with a line on what each one does.
+  output and which graphics card to use, with a line on what each one does. Tabs jump to each
+  group, and every section folds away.
 - **Mods.** Browse and install mods in one click, like Kerosene, the Modmee character editor and
   NVIDIA Streamline. They load through [VISE][vise], which Ignition installs and updates for you.
   One switch turns them all off.
@@ -35,6 +36,7 @@ copy of the game.
 - **Crash help.** Type in the code the game closed with and get what it means and how to fix it.
 - **Your look.** Four designs, seven color sets and nine languages.
 - **Discord status** and your play time.
+- **Changelog.** What changed in each version, right in the launcher.
 
 <table>
   <tr>
