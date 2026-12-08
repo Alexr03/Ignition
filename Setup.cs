@@ -143,7 +143,10 @@ namespace Ignition
             base.OnShown(e);
             // larp already next to Ignition (a zip, or a folder it was unzipped into): asked about first, and only a
             // no shows the choices
-            var near = PackageUpdate.FindNear(folder);
+            var near = InstallFrom != null || DownloadRepo != null ? new System.Collections.Generic.List<PackageUpdate>() : PackageUpdate.FindNear(folder);
+            // moved here from a busy folder: what was being installed there carries on here
+            if (InstallFrom != null) { declined.Add(InstallFrom); BeginInvoke((Action)(() => InstallZipFile(InstallFrom))); } // not twice by the folder watch
+            else if (DownloadRepo != null) BeginInvoke((Action)(() => Download(DownloadRepo)));
             if (near.Count == 0 || !AskFound(near[0]))
             {
                 foreach (var u in near) declined.Add(u.ZipPath);
@@ -177,13 +180,11 @@ namespace Ignition
                 catch { continue; } // not a zip after all
                 if (u == null || u.IsPatch) continue; // a zip, but not larp (or only an update to it)
                 if (declined.Contains(z)) continue;
-                if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
-                        L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
-                        + "\n\n" + folder + "\n\n" + L.F("A folder of its own keeps them together: move {0} and the zip into an empty folder and start it from there.", Path.GetFileName(Application.ExecutablePath)),
-                        new[] { L.T("Cancel"), L.T("Install here") }) != 1)
+                if (!FolderIsFree())
                 {
-                    declined.Add(z);
-                    return;
+                    bool? place = Place(z, null);
+                    if (place == null) return; // moved to a folder of its own, and started again there
+                    if (place == false) { declined.Add(z); return; }
                 }
                 Install(u, keepZip: false);
                 return;
@@ -199,13 +200,106 @@ namespace Ignition
                 + "\n\n" + (u.IsFolder ? L.T("Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\\) too if it has some; the folder itself is left as it is.")
                                        : L.T("Do you want to use it? It is installed into Ignition's folder; the zip is left as it is."));
             if (Dialog.Show(null, L.T("larp found"), text, new[] { L.T("No, see other options"), L.T("Use it") }) != 1) return false;
-            if (!FolderIsFree(u.ZipPath) && Dialog.Show(null, L.T("Install here?"),
-                    L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
-                    + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
-                    new[] { L.T("Cancel"), L.T("Install here") }) != 1) return false;
+            if (!FolderIsFree(u.ZipPath))
+            {
+                bool? place = Place(u.ZipPath, null);
+                if (place == null) return true; // started again in a folder of its own, which installs it
+                if (place == false) return false;
+            }
             declined.Add(u.ZipPath); // installed now, not again by the folder watch
             Install(u, keepZip: true);
             return true;
+        }
+
+        /// <summary>Ignition's start in a folder it was moved to: the copy it was moved from (deleted once it closes), what
+        /// to install there (a zip or larp's folder from elsewhere) and a build to download there.</summary>
+        public const string MovedArg = "--moved-from", InstallArg = "--install-from", DownloadArg = "--download";
+        public string InstallFrom, DownloadRepo;
+
+        /// <summary>The folder has other things in it: install here (true), or in a folder of its own, a new one made here
+        /// or one chosen, where Ignition moves to and starts again (null), or not at all (false). <paramref name="source"/>
+        /// is the zip or larp's folder to install, which the new start installs; <paramref name="arg"/> is passed on to it.</summary>
+        bool? Place(string source, string arg)
+        {
+            string self = Path.GetFileName(Application.ExecutablePath);
+            int r = Dialog.Show(Opacity > 0 ? this : null, L.T("Install here?"),
+                L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
+                + "\n\n" + folder + "\n\n"
+                + L.F("A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.", self),
+                new[] { L.T("Cancel"), L.T("Choose folder…"), L.T("New folder"), L.T("Install here") });
+            if (r == 3) return true;
+            string target;
+            if (r == 2)
+            {
+                target = Path.Combine(folder, "larp");
+                for (int n = 2; Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any(); n++)
+                    target = Path.Combine(folder, "larp (" + n + ")");
+            }
+            else if (r == 1)
+            {
+                using (var pick = new FolderBrowserDialog { Description = L.T("Choose or make the folder larp goes into."), ShowNewFolderButton = true, SelectedPath = folder })
+                {
+                    if (pick.ShowDialog(Opacity > 0 ? this : null) != DialogResult.OK || string.IsNullOrEmpty(pick.SelectedPath)) return false;
+                    target = pick.SelectedPath;
+                }
+                if (string.Equals(Path.GetFullPath(target).TrimEnd('\\'), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            else return false;
+            return MoveTo(target, source, arg) ? (bool?)null : false;
+        }
+
+        /// <summary>Copies Ignition into <paramref name="target"/> and starts it there (this copy is deleted by it once
+        /// this one has closed). A zip next to Ignition goes along; anything else to install is passed on.</summary>
+        bool MoveTo(string target, string source, string arg)
+        {
+            try
+            {
+                Directory.CreateDirectory(target);
+                string exe = Application.ExecutablePath, to = Path.Combine(target, Path.GetFileName(exe));
+                File.Copy(exe, to, true);
+                string ini = Path.Combine(folder, "launcher.ini"), iniTo = Path.Combine(target, "launcher.ini");
+                if (File.Exists(ini) && !File.Exists(iniTo)) File.Copy(ini, iniTo);
+                string Quote(string a) => "\"" + a + "\"";
+                var args = new System.Collections.Generic.List<string> { Quote(MovedArg + "=" + exe) };
+                if (source != null)
+                {
+                    bool here = File.Exists(source) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(source)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+                    string dest = Path.Combine(target, Path.GetFileName(source));
+                    if (here && !File.Exists(dest)) File.Move(source, dest); else dest = source;
+                    args.Add(Quote(InstallArg + "=" + Path.GetFullPath(dest)));
+                }
+                if (arg != null) args.Add(Quote(arg));
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(to, string.Join(" ", args)) { WorkingDirectory = target, UseShellExecute = false });
+            }
+            catch (Exception ex)
+            {
+                Dialog.Show(Opacity > 0 ? this : null, L.T("Install here?"), L.T("Ignition couldn't be moved there:") + "\n\n" + target + "\n\n" + ex.Message);
+                return false;
+            }
+            recheck.Stop();
+            BeginInvoke((Action)CloseNow);
+            return true;
+        }
+
+        /// <summary>Deletes the copy of Ignition this one was moved from (<see cref="MovedArg"/>), once it has closed:
+        /// only if it is the same file as this one.</summary>
+        public static void DeleteMovedFrom(string old)
+        {
+            new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    string self = Application.ExecutablePath;
+                    if (string.Equals(Path.GetFullPath(old), Path.GetFullPath(self), StringComparison.OrdinalIgnoreCase) || !File.Exists(old)) return;
+                    if (new FileInfo(old).Length != new FileInfo(self).Length || !File.ReadAllBytes(old).SequenceEqual(File.ReadAllBytes(self))) return;
+                    for (int i = 0; i < 40; i++)
+                    {
+                        try { File.Delete(old); return; }
+                        catch { System.Threading.Thread.Sleep(250); } // still running a moment
+                    }
+                }
+                catch { }
+            }) { IsBackground = true }.Start();
         }
 
         /// <summary>Whether the folder holds nothing but the launcher, zips and what the launcher itself writes (and
@@ -220,6 +314,7 @@ namespace Ignition
                     || from != null && n.Equals(from, StringComparison.OrdinalIgnoreCase)
                     || n.StartsWith(".update", StringComparison.OrdinalIgnoreCase) || n.Equals("assets", StringComparison.OrdinalIgnoreCase)
                     || n.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) || n.Equals("README.md", StringComparison.OrdinalIgnoreCase)
+                    || n.Equals("launcher.ini", StringComparison.OrdinalIgnoreCase)
                     || n.Equals("LICENSE", StringComparison.OrdinalIgnoreCase) || n.Equals("LICENSE.txt", StringComparison.OrdinalIgnoreCase));
             }
             catch { return false; }
@@ -239,15 +334,13 @@ namespace Ignition
 
         void InstallZipFile(string file)
         {
+            if (installing || downloading != null) return;
             bool isFolder = Directory.Exists(file);
             var u = PackageUpdate.ReadChosen(file, folder, out string problem);
             if (u == null) { Waiting(problem); return; }
             if (u.IsFork && Dialog.Show(this, L.T("Install the fork?"), u.Findings(),
                     new[] { L.T("Cancel"), L.T("Install the fork") }) != 1) return;
-            if (!FolderIsFree(file) && Dialog.Show(this, L.T("Install here?"),
-                    L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
-                    + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
-                    new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
+            if (!FolderIsFree(file) && Place(file, null) != true) return;
             // a zip from elsewhere is left where it is; one dropped next to the launcher goes to the Recycle Bin
             bool here = !isFolder && string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
             if (here) declined.Add(file); // installed now, not again by the folder watch
@@ -259,11 +352,9 @@ namespace Ignition
         {
             if (installing || downloading != null) return;
             bool fork = !GitHub.KnownLarp(repo);
+            // where first: a move to a folder of its own starts Ignition again there, which asks the rest
+            if (!FolderIsFree() && Place(null, DownloadArg + "=" + repo) != true) return;
             if (!fork && !GitHub.ConfirmCommunityLarp(this, update: false, repo: repo)) return;
-            if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
-                    L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
-                    + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
-                    new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
             download.Enabled = custom.Enabled = darner.Enabled = false;
             status.ForeColor = Theme.DialogText;
             status.Text = fork ? L.F("Looking up the releases of {0} on GitHub…", repo) : L.T("Looking up larp's releases on GitHub…");

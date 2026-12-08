@@ -3729,3 +3729,18 @@ HIDE CURSOR HOTKEY
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Нажатое в игре, скрывает указатель мыши, а нажатое снова показывает его. Указатель возвращается сам, когда вы переключаетесь на другое окно или игра закрывается. Нажмите кнопку, затем нужные клавиши; Backspace отключает.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Отдельная папка держит их вместе. «Новая папка» создаст её здесь, «Выбрать папку…» позволит выбрать или создать папку в другом месте, и {0} переместится туда.
+
+New folder
+Новая папка
+
+Choose or make the folder larp goes into.
+Выбери или создай папку для larp.
+
+Ignition couldn't be moved there:
+Не удалось переместить Ignition туда:
+
+Your settings and saves were brought over from {0}.
+Твои настройки и сохранения перенесены из {0}.

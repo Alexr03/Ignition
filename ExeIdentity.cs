@@ -28,7 +28,9 @@ namespace Ignition
         public static string Ensure(string exe, string icoPath)
         {
             if (!File.Exists(exe)) return "no " + Path.GetFileName(exe);
-            if (Has(exe)) return null;
+            // done, unless the exe still has an icon group of its own beside the logo (written by an older Ignition,
+            // which left a newer larp's own icon in, and Windows showed that one)
+            if (Has(exe) && Existing(exe, RT_GROUP_ICON).TrueForAll(g => g.Lang == Lang && g.Name is int n && n == 1)) return null;
             if (icoPath == null || !File.Exists(icoPath)) return "no icon to give it";
             string temp = exe + ".ignition-tmp", old = exe + ".ignition-old";
             try
@@ -52,11 +54,24 @@ namespace Ignition
             // the .ico: its 6-byte header, then 16 bytes for each image (size, colors, planes, bits, length, offset)
             if (ico.Length < 6 || BitConverter.ToUInt16(ico, 2) != 1) throw new InvalidDataException("not an icon file");
             int count = BitConverter.ToUInt16(ico, 4);
+            // icons the exe carries itself (a newer larp's own): Windows shows the first group it finds, which was
+            // theirs, so they are taken out
+            var old = Existing(exe, RT_GROUP_ICON);
+            old.AddRange(Existing(exe, RT_ICON));
+            old.AddRange(Existing(exe, RT_VERSION)); // its own name and version, read before the game's otherwise
             IntPtr h = BeginUpdateResource(exe, false);
             if (h == IntPtr.Zero) throw new IOException("can't open " + Path.GetFileName(exe) + " for its resources (" + Marshal.GetLastWin32Error() + ")");
             bool ok = false;
             try
             {
+                foreach (var (type, name, lang) in old)
+                {
+                    // what is written next anyway (the group 1, the images 1 to count, in US English) is replaced by it
+                    if (lang == Lang && name is int id && (type == RT_ICON ? id >= 1 && id <= count : id == 1)) continue;
+                    bool gone = name is string s ? UpdateResource(h, (IntPtr)type, s, lang, null, 0)
+                                                 : UpdateResource(h, (IntPtr)type, (IntPtr)(int)name, lang, null, 0);
+                    if (!gone) throw new IOException("Windows refused to take out an icon (" + Marshal.GetLastWin32Error() + ")");
+                }
                 // the group: the same header, then 14 bytes for each image, its resource number in place of the offset
                 var group = new MemoryStream();
                 group.Write(ico, 0, 6);
@@ -80,6 +95,40 @@ namespace Ignition
                 if (!EndUpdateResource(h, !ok) && ok) throw new IOException("Windows couldn't write the resources (" + Marshal.GetLastWin32Error() + ")");
             }
         }
+
+        /// <summary>The resources of one type in an exe: their names (a number or a string) and languages.</summary>
+        static System.Collections.Generic.List<(int Type, object Name, ushort Lang)> Existing(string exe, int type)
+        {
+            var found = new System.Collections.Generic.List<(int, object, ushort)>();
+            IntPtr m = LoadLibraryEx(exe, IntPtr.Zero, 0x2 | 0x20); // LOAD_LIBRARY_AS_DATAFILE | AS_IMAGE_RESOURCE
+            if (m == IntPtr.Zero) return found;
+            try
+            {
+                var names = new System.Collections.Generic.List<object>();
+                EnumResourceNames(m, (IntPtr)type, (mod, t, n, l) =>
+                {
+                    long v = n.ToInt64();
+                    names.Add((v >> 16) == 0 ? (object)(int)v : Marshal.PtrToStringUni(n));
+                    return true;
+                }, IntPtr.Zero);
+                foreach (object n in names)
+                {
+                    EnumResLangProc add = (mod, t, nm, lang, l) => { found.Add((type, n, lang)); return true; };
+                    if (n is string s) EnumResourceLanguages(m, (IntPtr)type, s, add, IntPtr.Zero);
+                    else EnumResourceLanguages(m, (IntPtr)type, (IntPtr)(int)n, add, IntPtr.Zero);
+                }
+            }
+            finally { FreeLibrary(m); }
+            return found;
+        }
+
+        delegate bool EnumResNameProc(IntPtr module, IntPtr type, IntPtr name, IntPtr param);
+        delegate bool EnumResLangProc(IntPtr module, IntPtr type, IntPtr name, ushort lang, IntPtr param);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibraryEx(string file, IntPtr reserved, uint flags);
+        [DllImport("kernel32.dll")] static extern bool FreeLibrary(IntPtr m);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool EnumResourceNames(IntPtr m, IntPtr type, EnumResNameProc proc, IntPtr param);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool EnumResourceLanguages(IntPtr m, IntPtr type, IntPtr name, EnumResLangProc proc, IntPtr param);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool EnumResourceLanguages(IntPtr m, IntPtr type, string name, EnumResLangProc proc, IntPtr param);
 
         static void Update(IntPtr h, int type, int name, byte[] data)
         {
@@ -149,6 +198,7 @@ namespace Ignition
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr BeginUpdateResource(string file, bool deleteExisting);
         [DllImport("kernel32.dll", SetLastError = true)] static extern bool UpdateResource(IntPtr h, IntPtr type, IntPtr name, ushort lang, byte[] data, uint size);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool UpdateResource(IntPtr h, IntPtr type, string name, ushort lang, byte[] data, uint size);
         [DllImport("kernel32.dll", SetLastError = true)] static extern bool EndUpdateResource(IntPtr h, bool discard);
     }
 }

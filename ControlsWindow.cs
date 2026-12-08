@@ -230,12 +230,17 @@ namespace Ignition
             DoubleBuffered = true;
             Text = L.T("Controls");
 
-            int W = S(900), right = S(44);
+            int right = S(44);
             int H = Math.Min(S(780), Screen.PrimaryScreen.WorkingArea.Height - S(40));
-            ClientSize = new Size(W, H);
-
+            // buttons, bottom right, the main one white (as in the popups); the window widens when their words need it
+            var save = Button(L.T("Save"), true);
+            var cancel = Button(L.T("Cancel"), false);
+            var reset = Button(L.T("Reset to defaults"), false);
             var header = new DialogHeader(L.T("Controls")) { Dock = DockStyle.Top };
             header.Height = header.PreferredHeight;
+            int W = Math.Min(Math.Max(S(900), save.Width + cancel.Width + reset.Width + 2 * S(16) + header.TextLeft + right),
+                             Screen.PrimaryScreen.WorkingArea.Width - S(40));
+            ClientSize = new Size(W, H);
             // closing the window keeps what was changed (only Cancel throws it away): a change that waits for Save was
             // easily lost, and the game then started with the old controls
             header.CloseClicked += (s, e) => { if (Save()) CloseWith(true); };
@@ -245,17 +250,14 @@ namespace Ignition
             // the two tabs
             var tabKbm = new PillRadio(L.T("KEYBOARD & MOUSE")) { Checked = true };
             var tabPad = new PillRadio(L.T("CONTROLLER"));
-            var tabs = new TableLayoutPanel { ColumnCount = 2, RowCount = 1, Location = new Point(left, header.Height + S(18)), Size = new Size(S(460), S(46)) };
+            int tabW = Math.Max(S(460), 2 * (Math.Max(TextRenderer.MeasureText(tabKbm.Text, tabKbm.Font).Width, TextRenderer.MeasureText(tabPad.Text, tabPad.Font).Width) + S(56)) + S(12));
+            var tabs = new TableLayoutPanel { ColumnCount = 2, RowCount = 1, Location = new Point(left, header.Height + S(18)), Size = new Size(Math.Min(tabW, W - left - right), S(46)) };
             tabs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); tabs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             tabKbm.Dock = DockStyle.Fill; tabKbm.Margin = new Padding(0, 0, S(12), 0);
             tabPad.Dock = DockStyle.Fill; tabPad.Margin = new Padding(0);
             tabs.Controls.Add(tabKbm, 0, 0); tabs.Controls.Add(tabPad, 1, 0);
 
-            // buttons, bottom right, the main one white (as in the popups)
             int bh = S(54), by = H - bh - S(30);
-            var save = Button(L.T("Save"), true);
-            var cancel = Button(L.T("Cancel"), false);
-            var reset = Button(L.T("Reset to defaults"), false);
             int x = W - right;
             foreach (var b in new[] { save, cancel, reset }) { x -= b.Width; b.Location = new Point(x, by); x -= S(16); }
             save.Click += (s, e) => { if (Save()) CloseWith(true); };
@@ -319,18 +321,41 @@ namespace Ignition
 
         BoxCheck Check(string text) => new BoxCheck(text) { Font = Theme.Z(Theme.Body), Margin = new Padding(0, S(6), 0, S(4)) };
 
-        TableLayoutPanel Segments(params PillRadio[] buttons)
+        /// <summary>A row of pills of equal width; when their words don't fit side by side (long translations, a
+        /// small window), they go on as many rows as needed.</summary>
+        Control Segments(params PillRadio[] buttons) => new SegmentRow(buttons, S(46), S(12)) { Dock = DockStyle.Top, Margin = new Padding(0, 0, 0, S(6)) };
+
+        sealed class SegmentRow : Panel
         {
-            var p = new TableLayoutPanel { ColumnCount = buttons.Length, RowCount = 1, Dock = DockStyle.Top, Height = S(46), Margin = new Padding(0, 0, 0, S(6)) };
-            for (int i = 0; i < buttons.Length; i++)
+            readonly PillRadio[] buttons;
+            readonly int rowH, gap;
+
+            public SegmentRow(PillRadio[] buttons, int rowH, int gap)
             {
-                p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / buttons.Length));
-                buttons[i].Dock = DockStyle.Fill;
-                buttons[i].Margin = new Padding(0, 0, i == buttons.Length - 1 ? 0 : S(12), 0);
-                p.Controls.Add(buttons[i], i, 0);
+                this.buttons = buttons; this.rowH = rowH; this.gap = gap;
+                Controls.AddRange(buttons);
+                Height = rowH;
             }
-            p.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            return p;
+
+            protected override void OnLayout(LayoutEventArgs e)
+            {
+                base.OnLayout(e);
+                int w = ClientSize.Width;
+                if (w <= 0) return;
+                int need = buttons.Max(b => TextRenderer.MeasureText(b.Text, b.Font).Width) + 2 * rowH / 2 + gap;
+                int perRow = buttons.Length;
+                while (perRow > 1 && (w - (perRow - 1) * gap) / perRow < need) perRow--;
+                int rows = (buttons.Length + perRow - 1) / perRow;
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    int r = i / perRow, c = i % perRow;
+                    int inRow = Math.Min(perRow, buttons.Length - r * perRow);
+                    int bw = (w - (inRow - 1) * gap) / inRow;
+                    buttons[i].Bounds = new Rectangle(c * (bw + gap), r * (rowH + gap / 2), bw, rowH);
+                }
+                int h = rows * rowH + (rows - 1) * (gap / 2);
+                if (Height != h) Height = h;
+            }
         }
 
         // ---------------------------------------------------------------- keyboard & mouse

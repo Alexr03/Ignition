@@ -60,11 +60,15 @@ namespace Ignition
                 r != null && Package.ReadIni(Path.Combine(r, "launcher.ini")).TryGetValue("language", out string code) ? code : null;
             L.Load(LanguageIn(root));
             bool fresh = false;
+            string Arg(string name) => Environment.GetCommandLineArgs().Skip(1).Where(a => a.StartsWith(name + "=", StringComparison.OrdinalIgnoreCase))
+                                                   .Select(a => a.Substring(name.Length + 1)).FirstOrDefault();
+            string movedFrom = Arg(SetupWindow.MovedArg);
+            if (movedFrom != null) SetupWindow.DeleteMovedFrom(movedFrom);
             if (root == null)
             {
                 // no larp here yet: install it from a larp.zip next to the launcher, then carry on as usual
                 string here = Path.GetDirectoryName(typeof(Package).Assembly.Location);
-                using (var setup = new SetupWindow(here))
+                using (var setup = new SetupWindow(here) { InstallFrom = Arg(SetupWindow.InstallArg), DownloadRepo = Arg(SetupWindow.DownloadArg) })
                 {
                     Application.Run(setup);
                     if (!setup.Installed) return;
@@ -74,6 +78,11 @@ namespace Ignition
                 if (root == null) return;
             }
             var pkg = new Package(root);
+            // a new install takes the player's settings and saves from the install used before; every start is noted
+            string carried = null;
+            if (fresh) try { carried = Carry.Over(pkg, null); } catch { }
+            Carry.Note(root);
+            if (carried != null) pkg = new Package(root); // launcher.ini may say more now
             pkg.WriteDefaultArt();
             // mods installed by an older Ignition get its fixed files (the ViceHook bridge) as soon as this one opens,
             // also for a game started from larp's own scripts later (the game's own copy is in use while it runs)
@@ -81,7 +90,8 @@ namespace Ignition
             try { HiddenCursor.Show(); } catch { } // pointers a crash left blank
             try { ModsHold.Release(pkg); } catch { } // a start without mods the launcher was closed during
             bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
-            var form = new MainForm(pkg) { FreshInstall = fresh, Headless = play };
+            if (carried != null) L.Load(LanguageIn(root)); // the language chosen in the other install
+            var form = new MainForm(pkg) { FreshInstall = fresh, Headless = play, CarriedFrom = carried };
             string reopen = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(a => a.StartsWith(Tools.ReopenArg + "=", StringComparison.OrdinalIgnoreCase));
             if (!play && reopen != null && MainForm.ParseReopen(reopen.Substring(Tools.ReopenArg.Length + 1), out var at, out bool max))
             {

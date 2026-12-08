@@ -3729,3 +3729,18 @@ HOTKEY: MAUSZEIGER AUSBLENDEN
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Im Spiel gedrückt, blendet es den Mauszeiger aus, erneut gedrückt wieder ein. Der Zeiger kommt von selbst zurück, wenn du zu einem anderen Fenster wechselst oder das Spiel endet. Klicke auf den Knopf und drücke dann die Tasten; Rücktaste schaltet es aus.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Ein eigener Ordner hält sie zusammen. „Neuer Ordner“ erstellt hier einen, mit „Ordner wählen…“ wählst oder erstellst du einen woanders, und {0} zieht dorthin um.
+
+New folder
+Neuer Ordner
+
+Choose or make the folder larp goes into.
+Wähle oder erstelle den Ordner für larp.
+
+Ignition couldn't be moved there:
+Ignition konnte nicht dorthin verschoben werden:
+
+Your settings and saves were brought over from {0}.
+Deine Einstellungen und Spielstände wurden aus {0} übernommen.

@@ -108,6 +108,7 @@ namespace Ignition
             hero = new HeroPanel { Dock = DockStyle.Fill };
             sidebar = new Sidebar { Dock = DockStyle.Left, Width = S(278) };
             sidebar.ShowVersion = Package.ReadIni(pkg.LauncherIni).TryGetValue("show_version", out string sv) && sv == "1";
+            zoomWithWindow = Package.ReadIni(pkg.LauncherIni).TryGetValue("zoom_with_window", out string zw) && zw == "1";
             string logo = Package.Asset(pkg.Root, "logos", "symbol_logo.png");
             if (File.Exists(logo)) sidebar.Logo = Theme.LoadImage(logo);
             sidebar.ToggleClicked += (s, e) => ToggleSidebar();
@@ -211,7 +212,7 @@ namespace Ignition
         int Z(float v) => S(v * Theme.Zoom);
 
         readonly Dictionary<Control, Font> designFonts = new Dictionary<Control, Font>();
-        bool zooming;
+        bool zooming, zoomWithWindow;
 
         /// <summary>Grows everything with the window: the hero, tiles, tabs and sidebar, and the Settings and
         /// Log cards (their fonts and spacing).</summary>
@@ -220,8 +221,15 @@ namespace Ignition
             if (zooming || WindowState == FormWindowState.Minimized) return;
             var c = ClientSize;
             if (c.Width <= 0 || c.Height <= 0) return;
-            float z = Math.Min(c.Width / (float)S(1240), c.Height / (float)S(800));
-            z = (float)Math.Round(Math.Max(1f, Math.Min(2.5f, z)) * 20) / 20f; // steps of 5%
+            // a bigger window gives more room, not bigger text: growing everything with the window zoomed the page in
+            // when maximized and made every resize slow (each card and font scaled again). Only launcher.ini's
+            // zoom_with_window = 1 brings the growing back.
+            float z = 1f;
+            if (zoomWithWindow)
+            {
+                z = Math.Min(c.Width / (float)S(1240), c.Height / (float)S(800));
+                z = (float)Math.Round(Math.Max(1f, Math.Min(2.5f, z)) * 20) / 20f; // steps of 5%
+            }
             if (Math.Abs(z - Theme.Zoom) < 0.001f) return;
             zooming = true;
             try
@@ -598,6 +606,7 @@ namespace Ignition
             if (GitHubChecksOn) { StartGitHubCheck(manual: false); modsPage.CheckVise(); modsPage.Scan(false); }
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
+            if (CarriedFrom != null) SetStatus(L.F("Your settings and saves were brought over from {0}.", CarriedFrom), Theme.Good);
             if (FreshInstall) OfferShortcut();
             UpdateCacheNote();
             UpdatePresence();
@@ -2613,6 +2622,8 @@ namespace Ignition
 
         /// <summary>Set by Program when larp was installed just before this window opened.</summary>
         public bool FreshInstall { get; set; }
+        /// <summary>The install this new one took the player's settings and saves from, or null.</summary>
+        public string CarriedFrom { get; set; }
 
         /// <summary>Started from the Grand Theft Auto VI shortcut: the window stays hidden, the game starts at once and
         /// Ignition runs unseen beside it (play time, Discord, the log), then ends with it. The window shows only when

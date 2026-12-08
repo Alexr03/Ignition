@@ -3729,3 +3729,18 @@ SKRÓT DO UKRYWANIA KURSORA
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Wciśnięty w grze ukrywa kursor myszy, a wciśnięty ponownie znów go pokazuje. Kursor wraca sam, gdy przełączysz się do innego okna lub gra się zamknie. Kliknij przycisk, a potem naciśnij klawisze; Backspace go wyłącza.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Osobny folder trzyma je razem. Nowy folder tworzy go tutaj, Wybierz folder pozwala wybrać lub utworzyć folder gdzie indziej, a {0} zostanie tam przeniesiony.
+
+New folder
+Nowy folder
+
+Choose or make the folder larp goes into.
+Wybierz lub utwórz folder na larp.
+
+Ignition couldn't be moved there:
+Nie udało się przenieść tam Ignition:
+
+Your settings and saves were brought over from {0}.
+Twoje ustawienia i zapisy zostały przeniesione z {0}.

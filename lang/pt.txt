@@ -3729,3 +3729,18 @@ ATALHO PARA OCULTAR O CURSOR
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Pressionado no jogo, oculta o ponteiro do mouse, e pressionado de novo o mostra. O ponteiro volta sozinho quando você muda para outra janela ou o jogo fecha. Clique no botão e pressione as teclas; Backspace o desativa.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Uma pasta própria os mantém juntos. Nova pasta cria uma aqui, Escolher pasta permite escolher ou criar uma em outro lugar, e o {0} é movido para lá.
+
+New folder
+Nova pasta
+
+Choose or make the folder larp goes into.
+Escolha ou crie a pasta onde o larp vai ficar.
+
+Ignition couldn't be moved there:
+Não foi possível mover o Ignition para lá:
+
+Your settings and saves were brought over from {0}.
+Suas configurações e saves foram trazidos de {0}.

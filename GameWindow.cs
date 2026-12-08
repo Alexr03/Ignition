@@ -57,7 +57,16 @@ namespace Ignition
                         if (!title.StartsWith(Codename, StringComparison.Ordinal)) continue;
                         string named = Name + title.Substring(Codename.Length);
                         SendMessageTimeout(hwnd, WM_SETTEXT, IntPtr.Zero, named, SMTO_ABORTIFHUNG, 250, out _);
-                        if (dressed.Add(hwnd))
+                        // a mod (or the game) giving the window an icon of its own later: the logo goes back on
+                        if (!dressed.Add(hwnd))
+                        {
+                            if (big != null && SendMessageTimeout(hwnd, WM_GETICON, (IntPtr)1, IntPtr.Zero, SMTO_ABORTIFHUNG, 250, out IntPtr now) != IntPtr.Zero && now != big.Handle)
+                            {
+                                SendMessageTimeout(hwnd, WM_SETICON, (IntPtr)1, big.Handle, SMTO_ABORTIFHUNG, 250, out _);
+                                if (small != null) SendMessageTimeout(hwnd, WM_SETICON, IntPtr.Zero, small.Handle, SMTO_ABORTIFHUNG, 250, out _);
+                            }
+                        }
+                        else
                         {
                             if (big != null) SendMessageTimeout(hwnd, WM_SETICON, (IntPtr)1, big.Handle, SMTO_ABORTIFHUNG, 250, out _);
                             if (small != null) SendMessageTimeout(hwnd, WM_SETICON, IntPtr.Zero, small.Handle, SMTO_ABORTIFHUNG, 250, out _);
@@ -139,7 +148,7 @@ namespace Ignition
             return n > 0 ? sb.ToString(0, n) : "";
         }
 
-        const int WM_SETTEXT = 0x000C, WM_SETICON = 0x0080;
+        const int WM_SETTEXT = 0x000C, WM_SETICON = 0x0080, WM_GETICON = 0x007F;
         const uint SMTO_ABORTIFHUNG = 0x0002;
 
         delegate bool EnumProc(IntPtr hwnd, IntPtr l);

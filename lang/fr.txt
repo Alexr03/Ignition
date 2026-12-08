@@ -3729,3 +3729,18 @@ RACCOURCI POUR MASQUER LE CURSEUR
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Appuyé dans le jeu, il masque le pointeur de la souris, et appuyé de nouveau il le réaffiche. Le pointeur revient tout seul quand tu passes à une autre fenêtre ou que le jeu se ferme. Clique sur le bouton, puis appuie sur les touches ; Retour arrière le désactive.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Un dossier à part les garde ensemble. Nouveau dossier en crée un ici, Choisir un dossier te permet d'en choisir ou d'en créer un ailleurs, et {0} y est déplacé.
+
+New folder
+Nouveau dossier
+
+Choose or make the folder larp goes into.
+Choisis ou crée le dossier où ira larp.
+
+Ignition couldn't be moved there:
+Ignition n'a pas pu être déplacé là :
+
+Your settings and saves were brought over from {0}.
+Tes réglages et sauvegardes ont été repris de {0}.

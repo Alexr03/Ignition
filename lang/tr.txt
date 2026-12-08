@@ -3729,3 +3729,18 @@ HIDE CURSOR HOTKEY
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Oyunda basıldığında fare imlecini gizler, tekrar basıldığında gösterir. Başka bir pencereye geçtiğinde veya oyun kapandığında imleç kendiliğinden geri gelir. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Ayrı bir klasör onları bir arada tutar. Yeni klasör burada bir tane oluşturur, Klasör seç başka bir yerde birini seçmeni ya da oluşturmanı sağlar ve {0} oraya taşınır.
+
+New folder
+Yeni klasör
+
+Choose or make the folder larp goes into.
+larp'ın gideceği klasörü seç ya da oluştur.
+
+Ignition couldn't be moved there:
+Ignition oraya taşınamadı:
+
+Your settings and saves were brought over from {0}.
+Ayarların ve kayıtların {0} konumundan aktarıldı.

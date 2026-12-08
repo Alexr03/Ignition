@@ -3729,3 +3729,18 @@ TASTI PER NASCONDERE IL CURSORE
 
 Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
 Premuto nel gioco, nasconde il puntatore del mouse, e premuto di nuovo lo mostra. Il puntatore torna da solo quando passi a un'altra finestra o il gioco si chiude. Fai clic sul pulsante, poi premi i tasti; Backspace lo disattiva.
+
+A folder of its own keeps them together. New folder makes one in here, Choose folder lets you pick or make one somewhere else, and {0} moves there.
+Una cartella a parte li tiene insieme. Nuova cartella ne crea una qui, Scegli cartella ti fa scegliere o creare una cartella altrove, e {0} si sposta lì.
+
+New folder
+Nuova cartella
+
+Choose or make the folder larp goes into.
+Scegli o crea la cartella in cui andrà larp.
+
+Ignition couldn't be moved there:
+Non è stato possibile spostare Ignition lì:
+
+Your settings and saves were brought over from {0}.
+Le tue impostazioni e i tuoi salvataggi sono stati portati da {0}.
