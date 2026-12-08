@@ -17,7 +17,7 @@
     <Authors>zro</Authors>
     <Company>zro</Company>
     <Copyright>Copyright (c) 2026 zro</Copyright>
-    <Version>1.8.1</Version>
+    <Version>1.8.2</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
 
@@ -28,8 +28,11 @@
     <Reference Include="System.Web.Extensions" />
     <EmbeddedResource Include="mark.png" LogicalName="mark.png" />
     <EmbeddedResource Include="icon.ico" LogicalName="icon.ico" />
-    <!-- the default artwork (backgrounds and logos), written into assets\ when the folder has none -->
-    <EmbeddedResource Include="art\**\*.*" LogicalName="art/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- the default artwork written into assets\ when the folder has none: the logos and one small background. The
+         other backgrounds (art\backgrounds, full size) are fetched from the repository on the first start: 24 MB of
+         pictures inside the exe made antivirus models take it for a packed program. -->
+    <EmbeddedResource Include="art\logos\*.*" LogicalName="art/logos/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="art-built-in\background.jpg" LogicalName="art/backgrounds/background.jpg" />
     <!-- the translations (Lang.cs) -->
     <EmbeddedResource Include="lang\*.txt" LogicalName="lang/%(Filename)%(Extension)" />
     <!-- the VISE plugin that starts ViceHook, for ViceHook mods (bridge\build.cmd builds it) -->

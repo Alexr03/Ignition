@@ -225,8 +225,40 @@ namespace Ignition
                         s.CopyTo(f);
                     File.Move(dest + ".new", dest);
                 }
+                if (needBackgrounds) try { File.WriteAllText(Path.Combine(AssetsDir, "backgrounds", FetchMarker), ""); } catch { }
+                FetchBackgrounds();
             }
             catch { } // the launcher works without them (the default picture, no logos)
+        }
+
+        /// <summary>In assets\backgrounds while the rest of the default backgrounds are still to come from GitHub.</summary>
+        const string FetchMarker = ".fetching";
+
+        /// <summary>The default backgrounds beyond the one built in, from the repository's art\backgrounds, in the
+        /// background; tried again at each start until they are all there. Taking the folder over (deleting the marker
+        /// or the folder) stops it.</summary>
+        void FetchBackgrounds()
+        {
+            string dir = Path.Combine(AssetsDir, "backgrounds"), marker = Path.Combine(dir, FetchMarker);
+            if (!File.Exists(marker)) return;
+            new System.Threading.Thread(() =>
+            {
+                bool all = true;
+                for (int i = 1; i <= 12; i++)
+                {
+                    string name = "background" + i + ".jpg", dest = Path.Combine(dir, name);
+                    if (File.Exists(dest)) continue;
+                    try
+                    {
+                        byte[] bytes = ModCatalog.GetBytes("https://raw.githubusercontent.com/" + GitHub.IgnitionRepo + "/main/art/backgrounds/" + name);
+                        if (!File.Exists(marker)) return; // the folder was taken over meanwhile
+                        File.WriteAllBytes(dest + ".new", bytes);
+                        File.Move(dest + ".new", dest);
+                    }
+                    catch { all = false; }
+                }
+                if (all) try { File.Delete(marker); } catch { }
+            }) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal }.Start();
         }
 
         /// <summary>The launcher's own folder if bin\larp.exe or darner\darner.exe is under it, or its parent when run from bin\.</summary>
