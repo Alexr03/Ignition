@@ -332,7 +332,7 @@ namespace Ignition
 
         // ---------------------------------------------------------------- mods
 
-        string ModsDir => Path.Combine(pkg.Root, "mods");
+        string ModsDir => pkg.ModsFolder; // larp's mods\, or Darner's own
         FlowLayoutPanel modList;
         Label modNote;
         BoxCheck noModsBox;
@@ -347,7 +347,7 @@ namespace Ignition
             return Directory.GetFiles(ModsDir).Where(f =>
             {
                 string n = f.EndsWith(Off, StringComparison.OrdinalIgnoreCase) ? f.Substring(0, f.Length - Off.Length) : f;
-                return (n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)) && !owned.Contains(Path.GetFullPath(n));
+                return (n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || (!darner && n.EndsWith(".asi", StringComparison.OrdinalIgnoreCase))) && !owned.Contains(Path.GetFullPath(n));
             }).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
         }
 
@@ -367,7 +367,10 @@ namespace Ignition
                 modList.Controls.Add(box);
             }
             modList.ResumeLayout(true);
-            modNote.Text = files.Count == 0
+            modNote.Text = darner
+                ? (files.Count == 0 ? L.T("No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\\darner\\mods) when the game starts.")
+                                    : L.T("Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded."))
+                : files.Count == 0
                 ? L.T("No mods yet. larp builds with the mods loader load the .dll and .asi files in mods\\ when the game starts.")
                 : L.T("Ticked mods are loaded when the game starts (by larp builds with the mods loader). Unticked ones stay in mods\\ but aren't loaded.");
         }
@@ -389,7 +392,7 @@ namespace Ignition
             add(SectionLabel(L.T("MODS")));
             var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
             var browse = Pill(L.T("BROWSE MODS"));
-            browse.Click += (s, e) => ShowPage(tabMods);
+            browse.Click += (s, e) => { SetModsSub(0); ShowPage(tabMods); };
             var open = Pill(L.T("OPEN MODS FOLDER"));
             open.Margin = new Padding(S(12), 0, 0, 0);
             open.Click += (s, e) => OpenFolder(ModsDir);
@@ -570,23 +573,24 @@ namespace Ignition
 
         static bool ValidRepo(string s) => Regex.IsMatch(s ?? "", @"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$");
 
+        /// <summary>Custom's panel in Settings > Translation layer: the GitHub repository of a larp fork.</summary>
         void AddLarpSourceSection(Action<Control> add)
         {
-            add(SectionLabel(L.T("LARP SOURCE")));
-            var row = new TableLayoutPanel { ColumnCount = 3, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
+            add(SectionLabel(L.T("FORK ON GITHUB")));
+            var row = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0) };
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            repoBox = new TextBox { Dock = DockStyle.Fill, BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Margin = new Padding(0), Text = LarpRepo };
+            string repo = LarpRepo;
+            repoBox = new TextBox
+            {
+                Dock = DockStyle.Fill, BackColor = Theme.Field, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Margin = new Padding(0),
+                Text = GitHub.KnownLarp(repo) ? "" : repo,
+            };
             var use = Pill(L.T("USE"));
             use.Click += (s, e) => SetLarpRepo(repoBox.Text);
             repoBox.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; SetLarpRepo(repoBox.Text); } };
-            var reset = Pill(L.T("DEFAULT"));
-            reset.Margin = new Padding(S(12), 0, 0, 0);
-            reset.Click += (s, e) => SetLarpRepo(GitHub.DefaultLarpRepo);
             row.Controls.Add(Field(repoBox, use.Height), 0, 0);
             row.Controls.Add(use, 1, 0);
-            row.Controls.Add(reset, 2, 0);
             add(row);
             repoNote = Note("");
             add(repoNote);
@@ -598,26 +602,44 @@ namespace Ignition
             if (repoNote == null) return;
             string repo = LarpRepo;
             repoNote.ForeColor = Theme.DialogText;
-            repoNote.Text = repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase)
-                ? L.F("Updates come from {0}, a community version of larp. To run another build of larp (a fork), type its GitHub repository as owner/name and press Use; Check now then offers its newest release, installed in place of yours (your saves are backed up first).", repo)
-                : L.F("Updates come from {0}, not the default. Its zips must hold bin\\larp.exe like larp's. Default goes back to {1}.", repo, GitHub.DefaultLarpRepo);
+            string fork = PackageUpdate.ForkName(pkg.BuildInfo());
+            repoNote.Text = !GitHub.KnownLarp(repo)
+                ? L.F("Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.", repo, GitHub.DefaultLarpRepo)
+                : fork != null
+                ? L.F("{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.", PackageUpdate.Describe(pkg.BuildInfo()), Path.GetFileName(Application.ExecutablePath))
+                : L.T("Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.");
         }
 
-        void SetLarpRepo(string repo)
+        /// <summary>Takes a fork's repository (owner/name or its link) for larp's downloads and updates; with
+        /// <paramref name="lookUp"/>, its newest release is looked up and offered at once (with Darner: installed, then
+        /// Ignition starts again with it).</summary>
+        void SetLarpRepo(string text, bool lookUp = true, bool custom = true)
         {
-            repo = (repo ?? "").Trim().Trim('/');
-            var m = Regex.Match(repo, @"github\.com/([^/\s]+/[^/\s#?]+)", RegexOptions.IgnoreCase); // a pasted link
-            if (m.Success) repo = m.Groups[1].Value.Replace(".git", "");
-            if (!ValidRepo(repo))
+            string repo = ForkRepoWindow.ParseRepo(text);
+            if (repo == null)
             {
-                repoNote.Text = L.T("That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.");
+                repoNote.Text = (text ?? "").Trim().Length == 0 ? L.T("Type the fork's repository first.")
+                              : L.T("That isn't a GitHub repository: type it as owner/name, for example gamingwithhomie/larp.");
                 repoNote.ForeColor = Theme.Bad;
+                return;
+            }
+            if (lookUp && (game != null || updating || layerInstalling != null))
+            {
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
                 return;
             }
             try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_repo"] = repo }); }
             catch (Exception ex) { Log("launcher.ini: " + ex.Message); SetStatus(ex.Message, Theme.Bad); return; }
-            repoBox.Text = repo;
+            repoBox.Text = GitHub.KnownLarp(repo) ? "" : repo;
             UpdateRepoNote();
+            if (!lookUp) return;
+            customChosen = custom;
+            if (darner)
+            {
+                layerInstalling = "larp";
+                DownloadLarpForLayer();
+            }
+            else StartGitHubCheck(true); // the fork's newest release, offered as an update
         }
 
         /// <summary>Whether the installed larp came from another repository than the one chosen now (then the newest

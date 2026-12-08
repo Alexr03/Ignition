@@ -18,7 +18,8 @@ namespace Ignition
         readonly Timer recheck = new Timer { Interval = 1500 };
         FileSystemWatcher watch;
         bool installing, closing;
-        string declined; // a zip the user chose not to install into a busy folder (asked once per zip)
+        // zips the user chose not to install (into a busy folder, or when asked at the start): asked once per zip
+        readonly System.Collections.Generic.HashSet<string> declined = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
         Point dragFrom;
 
         /// <summary>Whether larp or Darner was installed (the launcher opens next).</summary>
@@ -44,11 +45,11 @@ namespace Ignition
 
             int S(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
             // the buttons first: with long words (some languages) the window grows to fit all four in a row
-            download = new PillButton(L.T("larp (CNF)"), true, 11f);
+            download = new PillButton("larp  \u25BE", true, 11f); // a dropdown of larp's builds (CNF, LarpCity, DelusionFix, dilih)
             darner = new PillButton("Darner", false, 11f);
             custom = new PillButton(L.T("Custom…"), false, 11f);
             close = new PillButton(L.T("Close"), false, 11f);
-            int dw = Math.Max(S(170), download.TextWidth + S(64)), nw = Math.Max(S(170), darner.TextWidth + S(64));
+            int dw = Math.Max(S(210), download.TextWidth + S(64)), nw = Math.Max(S(170), darner.TextWidth + S(64));
             int cw = Math.Max(S(150), custom.TextWidth + S(64)), xw = Math.Max(S(120), close.TextWidth + S(64));
             int right = S(44);
             int W = Math.Max(S(780), dw + nw + cw + xw + 3 * S(16) + 2 * right);
@@ -60,9 +61,9 @@ namespace Ignition
             Drag(header);
 
             int left = header.TextLeft, textW = W - left - right;
-            // first of all: where the official build of larp is (what larp (CNF) gets is a community version)
+            // first of all: where the official build of larp is (the builds below are community versions)
             string recommendText = L.F("I recommend getting the official build of larp from larp's Fluxer server: {0}", GitHub.FluxerInvite)
-                                   + "\n" + L.F("larp (CNF) below installs a community version ({0}), not the official build.", GitHub.DefaultLarpRepo);
+                                   + "\n" + L.T("The builds of larp below are community versions, not the official build.");
             var recommend = new LinkLabel
             {
                 Text = recommendText, Font = Theme.Z(Theme.Pick("Text Bold", 11.25f)), ForeColor = Theme.Heading, AutoSize = true,
@@ -96,7 +97,11 @@ namespace Ignition
             darner.Bounds = new Rectangle(download.Left - S(16) - nw, y, nw, bh);
             custom.Bounds = new Rectangle(darner.Left - S(16) - cw, y, cw, bh);
             close.Bounds = new Rectangle(custom.Left - S(16) - xw, y, xw, bh);
-            download.Click += (s, e) => Download(GitHub.DefaultLarpRepo);
+            download.Click += (s, e) =>
+            {
+                if (installing || downloading != null) return;
+                ChoiceList.ShowUnder(download, GitHub.Builds.Select(b => b.Label).ToArray(), -1, i => { if (i >= 0) Download(GitHub.Builds[i].Repo); });
+            };
             darner.Click += (s, e) => DownloadDarner();
             custom.Click += (s, e) => Custom();
             close.Click += (s, e) => CloseNow();
@@ -114,9 +119,10 @@ namespace Ignition
 
         string WaitingText() =>
             L.T("Ignition is the launcher only. Choose what it starts the game with:") + "\n\n"
-            + L.F("larp (CNF): downloaded from its GitHub releases ({0}), the build for your {1} graphics card.", GitHub.DefaultLarpRepo, GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA")
+            + L.F("larp: a build of larp from its GitHub releases, the one for your {0} graphics card. Pick which: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) or dilih ({4}).",
+                  GitHub.GpuFlavour() == "amd" ? "AMD" : "NVIDIA", GitHub.Builds[0].Repo, GitHub.Builds[1].Repo, GitHub.Builds[2].Repo, GitHub.Builds[3].Repo)
             + "\n" + L.F("Darner: another translation layer, from its GitHub releases ({0}). It needs an NVIDIA RTX graphics card.", Darner.Repo)
-            + "\n" + L.T("Custom: a fork of larp, from its GitHub repository or a zip.")
+            + "\n" + L.T("Custom: a fork of larp, from its GitHub repository, a zip or a folder.")
             + "\n\n" + L.F("A larp zip put in this folder, next to {0}, is installed as soon as it appears.", Path.GetFileName(Application.ExecutablePath))
             + "\n\n" + folder;
 
@@ -135,8 +141,15 @@ namespace Ignition
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            // larp already next to Ignition (a zip, or a folder it was unzipped into): asked about first, and only a
+            // no shows the choices
+            var near = PackageUpdate.FindNear(folder);
+            if (near.Count == 0 || !AskFound(near[0]))
+            {
+                foreach (var u in near) declined.Add(u.ZipPath);
+                download.Focus();
+            }
             Anim.FadeForm(this, 1, 160);
-            download.Focus();
             try
             {
                 watch = new FileSystemWatcher(folder, "*.zip") { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
@@ -163,13 +176,13 @@ namespace Ignition
                 catch (IOException) { status.Text = L.F("Waiting for {0} to finish copying…", Path.GetFileName(z)); recheck.Start(); return; }
                 catch { continue; } // not a zip after all
                 if (u == null || u.IsPatch) continue; // a zip, but not larp (or only an update to it)
-                if (z == declined) return;
+                if (declined.Contains(z)) continue;
                 if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
                         L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                         + "\n\n" + folder + "\n\n" + L.F("A folder of its own keeps them together: move {0} and the zip into an empty folder and start it from there.", Path.GetFileName(Application.ExecutablePath)),
                         new[] { L.T("Cancel"), L.T("Install here") }) != 1)
                 {
-                    declined = z;
+                    declined.Add(z);
                     return;
                 }
                 Install(u, keepZip: false);
@@ -177,14 +190,34 @@ namespace Ignition
             }
         }
 
-        /// <summary>Whether the folder holds nothing but the launcher, zips and what the launcher itself writes.</summary>
-        bool FolderIsFree()
+        /// <summary>Asks whether to use larp found next to Ignition, and installs it on yes (true).</summary>
+        bool AskFound(PackageUpdate u)
         {
-            string self = Path.GetFileName(Application.ExecutablePath);
+            string what = u.IsFork ? PackageUpdate.Describe(u.BuildLine) : "larp " + (PackageUpdate.Describe(u.BuildLine) ?? u.BuildLine);
+            string text = L.T("An installation of larp was found next to Ignition:") + "\n\n" + what.Trim() + "\n" + u.ZipPath
+                + (u.IsFork || u.Flat ? "\n\n" + u.Findings() : "")
+                + "\n\n" + (u.IsFolder ? L.T("Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\\) too if it has some; the folder itself is left as it is.")
+                                       : L.T("Do you want to use it? It is installed into Ignition's folder; the zip is left as it is."));
+            if (Dialog.Show(null, L.T("larp found"), text, new[] { L.T("No, see other options"), L.T("Use it") }) != 1) return false;
+            if (!FolderIsFree(u.ZipPath) && Dialog.Show(null, L.T("Install here?"),
+                    L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
+                    + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
+                    new[] { L.T("Cancel"), L.T("Install here") }) != 1) return false;
+            declined.Add(u.ZipPath); // installed now, not again by the folder watch
+            Install(u, keepZip: true);
+            return true;
+        }
+
+        /// <summary>Whether the folder holds nothing but the launcher, zips and what the launcher itself writes (and
+        /// <paramref name="source"/>, larp's folder to install from).</summary>
+        bool FolderIsFree(string source = null)
+        {
+            string self = Path.GetFileName(Application.ExecutablePath), from = source == null ? null : Path.GetFileName(source.TrimEnd('\\'));
             try
             {
                 return Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).All(n =>
                     n.Equals(self, StringComparison.OrdinalIgnoreCase) || n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                    || from != null && n.Equals(from, StringComparison.OrdinalIgnoreCase)
                     || n.StartsWith(".update", StringComparison.OrdinalIgnoreCase) || n.Equals("assets", StringComparison.OrdinalIgnoreCase)
                     || n.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) || n.Equals("README.md", StringComparison.OrdinalIgnoreCase)
                     || n.Equals("LICENSE", StringComparison.OrdinalIgnoreCase) || n.Equals("LICENSE.txt", StringComparison.OrdinalIgnoreCase));
@@ -206,17 +239,18 @@ namespace Ignition
 
         void InstallZipFile(string file)
         {
-            PackageUpdate u = null;
-            try { u = PackageUpdate.Read(file); } catch (Exception ex) { Waiting(L.T("Couldn't read that zip:") + " " + ex.Message); return; }
-            if (u == null) { Waiting(L.F("{0} isn't a larp package (it has no bin\\larp.exe).", Path.GetFileName(file))); return; }
-            if (u.IsPatch) { Waiting(L.F("{0} only updates an installed larp. Choose the FULL zip.", Path.GetFileName(file))); return; }
-            if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
+            bool isFolder = Directory.Exists(file);
+            var u = PackageUpdate.ReadChosen(file, folder, out string problem);
+            if (u == null) { Waiting(problem); return; }
+            if (u.IsFork && Dialog.Show(this, L.T("Install the fork?"), u.Findings(),
+                    new[] { L.T("Cancel"), L.T("Install the fork") }) != 1) return;
+            if (!FolderIsFree(file) && Dialog.Show(this, L.T("Install here?"),
                     L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                     + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
                     new[] { L.T("Cancel"), L.T("Install here") }) != 1) return;
             // a zip from elsewhere is left where it is; one dropped next to the launcher goes to the Recycle Bin
-            bool here = string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
-            if (here) declined = file; // installed now, not again by the folder watch
+            bool here = !isFolder && string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            if (here) declined.Add(file); // installed now, not again by the folder watch
             Install(u, keepZip: !here);
         }
 
@@ -224,8 +258,8 @@ namespace Ignition
         void Download(string repo)
         {
             if (installing || downloading != null) return;
-            bool fork = !repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase);
-            if (!fork && !GitHub.ConfirmCommunityLarp(this, update: false)) return;
+            bool fork = !GitHub.KnownLarp(repo);
+            if (!fork && !GitHub.ConfirmCommunityLarp(this, update: false, repo: repo)) return;
             if (!FolderIsFree() && Dialog.Show(this, L.T("Install here?"),
                     L.T("larp's files (bin\\, scripts\\, assets\\, data\\ and more) will go into this folder, which already has other things in it:")
                     + "\n\n" + folder + "\n\n" + L.T("A folder of its own keeps them together."),
@@ -257,8 +291,16 @@ namespace Ignition
                         try { u = PackageUpdate.Read(t.Result); } catch { }
                         if (u == null || u.IsPatch) { try { File.Delete(t.Result); } catch { } Waiting(L.T("The download isn't a larp package.")); return; }
                         string file = t.Result;
-                        // a fork: its updates come from its repository from now on
-                        Action chosen = !fork ? (Action)null : () => Package.WriteIni(new Package(folder).LauncherIni,
+                        // a fork's build (DelusionFix, dilih): what was found in it first, as for a chosen zip; DelusionFix
+                        // leaves libraries larp needs to its own configure.cmd, which this says
+                        if (u.IsFork && Dialog.Show(this, L.T("Install the fork?"), u.Findings(), new[] { L.T("Cancel"), L.T("Install the fork") }) != 1)
+                        {
+                            try { File.Delete(file); } catch { }
+                            Waiting();
+                            return;
+                        }
+                        // a fork, or a build of larp other than CNF: its updates come from its repository from now on
+                        Action chosen = repo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase) ? (Action)null : () => Package.WriteIni(new Package(folder).LauncherIni,
                             new System.Collections.Generic.Dictionary<string, string> { ["larp_repo"] = repo, ["larp_repo_installed"] = repo });
                         Install(u, keepZip: true, done: () => { try { File.Delete(file); } catch { } }, installed: chosen);
                     }));

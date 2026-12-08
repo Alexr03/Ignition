@@ -299,7 +299,9 @@ namespace Ignition
         bool primary;
         readonly Font bold, plain;
         readonly Fader hoverF, primF;
-        public bool Primary { get => primary; protected set { primary = value; if (IsHandleCreated && Visible) primF.To(value); else primF.Set(value); } }
+        public bool Primary { get => primary; protected set { primary = value; if (IsHandleCreated && Visible && !Instant) primF.To(value); else primF.Set(value); } }
+        /// <summary>While set, a change of <see cref="Primary"/> shows at once, without its fade.</summary>
+        protected static bool Instant;
         public DialogResult DialogResult { get; set; }
 
         public PillButton(string text, bool primary, float size = 11f)
@@ -379,6 +381,14 @@ namespace Ignition
         public event EventHandler CheckedChanged;
 
         protected override void OnClick(EventArgs e) { if (Enabled) Checked = true; base.OnClick(e); }
+
+        /// <summary>Checks this one without the fade: for a row brought in line with a setting, or one not on screen
+        /// (a fade started while the window's drawing is held back would never be drawn to its end).</summary>
+        public void Jump()
+        {
+            Instant = true;
+            try { Checked = true; } finally { Instant = false; }
+        }
     }
 
     /// <summary>A square check box with a light outline; checked, it fills white with a dark tick.</summary>

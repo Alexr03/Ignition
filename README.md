@@ -33,15 +33,24 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 - Start the game as an Xbox Series X or Series S, with its output shown on the Log page and written
   to `logs\play.log`.
 - Set the game folder, frame-rate cap (30, 40 or 60 fps), streamed-texture budget and intro video.
-- Installs larp on first start, either downloaded from larp's GitHub releases or from a zip you
-  already have.
-- Runs forks of larp too. Pick **Custom** on first start and give the fork's GitHub repository, or its
-  zip, or drop the zip next to `Launcher.exe` at any time. Ignition finds `bin\larp.exe` in it and lays
-  the files out the way it keeps larp's own. A fork without a `BUILD.txt` (like GimzzyLarp) gets one
-  naming it, so the version shown is the fork's and larp's updates don't replace it. Its own switches
-  are passed the way its launch script passes them (the extra keys in `options.ini`, `bin\extra-env.txt`,
-  its keyboard bindings, its MFG Unlocker set-up, F10 > Restart now). Saves and settings stay in
-  Ignition's `data\`, so Settings and the Saves tab work as with larp.
+- Installs larp on first start, either downloaded from GitHub or from a zip or folder you already
+  have. The **larp** dropdown offers four builds, each from its own GitHub releases and kept up to
+  date from there: **larp [CNF]**, **larp [LarpCity]**, **larp [DelusionFix]** and **larp [dilih]**.
+  The same dropdown is under **Settings > Game > Translation layer**, next to Darner and Custom.
+- Finds larp already next to it: on first start, a larp zip or an unzipped larp folder beside
+  `Launcher.exe` (up to two folders deep) is offered with **Use it**, or **No, see other options**.
+- Runs any other fork of larp too, with no list of supported forks. Pick **Custom** and give the
+  fork's GitHub repository, or choose its zip or the folder it was unzipped into with **Is your fork
+  not on GitHub?**, or drop the zip next to `Launcher.exe` at any time. Ignition looks for `larp.exe`
+  anywhere in it (in a `bin\` folder, or with its files around it, or under another name, found by
+  what it holds) and lays the files out the way it keeps larp's own. A build whose `BUILD.txt` isn't
+  larp's, or that has none, is a fork: it is named from the zip's or folder's name, its `BUILD.txt` or
+  its changelog, so the version shown is the fork's and its updates are compared by that version.
+  Its launch script (`bin\launch.ps1`) is read, never run, and the switches it would set from
+  `options.ini` are passed to larp, with `bin\extra-env.txt`. Libraries a fork leaves to its own setup
+  script (`SDL3.dll`, `D3D12\`) are kept from the larp it replaces. Before installing, Ignition says
+  what it found. Saves and settings stay in Ignition's `data\`, so Settings and the Saves tab work as
+  with larp; an unzipped folder that was played from brings its `data\` along on first start.
 - Also runs [Darner](https://github.com/tyr0nsur/Darner), another translation layer (NVIDIA RTX cards
   only). Pick larp or Darner under **Settings > Game > Translation layer**; Ignition downloads and
   updates Darner from its GitHub releases, starts it with `darner.exe play`, keeps its settings in
@@ -100,8 +109,18 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
   bar. Saved to `controls.ini`.
 - A **Crash** tab: type the code the game ended with (or the `+0x…` number from `crashes.log`) for
   what it usually means and how to fix it, plus a list of common problems and their solutions.
-- A Mods tab: browse mods as cards or a list in three sizes, search and filter them, open one to read what it does and see its pictures and videos from its GitHub, and install, update or uninstall it in one click. A Load order view turns each mod on or off and sets the order they load in. Mods load through [VISE](https://github.com/letilav0/VISE), which Ignition installs and keeps up to date by itself; one switch turns VISE, and every mod with it, on or off. The list is [`mods.json`](mods.json), and [MODS.md](MODS.md) explains how a mod is added.
-- Turns mods in `mods\` on and off, or starts the game without any.
+- A Mods tab: browse mods as cards or a list in three sizes, search and filter them, open one to read what it does and see its pictures and videos from its GitHub, and install, update or uninstall it in one click. A Load order view turns each mod on or off and sets the order they load in. Mods load through [VISE](https://github.com/letilav0/VISE), which Ignition installs and keeps up to date by itself; one switch turns VISE, and every mod and ReShade with it, on or off. It works with Darner too: there VISE and ReShade go beside `darner.exe`, mods made for Darner go into Darner's own mods folder, and larp and Darner each keep their own installed mods. The list is [`mods.json`](mods.json), and [MODS.md](MODS.md) explains how a mod is added.
+  Rest the pointer on the tab to pick its other page, **ReShade**; a click opens the mod browser.
+- **Mods > ReShade** installs [ReShade][reshade] in one click: the newest version from
+  reshade.me, put beside `larp.exe` (or `darner.exe`) as `dxgi.dll` (its setup is never run, the DLL is taken out of it).
+  Pick a look (Sharper, Vivid, Cinematic, None, or your own from ReShade's menu), the keys for its menu,
+  effects and screenshots, its frame-rate counter and performance mode, and where screenshots go.
+  The effect packages are the same list ReShade's own setup offers, each downloaded from its GitHub;
+  unticking one takes it out again. **Open effects folder** opens `reshade-shaders\Shaders`, where your
+  own `.fx` effects go. ReShade can be turned off or uninstalled (to the Recycle Bin), and
+  it stays in place when larp updates.
+- Turns mods in `mods\` (Darner's own mods folder with Darner) on and off, or starts the game without any:
+  for that start VISE, ReShade and Darner's mod DLLs are held back too, and come back when the game ends.
 - Closes the game the way its own close button does, so larp keeps the pipelines it compiled and
   the next start doesn't compile them again.
 - Shows in Discord what you're doing (playing, or which page of the launcher you're on, with the time) and your
@@ -166,22 +185,25 @@ scripts and reads and writes the same files, so the scripts keep working alongsi
 | **Runtime** | .NET Framework 4.8 (included with Windows 10 1903 and later) |
 | **GPU** | An NVIDIA card with a current driver. larp also publishes a test build for AMD Radeon cards, which Ignition picks on PCs that have one |
 | **Game** | Your own copy of the game's Xbox Series files, with `game_scarlett_master.exe` |
-| **larp** | Downloaded by Ignition on first start, or a larp release zip you already have |
+| **larp** | Downloaded by Ignition on first start, or a larp zip or folder you already have |
 | **Darner** (optional) | An NVIDIA RTX card; downloaded by Ignition from Darner's GitHub releases |
 
 ## Installation
 
 1. Put `Launcher.exe` in an empty folder and run it.
-2. Pick what to install: **larp (CNF)** gets the newest FULL zip for your graphics card from
-   larp's GitHub releases and installs it into the folder; **Darner** gets Darner; **Custom** asks
-   for a larp fork's GitHub repository, and **Is your fork not on GitHub?** under it takes the
-   fork's zip instead. If you already have a zip, you can also put it next to `Launcher.exe`: it is
-   installed as soon as it appears.
+2. If larp is already next to `Launcher.exe` (a zip, or a folder it was unzipped into), Ignition
+   asks whether to use it. Otherwise, pick what to install: the **larp** dropdown gets the newest
+   build of the one you pick (CNF, LarpCity, DelusionFix or dilih) for your graphics card from its
+   GitHub releases and installs it into the folder; **Darner** gets Darner; **Custom** asks for a
+   larp fork's GitHub repository, and **Is your fork not on GitHub?** under it takes the fork's zip
+   or folder instead. A zip put next to `Launcher.exe` while the window waits is installed as soon
+   as it appears.
 3. Click **Choose a folder** on the Play page and pick the game folder (the one that contains
    `game_scarlett_master.exe`). The button says **Play** from then on.
 
-A zip next to the launcher goes to the Recycle Bin after installing; one picked from another folder
-is left where it is, and a downloaded one is deleted. If the folder already has other files in it,
+A zip dropped next to the launcher while it waits goes to the Recycle Bin after installing; one
+picked, or found and used at the start, is left where it is, and so is a folder; a downloaded one is
+deleted. If the folder already has other files in it,
 Ignition asks first.
 
 If you already have larp unpacked, put `Launcher.exe` next to its `bin\` folder instead.
@@ -306,7 +328,10 @@ merges `options.ini` so your values stay. An UPDATE zip replaces only what it br
 its scripts, the shader replacements) and keeps the DLLs, DLSS, FSR and D3D12 files already in
 `bin\`. Either way `data\`, `cache\`, `logs\`, `game-dir.txt` and `launcher.ini` are left alone, and
 if anything fails the old files are put back. Before any larp update, `data\` is zipped into
-`backups\`. Downloads are kept in `%LOCALAPPDATA%\Ignition\downloads`
+`backups\`. If VISE, mods or ReShade are installed, a FULL zip first asks what to do with them:
+**Update with mods** brings them into the new `bin\` as they are, **Update without mods**
+uninstalls every mod and leaves VISE and ReShade behind with the old `bin\`, and **Cancel** changes
+nothing. Downloads are kept in `%LOCALAPPDATA%\Ignition\downloads`
 until they are installed.
 
 ## Customising
@@ -352,6 +377,7 @@ first, since a running exe can't be replaced.
 | `Setup.cs` | The first-start window that installs larp (from a zip or GitHub) or Darner |
 | `Darner.cs`, `MainForm.Darner.cs`, `DarnerSettings.cs` | Darner: its releases, installing and updating it, its settings file and the F1 rows Settings shows, and the translation layer section in Settings |
 | `Mods.cs`, `ModsPage.cs`, `ModViews.cs`, `Vise.cs` | The Mods tab: the list from mods.json and each mod's gallery from its README, installing, uninstalling, turning mods on and off and their load order, the browser page with its cards, list and gallery, and installing VISE and turning it on and off |
+| `ReShade.cs`, `MainForm.ReShade.cs` | Mods > ReShade: downloading ReShade and its effect packages, `ReShade.ini`, the looks, and the page |
 | `bridge\` | `vicehook-bridge.asi` (C, built with `build.cmd`): the VISE plugin that starts ViceHook for ViceHook mods like Kerosene. Ignition carries the built file. |
 | `MainForm.Features.cs` | The Crash tab, play time, Play page layouts, Discord, mods, language and larp source settings |
 | `ControlsWindow.cs` | The controls window (keyboard & mouse, controller) |
@@ -394,9 +420,9 @@ first, since a running exe can't be replaced.
 <details>
 <summary>It shows "Install larp" and waits</summary>
 
-larp isn't installed yet. Click **Download larp**, put the larp release zip in the same folder, or
-click **Choose zip**. Zips without `bin\larp.exe` inside are ignored, and so are UPDATE zips, which
-only update an installed larp.
+larp isn't installed yet. Pick a build from the **larp** dropdown, put a larp zip in the same
+folder, or choose a zip or folder under **Custom**. Zips without a `larp.exe` inside are ignored, and
+so are UPDATE zips, which only update an installed larp.
 </details>
 
 <details>
@@ -423,6 +449,14 @@ update, or a larp update that changes shaders, needs one full compile.
 </details>
 
 <details>
+<summary>The game doesn't start, or its picture is wrong, with ReShade</summary>
+
+Turn ReShade off under **Mods > ReShade** and start the game again. If it works then, try the **None**
+look, or switch on **Performance mode**. Ignition won't put ReShade in when `bin\` already has a
+`dxgi.dll` from another tool.
+</details>
+
+<details>
 <summary>The taskbar shows an old name or icon</summary>
 
 Unpin the launcher and pin it again.
@@ -434,6 +468,7 @@ Unpin the launcher and pin it again.
 - **[larp][larp]**, the fork of **[VIctory][victory]** that runs the game, by their respective authors.
   The VIctory repository has since been taken down.
 - **[VISE][vise]**, the mod loader the Mods tab installs, by **[Letilav](https://github.com/letilav0)**.
+- **[ReShade][reshade]**, by **crosire**, and the effect packages it lists, by their authors.
 - The translation layers, upscalers and other components larp uses, by their respective authors.
 
 ## Disclaimer
@@ -458,7 +493,7 @@ not cover:
 
 - the Grand Theft Auto VI artwork in `art\` and shown in `docs\`, which belongs to Rockstar Games /
   Take-Two Interactive;
-- larp, VIctory, VISE, and the translation layers and other software the launcher installs or starts, which
+- larp, VIctory, VISE, ReShade, and the translation layers and other software the launcher installs or starts, which
   have their own licenses;
 - the game, which is not included;
 - fonts, none of which are included.
@@ -466,5 +501,6 @@ not cover:
 [larp]: https://github.com/gamingwithhomie/larp
 [victory]: https://github.com/Marvisak/VIctory
 [vise]: https://github.com/letilav0/VISE
+[reshade]: https://reshade.me
 [fluxer]: https://fluxer.gg/AIsq2bg7
 [ignition]: https://github.com/zro-zro-zro-zro/Ignition/releases

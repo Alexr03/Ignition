@@ -78,6 +78,7 @@ namespace Ignition
             // mods installed by an older Ignition get its fixed files (the ViceHook bridge) as soon as this one opens,
             // also for a game started from larp's own scripts later (the game's own copy is in use while it runs)
             try { new ModInstaller(pkg, () => null).RefreshBundled(); } catch { }
+            try { ModsHold.Release(pkg); } catch { } // a start without mods the launcher was closed during
             bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
             var form = new MainForm(pkg) { FreshInstall = fresh, Headless = play };
             string reopen = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(a => a.StartsWith(Tools.ReopenArg + "=", StringComparison.OrdinalIgnoreCase));
@@ -161,6 +162,20 @@ namespace Ignition
             Root = root;
             Layer = LayerIn(root);
         }
+
+        Package(string root, string layer) { Root = root; Layer = layer; }
+
+        /// <summary>The package as larp sees it, whichever layer is chosen: a larp update deals with bin's mods.</summary>
+        public Package Larp => IsDarner ? new Package(Root, "larp") : this;
+
+        /// <summary>Where VISE and ReShade go: beside the layer's exe (bin\ for larp, darner\ for Darner), which loads
+        /// their xinput1_4.dll and dxgi.dll.</summary>
+        public string ModBin => IsDarner ? DarnerDir : Bin;
+        /// <summary>The folder the layer loads mods from by itself: larp's mods\ (ViceHook mods, loaded through VISE's
+        /// bridge) or Darner's %LOCALAPPDATA%\darner\mods, every DLL of which Darner loads at start.</summary>
+        public string ModsFolder => IsDarner ? Path.Combine(Darner.Home(), "mods") : Path.Combine(Root, "mods");
+        /// <summary>A launcher.ini key of Mods, kept apart for each layer (Darner's start with darner_).</summary>
+        public string ModKey(string key) => IsDarner ? "darner_" + key : key;
 
         /// <summary>launcher.ini's layer; without one, larp, or Darner when only Darner is there.</summary>
         static string LayerIn(string root)

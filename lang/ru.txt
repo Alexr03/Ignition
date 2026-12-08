@@ -3339,3 +3339,384 @@ Any other fork packaged like larp, with bin\larp.exe in its zip: installed and s
 
 The fork's zip
 Zip форка
+
+none
+нет
+
+FORK ON GITHUB
+ФОРК НА GITHUB
+
+Is your fork not on GitHub? Choose a zip
+Твоего форка нет на GitHub? Выбери zip
+
+Updates come from {0}. Its zips must hold bin\larp.exe like larp's. Picking larp goes back to {1}.
+Обновления приходят из {0}. Его zip должны содержать bin\larp.exe, как у larp. Выбор larp возвращает к {1}.
+
+{0} is installed from a zip. A newer one installs the same way: choose it below, or put it next to {1}.
+{0} установлен из zip. Более новый ставится так же: выбери его ниже или положи рядом с {1}.
+
+Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.
+Введи репозиторий форка larp на GitHub в виде owner/name или вставь ссылку и нажми «Использовать». Ignition найдёт его новейший релиз и предложит установить его вместо твоего; сохранения сначала копируются.
+
+Updates come from larp again. Check now in Settings offers its newest release.
+Обновления снова приходят из larp. «Проверить сейчас» в настройках предложит его новейший релиз.
+
+Your saves, settings, options and game folder are kept, and so is the zip.
+Твои сохранения, настройки, параметры и папка игры остаются, и zip тоже.
+
+Install a fork from a zip or folder
+Установить форк из zip или папки
+
+Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.
+Выбери zip форка или папку, в которую его распаковали. Zip, положенный рядом с {0}, тоже устанавливается, как только появляется.
+
+HOW IGNITION READS A FORK
+КАК IGNITION ЧИТАЕТ ФОРК
+
+larp.exe is looked for anywhere in it: in a bin\ folder, or with its files around it. Each file goes where Ignition keeps larp's own.
+larp.exe ищется где угодно внутри: в папке bin\ или среди своих файлов. Каждый файл попадает туда, где Ignition держит файлы larp.
+
+Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes.
+Версия берётся из его BUILD.txt. Форк, чей BUILD.txt не от larp или у которого его нет, называется по имени zip или папки либо по своим заметкам.
+
+Its launch script (bin\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\extra-env.txt's.
+Его скрипт запуска (bin\launch.ps1) читается, но никогда не запускается: переключатели, которые он дал бы larp из options.ini, передаёт Ignition, как и из bin\extra-env.txt.
+
+Choose folder…
+Выбрать папку…
+
+The folder the fork is in (the one with larp.exe or its bin\ folder)
+Папка с форком (та, где larp.exe или его папка bin\)
+
+Choose a folder
+Выбери папку
+
+Yours: {0}\nIn the folder: {1}
+Твой: {0}\nВ папке: {1}
+
+Your saves, settings, options and game folder are kept, and so is the folder.
+Твои сохранения, настройки, параметры и папка игры остаются, как и сама папка.
+
+Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.
+Обновления приходят из {0}, как бы ни были устроены его zip. Выбор larp возвращает к {1}.
+
+{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.
+{0} установлен из zip или папки. Более новый ставится так же: выбери его ниже или положи его zip рядом с {1}.
+
+The builds of larp below are community versions, not the official build.
+Сборки larp ниже — версии сообщества, а не официальная сборка.
+
+larp: a build of larp from its GitHub releases, the one for your {0} graphics card. Pick which: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) or dilih ({4}).
+larp: сборка larp из его релизов на GitHub, для твоей видеокарты {0}. Выбери какую: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) или dilih ({4}).
+
+Custom: a fork of larp, from its GitHub repository, a zip or a folder.
+Свой: форк larp из его репозитория на GitHub, zip или папки.
+
+An installation of larp was found next to Ignition:
+Рядом с Ignition найдена установка larp:
+
+Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\) too if it has some; the folder itself is left as it is.
+Использовать её? Её файлы копируются в папку Ignition, её сохранения и настройки (data\) тоже, если есть; сама папка остаётся как есть.
+
+Do you want to use it? It is installed into Ignition's folder; the zip is left as it is.
+Использовать её? Она устанавливается в папку Ignition; zip остаётся как есть.
+
+larp found
+Найден larp
+
+No, see other options
+Нет, показать другие варианты
+
+Use it
+Использовать
+
+Install the fork?
+Установить форк?
+
+That folder holds too many files to be a larp. Choose the folder the fork is in.
+В этой папке слишком много файлов для larp. Выбери папку, где лежит форк.
+
+Couldn't read that folder:
+Не удалось прочитать эту папку:
+
+{0} holds no larp: there is no larp.exe in it.
+В {0} нет larp: внутри нет larp.exe.
+
+larp.exe: {0}
+larp.exe: {0}
+
+It has no bin\ folder: the files around larp.exe go into bin\.
+У него нет папки bin\: файлы рядом с larp.exe попадают в bin\.
+
+and
+и
+
+the zip's name
+имени zip
+
+the folder's name
+имени папки
+
+Build: {0}, a larp fork, from its BUILD.txt.
+Сборка: {0}, форк larp, по его BUILD.txt.
+
+Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.
+Сборка: {0}. У неё нет BUILD.txt, поэтому Ignition называет её по {1}.
+
+Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.
+Сборка: {0}. Её BUILD.txt не от larp, значит это форк; Ignition называет её по {1}.
+
+Build: {0}, from its BUILD.txt.
+Сборка: {0}, по её BUILD.txt.
+
+It brings no {0}: those of your larp are kept.
+В нём нет {0}: остаются файлы твоего larp.
+
+It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\) once after installing.
+В нём нет {0}, без которых larp не запустится: после установки один раз запусти его configure.cmd (в scripts\).
+
+Launch script (bin\launch.ps1): its switches are passed too, as options.ini sets them: {0}.
+Скрипт запуска (bin\launch.ps1): его переключатели тоже передаются, как их задаёт options.ini: {0}.
+
+Launch script (bin\launch.ps1): it sets nothing Ignition doesn't set itself.
+Скрипт запуска (bin\launch.ps1): он не задаёт ничего, чего Ignition не задаёт сам.
+
+bin\extra-env.txt: its LARP_ lines are passed too.
+bin\extra-env.txt: его строки LARP_ тоже передаются.
+
+That folder is Ignition's own, or holds it. Choose the folder the fork is in.
+Это папка самого Ignition или содержит её. Выбери папку, где лежит форк.
+
+That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.
+Эта папка внутри larp, который запускает Ignition и который установка заменит. Сначала скопируй её в другое место.
+
+Copying its saves and settings…
+Копирую сохранения и настройки…
+
+Its saves couldn't be copied:
+Не удалось скопировать сохранения:
+
+Mod browser
+Каталог модов
+
+ReShade is being set up. Play when it's done.
+ReShade настраивается. Играй, когда закончится.
+
+INSTALL RESHADE
+УСТАНОВИТЬ RESHADE
+
+TURN OFF
+ВЫКЛЮЧИТЬ
+
+TURN ON
+ВКЛЮЧИТЬ
+
+OPEN ITS FOLDER
+ОТКРЫТЬ ЕГО ПАПКУ
+
+UNINSTALL
+УДАЛИТЬ
+
+REINSTALL
+ПЕРЕУСТАНОВИТЬ
+
+UPDATE TO {0}
+ОБНОВИТЬ ДО {0}
+
+LOOK
+ВИД
+
+Sharper
+Чётче
+
+Vivid
+Ярко
+
+Cinematic
+Кино
+
+My own
+Свой
+
+No effects: ReShade is there, but the picture is the game's own.
+Без эффектов: ReShade есть, но картинка такая, как в игре.
+
+Contrast Adaptive Sharpening: crisper edges and textures, most of all with an upscaler.
+Contrast Adaptive Sharpening: чётче края и текстуры, особенно с апскейлером.
+
+Richer colours (Vibrance), a little more contrast (Curves) and light sharpening.
+Насыщеннее цвета (Vibrance), чуть больше контраста (Curves) и лёгкая резкость.
+
+Filmic colours (Tonemap and Curves), a soft vignette and fine film grain.
+Киношные цвета (Tonemap и Curves), мягкая виньетка и мелкое зерно.
+
+ReShade's own preset (ReShadePreset.ini): the effects you switch on in its menu in the game.
+Собственный пресет ReShade (ReShadePreset.ini): эффекты, которые ты включаешь в его меню в игре.
+
+IN THE GAME
+В ИГРЕ
+
+Set in the game
+Задана в игре
+
+Open ReShade's menu
+Открыть меню ReShade
+
+No key
+Без клавиши
+
+Effects on or off
+Эффекты вкл. или выкл.
+
+Screenshot
+Скриншот
+
+Show the frame rate in a corner (ReShade's own counter)
+Показывать частоту кадров в углу (счётчик ReShade)
+
+Performance mode: the effects run faster, but can't be changed in the game
+Режим производительности: эффекты работают быстрее, но их нельзя менять в игре
+
+ReShade's menu in the game sets every effect and its values; what you change there is saved into the look in use. Its controls are the mouse and keyboard: the controller stays the game's.
+Меню ReShade в игре настраивает каждый эффект и его значения; то, что ты там меняешь, сохраняется в текущем виде. Управление мышью и клавиатурой: контроллер остаётся за игрой.
+
+SCREENSHOTS
+СКРИНШОТЫ
+
+OPEN FOLDER
+ОТКРЫТЬ ПАПКУ
+
+CHANGE…
+ИЗМЕНИТЬ…
+
+EFFECT PACKAGES
+ПАКЕТЫ ЭФФЕКТОВ
+
+The packages ReShade's own setup offers, each downloaded from its GitHub repository. The looks above use SweetFX's effects. A package you untick is taken out again.
+Пакеты, которые предлагает установщик самого ReShade, каждый скачивается из своего репозитория на GitHub. Виды выше используют эффекты SweetFX. Пакет, с которого снята галочка, удаляется.
+
+ABOUT RESHADE
+О RESHADE
+
+ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it beside {1} as dxgi.dll; it is never run outside the game. If the game doesn't start or its picture goes wrong with ReShade, turn it off here.
+ReShade сделан crosire и не входит в Ignition или {0}. Ignition скачивает его с reshade.me и кладёт рядом с {1} как dxgi.dll; вне игры он никогда не запускается. Если с ReShade игра не запускается или картинка ломается, выключи его здесь.
+
+{0} already has a dxgi.dll that isn't ReShade (another tool's). Ignition leaves it alone, so ReShade can't go in beside it.
+В {0} уже есть dxgi.dll, который не ReShade (другого инструмента). Ignition его не трогает, поэтому ReShade туда не встанет.
+
+ReShade isn't installed. It draws effects over the game's picture: sharper, more colourful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}: Home opens its menu in the game.
+ReShade не установлен. Он рисует эффекты поверх картинки игры: резче, ярче или как в кино. Ignition скачивает его с reshade.me и настраивает для {0}: Home открывает его меню в игре.
+
+ReShade {0} is installed and on. Home, or the key below, opens its menu in the game.
+ReShade {0} установлен и включён. Home или клавиша ниже открывает его меню в игре.
+
+ReShade {0} is installed but off: the game starts without it.
+ReShade {0} установлен, но выключен: игра запускается без него.
+
+ReShade {0} is out.
+Вышел ReShade {0}.
+
+ReShade saves screenshots (PNG) into {0}
+ReShade сохраняет скриншоты (PNG) в {0}
+
+Stop the game first: ReShade reads its settings when the game starts.
+Сначала останови игру: ReShade читает свои настройки при запуске игры.
+
+Saved. ReShade uses it the next time the game starts.
+Сохранено. ReShade применит это при следующем запуске игры.
+
+Where ReShade saves its screenshots
+Куда ReShade сохраняет скриншоты
+
+Couldn't set up ReShade:
+Не удалось настроить ReShade:
+
+Downloading {0}… {1}%
+Загрузка {0}… {1}%
+
+reshade.me didn't say which ReShade is the newest.
+reshade.me не сообщил, какой ReShade новейший.
+
+ReShade is installed with the Sharper look. Home opens its menu in the game.
+ReShade установлен с видом «Чётче». Home открывает его меню в игре.
+
+ReShade is installed. It's used the next time the game starts.
+ReShade установлен. Он будет работать при следующем запуске игры.
+
+ReShade is on. It's used the next time the game starts.
+ReShade включён. Он будет работать при следующем запуске игры.
+
+ReShade is off: the game starts without it.
+ReShade выключен: игра запускается без него.
+
+Uninstall ReShade?
+Удалить ReShade?
+
+ReShade, its settings, effects and looks are taken out of {0} and go to the Recycle Bin. The game starts without it.
+ReShade, его настройки, эффекты и виды убираются из {0} в Корзину. Игра запускается без него.
+
+ReShade is uninstalled.
+ReShade удалён.
+
+The {0} look is set. It's used the next time the game starts.
+Вид «{0}» выбран. Он будет работать при следующем запуске игры.
+
+{0} is installed. Its effects are in ReShade's menu the next time the game starts.
+{0} установлен. Его эффекты появятся в меню ReShade при следующем запуске игры.
+
+{0} is taken out.
+{0} удалён.
+
+The look is None now: the others need its effects.
+Вид теперь «Нет»: остальным нужны его эффекты.
+
+{0} already has a dxgi.dll that isn't ReShade. Take it out first.
+В {0} уже есть dxgi.dll, который не ReShade. Сначала убери его.
+
+The download from reshade.me isn't ReShade.
+Загруженное с reshade.me — не ReShade.
+
+{0} has no effects in it.
+В {0} нет эффектов.
+
+Keep your mods?
+Сохранить моды?
+
+Installing this larp replaces bin\, where these are kept: {0}.
+Установка этого larp заменяет bin\, где лежат: {0}.
+
+Update with mods: they come along into the new build, as they are.
+Обновить с модами: они переходят в новую сборку как есть.
+
+Update without mods: every mod is uninstalled and VISE and ReShade go with the old bin\. Install them again from Mods whenever you like.
+Обновить без модов: каждый мод удаляется, VISE и ReShade уходят вместе со старой bin\. Установи их снова в «Моды», когда захочешь.
+
+Mods made for one larp build usually work on the next. If the game crashes after the update, update without them.
+Моды для одной сборки larp обычно работают и на следующей. Если после обновления игра вылетает, обнови без них.
+
+Update without mods
+Обновить без модов
+
+Update with mods
+Обновить с модами
+
+Not updated; nothing was changed.
+Не обновлено; ничего не изменилось.
+
+Mods are off: the game starts without VISE, ReShade and every mod.
+Моды выключены: игра запускается без VISE, ReShade и всех модов.
+
+ReShade {0} is off with the other mods (Mods on (VISE) is unticked). It comes back with them.
+ReShade {0} выключен вместе с другими модами («Моды включены (VISE)» не отмечено). Он вернётся вместе с ними.
+
+No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods) when the game starts.
+Модов пока нет. Darner загружает файлы .dll из своей папки модов (%LOCALAPPDATA%\darner\mods) при запуске игры.
+
+Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded.
+Отмеченные моды загружаются, когда Darner запускает игру. Неотмеченные остаются в его папке модов, но не загружаются.
+
+OPEN EFFECTS FOLDER
+ОТКРЫТЬ ПАПКУ ЭФФЕКТОВ
+
+Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
+Свои эффекты (файлы .fx вместе с их .fxh) кладите в эту папку: меню ReShade покажет их при следующем запуске игры.

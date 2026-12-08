@@ -26,9 +26,8 @@ namespace Ignition
         /// <summary>The layer's name, as the texts say it.</summary>
         string LayerName => darner ? "Darner" : "larp";
 
-        /// <summary>The tabs in reading order. Mods only with larp: they load through VISE, which runs in larp.</summary>
-        TabButton[] TabOrder => darner ? new[] { tabPlay, tabSaves, tabSettings, tabLog, tabCrash }
-                                       : new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash };
+        /// <summary>The tabs in reading order.</summary>
+        TabButton[] TabOrder => new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash };
 
         // Play page
         OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
@@ -135,10 +134,13 @@ namespace Ignition
             foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
             {
                 var tab = t;
-                tab.Click += (s, e) => ShowPage(tab);
+                tab.Click += (s, e) =>
+                {
+                    if (tab == tabMods) { HoverMenu.CloseOpen(); modsHover.Stop(); SetModsSub(0); } // a click opens the mod browser
+                    ShowPage(tab);
+                };
                 hero.Controls.Add(tab);
             }
-            tabMods.Visible = !darner;
 
             // Play page
             heroTitle = new OverlayLabel(Theme.Hero, Theme.OnPicture) { Text = LayerName };
@@ -521,7 +523,7 @@ namespace Ignition
             tabLog.Selected = tab == tabLog;
             tabCrash.Selected = tab == tabCrash;
             tabMods.Selected = tab == tabMods;
-            if (tab == tabMods) modsPage.Opened();
+            if (tab == tabMods) { if (modsSub == 0) modsPage.Opened(); else ReShadeOpened(); }
             tabSaves.Selected = tab == tabSaves;
             if (tab == tabSaves) savesPage.Opened();
             foreach (var c in PlayControls) c.Visible = tab == tabPlay;
@@ -571,7 +573,7 @@ namespace Ignition
             };
             warm.Start();
             StartUpdateWatch();
-            if (GitHubChecksOn) { StartGitHubCheck(manual: false); if (!darner) { modsPage.CheckVise(); modsPage.Scan(false); } }
+            if (GitHubChecksOn) { StartGitHubCheck(manual: false); modsPage.CheckVise(); modsPage.Scan(false); }
             string driverWarn = Tools.DriverWarning(Tools.MainGpu(Tools.Gpus()));
             if (driverWarn != null) SetStatus(driverWarn, Theme.PictureWarn);
             if (FreshInstall) OfferShortcut();
@@ -1063,8 +1065,65 @@ namespace Ignition
                     SetStatus(n == 1 ? L.T("A mod you use has an update: open Mods to get it.") : L.F("{0} mods you use have updates: open Mods to get them.", n), TabButton.GlowBlue);
                 modUpdatesSaid = n;
             };
-            body.Controls.Add(modsPage);
+            // two pages, Mod browser and ReShade: picked here, or from the list the Mods tab shows while the pointer
+            // rests on it (clicking the tab opens the mod browser)
+            var host = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Dialog };
+            reshadePage = BuildReShadePage();
+            reshadePage.Dock = DockStyle.Fill;
+            reshadePage.Visible = false;
+            host.Controls.Add(modsPage);
+            host.Controls.Add(reshadePage);
+            subBrowser = new PillRadio(L.T("Mod browser")) { Checked = true };
+            subReShade = new PillRadio("ReShade");
+            subBrowser.CheckedChanged += (s, e) => { if (subBrowser.Checked) SetModsSub(0); };
+            subReShade.CheckedChanged += (s, e) => { if (subReShade.Checked) SetModsSub(1); };
+            var subs = SegmentRowOf(4, new[] { subBrowser, subReShade });
+            subs.Margin = new Padding(0);
+            var gap = new Panel { Dock = DockStyle.Top, Height = S(12), BackColor = Theme.Dialog };
+            body.Controls.Add(host);
+            body.Controls.Add(gap);
+            body.Controls.Add(subs);
+            tabMods.MouseEnter += (s, e) => { if (!HoverMenu.IsOpen) { modsHover.Stop(); modsHover.Start(); } };
+            tabMods.MouseLeave += (s, e) => modsHover.Stop();
+            modsHover.Tick += (s, e) =>
+            {
+                modsHover.Stop();
+                if (!tabMods.Visible || !tabMods.RectangleToScreen(tabMods.ClientRectangle).Contains(Cursor.Position) || ActiveForm != this) return;
+                HoverMenu.Show(tabMods, new[] { L.T("Mod browser"), "ReShade" }, currentPage == tabMods ? modsSub : -1,
+                               TabButton.Look == TabButton.TabLook.Rail, i => { if (i < 0) return; SetModsSub(i); ShowPage(tabMods); });
+            };
             return card;
+        }
+
+        PillRadio subBrowser, subReShade;
+        Panel reshadePage;
+        int modsSub; // 0 the mod browser, 1 ReShade
+        readonly Timer modsHover = new Timer { Interval = 350 };
+
+        /// <summary>Shows the Mods tab's mod browser (0) or its ReShade page (1).</summary>
+        void SetModsSub(int i)
+        {
+            bool changed = modsSub != i;
+            modsSub = i;
+            var pick = i == 0 ? subBrowser : subReShade;
+            if (!pick.Checked) { if (currentPage == tabMods) pick.Checked = true; else pick.Jump(); }
+            if (changed)
+            {
+                SuspendDrawing(modsCard);
+                modsPage.Visible = i == 0;
+                reshadePage.Visible = i == 1;
+                ResumeDrawing(modsCard);
+            }
+            if (currentPage != tabMods) return;
+            if (i == 0) modsPage.Opened(); else ReShadeOpened();
+        }
+
+        void SuspendDrawing(Control c) { if (c.IsHandleCreated) SendMessage(c.Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero); }
+        void ResumeDrawing(Control c)
+        {
+            if (!c.IsHandleCreated) return;
+            SendMessage(c.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+            RedrawWindow(c.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
         }
 
         /// <summary>The Saves tab: the game's saves, with the picture each keeps.</summary>
@@ -1127,7 +1186,7 @@ namespace Ignition
             }
             AddQuitHotkeySection(Add);
 
-            if (!darner) AddModsSection(Add); // mods load through VISE, which runs in larp
+            AddModsSection(Add);
 
             Add(SectionLabel(L.T("SAVES")));
             var saveRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
@@ -1298,7 +1357,7 @@ namespace Ignition
             buildChoiceNote = Note(L.T(""));
             Add(buildChoiceNote);
             UpdateBuildNote();
-            AddLarpSourceSection(Add);
+            // where larp comes from is set under Translation layer > Custom
         }
 
         const string Disclaimer =
@@ -1852,6 +1911,11 @@ namespace Ignition
                 SetStatus(L.T("A mod or VISE is being installed. Play when it's done."), Theme.PictureWarn);
                 return;
             }
+            if (reshadeBusy)
+            {
+                SetStatus(L.T("ReShade is being set up. Play when it's done."), Theme.PictureWarn);
+                return;
+            }
             try { SaveSettings(); }
             catch (Exception ex) { Log("could not save settings: " + ex.Message); }
             try { new ModInstaller(pkg, () => null).RefreshBundled(); }
@@ -1937,6 +2001,9 @@ namespace Ignition
             else Log("options: " + FrameRate + " frames a second, stream budget " + budget + (introBox.Checked ? ", intro video plays" : ", no intro video (-skipToIIS, LARP_SKIP_INTRO=1)"));
             Log("log:  " + pkg.LogFile);
 
+            if (!preload && Package.ReadIni(pkg.LauncherIni).TryGetValue("no_mods", out string nm) && nm == "1")
+                try { var held = ModsHold.Hold(pkg); if (held.Count > 0) Log("without mods: " + string.Join(", ", held) + " held back until the game ends"); }
+                catch (Exception ex) { Log("without mods: " + ex.Message); }
             var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
             p.OutputDataReceived += (s, e) => { if (e.Data != null) GameLine(e.Data); };
             p.ErrorDataReceived += (s, e) => { if (e.Data != null) GameLine(e.Data); };
@@ -1970,7 +2037,7 @@ namespace Ignition
             UpdatePlaytime();
             UpdatePresence();
             if (preload) { presenceDoing = L.T("Preparing shaders"); UpdatePresence(); SetStatus(L.T("Preparing shaders. larp ends by itself when they're done."), Theme.Good); return; }
-            if (GitHubChecksOn && !darner) modsPage.Scan(false);
+            if (GitHubChecksOn) modsPage.Scan(false);
         }
 
         /// <summary>darner.exe play, as Darner's own launcher starts it: in its folder, its output into play.log. Its own
@@ -2185,6 +2252,7 @@ namespace Ignition
             game = null;
             stopTimer?.Dispose(); stopTimer = null;
             lastExit = code;
+            try { ModsHold.Release(pkg); } catch (Exception ex) { Log("mods held back for the start without mods: " + ex.Message); }
             if (darner)
             {
                 // what was changed in F1 meanwhile shows in Ignition too
@@ -2205,7 +2273,7 @@ namespace Ignition
                 else SetStatus(L.F("Nothing new to compile: all {0} shaders were compiled already.", sum.Value.Made.ToString("N0")), Theme.Good);
                 return;
             }
-            if (GitHubChecksOn && !darner) { modsPage.CheckVise(); modsPage.Scan(false); } // a VISE update found while the game ran goes in now; mods updated meanwhile
+            if (GitHubChecksOn) { modsPage.CheckVise(); modsPage.Scan(false); } // a VISE update found while the game ran goes in now; mods updated meanwhile
             UpdatePresence();
             if (closeWhenGameEnds) { AddPlayTime(); BeginInvoke((Action)Close); return; }
             if (Headless)
@@ -2376,8 +2444,15 @@ namespace Ignition
                 // versions say it better than dates; same version, same build
                 tNow = new DateTime(2000, 1, 1); tNew = tNow.Value.AddDays(vNew.CompareTo(vNow));
             }
-            else if (u.IsFork && PackageUpdate.ForkName(now) == PackageUpdate.ForkName(u.BuildLine))
-                tNow = tNew = new DateTime(2000, 1, 1); // the fork that is installed, from a zip of the same name
+            else if (u.IsFork && PackageUpdate.ForkBase(now) != null && PackageUpdate.ForkBase(now) == PackageUpdate.ForkBase(u.BuildLine))
+            {
+                // the fork that is installed: its versions, where both names give one, else the same build
+                Version fNow = PackageUpdate.ForkVersion(now), fNew = PackageUpdate.ForkVersion(u.BuildLine);
+                tNow = new DateTime(2000, 1, 1);
+                tNew = fNow != null && fNew != null ? tNow.Value.AddDays(PackageUpdate.Compare(fNew, fNow))
+                     : PackageUpdate.ForkName(now) == PackageUpdate.ForkName(u.BuildLine) ? tNow : (DateTime?)null;
+                if (tNew == null) tNow = null;
+            }
             string fmt(string line) => PackageUpdate.Describe(line) ?? (line.Length > 0 ? line : L.T("unknown"));
             string versions = L.F("Yours: {0}\nIn the zip: {1}", fmt(now), fmt(u.BuildLine));
             string keeps = L.T("Your saves, settings, options and game folder are kept. The zip goes to the Recycle Bin afterwards.");
@@ -2388,7 +2463,7 @@ namespace Ignition
             else if (u.IsFork) { title = L.T("larp fork found"); verb = L.T("Install the fork"); versions = L.F("{0} holds a fork of larp: a build someone else made from larp, with changes of its own.", zipName) + "\n\n" + versions; }
             else { title = L.T("Update found"); verb = L.T("Update"); versions = L.F("{0} holds a new build of larp.", zipName) + "\n\n" + versions; }
             if (u.IsFork)
-                keeps += "\n\n" + L.T("Ignition starts the fork with its own options too (options.ini, bin\\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.");
+                keeps = u.Findings() + "\n\n" + keeps + "\n\n" + L.T("Ignition starts the fork with its own options too (options.ini, bin\\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.");
 
             int answer = Dialog.Show(this, title, versions + "\n\n" + keeps, new[] { L.T("Not now"), verb });
             if (answer != 1) { zipsAnswered.Add(ZipKey(u.ZipPath)); return; }
@@ -2397,8 +2472,48 @@ namespace Ignition
 
         string installingFrom; // the GitHub repository of the larp being installed, kept once it is in
 
+        /// <summary>What of Mods lives in bin\ (VISE, the installed mods, ReShade), named for the question before a
+        /// larp update; null when there is nothing.</summary>
+        string ModsInBin()
+        {
+            var parts = new List<string>();
+            var pkg = this.pkg.Larp; // larp's own, with Darner chosen too
+            try
+            {
+                if (Vise.Installed(pkg)) parts.Add(Vise.InstalledVersion(pkg) is string v ? "VISE " + v : "VISE");
+                var mods = new ModInstaller(pkg, () => null).List();
+                if (mods.Count > 0) parts.Add(string.Join(", ", mods.Select(m => m.Name)));
+                if (ReShade.Installed(pkg)) parts.Add(ReShade.InstalledVersion(pkg) is Version r ? "ReShade " + r : "ReShade");
+            }
+            catch (Exception ex) { Log("mods before the update: " + ex.Message); }
+            return parts.Count > 0 ? string.Join(", ", parts) : null;
+        }
+
         void ApplyUpdate(PackageUpdate u, Action done = null)
         {
+            // a full update replaces bin\, where VISE, the mods' files and ReShade are: asked whether they come along
+            bool dropMods = false;
+            if (!u.IsPatch && ModsInBin() is string what)
+            {
+                int pick = Dialog.Show(this, L.T("Keep your mods?"),
+                    L.F("Installing this larp replaces bin\\, where these are kept: {0}.", what) + "\n\n"
+                    + L.T("Update with mods: they come along into the new build, as they are.") + "\n"
+                    + L.T("Update without mods: every mod is uninstalled and VISE and ReShade go with the old bin\\. Install them again from Mods whenever you like.") + "\n\n"
+                    + L.T("Mods made for one larp build usually work on the next. If the game crashes after the update, update without them."),
+                    new[] { L.T("Cancel"), L.T("Update without mods"), L.T("Update with mods") });
+                if (pick != 1 && pick != 2)
+                {
+                    zipsAnswered.Add(ZipKey(u.ZipPath));
+                    installingFrom = null;
+                    try { done?.Invoke(); } catch { }
+                    LayerInstallEnded(false);
+                    SetStatus(L.T("Not updated; nothing was changed."), Theme.DialogText);
+                    return;
+                }
+                dropMods = pick == 1;
+                u.KeepMods = !dropMods;
+                Log("larp update " + (dropMods ? "without" : "with") + " mods (" + what + ")");
+            }
             updating = true;
             UpdatePresence();
             playButton.Enabled = false;
@@ -2410,7 +2525,15 @@ namespace Ignition
                 say(L.T("Backing up your saves…"));
                 try { Tools.BackupSaves(pkg); }
                 catch (Exception ex) { throw new IOException(L.T("Couldn't back up your saves first, so the update was not started.") + " " + ex.Message, ex); }
-                return u.Apply(pkg, say);
+                var result = u.Apply(pkg, say);
+                if (dropMods)
+                {
+                    // the new bin\ has no VISE, mod files or ReShade: what the mods wrote elsewhere goes too
+                    try { new ModInstaller(pkg.Larp, () => null).DropAll(); }
+                    catch (Exception ex) { Log("mods after the update: " + ex.Message); }
+                    try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { [pkg.Larp.ModKey("vise_version")] = "" }); } catch { }
+                }
+                return result;
             }).ContinueWith(t => BeginInvoke((Action)(() =>
             {
                 updating = false;
@@ -2791,8 +2914,20 @@ namespace Ignition
                     if (sourceChanged || fork) mine = null; // another build of larp: its newest release, as a FULL install
                     larp = GitHub.FindLarp(GitHub.Releases(repo, manual), flavour, mine, sourceChanged || fork ? null : PackageUpdate.LarpFlavour(build));
                     if (larp != null) larp.Repo = repo;
-                    if (larp != null && forkRepo && string.Equals(PackageUpdate.ForkZip(build), larp.Asset?.Name, StringComparison.OrdinalIgnoreCase))
-                        larp = null; // the release installed
+                    if (larp != null && forkRepo)
+                    {
+                        // the zip named as the one installed (DelusionFix8GB.zip, not DelusionFix.zip), versions aside
+                        string Shape(string n) => Regex.Replace(n ?? "", @"[\d.]+", "#").ToLowerInvariant();
+                        string mineZip = PackageUpdate.ForkZip(build);
+                        var same = larp.Release.Assets.FirstOrDefault(a => Shape(a.Name) == Shape(mineZip));
+                        if (same != null) larp.Asset = same;
+                        // the release installed: by version where the fork's line and the release's tag both give one,
+                        // else by the zip's name
+                        Version fv = PackageUpdate.ForkVersion(build), tv = PackageUpdate.ParseVersion(larp.Release.Tag);
+                        if (fv != null && tv != null ? PackageUpdate.Compare(tv, fv) <= 0
+                                                     : string.Equals(mineZip, larp.Asset?.Name, StringComparison.OrdinalIgnoreCase))
+                            larp = null;
+                    }
                     if (larp != null && !sourceChanged && !fork)
                     {
                         bool newer;
@@ -2958,7 +3093,7 @@ namespace Ignition
         bool UpdateLarp(GitHub.LarpOffer o)
         {
             // the community larp: asked again, with a wait, and pointed at the official build
-            if (GitHub.CommunityNote(o.Repo ?? LarpRepo) != null && !GitHub.ConfirmCommunityLarp(this, update: File.Exists(pkg.LarpExe))) return false;
+            if (GitHub.CommunityNote(o.Repo ?? LarpRepo) != null && !GitHub.ConfirmCommunityLarp(this, update: File.Exists(pkg.LarpExe), repo: o.Repo ?? LarpRepo)) return false;
             lastLarpOffer = null;
             UpdateShellState();
             DownloadAsset("larp " + o.Describe, o.Asset, file =>

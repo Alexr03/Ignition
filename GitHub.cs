@@ -17,15 +17,36 @@ namespace Ignition
         /// <summary>The larp Ignition installs, a community version of larp; Settings > Launcher > larp source can name another repository (a fork).</summary>
         public const string DefaultLarpRepo = "gamingwithhomie/larp";
 
+        /// <summary>LarpCity's larp (its CNF build): its releases are named as larp's (larp-v1.2.4-windows-FULL.zip).</summary>
+        public const string LarpCityRepo = "larpcity/larp";
+
+        /// <summary>The builds of larp offered by name (Settings > Translation layer > larp, and the first start), each
+        /// from its GitHub releases, installed and updated the same way. DelusionFix and dilih are forks (their
+        /// BUILD.txt isn't larp's): their updates are told by the version in their release's tag.</summary>
+        public static readonly (string Label, string Repo)[] Builds =
+        {
+            ("larp [CNF]", DefaultLarpRepo),
+            ("larp [LarpCity]", LarpCityRepo),
+            ("larp [DelusionFix]", "DelusionalWizard/DelusionFix"),
+            ("larp [dilih]", "RicerBoy/DropItLikeItsHot"),
+        };
+
+        /// <summary>Which of <see cref="Builds"/> a repository is, or -1 (a Custom fork).</summary>
+        public static int BuildIndex(string repo) =>
+            Array.FindIndex(Builds, b => string.Equals(b.Repo, repo, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Whether a repository is one of the builds of larp Ignition offers by name (not a Custom fork).</summary>
+        public static bool KnownLarp(string repo) => BuildIndex(repo) >= 0;
+
         /// <summary>larp's Fluxer server, where the official build of larp is.</summary>
         public const string FluxerInvite = "https://fluxer.gg/MuJHg9H3";
 
         /// <summary>Before the community larp is downloaded (installed or updated): asks "Are you sure?", the Yes
         /// button pressable only after 3 seconds. A third button opens larp's Fluxer server for the official build.</summary>
-        public static bool ConfirmCommunityLarp(System.Windows.Forms.IWin32Window owner, bool update)
+        public static bool ConfirmCommunityLarp(System.Windows.Forms.IWin32Window owner, bool update, string repo = DefaultLarpRepo)
         {
             int a = Dialog.Show(owner, L.T("Are you sure?"),
-                L.F("This is not an official build of larp. It is a community version ({0}), made by its own authors.", DefaultLarpRepo)
+                L.F("This is not an official build of larp. It is a community version ({0}), made by its own authors.", repo)
                 + "\n\n" + L.F("I recommend getting the official build of larp from larp's Fluxer server: {0}", FluxerInvite),
                 new[] { L.T("Cancel"), L.T("Open the Fluxer server"), update ? L.T("Yes, update") : L.T("Yes, install") },
                 primary: 2, cancel: 0, waitSeconds: 3);
@@ -35,8 +56,8 @@ namespace Ignition
 
         /// <summary>Said wherever larp is installed from its default repository: that larp is a community version.</summary>
         public static string CommunityNote(string repo) =>
-            string.Equals(repo, DefaultLarpRepo, StringComparison.OrdinalIgnoreCase)
-                ? L.F("Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.", DefaultLarpRepo)
+            KnownLarp(repo)
+                ? L.F("Note: the larp Ignition installs ({0}) is a community version of larp, not the original. It is made by its own authors, not by Ignition.", KnownLarp(repo) ? repo : DefaultLarpRepo)
                 : null;
         public const string IgnitionRepo = "zro-zro-zro-zro/Ignition";
 
@@ -189,7 +210,12 @@ namespace Ignition
             choice != null && (choice.Equals("nvidia", StringComparison.OrdinalIgnoreCase) || choice.Equals("amd", StringComparison.OrdinalIgnoreCase))
                 ? choice.ToLowerInvariant() : GpuFlavour();
 
-        static readonly Regex LarpAsset = new Regex(@"^larp-v(\d+(?:\.\d+){1,3})-windows-(\w+)-(FULL|UPDATE)\.zip$", RegexOptions.IgnoreCase);
+        // larp's zips: larp-v1.1.12.2-windows-amd-FULL.zip, and larpcity's larp-v1.2.4-windows-FULL.zip (NVIDIA, no flavour
+        // named), larp-v1.2.4-amd-windows-amd-UPDATE.zip, larp-v1.2.5-rc.1-windows-FULL.zip
+        static readonly Regex LarpAsset = new Regex(@"^larp-v(\d+(?:\.\d+){1,3})(?:-[a-z]+(?:\.\d+)?)?-windows(?:-(\w+?))?-(FULL|UPDATE)\.zip$", RegexOptions.IgnoreCase);
+
+        /// <summary>The flavour a larp zip's name gives ("nvidia" when it names none, as larpcity's NVIDIA builds).</summary>
+        static string AssetFlavour(Match m) => m.Groups[2].Success && m.Groups[2].Value.Length > 0 ? m.Groups[2].Value : "nvidia";
 
         /// <summary>The newest larp release for <paramref name="flavour"/>, as the zip to download: the small UPDATE zip
         /// when <paramref name="installed"/> is the same minor version (its DLLs and upscalers are then current), the
@@ -208,7 +234,7 @@ namespace Ignition
                     foreach (var a in r.Assets)
                     {
                         var m = LarpAsset.Match(a.Name);
-                        if (!m.Success || !m.Groups[2].Value.Equals(flavour, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!m.Success || !AssetFlavour(m).Equals(flavour, StringComparison.OrdinalIgnoreCase)) continue;
                         if (!Version.TryParse(m.Groups[1].Value, out var v)) continue;
                         if (best != null && v < best.Version) continue;
                         if (best == null || v > best.Version) best = new LarpOffer { Release = r, Version = v, Flavour = flavour.ToLowerInvariant() };
@@ -221,7 +247,7 @@ namespace Ignition
             var zips = best.Release.Assets.Where(a =>
             {
                 var m = LarpAsset.Match(a.Name);
-                return m.Success && m.Groups[2].Value.Equals(flavour, StringComparison.OrdinalIgnoreCase) && Version.TryParse(m.Groups[1].Value, out var v) && v == best.Version;
+                return m.Success && AssetFlavour(m).Equals(flavour, StringComparison.OrdinalIgnoreCase) && Version.TryParse(m.Groups[1].Value, out var v) && v == best.Version;
             }).ToList();
             best.Asset = zips.FirstOrDefault(a => a.Name.EndsWith((patchOk ? "-UPDATE" : "-FULL") + ".zip", StringComparison.OrdinalIgnoreCase)) ?? zips.FirstOrDefault(a => a.Name.EndsWith("-FULL.zip", StringComparison.OrdinalIgnoreCase));
             return best.Asset == null ? null : best;

@@ -17,34 +17,200 @@ namespace Ignition
     {
         // ---------------------------------------------------------------- Settings > Translation layer
 
-        PillRadio layerLarp, layerDarner;
+        PillRadio layerLarp, layerDarner, layerCustom;
         Label layerNote;
         bool layerPillsSetting;
         string chosenLayer;     // launcher.ini's layer: the one Ignition starts with next (pkg.Layer until changed)
         string layerInstalling; // the layer being downloaded to switch to it, or null
+        bool customChosen;      // Custom is the pill picked: a larp fork (from another repository or a zip), or one being chosen
+        Panel customPanel;      // Custom's slide-down: the fork's GitHub repository, or its zip
+        Control customBody;
+        bool customSliding;
 
         void AddLayerSection(Action<Control> add)
         {
             chosenLayer = pkg.Layer;
+            customChosen = chosenLayer != "darner" && CustomLarpInstalled;
             add(SectionLabel(L.T("TRANSLATION LAYER")));
-            layerLarp = new PillRadio("larp");
+            // larp is a dropdown of its builds (CNF, LarpCity, DelusionFix, dilih); then Darner, then Custom
+            layerLarp = new PillRadio(LarpPillText());
             layerDarner = new PillRadio("Darner");
+            layerCustom = new PillRadio(L.T("Custom"));
             RevertLayerPills();
-            layerLarp.CheckedChanged += (s, e) => { if (layerLarp.Checked && !layerPillsSetting) PickLayer("larp"); };
-            layerDarner.CheckedChanged += (s, e) => { if (layerDarner.Checked && !layerPillsSetting) PickLayer("darner"); };
-            add(SegmentRowOf(3, new[] { layerLarp, layerDarner }));
+            layerLarp.Click += (s, e) =>
+            {
+                if (!layerLarp.Enabled) return;
+                int now = GitHub.BuildIndex(LarpRepo);
+                ChoiceList.ShowUnder(layerLarp, GitHub.Builds.Select(b => b.Label).ToArray(), customChosen || darner ? -1 : now,
+                                     i => { if (i < 0) RevertLayerPills(); else PickBuild(i); });
+            };
+            layerDarner.CheckedChanged += (s, e) => { if (layerDarner.Checked && !layerPillsSetting) { ShowCustomPanel(false); PickLayer("darner"); } };
+            layerCustom.CheckedChanged += (s, e) => { if (layerCustom.Checked && !layerPillsSetting) PickLarpOrCustom(custom: true); };
+            add(SegmentRowOf(3, new[] { layerLarp, layerDarner, layerCustom }));
+            add(BuildCustomPanel());
             layerNote = Note("");
             add(layerNote);
             UpdateLayerNote();
         }
+
+        /// <summary>The larp pill's words: the build larp comes from ("larp [CNF]"), with the dropdown's arrow.</summary>
+        string LarpPillText() => GitHub.Builds[Math.Max(0, GitHub.BuildIndex(LarpRepo))].Label + "  \u25BE";
+
+        /// <summary>Whether the larp here is a fork chosen in Custom: from a repository that isn't one of the builds
+        /// offered by name, or installed from a fork's zip or folder.</summary>
+        bool CustomLarpInstalled =>
+            !GitHub.KnownLarp(LarpRepo)
+            || PackageUpdate.ForkName(pkg.BuildInfo()) != null && LarpRepo.Equals(GitHub.DefaultLarpRepo, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The pills as launcher.ini has it (after a switch was cancelled or failed).</summary>
         void RevertLayerPills()
         {
             if (layerLarp == null) return;
             layerPillsSetting = true;
-            try { (chosenLayer == "darner" ? layerDarner : layerLarp).Checked = true; }
+            try { (chosenLayer == "darner" ? layerDarner : customChosen ? layerCustom : layerLarp).Checked = true; }
             finally { layerPillsSetting = false; }
+            layerLarp.Text = LarpPillText();
+            layerLarp.Invalidate();
+        }
+
+        /// <summary>Custom picked: its panel slides down (nothing changes until a repository, zip or folder is given there).</summary>
+        void PickLarpOrCustom(bool custom)
+        {
+            if (!custom) { PickBuild(0); return; }
+            customChosen = true;
+            ShowCustomPanel(true);
+        }
+
+        /// <summary>A build of larp picked in the larp dropdown: its releases become larp's downloads and updates, and
+        /// its newest is offered at once (with Darner: installed, then Ignition starts again with it). The build that is
+        /// here already, picked again, changes nothing (from Darner: Ignition starts with it again).</summary>
+        void PickBuild(int i)
+        {
+            string repo = GitHub.Builds[i].Repo;
+            bool here = !CustomLarpInstalled && LarpRepo.Equals(repo, StringComparison.OrdinalIgnoreCase) && File.Exists(pkg.LarpExe);
+            if (here && !darner && chosenLayer != "darner") { ShowCustomPanel(false); customChosen = false; RevertLayerPills(); return; }
+            if (game != null || updating || layerInstalling != null)
+            {
+                RevertLayerPills();
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
+                return;
+            }
+            ShowCustomPanel(false);
+            customChosen = false;
+            if (here) { RevertLayerPills(); PickLayer("larp"); return; } // from Darner, back to the larp that is here
+            SetLarpRepo(repo, lookUp: true, custom: false);
+            RevertLayerPills();
+        }
+
+        /// <summary>Opens or closes Custom's panel, sliding (at once while the page is being built).</summary>
+        void ShowCustomPanel(bool open)
+        {
+            if (customPanel == null) return;
+            if (!open && !customPanel.Visible) return;
+            if (open && !customPanel.Visible)
+            {
+                // shown at no height first, so the layout gives it its width and the text in it wraps as it will
+                customPanel.Height = 0;
+                customPanel.Visible = true;
+                customPanel.Parent?.PerformLayout();
+                customPanel.PerformLayout();
+            }
+            int to = open ? customBody.Height : 0; // docked at the top, it is as tall as its text at this width
+            if (!customPanel.IsHandleCreated)
+            {
+                customPanel.Height = to;
+                customPanel.Visible = open;
+                return;
+            }
+            customSliding = true;
+            int from = customPanel.Height;
+            double start = Anim.Now;
+            Anim.Run(() =>
+            {
+                if (customPanel.IsDisposed) { customSliding = false; return false; }
+                float t = (float)((Anim.Now - start) / 220);
+                customPanel.Height = from + (int)Math.Round((to - from) * Anim.Ease(t));
+                if (t < 1) return true;
+                customPanel.Height = open ? customBody.Height : 0; // the text as it wrapped in the end
+                if (!open) customPanel.Visible = false;
+                customSliding = false;
+                return false;
+            });
+        }
+
+        Control BuildCustomPanel()
+        {
+            customPanel = new Panel { Dock = DockStyle.Top, Height = 0, Visible = false, Margin = new Padding(0), BackColor = Theme.Dialog };
+            var body = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0), BackColor = Theme.Dialog };
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            void Add(Control c) { body.RowStyles.Add(new RowStyle(SizeType.AutoSize)); body.Controls.Add(c); }
+            AddLarpSourceSection(Add);
+            // the fork from a zip, or from the folder it was unzipped into
+            var links = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Margin = new Padding(S(1), S(2), 0, S(10)), BackColor = Theme.Dialog };
+            LinkLabel Link(string text, bool folder)
+            {
+                var l = new LinkLabel
+                {
+                    Text = text, AutoSize = true, Font = Theme.Body, UseMnemonic = false, Margin = new Padding(0, 0, S(18), 0),
+                    LinkColor = Theme.Link, ActiveLinkColor = Theme.LinkHover, VisitedLinkColor = Theme.Link, LinkBehavior = LinkBehavior.HoverUnderline,
+                };
+                l.LinkClicked += (s, e) => ChooseFork(folder);
+                links.Controls.Add(l);
+                return l;
+            }
+            Link(L.T("Is your fork not on GitHub? Choose a zip"), false);
+            Link(L.T("Choose a folder"), true);
+            Add(links);
+            customBody = body;
+            customPanel.Controls.Add(body);
+            // the open panel follows the text in it (a note that changes, a narrower window)
+            body.SizeChanged += (s, e) => { if (customPanel.Visible && !customSliding) customPanel.Height = body.Height; };
+            customPanel.HandleCreated += (s, e) => { if (customChosen) ShowCustomPanel(true); };
+            if (customChosen) customPanel.Visible = true;
+            return customPanel;
+        }
+
+        /// <summary>"Is your fork not on GitHub? Choose a zip" (or "Choose a folder"): the fork installed from its zip or
+        /// folder as a larp zip is, the zip or folder kept where it is. With Darner, Ignition starts again with larp
+        /// once it is in.</summary>
+        void ChooseFork(bool folder)
+        {
+            if (game != null || updating || layerInstalling != null)
+            {
+                SetStatus(game != null ? L.T("Stop the game first, then pick the translation layer.") : L.T("An update is being installed. Pick the translation layer when it's done."), Theme.PictureWarn);
+                return;
+            }
+            string file = ForkZipWindow.Pick(this, folder);
+            if (file == null) return;
+            Cursor = Cursors.WaitCursor;
+            var u = PackageUpdate.ReadChosen(file, pkg.Root, out string problem);
+            Cursor = Cursors.Default;
+            if (u == null) { RepoProblem(problem); return; }
+            string name = Path.GetFileName(file.TrimEnd('\\'));
+            string which = PackageUpdate.Describe(u.BuildLine) ?? name;
+            string mine = PackageUpdate.Describe(pkg.BuildInfo()) ?? (File.Exists(pkg.LarpExe) ? L.T("unknown") : L.T("none"));
+            string body = (u.IsFolder ? L.F("Yours: {0}\nIn the folder: {1}", mine, which) : L.F("Yours: {0}\nIn the zip: {1}", mine, which)) + "\n\n"
+                        + u.Findings(pkg) + "\n\n"
+                        + (u.IsFolder ? L.T("Your saves, settings, options and game folder are kept, and so is the folder.")
+                                      : L.T("Your saves, settings, options and game folder are kept, and so is the zip."))
+                        + (u.IsFork ? "\n\n" + L.T("Ignition starts the fork with its own options too (options.ini, bin\\extra-env.txt). Your saves and settings stay in Ignition's data folder; saves the fork kept somewhere else can be brought over with Saves > Transfer saves. larp's updates aren't offered while a fork is installed: Check now in Settings still finds them.") : "");
+            if (Dialog.Show(this, L.T("Install the fork"), body, new[] { L.T("Cancel"), L.T("Install the fork") }) != 1) return;
+            // a fork from a zip: no repository of its own, so larp's updates are left as they were
+            try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["larp_repo"] = GitHub.DefaultLarpRepo, ["larp_repo_installed"] = GitHub.DefaultLarpRepo }); }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            if (repoBox != null) repoBox.Text = GitHub.DefaultLarpRepo;
+            UpdateRepoNote();
+            u.KeepZip = true;
+            if (darner) layerInstalling = "larp";
+            customChosen = true;
+            ApplyUpdate(u);
+        }
+
+        void RepoProblem(string text)
+        {
+            if (repoNote == null) { SetStatus(text, Theme.Bad); return; }
+            repoNote.Text = text;
+            repoNote.ForeColor = Theme.Bad;
         }
 
         void UpdateLayerNote()

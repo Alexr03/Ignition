@@ -1148,6 +1148,27 @@ namespace Ignition
 
         public int HeightFor(float k) => choices.Length * (int)(RowDip * k) + 2 * (int)(5 * k);
 
+        /// <summary>The choices in a list dropped down under <paramref name="under"/> (as wide as it), as the dropdowns
+        /// show them; <paramref name="picked"/> gets the one picked, or -1 when the list closed without one.</summary>
+        public static void ShowUnder(Control under, string[] choices, int chosen, Action<int> picked)
+        {
+            float k = under.DeviceDpi / 96f * Theme.Zoom;
+            var list = new ChoiceList(choices, chosen, (int)(16 * k)) { Font = Theme.Z(Theme.Body) };
+            list.Size = new Size(under.Width, list.HeightFor(k));
+            int result = -1;
+            var host = new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = list.Size };
+            var popup = new ToolStripDropDown { Padding = Padding.Empty, Margin = Padding.Empty, DropShadowEnabled = false, AutoSize = false, Size = list.Size };
+            popup.Items.Add(host);
+            using (var path = Theme.Rounded(new RectangleF(0, 0, list.Width, list.Height), 4 * k))
+                popup.Region = new Region(path);
+            list.Picked += i => { result = i; popup.Close(); };
+            popup.Closed += (s, e) =>
+            {
+                under.BeginInvoke((Action)(() => { popup.Dispose(); picked(result); }));
+            };
+            popup.Show(under, new Point(0, under.Height + (int)(6 * k)));
+        }
+
         Rectangle Row(int i) => new Rectangle(Pad, Pad + i * RowH, Width - 2 * Pad, RowH);
 
         int At(Point p) { for (int i = 0; i < choices.Length; i++) if (Row(i).Contains(p)) return i; return -1; }
@@ -1196,6 +1217,94 @@ namespace Ignition
             using (var path = Theme.Rounded(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 4 * k))
             using (var pen = new Pen(Theme.DialogLine, 1f))
                 g.DrawPath(pen, path);
+        }
+    }
+
+    /// <summary>A tab's pages, shown while the pointer rests on the tab (the Mods tab: Mod browser and ReShade): the
+    /// same dark list as a dropdown's, under the tab (beside it in the library design's rail). It never takes the focus
+    /// or a click from the window, so clicking the tab itself still opens its first page; it closes when the pointer
+    /// has left both the tab and the list.</summary>
+    sealed class HoverMenu : Form
+    {
+        static HoverMenu open;
+        readonly Control anchor;
+        readonly Timer watch = new Timer { Interval = 100 };
+        int away;
+
+        public static bool IsOpen => open != null && !open.IsDisposed;
+        public static void CloseOpen() { if (IsOpen) open.Close(); }
+
+        public static void Show(Control anchor, string[] choices, int chosen, bool beside, Action<int> picked)
+        {
+            CloseOpen();
+            open = new HoverMenu(anchor, choices, chosen, beside, picked);
+            open.Show(anchor.FindForm());
+        }
+
+        HoverMenu(Control anchor, string[] choices, int chosen, bool beside, Action<int> picked)
+        {
+            this.anchor = anchor;
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            BackColor = Theme.Field;
+            float k = anchor.DeviceDpi / 96f * Theme.Zoom;
+            var font = Theme.Z(Theme.Body);
+            var list = new ChoiceList(choices, chosen, (int)(16 * k)) { Font = font, RowDip = 40, Dock = DockStyle.Fill };
+            int w = choices.Max(c => TextRenderer.MeasureText(c, font).Width) + (int)(16 * k) + (int)(44 * k);
+            if (!beside) w = Math.Max(w, anchor.Width);
+            var size = new Size(w, list.HeightFor(k));
+            var at = anchor.PointToScreen(Point.Empty);
+            var where = beside ? new Point(at.X + anchor.Width + (int)(8 * k), at.Y) : new Point(at.X, at.Y + anchor.Height + (int)(6 * k));
+            var screen = Screen.FromControl(anchor).WorkingArea;
+            where.X = Math.Max(screen.Left, Math.Min(where.X, screen.Right - size.Width));
+            where.Y = Math.Max(screen.Top, Math.Min(where.Y, screen.Bottom - size.Height));
+            Bounds = new Rectangle(where, size);
+            using (var path = Theme.Rounded(new RectangleF(0, 0, size.Width, size.Height), 4 * k))
+                Region = new Region(path);
+            Controls.Add(list);
+            list.Picked += i => { Close(); picked(i); };
+            watch.Tick += (s, e) =>
+            {
+                var p = Cursor.Position;
+                bool over = Bounds.Contains(p) || (anchor.Visible && anchor.RectangleToScreen(anchor.ClientRectangle).Contains(p))
+                            || Gap(anchor.RectangleToScreen(anchor.ClientRectangle), Bounds, beside).Contains(p);
+                var owner = anchor.FindForm();
+                away = over ? 0 : away + 1;
+                if (away >= 3 || !anchor.Visible || owner == null || !owner.Visible || owner.WindowState == FormWindowState.Minimized
+                    || (Form.ActiveForm != owner && Form.ActiveForm != this)) Close();
+            };
+            watch.Start();
+        }
+
+        /// <summary>The space between the tab and the list, so moving from one to the other doesn't close it.</summary>
+        static Rectangle Gap(Rectangle tab, Rectangle menu, bool beside) => beside
+            ? Rectangle.FromLTRB(tab.Right, Math.Min(tab.Top, menu.Top), menu.Left, Math.Max(tab.Bottom, menu.Top + 1))
+            : Rectangle.FromLTRB(Math.Min(tab.Left, menu.Left), tab.Bottom, Math.Max(tab.Right, menu.Right), menu.Top);
+
+        protected override bool ShowWithoutActivation => true;
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x21) { m.Result = (IntPtr)3; return; } // WM_MOUSEACTIVATE: MA_NOACTIVATE, a click picks without taking the focus
+            base.WndProc(ref m);
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= 0x08000000 | 0x00000080; // WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW
+                return cp;
+            }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            watch.Stop(); watch.Dispose();
+            if (open == this) open = null;
+            base.OnFormClosed(e);
         }
     }
 

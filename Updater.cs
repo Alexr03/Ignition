@@ -1,5 +1,9 @@
 // Updating from a package zip dropped into the package's folder (larp.zip as it is published: bin\, the .cmd
-// files, options.ini, README.txt, BUILD.txt at its top, or all of that inside one folder).
+// files, options.ini, README.txt, BUILD.txt at its top, or all of that inside one folder), or from a zip or folder
+// chosen in Settings or at the first start. Nothing about a particular build is known in advance: larp.exe is looked
+// for wherever it is (in a bin\ folder at any depth, or at the top with its files around it, or under another name,
+// found by what it holds), and the build is named from its BUILD.txt, or else, for a fork that has none, from the
+// zip's or folder's name and its notes (CHANGES, README, VERSION).
 //
 // Each file of the zip is put where this tidied folder keeps it: bin\ as it is (anything in bin\ the new build
 // no longer has is removed, so no stale DLL or shader replacement is left behind), the .cmd files into scripts\
@@ -21,19 +25,94 @@ namespace Ignition
 {
     sealed class PackageUpdate
     {
+        /// <summary>The zip, or the folder (<see cref="IsFolder"/>), the package comes from.</summary>
         public string ZipPath { get; private set; }
+        /// <summary>A folder rather than a zip: it is copied from and always left as it is.</summary>
+        public bool IsFolder { get; private set; }
+        /// <summary>larp.exe's place in the zip or folder, as found ("GimzzyLarpV4\bin\larp.exe").</summary>
+        public string ExeFound { get; private set; }
+        /// <summary>larp.exe sits at the package's top (no bin\ folder): the files around it go into bin\.</summary>
+        public bool Flat { get; private set; }
+        /// <summary>What named a fork's build: the zip's or folder's name, or a notes file's first line.</summary>
+        public string NamedFrom { get; private set; }
+        /// <summary>The package's bin\launch.ps1, "" when it has none; and whether it has bin\extra-env.txt.</summary>
+        public string LaunchScript { get; private set; } = "";
+        public bool HasExtraEnv { get; private set; }
         /// <summary>Leave the zip where it is afterwards (one chosen from elsewhere), instead of the Recycle Bin.</summary>
         public bool KeepZip { get; set; }
         /// <summary>Keep the running launcher even if the zip brings a Launcher.exe (a first install).</summary>
         public bool KeepLauncher { get; set; }
+        /// <summary>A full update replaces bin\ as a whole: with this set (as it is unless the player says otherwise),
+        /// VISE, the files mods put in bin\ and ReShade come along into the new one; without it they go with the old.</summary>
+        public bool KeepMods { get; set; } = true;
         /// <summary>The first line of the zip's BUILD.txt ("larp.exe built 2026-12-05 05:57:42; ...").</summary>
         public string BuildLine { get; private set; } = "";
         /// <summary>An update-only zip (larp's -UPDATE release, with INSTALL-UPDATE.txt): it brings larp.exe, its scripts
         /// and shader replacements but not the DLLs, DLSS, FSR or D3D12 files, so it is merged into bin\ instead of
         /// replacing it. It can't install larp where there is none.</summary>
         public bool IsPatch { get; private set; }
-        /// <summary>The folder inside the zip that holds bin\ ("" when bin\ is at its top).</summary>
+        /// <summary>The folder inside the zip that holds bin\ ("" when bin\ is at its top); for a flat package, the folder
+        /// larp.exe is in.</summary>
         string prefix;
+        /// <summary>larp.exe's path under <see cref="prefix"/> ("bin/larp.exe", or "larp.exe" and other names).</summary>
+        string exeRel = "bin/larp.exe";
+
+        /// <summary>One file of the package: its path in it (with /) and how to read it.</summary>
+        sealed class Entry { public string Rel; public long Size; public Func<Stream> Open; }
+
+        /// <summary>The package's files, from the zip (open while <paramref name="use"/> runs) or the folder.</summary>
+        static T WithEntries<T>(string source, bool folder, Func<List<Entry>, T> use)
+        {
+            if (folder)
+            {
+                string top = Path.GetFullPath(source).TrimEnd('\\') + "\\";
+                var list = new List<Entry>();
+                foreach (string f in Directory.EnumerateFiles(top, "*", SearchOption.AllDirectories))
+                {
+                    string rel = f.Substring(top.Length).Replace('\\', '/');
+                    string first = rel.Split('/')[0];
+                    if (first.StartsWith(".update", StringComparison.OrdinalIgnoreCase)) continue;
+                    string file = f;
+                    long size = 0;
+                    try { size = new FileInfo(f).Length; } catch { }
+                    if (list.Count >= 200000) throw new InvalidDataException(L.T("That folder holds too many files to be a larp. Choose the folder the fork is in."));
+                    list.Add(new Entry { Rel = rel, Size = size, Open = () => new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete) });
+                }
+                return use(list);
+            }
+            using (var a = ZipFile.OpenRead(source))
+                return use(a.Entries.Where(e => !e.FullName.EndsWith("/") && !e.FullName.EndsWith("\\"))
+                                    .Select(e => new Entry { Rel = Norm(e.FullName), Size = e.Length, Open = e.Open }).ToList());
+        }
+
+        /// <summary>Whether a program holds larp's own words (it reads LARP_DATA_DIR): larp under another name.</summary>
+        static bool LooksLikeLarp(Entry e)
+        {
+            if (e.Size < 1 << 20 || e.Size > 400L << 20) return false;
+            byte[] want = Encoding.ASCII.GetBytes("LARP_DATA_DIR");
+            try
+            {
+                using (var st = e.Open())
+                {
+                    var buf = new byte[1 << 20];
+                    int keep = 0, n;
+                    while ((n = st.Read(buf, keep, buf.Length - keep)) > 0)
+                    {
+                        int len = keep + n;
+                        for (int i = 0; i + want.Length <= len; i++)
+                        {
+                            int k = 0;
+                            while (k < want.Length && buf[i + k] == want[k]) k++;
+                            if (k == want.Length) return true;
+                        }
+                        keep = Math.Min(want.Length - 1, len);
+                        Array.Copy(buf, len - keep, buf, 0, keep);
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
 
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
         static readonly string[] UserTop = { "data", "cache", "logs", "backups", ".update", ".update-old" };
@@ -54,58 +133,297 @@ namespace Ignition
             return found;
         }
 
-        /// <summary>Reads a zip's layout; null if it isn't a larp package. Throws IOException while the zip is
-        /// still being copied in (it can't be opened yet).</summary>
-        public static PackageUpdate Read(string zip)
+        /// <summary>A zip or folder chosen to install from (Custom), read; null with <paramref name="error"/> saying why
+        /// it can't be. <paramref name="root"/> is Ignition's folder.</summary>
+        public static PackageUpdate ReadChosen(string path, string root, out string error)
         {
-            using (var a = ZipFile.OpenRead(zip))
-            {
-                var exe = a.Entries.Where(e => Norm(e.FullName).EndsWith("bin/larp.exe", StringComparison.OrdinalIgnoreCase))
-                                   .OrderBy(e => e.FullName.Length).FirstOrDefault();
-                if (exe == null) return null;
-                string full = Norm(exe.FullName);
-                var u = new PackageUpdate { ZipPath = zip, prefix = full.Substring(0, full.Length - "bin/larp.exe".Length) };
-                u.IsPatch = Path.GetFileNameWithoutExtension(zip).EndsWith("-UPDATE", StringComparison.OrdinalIgnoreCase)
-                            || a.Entries.Any(e => e.Name.Equals("INSTALL-UPDATE.txt", StringComparison.OrdinalIgnoreCase));
-                var build = a.Entries.FirstOrDefault(e => string.Equals(Norm(e.FullName), u.prefix + "BUILD.txt", StringComparison.OrdinalIgnoreCase));
-                if (build != null)
-                    using (var r = new StreamReader(build.Open())) u.BuildLine = (r.ReadLine() ?? "").Trim();
-                else if (!u.IsPatch)
-                {
-                    // a fork of larp (as GimzzyLarpV4.0.4.zip) brings no BUILD.txt: one is written for it, named after
-                    // the zip, so the old one doesn't go on naming the larp it replaced
-                    u.IsFork = true;
-                    u.BuildLine = ForkLine(Path.GetFileName(zip));
-                }
-                return u;
-            }
+            error = null;
+            bool folder = Directory.Exists(path);
+            string name = Path.GetFileName(path.TrimEnd('\\'));
+            if (folder && FolderProblem(path, root) is string problem) { error = problem; return null; }
+            PackageUpdate u;
+            try { u = Read(path); }
+            catch (Exception ex) { error = (folder ? L.T("Couldn't read that folder:") : L.T("Couldn't read that zip:")) + " " + ex.Message; return null; }
+            if (u == null) { error = L.F("{0} holds no larp: there is no larp.exe in it.", name); return null; }
+            if (u.IsPatch) { error = L.F("{0} only updates an installed larp. Choose the FULL zip.", name); return null; }
+            return u;
         }
 
-        /// <summary>A full package without a BUILD.txt: a fork of larp. Ignition writes a BUILD.txt for it (<see cref="ForkLine"/>).</summary>
+        /// <summary>larp next to Ignition before it is installed: the zips beside it, and the folders beside it with a
+        /// larp.exe in them (two folders deep at most, as an unzipped "Larp-dilih-1.2.3\larp-dilih-7c3d00a2f\bin\"),
+        /// newest first. Patches (update-only zips) aren't listed.</summary>
+        public static List<PackageUpdate> FindNear(string folder)
+        {
+            var found = new List<(PackageUpdate u, DateTime at)>();
+            try
+            {
+                foreach (string z in Directory.GetFiles(folder, "*.zip"))
+                    try { var u = Read(z); if (u != null && !u.IsPatch) found.Add((u, File.GetLastWriteTimeUtc(z))); } catch { }
+                foreach (string d in Directory.GetDirectories(folder))
+                {
+                    string name = Path.GetFileName(d);
+                    if (UserTop.Contains(name, StringComparer.OrdinalIgnoreCase) || name.Equals("bin", StringComparison.OrdinalIgnoreCase)
+                        || (File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0) continue;
+                    string exe = LarpExeWithin(d, 3);
+                    if (exe == null || FolderProblem(d, folder) != null) continue;
+                    try { var u = Read(d); if (u != null && !u.IsPatch) found.Add((u, File.GetLastWriteTimeUtc(exe))); } catch { }
+                }
+            }
+            catch { }
+            return found.OrderByDescending(f => f.at).Select(f => f.u).ToList();
+        }
+
+        /// <summary>A larp.exe in <paramref name="dir"/> or its folders, <paramref name="depth"/> levels down at most.</summary>
+        static string LarpExeWithin(string dir, int depth)
+        {
+            try
+            {
+                string exe = Path.Combine(dir, "larp.exe");
+                if (File.Exists(exe)) return exe;
+                if (depth == 0) return null;
+                foreach (string d in Directory.GetDirectories(dir))
+                {
+                    if (UserTop.Contains(Path.GetFileName(d), StringComparer.OrdinalIgnoreCase)) continue;
+                    if (LarpExeWithin(d, depth - 1) is string found) return found;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>Reads a zip's or a folder's layout; null if it holds no larp. Throws IOException while a zip is
+        /// still being copied in (it can't be opened yet).</summary>
+        public static PackageUpdate Read(string path)
+        {
+            bool folder = Directory.Exists(path);
+            return WithEntries(path, folder, entries => Detect(path, folder, entries));
+        }
+
+        static PackageUpdate Detect(string source, bool folder, List<Entry> entries)
+        {
+            string FileName(string rel) => rel.Substring(rel.LastIndexOf('/') + 1);
+            bool Mine(string rel) => UserTop.Contains(rel.Split('/')[0], StringComparer.OrdinalIgnoreCase); // an installed package's data\, cache\...
+            // larp.exe wherever it is, the one nearest the top; else a program that is larp under another name
+            var exe = entries.Where(e => !Mine(e.Rel) && FileName(e.Rel).Equals("larp.exe", StringComparison.OrdinalIgnoreCase))
+                             .OrderBy(e => e.Rel.Count(c => c == '/')).ThenBy(e => e.Rel.Length).FirstOrDefault()
+                   ?? entries.Where(e => !Mine(e.Rel) && e.Rel.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                                         && !FileName(e.Rel).Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase))
+                             .OrderBy(e => e.Rel.Count(c => c == '/')).ThenByDescending(e => e.Size).FirstOrDefault(LooksLikeLarp);
+            if (exe == null) return null;
+            string dir = exe.Rel.Contains("/") ? exe.Rel.Substring(0, exe.Rel.LastIndexOf('/')) : "";
+            string dirName = dir.Substring(dir.LastIndexOf('/') + 1);
+            var u = new PackageUpdate { ZipPath = source, IsFolder = folder, ExeFound = exe.Rel.Replace('/', '\\') };
+            if (dirName.Equals("bin", StringComparison.OrdinalIgnoreCase))
+            {
+                u.prefix = dir.Substring(0, dir.Length - 3); // "GimzzyLarpV4/" or ""
+                u.exeRel = "bin/" + FileName(exe.Rel);
+            }
+            else
+            {
+                // larp.exe with its files around it and no bin\: that folder is the package's top, its files go into bin\
+                u.Flat = true;
+                u.prefix = dir.Length > 0 ? dir + "/" : "";
+                u.exeRel = FileName(exe.Rel);
+            }
+            Entry At(string rel) => entries.FirstOrDefault(e => e.Rel.Equals(u.prefix + rel, StringComparison.OrdinalIgnoreCase));
+            string FirstLine(Entry e)
+            {
+                try { using (var r = new StreamReader(e.Open())) return (r.ReadLine() ?? "").Trim(); } catch { return ""; }
+            }
+            string bin = u.Flat ? "" : "bin/";
+            u.IsPatch = !folder && Path.GetFileNameWithoutExtension(source).EndsWith("-UPDATE", StringComparison.OrdinalIgnoreCase)
+                        || entries.Any(e => FileName(e.Rel).Equals("INSTALL-UPDATE.txt", StringComparison.OrdinalIgnoreCase));
+            var script = At(bin + "launch.ps1");
+            if (script != null && script.Size < 4 << 20)
+                try { using (var r = new StreamReader(script.Open())) u.LaunchScript = r.ReadToEnd(); } catch { }
+            u.HasExtraEnv = At(bin + "extra-env.txt") != null;
+            var build = At("BUILD.txt");
+            if (build != null) u.BuildLine = FirstLine(build);
+            // larp's own builds say so in BUILD.txt's first line ("LARP v1.2.4 - Windows NVIDIA", "... built 2026-12-05
+            // 05:57:42"). A full package whose BUILD.txt doesn't (DelusionFix's "DelusionFix v1.6.0", larp-dilih's
+            // "larp-dilih tester package ..."), or that has none (GimzzyLarpV4), is a fork of larp
+            if (!u.IsPatch && ForkName(u.BuildLine) != null)
+            {
+                u.IsFork = true; // a fork Ignition installed before (the folder of another Ignition): its line stays
+                u.ForkBuild = null;
+                u.NamedFrom = "BUILD.txt";
+            }
+            else if (!u.IsPatch && LarpVersion(u.BuildLine) == null && BuiltAt(u.BuildLine) == null)
+            {
+                // a line is written for it into BUILD.txt, above its own, naming it, so a BUILD.txt that isn't larp's
+                // isn't read as larp's and none left behind goes on naming the larp it replaced. Its name and version
+                // from the zip's or folder's name ("GimzzyLarpV4.0.4", "Larp-dilih-1.2.3"), else from the folder holding
+                // it; a version the name lacks from its BUILD.txt ("DelusionFix v1.6.0") or its notes
+                u.IsFork = true;
+                u.ForkBuild = build == null ? "" : ReadAll(build);
+                string sourceName = folder ? Path.GetFileName(Path.GetFullPath(source).TrimEnd('\\')) : Path.GetFileNameWithoutExtension(source);
+                var (name, version) = NameAndVersion(sourceName);
+                u.NamedFrom = folder ? "folder" : "zip";
+                if (name == null && u.prefix.Length > 0)
+                {
+                    (name, version) = NameAndVersion(u.prefix.TrimEnd('/').Split('/').Last());
+                    u.NamedFrom = "folder";
+                }
+                if (version == null && VersionIn(u.BuildLine) is string fromBuild)
+                {
+                    version = fromBuild;
+                    u.NamedFrom += "+BUILD.txt";
+                }
+                if (version == null)
+                    foreach (var note in entries.Where(e => e.Rel.StartsWith(u.prefix, StringComparison.OrdinalIgnoreCase) && e.Rel.IndexOf('/', u.prefix.Length) < 0
+                                                         && Regex.IsMatch(FileName(e.Rel), @"^(CHANGES|CHANGELOG|README|VERSION)[^/]*\.(txt|md)$", RegexOptions.IgnoreCase)))
+                    {
+                        // a "v1.2" in its first line, or a changelog's first "## 1.2.3" heading
+                        string text = ReadAll(note, 8000);
+                        var m = Regex.Match(text.Split('\n')[0], @"(?<![\w.])[vV](\d+(?:\.\d+){0,3})\b");
+                        if (!m.Success) m = Regex.Match(text, @"^#+\s*\[?[vV]?(\d+\.\d+(?:\.\d+){0,2})\b", RegexOptions.Multiline);
+                        if (!m.Success) continue;
+                        version = m.Groups[1].Value;
+                        u.NamedFrom += "+" + FileName(note.Rel);
+                        break;
+                    }
+                u.BuildLine = (name ?? "larp fork") + (version != null ? " v" + version : "") + ForkMark + Path.GetFileName(Path.GetFullPath(source).TrimEnd('\\'));
+            }
+            // larp's runtime libraries the package doesn't bring (DelusionFix leaves them to its configure.cmd)
+            u.Missing = Runtime.Where(r => !entries.Any(e => e.Rel.Equals(u.prefix + bin + r, StringComparison.OrdinalIgnoreCase))).ToList();
+            return u;
+        }
+
+        static string ReadAll(Entry e, int max = 64 * 1024)
+        {
+            try
+            {
+                using (var r = new StreamReader(e.Open()))
+                {
+                    var buf = new char[max];
+                    int n = r.ReadBlock(buf, 0, max);
+                    return new string(buf, 0, n);
+                }
+            }
+            catch { return ""; }
+        }
+
+        /// <summary>The first version a line names ("DelusionFix v1.6.0" gives 1.6.0), or null.</summary>
+        static string VersionIn(string line)
+        {
+            var m = Regex.Match(line ?? "", @"(?<![\w.])[vV]?(\d+\.\d+(?:\.\d+){0,2})(?![\w.])");
+            return m.Success ? m.Groups[1].Value : null;
+        }
+
+        /// <summary>The libraries larp.exe needs beside it in bin\ (larp's packages bring them all). A package without
+        /// some of them gets those of the larp it replaces.</summary>
+        static readonly string[] Runtime = { "SDL3.dll", "D3D12/D3D12Core.dll", "D3D12/d3d12SDKLayers.dll" };
+        /// <summary>The fork's own BUILD.txt, kept below the line Ignition writes ("" when it has none).</summary>
+        string ForkBuild = "";
+        /// <summary>The folder's data\ (saves and settings) was copied in too.</summary>
+        public bool BroughtSaves { get; private set; }
+        /// <summary>Which of <see cref="Runtime"/> the package doesn't bring.</summary>
+        public List<string> Missing { get; private set; } = new List<string>();
+
+        /// <summary>A name with its version at the end, as zips and folders of forks are named: "GimzzyLarpV4.0.4" is
+        /// (GimzzyLarp, 4.0.4), "my-larp-2.1" is (my-larp, 2.1), "larp fork" is (larp fork, null). A name without
+        /// letters is (null, ...).</summary>
+        public static (string name, string version) NameAndVersion(string text)
+        {
+            string t = Regex.Replace(text ?? "", @"\s*\(\d+\)$", "").Trim();          // a second download's " (1)"
+            t = Regex.Replace(t, @"[\s._-]+(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}$", "");          // a commit's ("-7c3d00a2f")
+            t = Regex.Replace(t, @"(?:[\s._-]*(?:FULL|windows|win64|x64|nvidia|amd))+$", "", RegexOptions.IgnoreCase).Trim();
+            var m = Regex.Match(t, @"^(.*?)[\s._-]*[vV]?(\d+(?:\.\d+){0,3})$");
+            string name = m.Success ? m.Groups[1].Value : t, version = m.Success ? m.Groups[2].Value : null;
+            name = name.Trim(' ', '-', '_', '.');
+            if (!Regex.IsMatch(name, "[A-Za-z]")) return (null, version);
+            return (name, version);
+        }
+
+        /// <summary>A full package whose BUILD.txt isn't larp's, or that has none: a fork of larp. Ignition writes a line
+        /// naming it at the top of its BUILD.txt.</summary>
         public bool IsFork { get; private set; }
 
-        const string ForkMark = " - a larp fork without a BUILD.txt, installed by Ignition from ";
+        /// <summary>Between a fork's name and the zip or folder it came from, in the line Ignition writes. Ignition 1.6.7
+        /// wrote the second; both are read.</summary>
+        const string ForkMark = " - a larp fork, installed by Ignition from ";
+        static readonly string[] ForkMarks = { ForkMark, " - a larp fork without a BUILD.txt, installed by Ignition from " };
 
-        /// <summary>The BUILD.txt line Ignition writes for a fork: "GimzzyLarpV4.0.4 - a larp fork ... from GimzzyLarpV4.0.4.zip".</summary>
-        static string ForkLine(string zipName)
+        static int MarkAt(string line, out int length)
         {
-            string name = Regex.Replace(Path.GetFileNameWithoutExtension(zipName), @"\s*\(\d+\)$", "").Trim(); // a second download's " (1)"
-            return (name.Length > 0 ? name : "larp fork") + ForkMark + zipName;
+            foreach (string m in ForkMarks)
+            {
+                int i = (line ?? "").IndexOf(m, StringComparison.Ordinal);
+                if (i > 0) { length = m.Length; return i; }
+            }
+            length = 0;
+            return -1;
         }
 
-        /// <summary>The fork's name a BUILD.txt line Ignition wrote for a fork gives ("GimzzyLarpV4.0.4"), or null for any other line.</summary>
+        /// <summary>The fork's version in a line Ignition wrote for it ("GimzzyLarp v4.0.4 - ..." gives 4.0.4), or null.</summary>
+        public static Version ForkVersion(string buildLine)
+        {
+            string n = ForkName(buildLine);
+            var m = Regex.Match(n ?? "", @"[vV]?(\d+(?:\.\d+){0,3})$");
+            if (!m.Success) return null;
+            string v = m.Groups[1].Value.Contains(".") ? m.Groups[1].Value : m.Groups[1].Value + ".0";
+            return Version.TryParse(v, out var x) ? x : null;
+        }
+
+        /// <summary>Compares versions with missing parts as 0 (4.0 is 4.0.0, which Version itself doesn't see).</summary>
+        public static int Compare(Version a, Version b)
+        {
+            Version Full(Version v) => new Version(v.Major, v.Minor, Math.Max(0, v.Build), Math.Max(0, v.Revision));
+            return Full(a).CompareTo(Full(b));
+        }
+
+        /// <summary>The fork's name without its version, to tell whether two lines name the same fork ("gimzzylarp").</summary>
+        public static string ForkBase(string buildLine)
+        {
+            string n = ForkName(buildLine);
+            return n == null ? null : NameAndVersion(n).name?.ToLowerInvariant() ?? n.ToLowerInvariant();
+        }
+
+        /// <summary>What was found in the zip or folder, line by line, for the question before it is installed.</summary>
+        public string Findings(Package pkg = null)
+        {
+            var lines = new List<string> { L.F("larp.exe: {0}", ExeFound) };
+            if (Flat) lines.Add(L.T("It has no bin\\ folder: the files around larp.exe go into bin\\."));
+            if (IsFork)
+            {
+                string from = string.Join(" " + L.T("and") + " ", (NamedFrom ?? "").Split('+').Select(n =>
+                    n == "zip" ? L.T("the zip's name") : n == "folder" ? L.T("the folder's name") : n));
+                lines.Add(ForkBuild == null ? L.F("Build: {0}, a larp fork, from its BUILD.txt.", ForkName(BuildLine))
+                        : ForkBuild.Length == 0 ? L.F("Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.", ForkName(BuildLine), from)
+                        : L.F("Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.", ForkName(BuildLine), from));
+            }
+            else lines.Add(L.F("Build: {0}, from its BUILD.txt.", Describe(BuildLine) ?? BuildLine));
+            if (Missing.Count > 0 && !IsPatch)
+            {
+                string names = string.Join(", ", Missing.Select(m => m.Replace('/', '\\')));
+                lines.Add(pkg != null && Missing.All(m => File.Exists(Path.Combine(pkg.Bin, m.Replace('/', '\\'))))
+                    ? L.F("It brings no {0}: those of your larp are kept.", names)
+                    : L.F("It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\\) once after installing.", names));
+            }
+            if (LaunchScript.Length > 0)
+            {
+                var names = ForkLaunch.Switches(LaunchScript);
+                lines.Add(names.Count > 0
+                    ? L.F("Launch script (bin\\launch.ps1): its switches are passed too, as options.ini sets them: {0}.", string.Join(", ", names))
+                    : L.T("Launch script (bin\\launch.ps1): it sets nothing Ignition doesn't set itself."));
+            }
+            if (HasExtraEnv) lines.Add(L.T("bin\\extra-env.txt: its LARP_ lines are passed too."));
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>The fork's name a BUILD.txt line Ignition wrote for a fork gives ("GimzzyLarp v4.0.4"), or null for any other line.</summary>
         public static string ForkName(string buildLine)
         {
-            int i = (buildLine ?? "").IndexOf(ForkMark, StringComparison.Ordinal);
+            int i = MarkAt(buildLine, out _);
             return i > 0 ? buildLine.Substring(0, i) : null;
         }
 
-        /// <summary>The zip a fork was installed from, as that line names it ("GimzzyLarpV4.0.4.zip"), or null. A fork from
-        /// GitHub has a new release when its zip has another name.</summary>
+        /// <summary>The zip (or folder) a fork was installed from, as that line names it ("GimzzyLarpV4.0.4.zip"), or
+        /// null. A fork from GitHub whose versions can't be compared has a new release when its zip has another name.</summary>
         public static string ForkZip(string buildLine)
         {
-            int i = (buildLine ?? "").IndexOf(ForkMark, StringComparison.Ordinal);
-            return i > 0 ? buildLine.Substring(i + ForkMark.Length).Trim() : null;
+            int i = MarkAt(buildLine, out int len);
+            return i > 0 ? buildLine.Substring(i + len).Trim() : null;
         }
 
         static string Norm(string p) => p.Replace('\\', '/').TrimStart('/');
@@ -183,6 +501,38 @@ namespace Ignition
             return Path.Combine(parts); // bin\..., assets\..., scripts\..., launcher\...
         }
 
+        /// <summary>Where a file of a package without a bin\ folder goes: its notes, options.ini and .cmd files where
+        /// larp's own go, and larp.exe's other files (DLLs, folders) into bin\ beside it.</summary>
+        static string FlatTarget(string rel)
+        {
+            string[] parts = rel.Split('/');
+            string name = parts[0], ext = Path.GetExtension(name).ToLowerInvariant();
+            if (UserTop.Contains(name, StringComparer.OrdinalIgnoreCase)) return null;
+            if (parts.Length == 1)
+            {
+                if (UserFiles.Contains(name, StringComparer.OrdinalIgnoreCase)) return null;
+                if (name.Equals("Launcher.exe", StringComparison.OrdinalIgnoreCase)) return null; // another copy of Ignition
+                if (ext == ".cmd" || ext == ".bat" || ext == ".md" || name.Equals("options.ini", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("BUILD.txt", StringComparison.OrdinalIgnoreCase)
+                    || Regex.IsMatch(name, @"^(README|CHANGES|CHANGELOG|LICENSE|VERSION)", RegexOptions.IgnoreCase))
+                    return Target(rel);
+            }
+            return Path.Combine(new[] { "bin" }.Concat(parts).ToArray());
+        }
+
+        /// <summary>Why a folder can't be installed from, or null: Ignition's own folder, one holding it, or one
+        /// inside the folders an update replaces would be moved away while it is read.</summary>
+        public static string FolderProblem(string folder, string root)
+        {
+            string f = Path.GetFullPath(folder).TrimEnd('\\') + "\\", r = Path.GetFullPath(root).TrimEnd('\\') + "\\";
+            if (r.StartsWith(f, StringComparison.OrdinalIgnoreCase))
+                return L.T("That folder is Ignition's own, or holds it. Choose the folder the fork is in.");
+            foreach (string inside in new[] { "bin", ".update", ".update-old" })
+                if (f.StartsWith(r + inside + "\\", StringComparison.OrdinalIgnoreCase))
+                    return L.T("That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.");
+            return null;
+        }
+
         /// <summary>The outcome: whether Launcher.exe itself was replaced (it takes effect at the next start).</summary>
         public sealed class Result { public bool LauncherReplaced; public int Files; }
 
@@ -205,27 +555,33 @@ namespace Ignition
 
             // 1. unpack everything into .update\, laid out the tidy way
             say(L.T("Unpacking the update…"));
-            using (var a = ZipFile.OpenRead(ZipPath))
+            if (IsFolder && FolderProblem(ZipPath, root) is string problem) throw new InvalidDataException(problem);
+            WithEntries(ZipPath, IsFolder, entries =>
             {
-                foreach (var e in a.Entries)
+                foreach (var e in entries)
                 {
-                    string rel = Norm(e.FullName);
+                    string rel = e.Rel;
                     if (!rel.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
                     rel = rel.Substring(prefix.Length);
-                    if (rel.Length == 0 || rel.EndsWith("/")) continue; // folders
-                    string t = Target(rel);
+                    if (rel.Length == 0) continue;
+                    string t = rel.Equals(exeRel, StringComparison.OrdinalIgnoreCase) ? Path.Combine("bin", "larp.exe") // larp under another name too
+                             : Flat ? FlatTarget(rel) : Target(rel);
                     if (t == null) continue;
                     string dest = Path.Combine(stage, t);
                     if (!Path.GetFullPath(dest).StartsWith(stage + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue; // no ..\ tricks
+                    if (targets.Contains(t, StringComparer.OrdinalIgnoreCase)) continue; // a second larp.exe beside a renamed one
                     Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                    e.ExtractToFile(dest, true);
+                    using (var from = e.Open())
+                    using (var to = new FileStream(dest, FileMode.Create, FileAccess.Write))
+                        from.CopyTo(to);
                     if (t.StartsWith("scripts" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && parts1(rel))
-                        PointScriptAtBin(dest);
+                        PointScriptAtBin(dest, Flat);
                     if (t.Equals("options.ini", StringComparison.OrdinalIgnoreCase)) newOptions = true;
                     if (t.Equals("README.txt", StringComparison.OrdinalIgnoreCase)) newReadme = true;
                     targets.Add(t);
                 }
-            }
+                return 0;
+            });
             if (!File.Exists(Path.Combine(stage, "bin", "larp.exe"))) throw new InvalidDataException("The zip has no bin\\larp.exe.");
             if (IsPatch && !File.Exists(pkg.LarpExe))
                 throw new InvalidDataException(Path.GetFileName(ZipPath) + " only updates an installed larp. Use the FULL zip to install it.");
@@ -237,10 +593,28 @@ namespace Ignition
                 if (mine.Count > 0) Package.WriteIni(Path.Combine(stage, "options.ini"), mine);
             }
             if (newReadme) TidyReadme(Path.Combine(stage, "README.txt"));
-            if (IsFork)
+            if (IsFork && ForkBuild != null)
             {
-                File.WriteAllText(Path.Combine(stage, "BUILD.txt"), BuildLine + "\r\n", Utf8);
-                targets.Add("BUILD.txt");
+                File.WriteAllText(Path.Combine(stage, "BUILD.txt"), BuildLine + "\r\n" + (ForkBuild.Length > 0 ? "\r\n" + ForkBuild.TrimEnd() + "\r\n" : ""), Utf8);
+                if (!targets.Contains("BUILD.txt", StringComparer.OrdinalIgnoreCase)) targets.Add("BUILD.txt");
+            }
+            // the runtime libraries a package leaves out (to be downloaded by its own configure.cmd): those of the larp
+            // it replaces, which larp.exe can't start without
+            if (!IsPatch)
+                foreach (string r in Missing)
+                {
+                    string from = Path.Combine(pkg.Bin, r.Replace('/', '\\')), to = Path.Combine(stage, "bin", r.Replace('/', '\\'));
+                    if (!File.Exists(from) || File.Exists(to)) continue;
+                    Directory.CreateDirectory(Path.GetDirectoryName(to));
+                    File.Copy(from, to);
+                }
+            // VISE, the mods' files and ReShade live in bin\, which goes as a whole: kept, they come along
+            if (!IsPatch && KeepMods && Directory.Exists(pkg.Bin))
+            {
+                string newBin = Path.Combine(stage, "bin");
+                Vise.CarryOver(pkg.Bin, newBin);
+                new ModInstaller(pkg.Larp, () => null).CarryOver(newBin); // larp's mods, with Darner chosen too
+                ReShade.CarryOver(pkg.Bin, newBin);
             }
 
             // 2. move the old files aside and the new ones in; on any failure, put everything back
@@ -309,7 +683,27 @@ namespace Ignition
 
             // 3. the leftovers (the old Launcher.exe stays in .update-old\ while it runs; the next start clears it)
             Cleanup(root);
-            if (!KeepZip)
+            // a larp folder that was played from has its saves and settings in data\: brought along when there are
+            // none here yet (the first start); otherwise Saves > Transfer saves is the way, which asks first
+            if (IsFolder)
+                try
+                {
+                    string from = Path.Combine(Path.GetFullPath(ZipPath), prefix.Replace('/', '\\'), "data"), to = Path.Combine(root, "data");
+                    bool empty = !Directory.Exists(to) || !Directory.EnumerateFiles(to, "*", SearchOption.AllDirectories).Any();
+                    if (Directory.Exists(from) && empty && Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories).Any())
+                    {
+                        say(L.T("Copying its saves and settings…"));
+                        foreach (string f in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+                        {
+                            string dest = Path.Combine(to, f.Substring(from.Length).TrimStart('\\'));
+                            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                            File.Copy(f, dest, false);
+                        }
+                        BroughtSaves = true;
+                    }
+                }
+                catch (Exception ex) { say(L.T("Its saves couldn't be copied:") + " " + ex.Message); }
+            if (!KeepZip && !IsFolder) // a folder is only ever copied from
             try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(ZipPath, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
                                                                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); }
             catch { }
@@ -350,9 +744,11 @@ namespace Ignition
         }
 
         /// <summary>A .cmd from the package's top runs %~dp0bin\...; in scripts\ that is %~dp0..\bin\....</summary>
-        static void PointScriptAtBin(string path)
+        static void PointScriptAtBin(string path, bool flat = false)
         {
             string s = File.ReadAllText(path);
+            // a package without bin\: its .cmd files point at the files beside them, now in bin\
+            if (flat) s = Regex.Replace(s, @"%~dp0(?!\.\.\\)(?!bin\\)", @"%~dp0..\bin\", RegexOptions.IgnoreCase);
             File.WriteAllText(path, Regex.Replace(s, @"%~dp0bin\\", @"%~dp0..\bin\", RegexOptions.IgnoreCase), Encoding.Default);
         }
 

@@ -3339,3 +3339,384 @@ Tout autre fork empaqueté comme larp, avec bin\larp.exe dans son zip : install�
 
 The fork's zip
 Le zip du fork
+
+none
+aucun
+
+FORK ON GITHUB
+FORK SUR GITHUB
+
+Is your fork not on GitHub? Choose a zip
+Ton fork n'est pas sur GitHub ? Choisis un zip
+
+Updates come from {0}. Its zips must hold bin\larp.exe like larp's. Picking larp goes back to {1}.
+Les mises à jour viennent de {0}. Ses zips doivent contenir bin\larp.exe comme ceux de larp. Choisir larp revient à {1}.
+
+{0} is installed from a zip. A newer one installs the same way: choose it below, or put it next to {1}.
+{0} est installé depuis un zip. Un plus récent s'installe de la même façon : choisis-le ci-dessous ou mets-le à côté de {1}.
+
+Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.
+Tape le dépôt GitHub d'un fork de larp sous la forme owner/name, ou colle son lien, puis appuie sur Utiliser. Ignition cherche sa version la plus récente et propose de l'installer à la place de la tienne ; tes sauvegardes sont copiées avant.
+
+Updates come from larp again. Check now in Settings offers its newest release.
+Les mises à jour viennent de nouveau de larp. Vérifier maintenant dans les Réglages propose sa version la plus récente.
+
+Your saves, settings, options and game folder are kept, and so is the zip.
+Tes sauvegardes, réglages, options et dossier du jeu sont conservés, et le zip aussi.
+
+Install a fork from a zip or folder
+Installer un fork depuis un zip ou un dossier
+
+Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.
+Choisis le zip du fork, ou le dossier où il a été décompressé. Un zip posé à côté de {0} est aussi installé dès qu'il apparaît.
+
+HOW IGNITION READS A FORK
+COMMENT IGNITION LIT UN FORK
+
+larp.exe is looked for anywhere in it: in a bin\ folder, or with its files around it. Each file goes where Ignition keeps larp's own.
+larp.exe est cherché partout dedans : dans un dossier bin\, ou avec ses fichiers autour. Chaque fichier va là où Ignition range ceux de larp.
+
+Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes.
+Sa version vient de son BUILD.txt. Un fork dont le BUILD.txt n'est pas celui de larp, ou qui n'en a pas, est nommé d'après le nom du zip ou du dossier, ou ses notes.
+
+Its launch script (bin\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\extra-env.txt's.
+Son script de lancement (bin\launch.ps1) est lu, jamais exécuté : les options qu'il donnerait à larp depuis options.ini sont passées par Ignition, et celles de bin\extra-env.txt aussi.
+
+Choose folder…
+Choisir un dossier…
+
+The folder the fork is in (the one with larp.exe or its bin\ folder)
+Le dossier où est le fork (celui avec larp.exe ou son dossier bin\)
+
+Choose a folder
+Choisis un dossier
+
+Yours: {0}\nIn the folder: {1}
+Le tien : {0}\nDans le dossier : {1}
+
+Your saves, settings, options and game folder are kept, and so is the folder.
+Tes sauvegardes, réglages, options et dossier du jeu sont gardés, et le dossier aussi.
+
+Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.
+Les mises à jour viennent de {0}, quelle que soit l'organisation de ses zips. Choisir larp revient à {1}.
+
+{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.
+{0} est installé depuis un zip ou un dossier. Un plus récent s'installe de la même façon : choisis-le ci-dessous, ou pose son zip à côté de {1}.
+
+The builds of larp below are community versions, not the official build.
+Les builds de larp ci-dessous sont des versions communautaires, pas la build officielle.
+
+larp: a build of larp from its GitHub releases, the one for your {0} graphics card. Pick which: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) or dilih ({4}).
+larp : une build de larp depuis ses releases GitHub, celle pour ta carte graphique {0}. Choisis laquelle : CNF ({1}), LarpCity ({2}), DelusionFix ({3}) ou dilih ({4}).
+
+Custom: a fork of larp, from its GitHub repository, a zip or a folder.
+Personnalisé : un fork de larp, depuis son dépôt GitHub, un zip ou un dossier.
+
+An installation of larp was found next to Ignition:
+Une installation de larp a été trouvée à côté d'Ignition :
+
+Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\) too if it has some; the folder itself is left as it is.
+Veux-tu l'utiliser ? Ses fichiers sont copiés dans le dossier d'Ignition, ses sauvegardes et réglages (data\) aussi s'il y en a ; le dossier lui-même reste tel quel.
+
+Do you want to use it? It is installed into Ignition's folder; the zip is left as it is.
+Veux-tu l'utiliser ? Elle est installée dans le dossier d'Ignition ; le zip reste tel quel.
+
+larp found
+larp trouvé
+
+No, see other options
+Non, voir les autres options
+
+Use it
+L'utiliser
+
+Install the fork?
+Installer le fork ?
+
+That folder holds too many files to be a larp. Choose the folder the fork is in.
+Ce dossier contient trop de fichiers pour être un larp. Choisis le dossier où est le fork.
+
+Couldn't read that folder:
+Impossible de lire ce dossier :
+
+{0} holds no larp: there is no larp.exe in it.
+{0} ne contient pas de larp : il n'y a pas de larp.exe dedans.
+
+larp.exe: {0}
+larp.exe : {0}
+
+It has no bin\ folder: the files around larp.exe go into bin\.
+Il n'a pas de dossier bin\ : les fichiers autour de larp.exe vont dans bin\.
+
+and
+et
+
+the zip's name
+le nom du zip
+
+the folder's name
+le nom du dossier
+
+Build: {0}, a larp fork, from its BUILD.txt.
+Build : {0}, un fork de larp, d'après son BUILD.txt.
+
+Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.
+Build : {0}. Il n'a pas de BUILD.txt, donc Ignition le nomme d'après {1}.
+
+Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.
+Build : {0}. Son BUILD.txt n'est pas celui de larp, c'est donc un fork ; Ignition le nomme d'après {1}.
+
+Build: {0}, from its BUILD.txt.
+Build : {0}, d'après son BUILD.txt.
+
+It brings no {0}: those of your larp are kept.
+Il n'apporte pas {0} : ceux de ton larp sont gardés.
+
+It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\) once after installing.
+Il n'apporte pas {0}, dont larp a besoin pour démarrer : lance son configure.cmd (dans scripts\) une fois après l'installation.
+
+Launch script (bin\launch.ps1): its switches are passed too, as options.ini sets them: {0}.
+Script de lancement (bin\launch.ps1) : ses options sont aussi passées, comme options.ini les règle : {0}.
+
+Launch script (bin\launch.ps1): it sets nothing Ignition doesn't set itself.
+Script de lancement (bin\launch.ps1) : il ne règle rien qu'Ignition ne règle pas déjà.
+
+bin\extra-env.txt: its LARP_ lines are passed too.
+bin\extra-env.txt : ses lignes LARP_ sont aussi passées.
+
+That folder is Ignition's own, or holds it. Choose the folder the fork is in.
+Ce dossier est celui d'Ignition, ou le contient. Choisis le dossier où est le fork.
+
+That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.
+Ce dossier est dans le larp qu'Ignition lance, que l'installation remplace. Copie-le d'abord ailleurs.
+
+Copying its saves and settings…
+Copie de ses sauvegardes et réglages…
+
+Its saves couldn't be copied:
+Ses sauvegardes n'ont pas pu être copiées :
+
+Mod browser
+Navigateur de mods
+
+ReShade is being set up. Play when it's done.
+ReShade est en cours d'installation. Joue quand c'est fini.
+
+INSTALL RESHADE
+INSTALLER RESHADE
+
+TURN OFF
+DÉSACTIVER
+
+TURN ON
+ACTIVER
+
+OPEN ITS FOLDER
+OUVRIR SON DOSSIER
+
+UNINSTALL
+DÉSINSTALLER
+
+REINSTALL
+RÉINSTALLER
+
+UPDATE TO {0}
+METTRE À JOUR VERS {0}
+
+LOOK
+RENDU
+
+Sharper
+Plus net
+
+Vivid
+Vif
+
+Cinematic
+Cinéma
+
+My own
+Le mien
+
+No effects: ReShade is there, but the picture is the game's own.
+Aucun effet : ReShade est là, mais l'image est celle du jeu.
+
+Contrast Adaptive Sharpening: crisper edges and textures, most of all with an upscaler.
+Contrast Adaptive Sharpening : des bords et des textures plus nets, surtout avec un upscaler.
+
+Richer colours (Vibrance), a little more contrast (Curves) and light sharpening.
+Des couleurs plus riches (Vibrance), un peu plus de contraste (Curves) et une légère netteté.
+
+Filmic colours (Tonemap and Curves), a soft vignette and fine film grain.
+Des couleurs de film (Tonemap et Curves), un vignettage doux et un grain fin.
+
+ReShade's own preset (ReShadePreset.ini): the effects you switch on in its menu in the game.
+Le preset de ReShade lui-même (ReShadePreset.ini) : les effets que tu actives dans son menu en jeu.
+
+IN THE GAME
+EN JEU
+
+Set in the game
+Réglée en jeu
+
+Open ReShade's menu
+Ouvrir le menu de ReShade
+
+No key
+Aucune touche
+
+Effects on or off
+Effets activés ou non
+
+Screenshot
+Capture d'écran
+
+Show the frame rate in a corner (ReShade's own counter)
+Afficher les FPS dans un coin (le compteur de ReShade)
+
+Performance mode: the effects run faster, but can't be changed in the game
+Mode performance : les effets tournent plus vite, mais ne peuvent pas être changés en jeu
+
+ReShade's menu in the game sets every effect and its values; what you change there is saved into the look in use. Its controls are the mouse and keyboard: the controller stays the game's.
+Le menu de ReShade en jeu règle chaque effet et ses valeurs ; ce que tu y changes est enregistré dans le rendu utilisé. Il se pilote à la souris et au clavier : la manette reste au jeu.
+
+SCREENSHOTS
+CAPTURES D'ÉCRAN
+
+OPEN FOLDER
+OUVRIR LE DOSSIER
+
+CHANGE…
+CHANGER…
+
+EFFECT PACKAGES
+PAQUETS D'EFFETS
+
+The packages ReShade's own setup offers, each downloaded from its GitHub repository. The looks above use SweetFX's effects. A package you untick is taken out again.
+Les paquets que propose l'installeur de ReShade lui-même, chacun téléchargé depuis son dépôt GitHub. Les rendus ci-dessus utilisent les effets de SweetFX. Un paquet que tu décoches est retiré.
+
+ABOUT RESHADE
+À PROPOS DE RESHADE
+
+ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it beside {1} as dxgi.dll; it is never run outside the game. If the game doesn't start or its picture goes wrong with ReShade, turn it off here.
+ReShade est fait par crosire et ne fait partie ni d'Ignition ni de {0}. Ignition le télécharge depuis reshade.me et le place à côté de {1} sous le nom dxgi.dll ; il n'est jamais lancé hors du jeu. Si le jeu ne démarre pas ou si l'image déraille avec ReShade, désactive-le ici.
+
+{0} already has a dxgi.dll that isn't ReShade (another tool's). Ignition leaves it alone, so ReShade can't go in beside it.
+{0} contient déjà un dxgi.dll qui n'est pas ReShade (celui d'un autre outil). Ignition n'y touche pas, donc ReShade ne peut pas y aller.
+
+ReShade isn't installed. It draws effects over the game's picture: sharper, more colourful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}: Home opens its menu in the game.
+ReShade n'est pas installé. Il dessine des effets par-dessus l'image du jeu : plus nette, plus colorée ou plus cinéma. Ignition le télécharge depuis reshade.me et le règle pour {0} : Début ouvre son menu en jeu.
+
+ReShade {0} is installed and on. Home, or the key below, opens its menu in the game.
+ReShade {0} est installé et activé. Début, ou la touche ci-dessous, ouvre son menu en jeu.
+
+ReShade {0} is installed but off: the game starts without it.
+ReShade {0} est installé mais désactivé : le jeu démarre sans lui.
+
+ReShade {0} is out.
+ReShade {0} est sorti.
+
+ReShade saves screenshots (PNG) into {0}
+ReShade enregistre les captures (PNG) dans {0}
+
+Stop the game first: ReShade reads its settings when the game starts.
+Arrête d'abord le jeu : ReShade lit ses réglages au démarrage du jeu.
+
+Saved. ReShade uses it the next time the game starts.
+Enregistré. ReShade l'utilise au prochain lancement du jeu.
+
+Where ReShade saves its screenshots
+Où ReShade enregistre ses captures
+
+Couldn't set up ReShade:
+Impossible d'installer ReShade :
+
+Downloading {0}… {1}%
+Téléchargement de {0}… {1} %
+
+reshade.me didn't say which ReShade is the newest.
+reshade.me n'a pas indiqué quel ReShade est le plus récent.
+
+ReShade is installed with the Sharper look. Home opens its menu in the game.
+ReShade est installé avec le rendu Plus net. Début ouvre son menu en jeu.
+
+ReShade is installed. It's used the next time the game starts.
+ReShade est installé. Il est utilisé au prochain lancement du jeu.
+
+ReShade is on. It's used the next time the game starts.
+ReShade est activé. Il est utilisé au prochain lancement du jeu.
+
+ReShade is off: the game starts without it.
+ReShade est désactivé : le jeu démarre sans lui.
+
+Uninstall ReShade?
+Désinstaller ReShade ?
+
+ReShade, its settings, effects and looks are taken out of {0} and go to the Recycle Bin. The game starts without it.
+ReShade, ses réglages, ses effets et ses rendus sont retirés de {0} et vont dans la Corbeille. Le jeu démarre sans lui.
+
+ReShade is uninstalled.
+ReShade est désinstallé.
+
+The {0} look is set. It's used the next time the game starts.
+Le rendu {0} est choisi. Il est utilisé au prochain lancement du jeu.
+
+{0} is installed. Its effects are in ReShade's menu the next time the game starts.
+{0} est installé. Ses effets sont dans le menu de ReShade au prochain lancement du jeu.
+
+{0} is taken out.
+{0} est retiré.
+
+The look is None now: the others need its effects.
+Le rendu est maintenant Aucun : les autres ont besoin de ses effets.
+
+{0} already has a dxgi.dll that isn't ReShade. Take it out first.
+{0} contient déjà un dxgi.dll qui n'est pas ReShade. Retire-le d'abord.
+
+The download from reshade.me isn't ReShade.
+Le téléchargement depuis reshade.me n'est pas ReShade.
+
+{0} has no effects in it.
+{0} ne contient aucun effet.
+
+Keep your mods?
+Garder tes mods ?
+
+Installing this larp replaces bin\, where these are kept: {0}.
+Installer ce larp remplace bin\, où se trouvent : {0}.
+
+Update with mods: they come along into the new build, as they are.
+Mettre à jour avec les mods : ils passent dans le nouveau build tels quels.
+
+Update without mods: every mod is uninstalled and VISE and ReShade go with the old bin\. Install them again from Mods whenever you like.
+Mettre à jour sans les mods : chaque mod est désinstallé, VISE et ReShade partent avec l'ancien bin\. Réinstalle-les depuis Mods quand tu veux.
+
+Mods made for one larp build usually work on the next. If the game crashes after the update, update without them.
+Les mods faits pour un build de larp marchent en général sur le suivant. Si le jeu plante après la mise à jour, mets à jour sans eux.
+
+Update without mods
+Mettre à jour sans mods
+
+Update with mods
+Mettre à jour avec mods
+
+Not updated; nothing was changed.
+Pas de mise à jour ; rien n'a changé.
+
+Mods are off: the game starts without VISE, ReShade and every mod.
+Les mods sont désactivés : le jeu démarre sans VISE, ReShade ni aucun mod.
+
+ReShade {0} is off with the other mods (Mods on (VISE) is unticked). It comes back with them.
+ReShade {0} est désactivé avec les autres mods (« Mods activés (VISE) » n'est pas coché). Il revient avec eux.
+
+No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods) when the game starts.
+Pas encore de mods. Darner charge les fichiers .dll de son dossier de mods (%LOCALAPPDATA%\darner\mods) au démarrage du jeu.
+
+Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded.
+Les mods cochés sont chargés quand Darner démarre le jeu. Les autres restent dans son dossier de mods mais ne sont pas chargés.
+
+OPEN EFFECTS FOLDER
+OUVRIR LE DOSSIER DES EFFETS
+
+Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
+Tes propres effets (fichiers .fx, avec leurs .fxh) vont dans ce dossier : le menu de ReShade les affiche au prochain démarrage du jeu.

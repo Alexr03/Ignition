@@ -101,7 +101,7 @@ namespace Ignition
             head.AppendLine("Settings: " + console + ", " + frameRate + " fps" + (pkg.IsDarner ? "" : ", stream budget " + budget) + (intro ? ", intro" : ""));
             head.AppendLine("Game folder: " + (gameFolderOk ? "set, game_scarlett_master.exe found" : "not set or no game_scarlett_master.exe"));
             if (lastExit.HasValue) head.AppendLine("Last exit code: " + lastExit.Value);
-            if (!pkg.IsDarner) head.Append(ModsLine(pkg)); // mods load through VISE, in larp only
+            head.Append(ModsLine(pkg));
 
             var tail = new List<string>();
             try
@@ -134,19 +134,20 @@ namespace Ignition
             var sb = new StringBuilder();
             try
             {
-                bool vise = Vise.Installed(pkg);
+                bool vise = Vise.Installed(pkg), reshade = ReShade.Installed(pkg);
                 var mods = new ModInstaller(pkg, () => "").List();
-                if (!vise && mods.Count == 0) return "";
-                bool noMods = Package.ReadIni(pkg.LauncherIni).TryGetValue("no_mods", out string nm) && nm == "1";
+                if (!vise && !reshade && mods.Count == 0) return "";
+                bool noMods = !pkg.IsDarner && Package.ReadIni(pkg.LauncherIni).TryGetValue("no_mods", out string nm) && nm == "1";
                 var parts = new List<string>();
                 if (vise) parts.Add("VISE " + (Vise.InstalledVersion(pkg) ?? "?") + (Vise.Enabled(pkg) ? "" : " (off)"));
                 parts.AddRange(mods.Select(m => m.Name + (string.IsNullOrEmpty(m.Version) ? "" : " " + m.Version) + (m.Off ? " (off)" : "")));
+                if (reshade) parts.Add("ReShade " + (ReShade.InstalledVersion(pkg)?.ToString() ?? "?") + (ReShade.Enabled(pkg) ? "" : " (off)"));
                 sb.AppendLine("Mods: " + string.Join(", ", parts) + (noMods ? "; started without mods" : ""));
-                foreach (var log in new[] { Path.Combine(pkg.Bin, "vise.log"), Path.Combine(pkg.Root, "mods", "ViceHook.log") })
+                foreach (var log in new[] { Path.Combine(pkg.ModBin, "vise.log"), Path.Combine(pkg.ModsFolder, "ViceHook.log") })
                 {
                     var last = LastLines(log, 5);
                     if (last.Count == 0) continue;
-                    sb.AppendLine("--- end of " + log.Substring(pkg.Root.Length).TrimStart('\\') + " ---");
+                    sb.AppendLine("--- end of " + (log.StartsWith(pkg.Root + "\\", StringComparison.OrdinalIgnoreCase) ? log.Substring(pkg.Root.Length + 1) : Darner.Shown(log)) + " ---");
                     foreach (string l in last) sb.AppendLine(l.Length > 160 ? l.Substring(0, 160) + "…" : l);
                 }
             }

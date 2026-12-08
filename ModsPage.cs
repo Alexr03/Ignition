@@ -199,7 +199,7 @@ namespace Ignition
                 if (IsDisposed || !IsHandleCreated) return;
                 BeginInvoke((Action)(() => { viseLatest = t.Result ?? viseLatest; ShowVise(); AutoUpdateVise(); }));
             });
-            Task.Run(() => ModCatalog.Load(fresh)).ContinueWith(t =>
+            Task.Run(() => ModCatalog.Load(fresh, pkg.IsDarner)).ContinueWith(t =>
             {
                 if (IsDisposed || !IsHandleCreated) return;
                 BeginInvoke((Action)(() =>
@@ -263,7 +263,10 @@ namespace Ignition
             {
                 Vise.SetEnabled(pkg, viseOn.Checked);
                 installer.PauseAll(!viseOn.Checked); // and every mod with it, ViceHook mods in mods\ too
-                Say(viseOn.Checked ? L.T("Mods are on. They load the next time the game starts.") : L.T("Mods are off: the game starts without VISE and every mod."), Theme.Good);
+                bool reshade = ReShade.Installed(pkg);
+                ReShade.Pause(pkg, !viseOn.Checked); // and ReShade
+                Say(viseOn.Checked ? L.T("Mods are on. They load the next time the game starts.")
+                    : reshade ? L.T("Mods are off: the game starts without VISE, ReShade and every mod.") : L.T("Mods are off: the game starts without VISE and every mod."), Theme.Good);
                 Changed?.Invoke(this, EventArgs.Empty); UpdatesFound?.Invoke(mods.Count(HasUpdate));
             }
             catch (Exception ex) { Say(ex.Message, Theme.Bad); }

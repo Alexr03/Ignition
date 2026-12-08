@@ -3339,3 +3339,384 @@ larp gibi paketlenmiş, zip'inde bin\larp.exe olan başka her çatal: larp gibi 
 
 The fork's zip
 Çatalın zip'i
+
+none
+yok
+
+FORK ON GITHUB
+GITHUB'DAKİ ÇATAL
+
+Is your fork not on GitHub? Choose a zip
+Çatalın GitHub'da değil mi? Bir zip seç
+
+Updates come from {0}. Its zips must hold bin\larp.exe like larp's. Picking larp goes back to {1}.
+Güncellemeler {0} deposundan gelir. Zip'lerinde larp'ınkiler gibi bin\larp.exe olmalı. larp seçilince {1} deposuna dönülür.
+
+{0} is installed from a zip. A newer one installs the same way: choose it below, or put it next to {1}.
+{0} bir zip'ten yüklendi. Daha yenisi de aynı şekilde yüklenir: aşağıdan seç ya da {1} dosyasının yanına koy.
+
+Type the GitHub repository of a larp fork as owner/name, or paste its link, and press Use. Ignition looks up its newest release and offers to install it in place of yours; your saves are backed up first.
+Bir larp çatalının GitHub deposunu owner/name olarak yaz ya da bağlantısını yapıştır ve Kullan'a bas. Ignition en yeni sürümünü arar ve seninkinin yerine yüklemeyi önerir; kayıtların önce yedeklenir.
+
+Updates come from larp again. Check now in Settings offers its newest release.
+Güncellemeler yeniden larp'tan gelir. Ayarlar'daki Şimdi denetle en yeni sürümünü önerir.
+
+Your saves, settings, options and game folder are kept, and so is the zip.
+Kayıtların, ayarların, seçeneklerin ve oyun klasörün korunur, zip de öyle.
+
+Install a fork from a zip or folder
+Bir zip ya da klasörden çatal kur
+
+Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.
+Çatalın zip'ini ya da açıldığı klasörü seç. {0} yanına konan bir zip de belirir belirmez kurulur.
+
+HOW IGNITION READS A FORK
+IGNITION BİR ÇATALI NASIL OKUR
+
+larp.exe is looked for anywhere in it: in a bin\ folder, or with its files around it. Each file goes where Ignition keeps larp's own.
+larp.exe içinde her yerde aranır: bir bin\ klasöründe ya da dosyalarıyla yan yana. Her dosya, Ignition'ın larp'ın kendi dosyalarını tuttuğu yere gider.
+
+Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes.
+Sürümü BUILD.txt dosyasından gelir. BUILD.txt'si larp'ınki olmayan ya da hiç olmayan bir çatal, zip'in ya da klasörün adından veya notlarından adlandırılır.
+
+Its launch script (bin\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\extra-env.txt's.
+Başlatma betiği (bin\launch.ps1) okunur, asla çalıştırılmaz: options.ini'den larp'a vereceği anahtarları Ignition geçirir, bin\extra-env.txt'dekileri de.
+
+Choose folder…
+Klasör seç…
+
+The folder the fork is in (the one with larp.exe or its bin\ folder)
+Çatalın bulunduğu klasör (larp.exe'nin ya da bin\ klasörünün olduğu)
+
+Choose a folder
+Bir klasör seç
+
+Yours: {0}\nIn the folder: {1}
+Seninki: {0}\nKlasörde: {1}
+
+Your saves, settings, options and game folder are kept, and so is the folder.
+Kayıtların, ayarların, seçeneklerin ve oyun klasörün korunur, klasör de.
+
+Updates come from {0}, whatever the layout of its zips. Picking larp goes back to {1}.
+Güncellemeler, zip'lerinin düzeni ne olursa olsun {0} kaynağından gelir. larp'ı seçmek {1} kaynağına döner.
+
+{0} is installed from a zip or folder. A newer one installs the same way: choose it below, or put its zip next to {1}.
+{0} bir zip ya da klasörden kuruldu. Daha yenisi de aynı şekilde kurulur: aşağıda seç ya da zip'ini {1} yanına koy.
+
+The builds of larp below are community versions, not the official build.
+Aşağıdaki larp derlemeleri topluluk sürümleridir, resmi derleme değil.
+
+larp: a build of larp from its GitHub releases, the one for your {0} graphics card. Pick which: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) or dilih ({4}).
+larp: GitHub sürümlerinden bir larp derlemesi, {0} ekran kartın için olanı. Hangisi olduğunu seç: CNF ({1}), LarpCity ({2}), DelusionFix ({3}) ya da dilih ({4}).
+
+Custom: a fork of larp, from its GitHub repository, a zip or a folder.
+Özel: larp'ın bir çatalı, GitHub deposundan, bir zip'ten ya da bir klasörden.
+
+An installation of larp was found next to Ignition:
+Ignition'ın yanında bir larp kurulumu bulundu:
+
+Do you want to use it? Its files are copied into Ignition's folder, its saves and settings (data\) too if it has some; the folder itself is left as it is.
+Kullanmak ister misin? Dosyaları Ignition'ın klasörüne kopyalanır, varsa kayıtları ve ayarları (data\) da; klasörün kendisi olduğu gibi kalır.
+
+Do you want to use it? It is installed into Ignition's folder; the zip is left as it is.
+Kullanmak ister misin? Ignition'ın klasörüne kurulur; zip olduğu gibi kalır.
+
+larp found
+larp bulundu
+
+No, see other options
+Hayır, diğer seçenekleri göster
+
+Use it
+Kullan
+
+Install the fork?
+Çatal kurulsun mu?
+
+That folder holds too many files to be a larp. Choose the folder the fork is in.
+Bu klasörde bir larp olamayacak kadar çok dosya var. Çatalın bulunduğu klasörü seç.
+
+Couldn't read that folder:
+Bu klasör okunamadı:
+
+{0} holds no larp: there is no larp.exe in it.
+{0} larp içermiyor: içinde larp.exe yok.
+
+larp.exe: {0}
+larp.exe: {0}
+
+It has no bin\ folder: the files around larp.exe go into bin\.
+bin\ klasörü yok: larp.exe'nin yanındaki dosyalar bin\ içine gider.
+
+and
+ve
+
+the zip's name
+zip'in adı
+
+the folder's name
+klasörün adı
+
+Build: {0}, a larp fork, from its BUILD.txt.
+Derleme: {0}, bir larp çatalı, BUILD.txt dosyasına göre.
+
+Build: {0}. It has no BUILD.txt, so Ignition names it from {1}.
+Derleme: {0}. BUILD.txt'si yok, bu yüzden Ignition onu şuna göre adlandırır: {1}.
+
+Build: {0}. Its BUILD.txt isn't larp's, so it is a fork; Ignition names it from {1}.
+Derleme: {0}. BUILD.txt'si larp'ınki değil, yani bir çatal; Ignition onu şuna göre adlandırır: {1}.
+
+Build: {0}, from its BUILD.txt.
+Derleme: {0}, BUILD.txt dosyasına göre.
+
+It brings no {0}: those of your larp are kept.
+{0} getirmiyor: senin larp'ınınkiler korunur.
+
+It brings no {0}, which larp needs to start: run its configure.cmd (in scripts\) once after installing.
+larp'ın başlamak için ihtiyaç duyduğu {0} yok: kurduktan sonra bir kez configure.cmd'sini (scripts\ içinde) çalıştır.
+
+Launch script (bin\launch.ps1): its switches are passed too, as options.ini sets them: {0}.
+Başlatma betiği (bin\launch.ps1): anahtarları da options.ini'nin ayarladığı gibi geçirilir: {0}.
+
+Launch script (bin\launch.ps1): it sets nothing Ignition doesn't set itself.
+Başlatma betiği (bin\launch.ps1): Ignition'ın kendisinin ayarlamadığı hiçbir şeyi ayarlamaz.
+
+bin\extra-env.txt: its LARP_ lines are passed too.
+bin\extra-env.txt: LARP_ satırları da geçirilir.
+
+That folder is Ignition's own, or holds it. Choose the folder the fork is in.
+Bu klasör Ignition'ın kendisi ya da onu içeriyor. Çatalın bulunduğu klasörü seç.
+
+That folder is inside the larp Ignition runs, which the install replaces. Copy it somewhere else first.
+Bu klasör Ignition'ın çalıştırdığı ve kurulumun değiştireceği larp'ın içinde. Önce başka bir yere kopyala.
+
+Copying its saves and settings…
+Kayıtları ve ayarları kopyalanıyor…
+
+Its saves couldn't be copied:
+Kayıtları kopyalanamadı:
+
+Mod browser
+Mod tarayıcısı
+
+ReShade is being set up. Play when it's done.
+ReShade kuruluyor. Bitince oyna.
+
+INSTALL RESHADE
+RESHADE'İ KUR
+
+TURN OFF
+KAPAT
+
+TURN ON
+AÇ
+
+OPEN ITS FOLDER
+KLASÖRÜNÜ AÇ
+
+UNINSTALL
+KALDIR
+
+REINSTALL
+YENİDEN KUR
+
+UPDATE TO {0}
+{0} SÜRÜMÜNE GÜNCELLE
+
+LOOK
+GÖRÜNÜM
+
+Sharper
+Daha keskin
+
+Vivid
+Canlı
+
+Cinematic
+Sinematik
+
+My own
+Benimki
+
+No effects: ReShade is there, but the picture is the game's own.
+Efekt yok: ReShade orada, ama görüntü oyunun kendi görüntüsü.
+
+Contrast Adaptive Sharpening: crisper edges and textures, most of all with an upscaler.
+Contrast Adaptive Sharpening: daha keskin kenarlar ve dokular, en çok bir ölçekleyiciyle.
+
+Richer colours (Vibrance), a little more contrast (Curves) and light sharpening.
+Daha zengin renkler (Vibrance), biraz daha kontrast (Curves) ve hafif keskinleştirme.
+
+Filmic colours (Tonemap and Curves), a soft vignette and fine film grain.
+Film gibi renkler (Tonemap ve Curves), yumuşak bir vinyet ve ince film greni.
+
+ReShade's own preset (ReShadePreset.ini): the effects you switch on in its menu in the game.
+ReShade'in kendi ön ayarı (ReShadePreset.ini): oyunda menüsünden açtığın efektler.
+
+IN THE GAME
+OYUNDA
+
+Set in the game
+Oyunda ayarlandı
+
+Open ReShade's menu
+ReShade menüsünü aç
+
+No key
+Tuş yok
+
+Effects on or off
+Efektler açık ya da kapalı
+
+Screenshot
+Ekran görüntüsü
+
+Show the frame rate in a corner (ReShade's own counter)
+Kare hızını bir köşede göster (ReShade'in kendi sayacı)
+
+Performance mode: the effects run faster, but can't be changed in the game
+Performans modu: efektler daha hızlı çalışır, ama oyunda değiştirilemez
+
+ReShade's menu in the game sets every effect and its values; what you change there is saved into the look in use. Its controls are the mouse and keyboard: the controller stays the game's.
+ReShade'in oyundaki menüsü her efekti ve değerlerini ayarlar; orada değiştirdiğin şey kullanılan görünüme kaydedilir. Fare ve klavyeyle kullanılır: kontrolcü oyunda kalır.
+
+SCREENSHOTS
+EKRAN GÖRÜNTÜLERİ
+
+OPEN FOLDER
+KLASÖRÜ AÇ
+
+CHANGE…
+DEĞİŞTİR…
+
+EFFECT PACKAGES
+EFEKT PAKETLERİ
+
+The packages ReShade's own setup offers, each downloaded from its GitHub repository. The looks above use SweetFX's effects. A package you untick is taken out again.
+ReShade'in kendi kurulumunun sunduğu paketler, her biri kendi GitHub deposundan indirilir. Yukarıdaki görünümler SweetFX'in efektlerini kullanır. İşaretini kaldırdığın paket yeniden çıkarılır.
+
+ABOUT RESHADE
+RESHADE HAKKINDA
+
+ReShade is made by crosire and isn't part of Ignition or {0}. Ignition downloads it from reshade.me and puts it beside {1} as dxgi.dll; it is never run outside the game. If the game doesn't start or its picture goes wrong with ReShade, turn it off here.
+ReShade'i crosire yapar; Ignition'ın ya da {0}'ın parçası değildir. Ignition onu reshade.me'den indirir ve {1}'nin yanına dxgi.dll olarak koyar; oyun dışında asla çalıştırılmaz. Oyun ReShade ile açılmazsa ya da görüntü bozulursa, buradan kapat.
+
+{0} already has a dxgi.dll that isn't ReShade (another tool's). Ignition leaves it alone, so ReShade can't go in beside it.
+{0} içinde ReShade olmayan bir dxgi.dll zaten var (başka bir aracın). Ignition ona dokunmaz, bu yüzden ReShade yanına giremez.
+
+ReShade isn't installed. It draws effects over the game's picture: sharper, more colourful or more like a film. Ignition downloads it from reshade.me and sets it up for {0}: Home opens its menu in the game.
+ReShade kurulu değil. Oyunun görüntüsünün üstüne efektler çizer: daha keskin, daha renkli ya da daha film gibi. Ignition onu reshade.me'den indirir ve {0} için ayarlar: Home oyunda menüsünü açar.
+
+ReShade {0} is installed and on. Home, or the key below, opens its menu in the game.
+ReShade {0} kurulu ve açık. Home ya da aşağıdaki tuş oyunda menüsünü açar.
+
+ReShade {0} is installed but off: the game starts without it.
+ReShade {0} kurulu ama kapalı: oyun onsuz başlar.
+
+ReShade {0} is out.
+ReShade {0} çıktı.
+
+ReShade saves screenshots (PNG) into {0}
+ReShade ekran görüntülerini (PNG) şuraya kaydeder: {0}
+
+Stop the game first: ReShade reads its settings when the game starts.
+Önce oyunu durdur: ReShade ayarlarını oyun başlarken okur.
+
+Saved. ReShade uses it the next time the game starts.
+Kaydedildi. ReShade bunu oyun bir sonraki başladığında kullanır.
+
+Where ReShade saves its screenshots
+ReShade'in ekran görüntülerini kaydettiği yer
+
+Couldn't set up ReShade:
+ReShade kurulamadı:
+
+Downloading {0}… {1}%
+{0} indiriliyor… %{1}
+
+reshade.me didn't say which ReShade is the newest.
+reshade.me en yeni ReShade'in hangisi olduğunu söylemedi.
+
+ReShade is installed with the Sharper look. Home opens its menu in the game.
+ReShade, Daha keskin görünümüyle kuruldu. Home oyunda menüsünü açar.
+
+ReShade is installed. It's used the next time the game starts.
+ReShade kuruldu. Oyun bir sonraki başladığında kullanılır.
+
+ReShade is on. It's used the next time the game starts.
+ReShade açık. Oyun bir sonraki başladığında kullanılır.
+
+ReShade is off: the game starts without it.
+ReShade kapalı: oyun onsuz başlar.
+
+Uninstall ReShade?
+ReShade kaldırılsın mı?
+
+ReShade, its settings, effects and looks are taken out of {0} and go to the Recycle Bin. The game starts without it.
+ReShade, ayarları, efektleri ve görünümleri {0} içinden alınıp Geri Dönüşüm Kutusu'na gider. Oyun onsuz başlar.
+
+ReShade is uninstalled.
+ReShade kaldırıldı.
+
+The {0} look is set. It's used the next time the game starts.
+{0} görünümü ayarlandı. Oyun bir sonraki başladığında kullanılır.
+
+{0} is installed. Its effects are in ReShade's menu the next time the game starts.
+{0} kuruldu. Efektleri oyun bir sonraki başladığında ReShade menüsünde olur.
+
+{0} is taken out.
+{0} çıkarıldı.
+
+The look is None now: the others need its effects.
+Görünüm artık Yok: diğerlerinin onun efektlerine ihtiyacı var.
+
+{0} already has a dxgi.dll that isn't ReShade. Take it out first.
+{0} içinde ReShade olmayan bir dxgi.dll zaten var. Önce onu çıkar.
+
+The download from reshade.me isn't ReShade.
+reshade.me'den inen dosya ReShade değil.
+
+{0} has no effects in it.
+{0} içinde efekt yok.
+
+Keep your mods?
+Modların kalsın mı?
+
+Installing this larp replaces bin\, where these are kept: {0}.
+Bu larp'ı kurmak, şunların durduğu bin\ klasörünü değiştirir: {0}.
+
+Update with mods: they come along into the new build, as they are.
+Modlarla güncelle: yeni sürüme oldukları gibi geçerler.
+
+Update without mods: every mod is uninstalled and VISE and ReShade go with the old bin\. Install them again from Mods whenever you like.
+Modsuz güncelle: her mod kaldırılır, VISE ve ReShade eski bin\ ile gider. İstediğin zaman Modlar'dan yeniden kur.
+
+Mods made for one larp build usually work on the next. If the game crashes after the update, update without them.
+Bir larp sürümü için yapılan modlar genelde sonrakinde de çalışır. Oyun güncellemeden sonra çökerse, onlarsız güncelle.
+
+Update without mods
+Modsuz güncelle
+
+Update with mods
+Modlarla güncelle
+
+Not updated; nothing was changed.
+Güncellenmedi; hiçbir şey değişmedi.
+
+Mods are off: the game starts without VISE, ReShade and every mod.
+Modlar kapalı: oyun VISE, ReShade ve hiçbir mod olmadan başlar.
+
+ReShade {0} is off with the other mods (Mods on (VISE) is unticked). It comes back with them.
+ReShade {0} diğer modlarla birlikte kapalı ("Modlar açık (VISE)" işaretli değil). Onlarla birlikte geri gelir.
+
+No mods yet. Darner loads the .dll files in its mods folder (%LOCALAPPDATA%\darner\mods) when the game starts.
+Henüz mod yok. Darner, oyun başlarken mod klasöründeki (%LOCALAPPDATA%\darner\mods) .dll dosyalarını yükler.
+
+Ticked mods are loaded when Darner starts the game. Unticked ones stay in its mods folder but aren't loaded.
+İşaretli modlar Darner oyunu başlattığında yüklenir. İşaretsiz olanlar mod klasöründe kalır ama yüklenmez.
+
+OPEN EFFECTS FOLDER
+EFEKT KLASÖRÜNÜ AÇ
+
+Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's menu lists them the next time the game starts.
+Kendi efektlerin (.fx dosyaları, .fxh dosyalarıyla birlikte) bu klasöre gider: ReShade menüsü onları oyun bir sonraki başladığında listeler.

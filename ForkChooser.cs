@@ -1,6 +1,6 @@
 // The first start's Custom choice: a fork of larp. The first window asks for the fork's GitHub repository (owner/name
-// or its link); its blue "Is your fork not on GitHub?" opens the second, which takes the fork's zip and lists the forks
-// Ignition knows. Both look like Dialog's popups.
+// or its link); its blue "Is your fork not on GitHub?" opens the second, which takes the fork's zip or folder and says
+// how Ignition reads one. Both look like Dialog's popups.
 using System;
 using System.Drawing;
 using System.IO;
@@ -105,7 +105,7 @@ namespace Ignition
     {
         /// <summary>The repository typed, as owner/name; null when none was given.</summary>
         public string Repo { get; private set; }
-        /// <summary>The fork's zip, chosen in the zip window; null when none was.</summary>
+        /// <summary>The fork's zip or folder, chosen in the zip window; null when none was.</summary>
         public string ZipPath { get; private set; }
 
         readonly TextBox box;
@@ -187,45 +187,58 @@ namespace Ignition
         }
     }
 
-    /// <summary>"Is your fork not on GitHub?": the fork's zip, and the forks Ignition knows.</summary>
+    /// <summary>"Is your fork not on GitHub?": the fork's zip or folder, and how Ignition reads one.</summary>
     sealed class ForkZipWindow : SmallWindow
     {
-        /// <summary>The zip chosen (a full larp package), or null.</summary>
+        /// <summary>The zip or folder chosen (one holding a full larp), or null.</summary>
         public string ZipPath { get; private set; }
 
         readonly Label error;
+        readonly string folder;
 
-        public ForkZipWindow(string folder) : base(L.T("Install a fork from a zip"))
+        public ForkZipWindow(string folder) : base(L.T("Install a fork from a zip or folder"))
         {
-            AddText(L.F("Choose the fork's zip. Ignition looks for bin\\larp.exe in it and puts every file where it keeps larp's own. A zip put next to {0} is installed as soon as it appears, too.",
+            this.folder = folder;
+            AddText(L.F("Choose the fork's zip, or the folder it was unzipped into. A zip put next to {0} is installed as soon as it appears, too.",
                         Path.GetFileName(Application.ExecutablePath)));
-            AddText(L.T("FORKS IGNITION SUPPORTS"), Theme.Pick("Text Bold", 8.25f), Theme.Label, after: 8);
-            AddText("•  " + L.T("GimzzyLarp (GimzzyLarpV4.0.4.zip and later): started with its own options in options.ini, bin\\extra-env.txt, its keyboard bindings, its MFG Unlocker set-up and F10 > Restart now."), after: 8);
-            AddText("•  " + L.T("Any other fork packaged like larp, with bin\\larp.exe in its zip: installed and started the way larp is."));
+            AddText(L.T("HOW IGNITION READS A FORK"), Theme.Pick("Text Bold", 8.25f), Theme.Label, after: 8);
+            AddText("•  " + L.T("larp.exe is looked for anywhere in it: in a bin\\ folder, or with its files around it. Each file goes where Ignition keeps larp's own."), after: 8);
+            AddText("•  " + L.T("Its version comes from its BUILD.txt. A fork whose BUILD.txt isn't larp's, or that has none, is named from the zip's or folder's name, or from its notes."), after: 8);
+            AddText("•  " + L.T("Its launch script (bin\\launch.ps1) is read, never run: the switches it would give larp from options.ini are passed by Ignition, and so are bin\\extra-env.txt's."));
             error = new Label { AutoSize = false, Font = Theme.Z(DialogHeader.BodyFont), ForeColor = Theme.Bad, Location = new Point(left, y), Size = new Size(textW, S(48)), BackColor = Color.Transparent };
             Controls.Add(error);
             y = error.Bottom;
 
             var cancel = new PillButton(L.T("Cancel"), false, 11f);
+            var pickFolder = new PillButton(L.T("Choose folder…"), false, 11f);
             var choose = new PillButton(L.T("Choose zip…"), true, 11f);
             cancel.Click += (s, e) => Close();
-            choose.Click += (s, e) => Choose();
-            AddButtons(cancel, choose);
+            pickFolder.Click += (s, e) => Choose(true);
+            choose.Click += (s, e) => Choose(false);
+            AddButtons(cancel, pickFolder, choose);
         }
 
-        void Choose()
+        /// <summary>The file or folder dialog: a zip, or (<paramref name="folder"/>) a folder with larp in it. Null if
+        /// none was chosen.</summary>
+        public static string Pick(IWin32Window owner, bool folder)
         {
+            if (folder)
+                using (var dlg = new FolderBrowserDialog { Description = L.T("The folder the fork is in (the one with larp.exe or its bin\\ folder)"), ShowNewFolderButton = false })
+                    return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.SelectedPath : null;
             using (var dlg = new OpenFileDialog { Title = L.T("The fork's zip"), Filter = L.T("larp package") + " (*.zip)|*.zip" })
-            {
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                PackageUpdate u;
-                try { u = PackageUpdate.Read(dlg.FileName); }
-                catch (Exception ex) { error.Text = L.T("Couldn't read that zip:") + " " + ex.Message; return; }
-                if (u == null) { error.Text = L.F("{0} isn't a larp package (it has no bin\\larp.exe).", Path.GetFileName(dlg.FileName)); return; }
-                if (u.IsPatch) { error.Text = L.F("{0} only updates an installed larp. Choose the FULL zip.", Path.GetFileName(dlg.FileName)); return; }
-                ZipPath = dlg.FileName;
-                Close();
-            }
+                return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.FileName : null;
+        }
+
+        void Choose(bool pickFolder)
+        {
+            string path = Pick(this, pickFolder);
+            if (path == null) return;
+            Cursor = Cursors.WaitCursor;
+            var u = PackageUpdate.ReadChosen(path, folder, out string problem);
+            Cursor = Cursors.Default;
+            if (u == null) { error.Text = problem; return; }
+            ZipPath = path;
+            Close();
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Ignition's Mods tab lists the mods in [`mods.json`](mods.json). Each mod has what the browser shows and the steps that install it. Ignition follows the steps, notes every file it writes and keeps a copy of any file it replaces. **Uninstall** takes those files out, puts the replaced ones back and undoes the ini changes.
 
-Mods load through [VISE](https://github.com/letilav0/VISE), the mod loader by Letilav. The Mods tab installs VISE into larp's `bin\` (and installs it first when a mod is installed without it), keeps it up to date by itself (a newer VISE goes in when the launcher starts, when the Mods tab opens or after the game closes, never while it runs), and its **Mods on (VISE)** switch turns VISE, and every mod with it, on or off.
+Mods load through [VISE](https://github.com/letilav0/VISE), the mod loader by Letilav. The Mods tab installs VISE beside the layer's exe, larp's `bin\` or Darner's `darner\` (and installs it first when a mod is installed without it), keeps it up to date by itself (a newer VISE goes in when the launcher starts, when the Mods tab opens or after the game closes, never while it runs), and its **Mods on (VISE)** switch turns VISE, and every mod with it, on or off.
 
 ## A mod
 
@@ -44,6 +44,7 @@ Mods load through [VISE](https://github.com/letilav0/VISE), the mod loader by Le
 | `download` | A zip, or a single file. |
 | `github`, `asset` | Instead of `version` and `download`: the mod's GitHub repository (`owner/name`) and a pattern (a regular expression) for the file to take from its releases, like `-larp[.]zip$`. Ignition takes the newest release with such a file: its tag is the version (without a leading `v`) and the file the download, so every new release shows up as **Update** without changing this list. Pre-releases are used only when there is nothing else. |
 | `steps` | What installing does, in order. With no steps, `.luau` files go into `scripts` and everything else into `plugins`. |
+| `darner` | Optional: what differs under Darner, as an object with any of `asset`, `download`, `summary`, `description` and `steps`. A mod without it is listed under Darner only when all its steps go into VISE's folders (`plugins`, `scripts`, `vfs`); `"darner": false` leaves it out there. |
 
 A save file to download goes under the **Save files** filter: give it the `category` `Save file`, and copy it to `saves`.
 
@@ -53,11 +54,13 @@ A save file to download goes under the **Save files** filter: give it the `categ
 
 - `copy` is a path inside the zip, and may use `*` (any name), `?` (one character) and `**` (any folders). The part before the first wildcard is left off: `BetterSky/plugins/**` copies `BetterSky/plugins/a/b.asi` to `<place>/a/b.asi`. A plain path, like `BetterSky/dinput8.dll`, copies just that file. For a download that isn't a zip, use its file name.
 - `to` is one of:
-  - `plugins` (VISE's `bin\plugins\`, for `.asi` mods)
-  - `scripts` (VISE's `bin\scripts\`, for `.luau` scripts)
-  - `vfs` (VISE's `bin\mods\`, for loose files that replace the game's)
-  - `mods` (larp's own `mods\` folder)
-  - `bin` (larp's `bin\`)
+  - `plugins` (VISE's `plugins\`, for `.asi` mods)
+  - `scripts` (VISE's `scripts\`, for `.luau` scripts)
+  - `vfs` (VISE's `mods\`, for loose files that replace the game's)
+  - `mods` (the layer's own mods folder: larp's `mods\`, or Darner's `%LOCALAPPDATA%\darner\mods`, every DLL of which Darner loads)
+  - `bin` (the folder of the layer's exe: larp's `bin\` or Darner's `darner\`)
+
+  VISE's folders are beside the layer's exe, in `bin\` or `darner\`.
   - `root` (the package folder)
   - `game` (the game folder)
   - `saves` (beside the game's saves, in `data\<title>\saves\<user>\<configuration>\`: for a save file, its `<name>~<hash>` folder with its `v1\` inside). The player must have saved once, so the folder is there. Every save is backed up to `backups\` first.
@@ -88,7 +91,8 @@ The Mods tab's **Load order** view lists the installed mods, each with a switch,
 
 - **Off** moves the mod's files into `backups\mods\<id>\off\` and puts back any file they replaced and the ini values it changed. **On** does the opposite. An update keeps a mod that's off, off.
 - **Load order**: VISE loads `bin\plugins\*.asi` by name. Each mod's own plugins there (not ones that replace a file) are named `NNN-<name>.asi`, `NNN` being the mod's place, so `001-` loads first. Moving a mod renames its plugins. An update keeps the mod's place.
-- The **Mods on (VISE)** switch turns VISE, and every mod with it, on or off at once. Off turns each mod that is on off too (mods VISE doesn't load itself, like a ViceHook mod in `mods\`, included); On brings back exactly those. While VISE is off, a mod can't be turned on alone, and a mod installed meanwhile stays off until VISE is on.
+- The **Mods on (VISE)** switch turns VISE, and every mod with it, on or off at once. Off turns each mod that is on off too (mods VISE doesn't load itself, like a ViceHook mod in `mods\`, included); On brings back exactly those. ReShade goes off and comes back with them. While VISE is off, a mod can't be turned on alone, and a mod installed meanwhile stays off until VISE is on.
+- larp and Darner each have their own installed mods (`installed-mods.json` and `installed-mods-darner.json`), so switching the layer shows that layer's.
 
 ## ViceHook mods (Kerosene)
 
@@ -99,6 +103,15 @@ Some mods run on ViceHook, a script hook of their own, and come with a `bin\xinp
   { "copy": "mods/**", "to": "mods" },
   { "bundled": "vicehook-bridge.asi", "to": "plugins" }
 ]
+```
+
+Darner loads every DLL in its mods folder, ViceHook included, so there the mod's own Darner zip goes in as it is, without the bridge:
+
+```json
+"darner": {
+  "asset": "-victory-darner[.]zip$",
+  "steps": [ { "copy": "mods/**", "to": "mods" } ]
+}
 ```
 
 ## Adding a mod

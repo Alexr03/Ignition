@@ -60,8 +60,11 @@ namespace Ignition
         static string Str(Dictionary<string, object> d, string k) => d.TryGetValue(k, out object v) && v != null ? Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) : null;
 
         /// <summary>The mods in the catalog (a fresh copy each time: the list is small). IGNITION_MODS_URL names another
-        /// list, a URL or a file on this PC, to try a list before it is published.</summary>
-        public static List<ModInfo> Load(bool fresh = false)
+        /// list, a URL or a file on this PC, to try a list before it is published. For Darner (<paramref name="darner"/>)
+        /// a mod's "darner" object gives what differs there (its own asset, steps, summary or description); a mod without
+        /// one is listed only when it is all VISE's (plugins, scripts, vfs), which runs beside darner.exe the same way,
+        /// and "darner": false leaves it out.</summary>
+        public static List<ModInfo> Load(bool fresh = false, bool darner = false)
         {
             string other = Environment.GetEnvironmentVariable("IGNITION_MODS_URL")?.Trim();
             bool local = !string.IsNullOrEmpty(other) && File.Exists(other);
@@ -81,6 +84,20 @@ namespace Ignition
                 };
                 if (o.TryGetValue("steps", out object st) && st is System.Collections.ArrayList sa)
                     m.Steps = sa.OfType<Dictionary<string, object>>().ToList();
+                if (darner)
+                {
+                    o.TryGetValue("darner", out object dv);
+                    if (dv is Dictionary<string, object> dd)
+                    {
+                        if (Str(dd, "asset") is string da) m.AssetPattern = da;
+                        if (Str(dd, "summary") is string ds) m.Summary = ds;
+                        if (Str(dd, "description") is string dt) m.Description = dt;
+                        if (Str(dd, "download") is string dl) m.Download = dl;
+                        if (dd.TryGetValue("steps", out object dst) && dst is System.Collections.ArrayList dsa)
+                            m.Steps = dsa.OfType<Dictionary<string, object>>().ToList();
+                    }
+                    else if (dv is bool db ? !db : !AllVise(m.Steps)) continue;
+                }
                 if (o.TryGetValue("gallery", out object ga) && ga is System.Collections.ArrayList gl)
                     m.Gallery = gl.OfType<string>().Where(u => u.StartsWith("https://", StringComparison.OrdinalIgnoreCase)).ToList();
                 if (m.Repo != null && !Regex.IsMatch(m.Repo, @"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")) m.Repo = null;
@@ -94,6 +111,12 @@ namespace Ignition
                 try { FromReleases(m, fresh); } catch { } // keeps the list's own version and download, if it has them
             return list;
         }
+
+        /// <summary>Whether a mod's steps put files only in VISE's folders (no steps: plugins and scripts), so it runs
+        /// wherever VISE does.</summary>
+        static bool AllVise(List<Dictionary<string, object>> steps) => steps.All(st =>
+            !st.ContainsKey("ini") && (st.ContainsKey("copy") || st.ContainsKey("bundled"))
+            && Str(st, "to") is string to && new[] { "plugins", "scripts", "vfs" }.Contains(to.Replace('\\', '/').Trim('/').Split('/')[0].ToLowerInvariant()));
 
         /// <summary>A mod with "github": its newest release with a file matching "asset" gives the version (the tag,
         /// without a leading v) and the download. Pre-releases count only when there is nothing else.</summary>
@@ -206,8 +229,8 @@ namespace Ignition
 
         public ModInstaller(Package pkg, Func<string> gameDir) { this.pkg = pkg; this.gameDir = gameDir; }
 
-        string RecordFile => Path.Combine(pkg.Root, "installed-mods.json");
-        string BackupRoot => Path.Combine(pkg.Root, "backups", "mods");
+        string RecordFile => Path.Combine(pkg.Root, pkg.IsDarner ? "installed-mods-darner.json" : "installed-mods.json"); // each layer has its own mods
+        string BackupRoot => Path.Combine(pkg.Root, "backups", pkg.IsDarner ? "mods-darner" : "mods");
 
         sealed class Record
         {
@@ -286,11 +309,11 @@ namespace Ignition
             string baseDir;
             switch (head)
             {
-                case "plugins": baseDir = Path.Combine(pkg.Bin, "plugins"); break;   // VISE's .asi mods
-                case "scripts": baseDir = Path.Combine(pkg.Bin, "scripts"); break;   // VISE's .luau scripts
-                case "vfs": baseDir = Path.Combine(pkg.Bin, "mods"); break;          // VISE's loose file overrides (mods/<mount>/..., mods/stream/)
-                case "mods": baseDir = Path.Combine(pkg.Root, "mods"); break;        // larp's own mods\ folder
-                case "bin": baseDir = pkg.Bin; break;
+                case "plugins": baseDir = Path.Combine(pkg.ModBin, "plugins"); break;   // VISE's .asi mods
+                case "scripts": baseDir = Path.Combine(pkg.ModBin, "scripts"); break;   // VISE's .luau scripts
+                case "vfs": baseDir = Path.Combine(pkg.ModBin, "mods"); break;          // VISE's loose file overrides (mods/<mount>/..., mods/stream/)
+                case "mods": baseDir = pkg.ModsFolder; break;                        // the layer's own mods folder (larp's mods\, Darner's %LOCALAPPDATA%\darner\mods)
+                case "bin": baseDir = pkg.ModBin; break;
                 case "root": baseDir = pkg.Root; break;
                 case "saves":                                                         // the game's saves (a save mod); every save is backed up first
                     baseDir = Saves.Home(pkg);
@@ -356,7 +379,7 @@ namespace Ignition
         {
             savesBackedUp = false;
             var rec = new Record { Version = mod.Version, Name = mod.Name, Order = order };
-            string plugins = Path.GetFullPath(Path.Combine(pkg.Bin, "plugins")).TrimEnd('\\');
+            string plugins = Path.GetFullPath(Path.Combine(pkg.ModBin, "plugins")).TrimEnd('\\');
             // writes one file of the mod, keeping a copy of the file it replaces
             void Put(string target, Action<string> write)
             {
@@ -451,6 +474,54 @@ namespace Ignition
         /// <summary>Takes out what the mod's install wrote and puts back what it replaced.</summary>
         public void Uninstall(string id) => Uninstall(id, true);
 
+        bool InBin(string path) => Path.GetFullPath(path).StartsWith(Path.GetFullPath(pkg.ModBin).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>A full larp update keeping the mods: the files the mods that are on put in bin\ go into the new bin        /// (<paramref name="newBin"/>), over the new build's own where a mod replaced one, as it did in the old.</summary>
+        public void CarryOver(string newBin)
+        {
+            string oldBin = Path.GetFullPath(pkg.ModBin).TrimEnd('\\');
+            foreach (var f in ReadRecords().Values.Where(r => !r.Off).SelectMany(r => r.Files))
+            {
+                string at = Path.GetFullPath(f[0]);
+                if (!InBin(at) || !File.Exists(at)) continue;
+                string to = Path.Combine(newBin, at.Substring(oldBin.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                File.Copy(at, to, true);
+            }
+        }
+
+        /// <summary>A full larp update without the mods: bin\ was replaced, and what the mods had there went with the old
+        /// one (the new build's files stay as they came). Everything else they wrote is taken out and what it replaced
+        /// is put back, as an uninstall does; then no mod is installed.</summary>
+        public void DropAll()
+        {
+            var records = ReadRecords();
+            foreach (var kv in records)
+            {
+                var rec = kv.Value;
+                foreach (var raw in Enumerable.Reverse(rec.Files))
+                {
+                    var f = Wide(raw, 4);
+                    try { if (f[2] != null && File.Exists(f[2])) File.Delete(f[2]); } catch { } // waiting while the mod was off
+                    if (InBin(f[0]) || rec.Off)
+                    {
+                        // in bin\: gone with the old one; off: what it replaced is in place already
+                        try { if (f[1] != null && File.Exists(f[1])) File.Delete(f[1]); } catch { }
+                        continue;
+                    }
+                    try { if (File.Exists(f[0])) File.Delete(f[0]); } catch { }
+                    if (f[1] != null && File.Exists(f[1])) { File.Copy(f[1], f[0], true); try { File.Delete(f[1]); } catch { } }
+                    DropEmptyFolders(f[0]);
+                }
+                if (!rec.Off)
+                    foreach (var i in Enumerable.Reverse(rec.Ini))
+                        if (!InBin(i[0])) try { if (i[3] == null) IniRemove(i[0], i[1], i[2]); else IniSet(i[0], i[1], i[2], i[3]); } catch { }
+                try { string b = Path.Combine(BackupRoot, kv.Key); if (Directory.Exists(b)) Directory.Delete(b, true); } catch { }
+            }
+            records.Clear();
+            WriteRecords(records);
+        }
+
         void Uninstall(string id, bool reorder)
         {
             if (IsOff(id)) SetEnabled(id, true); // its files back in place first, so they are taken out like any other
@@ -474,8 +545,8 @@ namespace Ignition
         void DropEmptyFolders(string file)
         {
             // the places themselves stay, empty or not
-            var keep = new HashSet<string>(new[] { pkg.Root, pkg.Bin, Path.Combine(pkg.Root, "mods"), Path.Combine(pkg.Bin, "plugins"),
-                                                   Path.Combine(pkg.Bin, "scripts"), Path.Combine(pkg.Bin, "mods"), gameDir() }
+            var keep = new HashSet<string>(new[] { pkg.Root, pkg.Bin, pkg.ModBin, Path.Combine(pkg.Root, "mods"), pkg.ModsFolder, Path.Combine(pkg.ModBin, "plugins"),
+                                                   Path.Combine(pkg.ModBin, "scripts"), Path.Combine(pkg.ModBin, "mods"), gameDir() }
                                            .Where(x => !string.IsNullOrEmpty(x)).Select(x => Path.GetFullPath(x).TrimEnd('\\')), StringComparer.OrdinalIgnoreCase);
             try
             {
@@ -659,6 +730,54 @@ namespace Ignition
                 }
             }
             File.WriteAllLines(path, lines, new UTF8Encoding(false));
+        }
+    }
+
+    /// <summary>"Start the game without any mods": for that start VISE's xinput1_4.dll, ReShade's dxgi.dll and, with
+    /// Darner, the DLLs in Darner's mods folder get ".nomods" after their name, so none of them loads (larp's own mods\
+    /// folder is left to larp, told by LARP_NO_MODS). They get their names back when the game has ended, or when the
+    /// launcher next opens if it was closed meanwhile.</summary>
+    static class ModsHold
+    {
+        public const string Ext = ".nomods";
+
+        static IEnumerable<string> Files(Package p)
+        {
+            if (Vise.Enabled(p)) yield return Path.Combine(p.ModBin, "xinput1_4.dll"); // never another tool's xinput1_4.dll
+            if (ReShade.Enabled(p)) yield return Path.Combine(p.ModBin, "dxgi.dll"); // never another tool's dxgi.dll
+            if (p.IsDarner && Directory.Exists(p.ModsFolder))
+                foreach (string f in Directory.GetFiles(p.ModsFolder, "*.dll")) yield return f;
+        }
+
+        /// <summary>Holds back what loads mods; returns the names held.</summary>
+        public static List<string> Hold(Package p)
+        {
+            var held = new List<string>();
+            foreach (string f in Files(p).ToList())
+            {
+                if (!f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || !File.Exists(f) || File.Exists(f + Ext)) continue;
+                File.Move(f, f + Ext);
+                held.Add(Path.GetFileName(f));
+            }
+            return held;
+        }
+
+        /// <summary>Gives everything held back its name again (a newer copy put in meanwhile wins).</summary>
+        public static int Release(Package p)
+        {
+            int n = 0;
+            foreach (string dir in new[] { p.ModBin, p.IsDarner ? p.ModsFolder : null })
+            {
+                if (dir == null || !Directory.Exists(dir)) continue;
+                foreach (string f in Directory.GetFiles(dir, "*.dll" + Ext))
+                {
+                    string to = f.Substring(0, f.Length - Ext.Length);
+                    if (File.Exists(to) || File.Exists(to + ".off")) File.Delete(f);
+                    else File.Move(f, to);
+                    n++;
+                }
+            }
+            return n;
         }
     }
 }
