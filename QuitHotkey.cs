@@ -53,18 +53,18 @@ namespace Ignition
 
         static IntPtr hook;
         static HookProc proc; // kept referenced: the hook calls it for as long as it is set
-        static Keys watched;
+        static (Keys Keys, Action Pressed)[] bindings = new (Keys, Action)[0];
         static Func<Process> gameOf;
-        static Action pressed;
         static Control invoker;
 
-        /// <summary>Watches for the keys while the game runs; <paramref name="onPressed"/> runs on the UI thread when
-        /// they are pressed in the game's window (and the game doesn't see them).</summary>
-        public static void Start(Keys keys, Func<Process> game, Action onPressed, Control ui)
+        /// <summary>Watches for each binding's keys while the game runs; its action runs on the UI thread when they are
+        /// pressed in the game's window (and the game doesn't see them). The quit keys and the hide-cursor keys.</summary>
+        public static void Start((Keys Keys, Action Pressed)[] binds, Func<Process> game, Control ui)
         {
             Stop();
-            if ((keys & Keys.KeyCode) == Keys.None) return;
-            watched = keys; gameOf = game; pressed = onPressed; invoker = ui;
+            binds = binds.Where(b => (b.Keys & Keys.KeyCode) != Keys.None && b.Pressed != null).ToArray();
+            if (binds.Length == 0) return;
+            bindings = binds; gameOf = game; invoker = ui;
             proc = Hook;
             using (var me = Process.GetCurrentProcess())
             using (var module = me.MainModule)
@@ -74,7 +74,7 @@ namespace Ignition
         public static void Stop()
         {
             if (hook != IntPtr.Zero) { UnhookWindowsHookEx(hook); hook = IntPtr.Zero; }
-            pressed = null; gameOf = null; invoker = null;
+            bindings = new (Keys, Action)[0]; gameOf = null; invoker = null;
         }
 
         static IntPtr Hook(int code, IntPtr wParam, IntPtr lParam)
@@ -85,12 +85,13 @@ namespace Ignition
                 if (code >= 0 && (msg == 0x100 || msg == 0x104)) // WM_KEYDOWN, WM_SYSKEYDOWN
                 {
                     var key = (Keys)Marshal.ReadInt32(lParam);
-                    if (key == (watched & Keys.KeyCode) && Modifiers() == (watched & Keys.Modifiers) && GameInFront())
-                    {
-                        var act = pressed; var ui = invoker;
-                        if (act != null && ui != null && ui.IsHandleCreated) ui.BeginInvoke(act);
-                        return (IntPtr)1; // taken: the game doesn't get it
-                    }
+                    foreach (var b in bindings)
+                        if (key == (b.Keys & Keys.KeyCode) && Modifiers() == (b.Keys & Keys.Modifiers) && GameInFront(gameOf))
+                        {
+                            var ui = invoker;
+                            if (ui != null && ui.IsHandleCreated) ui.BeginInvoke(b.Pressed);
+                            return (IntPtr)1; // taken: the game doesn't get it
+                        }
                 }
             }
             catch { }
@@ -106,7 +107,8 @@ namespace Ignition
             return m;
         }
 
-        static bool GameInFront()
+        /// <summary>Whether the game's window is the one in front.</summary>
+        public static bool GameInFront(Func<Process> gameOf)
         {
             var game = gameOf?.Invoke();
             if (game == null) return false;
@@ -122,6 +124,73 @@ namespace Ignition
         [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
+    }
+
+    /// <summary>The hide-cursor hotkey: pressed in the game, the mouse pointer is hidden while the game's window is in
+    /// front, and pressed again it shows. Windows' own pointers are swapped for a blank one (the game is another process,
+    /// so its pointer can't be hidden any other way) and put back the moment another window comes to the front, the game
+    /// ends, Ignition closes, or Ignition starts after a crash left them blank.</summary>
+    static class HiddenCursor
+    {
+        public const string Default = "Ctrl+H";
+        static readonly uint[] Kinds = { 32512, 32513, 32514, 32515, 32516, 32640, 32641, 32642, 32643, 32644, 32645, 32646, 32648, 32649, 32650, 32651 };
+        static bool wanted, blank;
+        static Timer timer;
+        static Func<Process> gameOf;
+
+        /// <summary>Marks that Windows' pointers are blank, so a crash can be undone at the next start.</summary>
+        static string Marker => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ignition", "cursor-hidden");
+
+        /// <summary>Follows the game while it runs: the pointer stays as it is until the keys are pressed.</summary>
+        public static void Start(Func<Process> game)
+        {
+            gameOf = game;
+            if (timer != null) return; // already following it (new keys set while the game runs)
+            timer = new Timer { Interval = 200 };
+            timer.Tick += (s, e) => Apply();
+            timer.Start();
+        }
+
+        public static void Stop()
+        {
+            timer?.Dispose(); timer = null;
+            wanted = false; gameOf = null;
+            Show();
+        }
+
+        public static void Toggle() { wanted = !wanted; Apply(); }
+
+        static void Apply()
+        {
+            if (wanted && QuitHotkey.GameInFront(gameOf)) Hide(); else Show();
+        }
+
+        static void Hide()
+        {
+            if (blank) return;
+            try { System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Marker)); System.IO.File.WriteAllText(Marker, ""); } catch { }
+            var and = Enumerable.Repeat((byte)0xFF, 32 * 4).ToArray(); var xor = new byte[32 * 4];
+            foreach (uint kind in Kinds)
+            {
+                IntPtr c = CreateCursor(IntPtr.Zero, 0, 0, 32, 32, and, xor); // SetSystemCursor takes it over
+                if (c != IntPtr.Zero && !SetSystemCursor(c, kind)) DestroyCursor(c);
+            }
+            blank = true;
+        }
+
+        /// <summary>Puts Windows' own pointers back, if Ignition blanked them (now, or before a crash).</summary>
+        public static void Show()
+        {
+            if (!blank && !System.IO.File.Exists(Marker)) return;
+            SystemParametersInfo(0x57, 0, IntPtr.Zero, 0); // SPI_SETCURSORS: the pointers of the user's scheme again
+            blank = false;
+            try { System.IO.File.Delete(Marker); } catch { }
+        }
+
+        [DllImport("user32.dll")] static extern IntPtr CreateCursor(IntPtr inst, int x, int y, int w, int h, byte[] and, byte[] xor);
+        [DllImport("user32.dll")] static extern bool DestroyCursor(IntPtr cursor);
+        [DllImport("user32.dll")] static extern bool SetSystemCursor(IntPtr cursor, uint id);
+        [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, IntPtr pv, uint winIni);
     }
 
     /// <summary>A pill showing a key combination; clicked, it takes the next one pressed (Esc keeps the old one,

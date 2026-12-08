@@ -3723,3 +3723,9 @@ Eigene Effekte (.fx-Dateien, mit ihren .fxh) kommen in diesen Ordner: ReShades M
 
 This mod needs {0}, and it isn't there.
 Diese Mod braucht {0}, und die Datei fehlt.
+
+HIDE CURSOR HOTKEY
+HOTKEY: MAUSZEIGER AUSBLENDEN
+
+Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Im Spiel gedrückt, blendet es den Mauszeiger aus, erneut gedrückt wieder ein. Der Zeiger kommt von selbst zurück, wenn du zu einem anderen Fenster wechselst oder das Spiel endet. Klicke auf den Knopf und drücke dann die Tasten; Rücktaste schaltet es aus.

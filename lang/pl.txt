@@ -3723,3 +3723,9 @@ Własne efekty (pliki .fx razem z ich .fxh) wrzuć do tego folderu: menu ReShade
 
 This mod needs {0}, and it isn't there.
 Ten mod potrzebuje {0}, a tego pliku nie ma.
+
+HIDE CURSOR HOTKEY
+SKRÓT DO UKRYWANIA KURSORA
+
+Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Wciśnięty w grze ukrywa kursor myszy, a wciśnięty ponownie znów go pokazuje. Kursor wraca sam, gdy przełączysz się do innego okna lub gra się zamknie. Kliknij przycisk, a potem naciśnij klawisze; Backspace go wyłącza.

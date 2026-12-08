@@ -3723,3 +3723,9 @@ Tus propios efectos (archivos .fx, con sus .fxh) van en esta carpeta: el menú d
 
 This mod needs {0}, and it isn't there.
 Este mod necesita {0} y no está.
+
+HIDE CURSOR HOTKEY
+ATAJO PARA OCULTAR EL CURSOR
+
+Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Pulsado en el juego, oculta el puntero del ratón, y pulsado otra vez lo muestra. El puntero vuelve solo al cambiar a otra ventana o al cerrarse el juego. Haz clic en el botón y pulsa las teclas; Retroceso lo desactiva.

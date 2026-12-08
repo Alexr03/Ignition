@@ -3723,3 +3723,9 @@ Kendi efektlerin (.fx dosyaları, .fxh dosyalarıyla birlikte) bu klasöre gider
 
 This mod needs {0}, and it isn't there.
 Bu mod {0} dosyasına ihtiyaç duyuyor, ama dosya yok.
+
+HIDE CURSOR HOTKEY
+İMLECİ GİZLEME KISAYOLU
+
+Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Oyunda basıldığında fare imlecini gizler, tekrar basıldığında gösterir. Başka bir pencereye geçtiğinde veya oyun kapandığında imleç kendiliğinden geri gelir. Düğmeye tıkla, sonra tuşlara bas; Backspace kapatır.

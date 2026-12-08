@@ -1207,6 +1207,7 @@ namespace Ignition
                 Add(Note(L.T("Keyboard and mouse keys, mouse sensitivity, and controller options (input mode, button prompts, DualSense). Read when the game starts.")));
             }
             AddQuitHotkeySection(Add);
+            AddCursorHotkeySection(Add);
 
             AddModsSection(Add);
 
@@ -2173,6 +2174,7 @@ namespace Ignition
             FlushLog();
             Log("exit " + code);
             QuitHotkey.Stop();
+            HiddenCursor.Stop();
             // F1's SAVE AND RESTART: that darner.exe ended (with 0) after starting the next one through PowerShell
             if (darner && code == 0 && !stoppedByUser && game != null && FollowDarnerRestart(game)) return;
             if (!darner && !stoppedByUser && !preloading && ForkLaunch.Restarts(pkg, code))
@@ -3186,6 +3188,7 @@ namespace Ignition
                 try { if (Package.IsGameDir(gameDirBox.Text.Trim())) SaveSettings(); } catch { }
             }
             QuitHotkey.Stop();
+            HiddenCursor.Stop();
             presence?.Dispose(); presence = null;
             HideTray();
             base.OnFormClosing(e);

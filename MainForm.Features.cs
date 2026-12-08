@@ -712,19 +712,53 @@ namespace Ignition
                             : L.T("Pressed in the game, it closes the game the way Stop does, so larp keeps the shaders it compiled and the next start is quicker. Click the button, then press the keys; Backspace turns it off. Progress since your last save is lost.")));
         }
 
-        /// <summary>While the game runs: its quit keys, pressed in its window, close it gently.</summary>
+        /// <summary>While the game runs: its quit keys, pressed in its window, close it gently; its hide-cursor keys hide
+        /// the mouse pointer over it, or show it again.</summary>
         void WatchQuitKeys()
         {
             try
             {
-                QuitHotkey.Start(QuitKeys, () => game, () =>
+                HiddenCursor.Start(() => game); // already following the game: kept as it is
+                QuitHotkey.Start(new (Keys, Action)[]
                 {
-                    if (game == null || stopTimer != null) return; // already closing
-                    Log("stop: the quit hotkey (" + QuitHotkey.Format(QuitKeys) + ") was pressed in the game");
-                    CloseGameGently();
-                }, this);
+                    (QuitKeys, () =>
+                    {
+                        if (game == null || stopTimer != null) return; // already closing
+                        Log("stop: the quit hotkey (" + QuitHotkey.Format(QuitKeys) + ") was pressed in the game");
+                        CloseGameGently();
+                    }),
+                    (CursorKeys, () => { if (game != null) HiddenCursor.Toggle(); }),
+                }, () => game, this);
             }
             catch (Exception ex) { Log("quit hotkey: " + ex.Message); }
+        }
+
+        // ---------------------------------------------------------------- the hide-cursor hotkey
+
+        /// <summary>The keys that hide the mouse pointer over the game: launcher.ini's cursor_hotkey, Ctrl+H when not set.</summary>
+        Keys CursorKeys => QuitHotkey.Parse(Package.ReadIni(pkg.LauncherIni).TryGetValue("cursor_hotkey", out string v) ? v : HiddenCursor.Default);
+
+        void AddCursorHotkeySection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("HIDE CURSOR HOTKEY")));
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0), Dock = DockStyle.Top };
+            var keyButton = new HotkeyButton(CursorKeys) { Margin = new Padding(0) };
+            keyButton.Fit = text => new Size(TextRenderer.MeasureText(text, Theme.Z(Theme.Pick("Display Bold", 9.75f))).Width + S(52), S(44));
+            keyButton.Keys = keyButton.Keys; // sized by Fit
+            void Keep(Keys k)
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["cursor_hotkey"] = QuitHotkey.Format(k) }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                if (game != null) WatchQuitKeys(); // the new keys from now on
+            }
+            keyButton.Changed += (s, e) => Keep(keyButton.Keys);
+            var reset = Pill(L.T("DEFAULT"));
+            reset.Margin = new Padding(S(12), 0, 0, 0);
+            reset.Click += (s, e) => { keyButton.Keys = QuitHotkey.Parse(HiddenCursor.Default); Keep(keyButton.Keys); };
+            row.Controls.Add(keyButton);
+            row.Controls.Add(reset);
+            add(row);
+            add(Note(L.T("Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.")));
         }
 
         // ---------------------------------------------------------------- shader stutter

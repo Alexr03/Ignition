@@ -3723,3 +3723,9 @@ Effects of your own (.fx files, with their .fxh) go in this folder: ReShade's me
 
 This mod needs {0}, and it isn't there.
 Этому моду нужен {0}, а его нет.
+
+HIDE CURSOR HOTKEY
+КЛАВИШИ: СКРЫТЬ КУРСОР
+
+Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Нажатое в игре, скрывает указатель мыши, а нажатое снова показывает его. Указатель возвращается сам, когда вы переключаетесь на другое окно или игра закрывается. Нажмите кнопку, затем нужные клавиши; Backspace отключает.

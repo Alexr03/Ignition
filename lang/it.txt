@@ -3723,3 +3723,9 @@ I tuoi effetti (file .fx, con i loro .fxh) vanno in questa cartella: il menu di 
 
 This mod needs {0}, and it isn't there.
 Questa mod ha bisogno di {0}, e il file non c'è.
+
+HIDE CURSOR HOTKEY
+TASTI PER NASCONDERE IL CURSORE
+
+Pressed in the game, it hides the mouse pointer, and pressed again it shows it. The pointer comes back by itself when you switch to another window or the game closes. Click the button, then press the keys; Backspace turns it off.
+Premuto nel gioco, nasconde il puntatore del mouse, e premuto di nuovo lo mostra. Il puntatore torna da solo quando passi a un'altra finestra o il gioco si chiude. Fai clic sul pulsante, poi premi i tasti; Backspace lo disattiva.

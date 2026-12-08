@@ -39,7 +39,10 @@
       "category": "Character",
       "summary": "An in-game character editor: body size, the game's body sliders and the whole look of another adult.",
       "description": "Modmee is a character creator inside the game. Press F5 to open its panel: change the size and build of the character you play, use the game's own body sliders for the face, chest, waist, hips, legs, arms and more, or give them the whole look of another adult of the game. Clothes fit, hair and tattoos from the shops stay. Lucia stays Lucia until you choose something, and each story character keeps their own settings.\n\nDrag a slider with the mouse or use the arrow keys; Delete resets a slider, F5 or Esc closes. If Kerosene is installed too, it opens on F5 as well: change Kerosene's key in its Menu Settings > Hotkeys.\n\nMade by Modmee, built on research by KLVS and Z-ROX. Runs on VISE. It changes no game file.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/modmee.jpg",
+      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/modmee-logo.png",
+      "gallery": [
+        "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/modmee.jpg"
+      ],
       "page": "https://github.com/Modmee/modmee-character-editor",
       "github": "Modmee/modmee-character-editor",
       "asset": "^ModmeeCharacterEditor-[0-9.]+[.]zip$",
@@ -50,6 +53,33 @@
         }
       ],
       "darner": false
+    },
+    {
+      "id": "protagonist-swap",
+      "name": "Protagonist Swap Mod",
+      "author": "Sweet Victory",
+      "category": "Character",
+      "summary": "Play as any story character in place of Lucia or Jason, with their own looks and outfits. F5 menu.",
+      "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene and Modmee open on F5 too: change their key if you use them together. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into bin\\ as winmm.dll, next to larp.exe. Made by Sweet Victory.",
+      "picture": "https://raw.githubusercontent.com/Sweet-Victory/protagonist-swap-mod/main/images/vicki-and-raul-story-scene.jpg",
+      "page": "https://github.com/Sweet-Victory/protagonist-swap-mod",
+      "github": "Sweet-Victory/protagonist-swap-mod",
+      "asset": "^ProtagonistSwapMod-.*[.]zip$",
+      "steps": [
+        {
+          "copy": "for-CNF/winmm.dll",
+          "to": "bin"
+        }
+      ],
+      "darner": {
+        "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene and Modmee open on F5 too: change their key if you use them together. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into Darner's mods folder (%LOCALAPPDATA%\\darner\\mods), where Darner loads it. Made by Sweet Victory.",
+        "steps": [
+          {
+            "copy": "for-Darner/protagonist-swap.dll",
+            "to": "mods"
+          }
+        ]
+      }
     },
     {
       "id": "streamline",

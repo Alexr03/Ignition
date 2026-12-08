@@ -229,6 +229,17 @@ namespace Ignition
 
         public ModInstaller(Package pkg, Func<string> gameDir) { this.pkg = pkg; this.gameDir = gameDir; }
 
+        /// <summary>The DLLs that mods which are on put straight beside the layer's exe (a winmm.dll proxy): the game loads
+        /// them itself, so "Start the game without any mods" holds them back too.</summary>
+        public IEnumerable<string> BinDlls()
+        {
+            string bin = Path.GetFullPath(pkg.ModBin).TrimEnd('\\');
+            return ReadRecords().Values.Where(r => !r.Off).SelectMany(r => r.Files).Select(f => f[0])
+                .Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
+                            && string.Equals(Path.GetDirectoryName(Path.GetFullPath(f)).TrimEnd('\\'), bin, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
         string RecordFile => Path.Combine(pkg.Root, pkg.IsDarner ? "installed-mods-darner.json" : "installed-mods.json"); // each layer has its own mods
         string BackupRoot => Path.Combine(pkg.Root, "backups", pkg.IsDarner ? "mods-darner" : "mods");
 
@@ -755,6 +766,9 @@ namespace Ignition
             if (ReShade.Enabled(p)) yield return Path.Combine(p.ModBin, "dxgi.dll"); // never another tool's dxgi.dll
             if (p.IsDarner && Directory.Exists(p.ModsFolder))
                 foreach (string f in Directory.GetFiles(p.ModsFolder, "*.dll")) yield return f;
+            List<string> bin;
+            try { bin = new ModInstaller(p, () => null).BinDlls().ToList(); } catch { bin = new List<string>(); }
+            foreach (string f in bin) yield return f;
         }
 
         /// <summary>Holds back what loads mods; returns the names held.</summary>

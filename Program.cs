@@ -78,6 +78,7 @@ namespace Ignition
             // mods installed by an older Ignition get its fixed files (the ViceHook bridge) as soon as this one opens,
             // also for a game started from larp's own scripts later (the game's own copy is in use while it runs)
             try { new ModInstaller(pkg, () => null).RefreshBundled(); } catch { }
+            try { HiddenCursor.Show(); } catch { } // pointers a crash left blank
             try { ModsHold.Release(pkg); } catch { } // a start without mods the launcher was closed during
             bool play = !fresh && Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals(Tools.PlayArg, StringComparison.OrdinalIgnoreCase));
             var form = new MainForm(pkg) { FreshInstall = fresh, Headless = play };
