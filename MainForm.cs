@@ -257,8 +257,22 @@ namespace Ignition
         {
             FinishSidebar();
             FinishCardSlide();
-            UpdateZoom(); // before the base lays out the docked sidebar and picture
+            if (!liveSizing) UpdateZoom(); // before the base lays out the docked sidebar and picture
             base.OnResize(e);
+        }
+
+        // While an edge is dragged, the zoom waits for the drop: zooming scales every card and its fonts, which made
+        // dragging slow and jumpy. The picture, the tabs and the card on screen still follow the edge.
+        bool liveSizing;
+        protected override void OnResizeBegin(EventArgs e) { liveSizing = true; base.OnResizeBegin(e); }
+        protected override void OnResizeEnd(EventArgs e)
+        {
+            base.OnResizeEnd(e);
+            if (!liveSizing) return;
+            liveSizing = false;
+            var before = Theme.Zoom;
+            UpdateZoom();
+            if (Theme.Zoom != before) { PerformLayout(); LayoutHero(); }
         }
 
         void ZoomFonts(Control parent)
@@ -290,13 +304,13 @@ namespace Ignition
                 btnClose.Bounds = new Rectangle(W - bw, 0, bw, bh);
                 btnMax.Bounds = new Rectangle(W - bw * 2, 0, bw, bh);
                 btnMin.Bounds = new Rectangle(W - bw * 3, 0, bw, bh);
-                int x = W - Z(56);
+                int x = W - Z(56), tabGap = TabGap(g, x - Z(24), Z(44), Z(12));
                 foreach (var t in TabOrder.Reverse())
                 {
                     var sz = t.Preferred(g);
                     x -= sz.Width;
                     t.Bounds = new Rectangle(x, Z(65) - sz.Height / 2, sz.Width, sz.Height);
-                    x -= Z(44);
+                    x -= tabGap;
                 }
 
                 if (Shelled)
@@ -374,6 +388,14 @@ namespace Ignition
             if (crashCard.Bounds != crashBounds) crashCard.Bounds = crashBounds;
             if (modsCard.Bounds != modsBounds) modsCard.Bounds = modsBounds;
             if (savesCard.Bounds != savesBounds) savesCard.Bounds = savesBounds;
+        }
+
+        /// <summary>The gap between the tabs of a row <paramref name="span"/> wide: the design's own <paramref name="gap"/>,
+        /// smaller (down to <paramref name="min"/>) when the window is too narrow for it, so every tab, Play too, stays on screen.</summary>
+        int TabGap(Graphics g, int span, int gap, int min)
+        {
+            int sum = TabOrder.Sum(t => t.Preferred(g).Width);
+            return Math.Max(min, Math.Min(gap, (span - sum) / (TabOrder.Length - 1)));
         }
 
         /// <summary>Shows <paramref name="count"/> tiles from tileStart on, and the arrows when there are more.</summary>

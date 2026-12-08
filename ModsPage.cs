@@ -587,12 +587,16 @@ namespace Ignition
                 // a narrow page (the classic layout's card): the search box on its own row, the filters under it
                 bool twoRows = W - pillsW - S(20) < S(240);
                 int py = twoRows ? top + fh + S(10) : top;
+                // too narrow even on a row of their own (a small window, longer words): tighter, then a second row
+                int pgap = S(8);
+                var pws = pills.Select(r => Math.Max(S(96), r.TextWidth + S(40))).ToArray();
+                if (twoRows && pws.Sum() + (pills.Length - 1) * pgap > W) { pws = pills.Select(r => r.TextWidth + S(26)).ToArray(); pgap = S(6); }
                 int right = W;
-                foreach (var r in pills)
+                for (int i = 0; i < pills.Length; i++)
                 {
-                    int pw = Math.Max(S(96), r.TextWidth + S(40));
-                    r.Bounds = new Rectangle(right - pw, py, pw, fh);
-                    right = r.Left - S(8);
+                    if (right - pws[i] < 0 && right < W) { right = W; py += fh + S(8); }
+                    pills[i].Bounds = new Rectangle(right - pws[i], py, pws[i], fh);
+                    right = pills[i].Left - pgap;
                 }
                 searchField.Bounds = new Rectangle(0, top, twoRows ? W : showAll.Left - S(20), fh);
                 search.Bounds = new Rectangle(S(34), (fh - search.PreferredHeight) / 2, searchField.Width - S(44), search.PreferredHeight);
