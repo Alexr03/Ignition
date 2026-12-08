@@ -865,6 +865,12 @@ namespace Ignition
             }
         }
 
+        void OpenChangelog()
+        {
+            using (var w = new ChangelogWindow())
+                WithPresence(L.T("Reading the changelog"), () => w.ShowDialog(this));
+        }
+
         void OpenControlsWindow()
         {
             using (var w = new ControlsWindow(pkg))

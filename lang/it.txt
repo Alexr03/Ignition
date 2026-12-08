@@ -3744,3 +3744,69 @@ Non è stato possibile spostare Ignition lì:
 
 Your settings and saves were brought over from {0}.
 Le tue impostazioni e i tuoi salvataggi sono stati portati da {0}.
+
+MODERN
+MODERNO
+
+PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.
+PC è il layout Classic PC di larp, per lo schema di controllo Predefinito del gioco: Spazio salta, Shift corre, Ctrl si accovaccia, B è il corpo a corpo, F ed E interagiscono, e larp aggiunge da solo i tasti delle versioni nuove. Moderno è il layout più vecchio di larp, che mette Shift sul salto: sceglilo solo se lo schema di controllo del gioco è su Classico. Cambiare un tasto lo rende Personalizzato.
+
+SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game.
+SDL3.dll è nella cartella bin di larp. Finché è lì, larp legge i controller tramite SDL, e i grilletti adattivi e la barra luminosa non ricevono nulla dal gioco.
+
+Turn SDL3.dll off
+Disattiva SDL3.dll
+
+SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.
+SDL3.dll è disattivato (rinominato in SDL3.dll.off): i grilletti adattivi e la barra luminosa funzionano dal prossimo avvio.
+
+Couldn't rename SDL3.dll:
+Impossibile rinominare SDL3.dll:
+
+Haptics over USB: the game's vibration through the DualSense's own motors
+Aptica via USB: la vibrazione del gioco tramite i motori del DualSense
+
+Trigger strength
+Forza dei grilletti
+
+STRONG
+FORTE
+
+MEDIUM
+MEDIA
+
+WEAK
+DEBOLE
+
+Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.
+Solo ciò che cambi rispetto al predefinito viene passato a larp all'avvio del gioco, e allora vale prima di F10 > Controls di larp. Lasciato al predefinito, decide F10. Le versioni senza queste opzioni le ignorano.
+
+Changelog
+Novità
+
+Changelog: what changed in each version
+Novità: cosa è cambiato in ogni versione
+
+What changed in each version
+Cosa è cambiato in ogni versione
+
+IGNITION
+IGNITION
+
+Reading the changelog
+Legge le novità
+
+Open on GitHub
+Apri su GitHub
+
+Loading the changelog from GitHub…
+Caricamento delle novità da GitHub…
+
+Couldn't load the changelog from GitHub:
+Impossibile caricare le novità da GitHub:
+
+GitHub lists no releases of Ignition yet.
+GitHub non elenca ancora versioni di Ignition.
+
+The version you have
+La tua versione

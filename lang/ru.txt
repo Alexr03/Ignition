@@ -3744,3 +3744,69 @@ Ignition couldn't be moved there:
 
 Your settings and saves were brought over from {0}.
 Твои настройки и сохранения перенесены из {0}.
+
+MODERN
+СОВРЕМЕННАЯ
+
+PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.
+ПК — это собственная раскладка larp Classic PC для схемы управления игры «По умолчанию»: пробел — прыжок, Shift — бег, Ctrl — присесть, B — ближний бой, F и E — взаимодействие, а клавиши новых версий larp добавляет сам. Современная — старая раскладка larp, где прыжок на Shift: выбирай её, только если в игре стоит схема управления «Классическая». Если изменить клавишу, раскладка станет своей.
+
+SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game.
+SDL3.dll лежит в папке bin у larp. Пока он там, larp читает контроллеры через SDL, и адаптивные триггеры и световая панель ничего не получают от игры.
+
+Turn SDL3.dll off
+Отключить SDL3.dll
+
+SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.
+SDL3.dll отключён (переименован в SDL3.dll.off): адаптивные триггеры и световая панель заработают со следующего запуска.
+
+Couldn't rename SDL3.dll:
+Не удалось переименовать SDL3.dll:
+
+Haptics over USB: the game's vibration through the DualSense's own motors
+Тактильная отдача по USB: вибрация игры через моторы самого DualSense
+
+Trigger strength
+Сила триггеров
+
+STRONG
+СИЛЬНАЯ
+
+MEDIUM
+СРЕДНЯЯ
+
+WEAK
+СЛАБАЯ
+
+Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.
+larp при запуске игры получает только то, что ты изменил относительно стандартного, и тогда это важнее собственного F10 > Controls в larp. Если оставить по умолчанию, решает F10. Версии без этих переключателей их игнорируют.
+
+Changelog
+Список изменений
+
+Changelog: what changed in each version
+Список изменений: что изменилось в каждой версии
+
+What changed in each version
+Что изменилось в каждой версии
+
+IGNITION
+IGNITION
+
+Reading the changelog
+Читает список изменений
+
+Open on GitHub
+Открыть на GitHub
+
+Loading the changelog from GitHub…
+Загрузка списка изменений с GitHub…
+
+Couldn't load the changelog from GitHub:
+Не удалось загрузить список изменений с GitHub:
+
+GitHub lists no releases of Ignition yet.
+На GitHub пока нет версий Ignition.
+
+The version you have
+Твоя версия

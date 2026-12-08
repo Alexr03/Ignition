@@ -1745,8 +1745,8 @@ namespace Ignition
         static readonly Font IconFont = Theme.SystemFont("Segoe MDL2 Assets", 15f);
 
         // Row 0 is the game; the others are quick links (icons from Segoe MDL2 Assets).
-        static readonly string[] RowIcons = { null, "\uE74E", "\uE8A5", "\uE7FC", "\uE838" };
-        static readonly string[] RowTexts = { "Grand Theft Auto VI", L.T("Saves folder"), L.T("Open log"), L.T("Game folder"), L.T("Package folder") };
+        static readonly string[] RowIcons = { null, "\uE74E", "\uE8A5", "\uE7FC", "\uE838", "\uE81C" };
+        static readonly string[] RowTexts = { "Grand Theft Auto VI", L.T("Saves folder"), L.T("Open log"), L.T("Game folder"), L.T("Package folder"), L.T("Changelog") };
 
         Bitmap thumb;
 

@@ -34,7 +34,7 @@ namespace Ignition
         PlayButton playButton;
         DotsButton menuButton;
         DropdownBox consoleBox;
-        Tile tileSettings, tileLog, tileSaves, tileGame;
+        Tile tileSettings, tileLog, tileSaves, tileGame, tileChangelog;
         Tile[] tiles;
         ArrowButton arrowPrev, arrowNext;
         int tileStart, tilesVisible = 3;
@@ -121,6 +121,7 @@ namespace Ignition
                     case 2: OpenPath(pkg.LogFile); break;
                     case 3: OpenGameFolder(); break;
                     case 4: OpenFolder(pkg.Root); break;
+                    case 5: OpenChangelog(); break;
                 }
             };
             Controls.Add(hero);
@@ -161,11 +162,13 @@ namespace Ignition
             tileLog = new Tile("\uE8A5", L.T("Log: the game's output from the last run"), true);
             tileSaves = new Tile("\uE74E", L.T("Saves: your saves, with their pictures"), true);
             tileGame = new Tile("\uE7FC", L.T("Game folder: open it in Explorer"), true);
-            tiles = new[] { tileSettings, tileLog, tileSaves, tileGame };
+            tileChangelog = new Tile("\uE81C", L.T("Changelog: what changed in each version"), true);
+            tiles = new[] { tileSettings, tileLog, tileSaves, tileGame, tileChangelog };
             tileSettings.Click += (s, e) => ShowPage(tabSettings);
             tileLog.Click += (s, e) => ShowPage(tabLog);
             tileSaves.Click += (s, e) => ShowPage(tabSaves);
             tileGame.Click += (s, e) => OpenGameFolder();
+            tileChangelog.Click += (s, e) => OpenChangelog();
             arrowPrev = new ArrowButton(true);
             arrowNext = new ArrowButton(false);
             arrowPrev.Click += (s, e) => { tileStart = Math.Max(0, tileStart - tilesVisible); LayoutHero(); SlideTiles(-1); };
@@ -1365,8 +1368,103 @@ namespace Ignition
             Add(Note(Theme.FontSource + ". Put .ttf files in assets\\fonts to change it."));
             Add(SectionLabel(L.T("DISCLAIMER")));
             Add(Note(Disclaimer));
-            if (Shelled) AddSectionNav(card, body, groupHeadings.ToList());
+            MakeSectionsCollapsible(t);
+            AddSectionNav(card, body, groupHeadings.ToList()); // classic too: its own pills
             return card;
+        }
+
+        /// <summary>Each small section of Settings (Textures, Shadows, Sound…) folds away under its title: a click on the
+        /// title hides what follows it, down to the next title. Which are folded is kept in launcher.ini.</summary>
+        void MakeSectionsCollapsible(TableLayoutPanel t)
+        {
+            var folded = new HashSet<string>(
+                (Package.ReadIni(pkg.LauncherIni).TryGetValue("settings_collapsed", out string v) ? v : "").Split('|').Where(x => x.Length > 0));
+            var groups = new List<(SectionHead Head, List<Control> Members)>();
+            foreach (Control c in t.Controls)
+            {
+                if (c is SectionHead h) groups.Add((h, new List<Control>()));
+                else if (c is GroupTitle) groups.Add((null, null));
+                else if (groups.Count > 0 && groups[groups.Count - 1].Head != null) groups[groups.Count - 1].Members.Add(c);
+            }
+            void Remember()
+            {
+                var now = groups.Where(g => g.Head != null && g.Head.Collapsed).Select(g => g.Head.Text).Distinct();
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["settings_collapsed"] = string.Join("|", now) }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            }
+            foreach (var (head, members) in groups)
+            {
+                if (head == null || members.Count == 0) continue;
+                // what each piece would show unfolded: other code shows and hides some of them (a note that only
+                // applies sometimes), also while the section is folded
+                var want = new Dictionary<Control, bool>();
+                bool self = false;
+                void Fold(bool fold)
+                {
+                    head.Collapsed = fold;
+                    self = true;
+                    t.SuspendLayout();
+                    foreach (var m in members)
+                    {
+                        if (fold) { want[m] = OwnVisible(m); m.Visible = false; }
+                        else m.Visible = !want.TryGetValue(m, out bool w) || w;
+                    }
+                    t.ResumeLayout();
+                    self = false;
+                }
+                foreach (var m in members)
+                {
+                    var piece = m;
+                    piece.VisibleChanged += (s, e) =>
+                    {
+                        if (self || !head.Collapsed) return;
+                        bool own = OwnVisible(piece);
+                        want[piece] = own;
+                        if (own) { self = true; piece.Visible = false; self = false; }
+                    };
+                }
+                head.Collapsible = true;
+                head.Click += (s, e) => { Fold(!head.Collapsed); Remember(); };
+                if (folded.Contains(head.Text)) Fold(true);
+            }
+        }
+
+        static readonly System.Reflection.MethodInfo GetStateMethod =
+            typeof(Control).GetMethod("GetState", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(int) }, null);
+
+        /// <summary>A control's own Visible, whatever its parents' (Visible reads false while the card is hidden).</summary>
+        static bool OwnVisible(Control c)
+        {
+            try { if (GetStateMethod != null) return (bool)GetStateMethod.Invoke(c, new object[] { 0x2 }); } catch { }
+            return c.Visible;
+        }
+
+        /// <summary>A small section's title in Settings; where it can fold, an arrow after the words says which way.</summary>
+        sealed class SectionHead : Label
+        {
+            bool collapsible, collapsed, hover;
+            public bool Collapsible { get => collapsible; set { collapsible = value; Cursor = value ? Cursors.Hand : Cursors.Default; Padding = new Padding(0, 0, value ? (int)(20 * DeviceDpi / 96f) : 0, 0); Invalidate(); } }
+            public bool Collapsed { get => collapsed; set { collapsed = value; Invalidate(); } }
+            protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+            protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var keep = ForeColor;
+                if (collapsible && hover) ForeColor = Theme.Heading;
+                base.OnPaint(e);
+                ForeColor = keep;
+                if (!collapsible) return;
+                float k = DeviceDpi / 96f;
+                var g = e.Graphics;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                int tw = TextRenderer.MeasureText(g, Text, Font, Size.Empty, TextFormatFlags.NoPadding).Width;
+                float cx = tw + 12 * k, cy = Height / 2f, a = 3.2f * k;
+                using (var pen = new Pen(hover ? Theme.Heading : Theme.Label, 1.4f * k))
+                {
+                    if (collapsed) { g.DrawLine(pen, cx - a / 2, cy - a, cx + a / 2, cy); g.DrawLine(pen, cx + a / 2, cy, cx - a / 2, cy + a); }
+                    else { g.DrawLine(pen, cx - a, cy - a / 2, cx, cy + a / 2); g.DrawLine(pen, cx, cy + a / 2, cx + a, cy - a / 2); }
+                }
+            }
         }
 
         /// <summary>Settings > Launcher > larp build: which of larp's builds updates take, and where larp comes from.</summary>
@@ -1414,7 +1512,7 @@ namespace Ignition
                 nav.Dock = DockStyle.Left; nav.Width = S(196);
                 body.Padding = new Padding(S(36), body.Padding.Top + S(8), body.Padding.Right, body.Padding.Bottom);
             }
-            else { nav.Dock = DockStyle.Top; nav.Height = S(54); nav.Inset = body.Padding.Left - S(10); }
+            else { nav.Dock = DockStyle.Top; nav.Height = S(ShellKind == "classic" ? 62 : 54); nav.Inset = body.Padding.Left - S(ShellKind == "classic" ? 0 : 10); }
             card.Controls.Add(nav);
             card.Controls.SetChildIndex(nav, 1); // docked after the header, before the body
             int Y(Control h)
@@ -1554,7 +1652,7 @@ namespace Ignition
             }
         }
 
-        Label SectionLabel(string text) => new Label
+        Label SectionLabel(string text) => new SectionHead
         {
             Text = Theme.Case(text), Font = Theme.Section, ForeColor = Theme.Label, AutoSize = true, UseMnemonic = false, Margin = new Padding(S(1), S(14), 0, S(8)),
         };

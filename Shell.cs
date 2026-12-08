@@ -2,6 +2,7 @@
 // label, with a dot or a badge), a two-way switch and the launcher's name beside its logo.
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -203,7 +204,7 @@ namespace Ignition
 
         public SectionNav(string look, params string[] items)
         {
-            this.look = look; this.items = items;
+            this.look = look; this.items = look == "classic" ? items.Select(t => t.ToUpper(L.Culture)).ToArray() : items; // classic pills are in capitals
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             BackColor = Theme.Dialog;
             Cursor = Cursors.Hand;
@@ -227,10 +228,10 @@ namespace Ignition
                     r[i] = new Rectangle((int)(16 * k), y, Width - (int)(32 * k), h);
                 return r;
             }
-            int x = Inset, bh = (int)(32 * k), top = (Height - bh) / 2;
+            int x = Inset, bh = (int)((look == "classic" ? 40 : 32) * k), top = (Height - bh) / 2;
             for (int i = 0; i < items.Length; i++)
             {
-                int w = TextRenderer.MeasureText(g, items[i], Theme.Z(BoldFace), Size.Empty, Flags).Width + (int)(30 * k);
+                int w = TextRenderer.MeasureText(g, items[i], Theme.Z(BoldFace), Size.Empty, Flags).Width + (int)((look == "classic" ? 44 : 30) * k);
                 r[i] = new Rectangle(x, top, w, bh);
                 x += w + (int)(8 * k);
             }
@@ -292,6 +293,14 @@ namespace Ignition
                             else using (var pen = new Pen(hv ? Theme.Muted : Theme.DialogLine, Math.Max(1f, k))) g.DrawPath(pen, path);
                         }
                         TextRenderer.DrawText(g, items[i], font, b, on ? Theme.OnAccent : ink, Flags | TextFormatFlags.HorizontalCenter);
+                        break;
+                    case "classic": // as the classic design's pills: white when picked, an outline otherwise
+                        using (var path = Theme.RoundedExact(new RectangleF(b.X + 0.5f, b.Y + 0.5f, b.Width - 1, b.Height - 1), b.Height / 2f))
+                        {
+                            using (var br = new SolidBrush(on ? Theme.Primary : hv ? Theme.FieldHover : Theme.Field)) g.FillPath(br, path);
+                            if (!on) using (var pen = new Pen(hv ? Theme.FieldLineFocus : Theme.FieldLine, 1.2f * k)) g.DrawPath(pen, path);
+                        }
+                        TextRenderer.DrawText(g, items[i], font, b, on ? Theme.OnPrimary : Theme.FieldText, Flags | TextFormatFlags.HorizontalCenter);
                         break;
                     default: // showcase
                         if (on || hv)

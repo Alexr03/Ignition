@@ -141,7 +141,10 @@ namespace Ignition
             folderCaption = ShellLabel(Theme.Section, capColor, Theme.Case(L.T("GAME FOLDER")));
             sectionLabel = ShellLabel(shell == "showcase" ? Theme.Section : PanelTitleFont, shell == "showcase" ? soft : Theme.Heading,
                                       shell == "showcase" ? Theme.Case(L.T("QUICK ACCESS")) : shell == "library" ? L.T("Your shortcuts") : L.T("Shortcuts"));
-            footRight = ShellLabel(Theme.Small, Color.FromArgb(130, 130, 136), "Ignition v" + GitHub.IgnitionVersion.ToString(3));
+            footRight = ShellLabel(Theme.Small, Color.FromArgb(130, 130, 136), "Ignition v" + GitHub.IgnitionVersion.ToString(3) + "  ·  " + L.T("Changelog"));
+            // the showcase has no room for a fifth tile: its version line opens the changelog
+            footRight.Link = true; footRight.Cursor = Cursors.Hand;
+            footRight.Click += (s, e) => OpenChangelog();
             headKicker = ShellLabel(Theme.Section, Theme.Accent, Theme.Case("IGNITION LAUNCHER"));
             headTitle = ShellLabel(Theme.Display(30f), Theme.Heading);
             gameName = ShellLabel(Theme.BodyBold, Theme.Accent, "Grand Theft Auto VI");
@@ -159,10 +162,10 @@ namespace Ignition
 
             // the shortcut tiles: a short title, a line under it, and a crop of the picture as their art
             var looks = shell == "showcase" ? Tile.TileLook.Card : Tile.TileLook.Poster;
-            string[] kickers = new[] { L.T("LAUNCHER"), L.T("LAST RUN"), L.T("SAVES"), L.T("FILES") }.Select(Theme.Case).ToArray();
-            string[] titles = { L.T("Settings"), L.T("Log"), L.T("Saves"), L.T("Game folder") };
-            string[] subs = { "", L.T("The game's output from the last run"), L.T("Open the game's data folder"), L.T("Open it in Explorer") };
-            float[] focus = { 0.15f, 0.42f, 0.68f, 0.92f };
+            string[] kickers = new[] { L.T("LAUNCHER"), L.T("LAST RUN"), L.T("SAVES"), L.T("FILES"), L.T("IGNITION") }.Select(Theme.Case).ToArray();
+            string[] titles = { L.T("Settings"), L.T("Log"), L.T("Saves"), L.T("Game folder"), L.T("Changelog") };
+            string[] subs = { "", L.T("The game's output from the last run"), L.T("Open the game's data folder"), L.T("Open it in Explorer"), L.T("What changed in each version") };
+            float[] focus = { 0.1f, 0.3f, 0.5f, 0.7f, 0.9f };
             for (int i = 0; i < tiles.Length; i++)
             {
                 var t = tiles[i];

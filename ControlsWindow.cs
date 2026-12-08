@@ -50,21 +50,22 @@ namespace Ignition
             ("interact", "D-pad right, another key", "E"),
         };
 
-        /// <summary>Ignition's PC layout: larp's own Classic PC preset (larp's mouse.rs, CLASSIC_PRESET: PC keys on the
-        /// buttons that do those things in GTA VI's Default scheme, so Space jumps, Shift runs and Ctrl crouches), with R
-        /// added for reload (the X button), which that preset leaves without a key.</summary>
+        /// <summary>The PC layout: larp's own Classic PC preset, key for key (larp's mouse.rs, CLASSIC_PRESET: PC keys on
+        /// the buttons that do those things in GTA VI's Default scheme, so Space jumps, Shift runs and Ctrl crouches).
+        /// It is written as "profile = classic", so larp itself adds the keys a newer build brings (it did not while
+        /// Ignition wrote its own variant as a custom profile, and those actions had no keys).</summary>
         public static readonly (string Key, string Value)[] PcLayout =
         {
             ("move_up", "W"), ("move_down", "S"), ("move_left", "A"), ("move_right", "D"),
             ("walk", "G"),
             ("sprint", "SPACE"),
-            ("jump", "R, MOUSE3, B"),
+            ("jump", "B"),
             ("crouch", "SHIFT"),
             ("reload", "CTRL"),
             ("enter_vehicle", "F, E"),
             ("interact", "none"),
             ("weapon_wheel", "TAB"),
-            ("cover", "Q"),
+            ("cover", "Q, MOUSE3"),
             ("look_behind", "C"),
             ("focus", "CAPSLOCK"),
             ("confirm", "ENTER"),
@@ -85,7 +86,7 @@ namespace Ignition
             ("radio_wheel", "Q"),
             ("headlights", "H"),
             ("left_stick_drag", "MOUSE4"),
-            ("right_stick_drag", "MOUSE5"),
+            ("right_stick_drag", "R, MOUSE5"),
             ("flight_throttle_up", "NUMADD"),
             ("flight_throttle_down", "NUMSUBTRACT"),
             ("flight_yaw_left", "Q, NUM7"),
@@ -110,18 +111,19 @@ namespace Ignition
 
         static string Norm(string v) => string.Join(",", (v ?? "").Split(',').Select(p => p.Trim().ToUpperInvariant()).Where(p => p.Length > 0));
 
-        /// <summary>Which layout a controls.ini holds: no bindings, or only larp's defaults, is Modern; exactly the PC
-        /// layout is Pc; anything else is Custom.</summary>
+        /// <summary>Which layout a controls.ini holds, as larp reads it: no bindings is larp's default, Classic PC (Pc),
+        /// unless the profile says modern; "profile = classic" or exactly its keys is Pc (an older Ignition's PC
+        /// layout, "layout = pc", too); only larp's built-in keys is Modern; anything else is Custom.</summary>
         public static Layout LayoutOf(Dictionary<string, string> ini)
         {
+            string prof = ini.TryGetValue("profile", out string p0) ? p0.Trim().ToLowerInvariant() : "";
+            if (ini.TryGetValue("layout", out string lay) && lay.Trim().Equals("pc", StringComparison.OrdinalIgnoreCase)) return Layout.Pc;
             var bound = BindingNames.Where(ini.ContainsKey).ToList();
-            if (bound.Count == 0) return Layout.Modern;
-            if (ini.TryGetValue("profile", out string prof) && prof.Trim().Equals("custom", StringComparison.OrdinalIgnoreCase)
-                && !(ini.TryGetValue("layout", out string lay) && lay.Trim().Equals("pc", StringComparison.OrdinalIgnoreCase)))
-                return Layout.Custom;
-            if (PcLayout.All(p => ini.TryGetValue(p.Key, out string v) && Norm(v) == Norm(p.Value))
-                && bound.All(k => PcLayout.Any(p => p.Key.Equals(k, StringComparison.OrdinalIgnoreCase))))
-                return Layout.Pc;
+            if (bound.Count == 0) return prof == "modern" || prof == "default" ? Layout.Modern : Layout.Pc;
+            if (prof == "custom") return Layout.Custom;
+            bool pcKeys = PcLayout.All(p => !ini.TryGetValue(p.Key, out string v) || Norm(v) == Norm(p.Value))
+                          && bound.All(k => PcLayout.Any(p => p.Key.Equals(k, StringComparison.OrdinalIgnoreCase)));
+            if (pcKeys && (prof == "classic" || prof == "")) return Layout.Pc;
             bool modern = bound.All(k =>
             {
                 var b = Bindings.FirstOrDefault(x => x.Key.Equals(k, StringComparison.OrdinalIgnoreCase));
@@ -140,10 +142,8 @@ namespace Ignition
             RemoveIniKeys(controlsIni, BindingNames.Append("profile").Append("layout"));
             var values = more != null ? new Dictionary<string, string>(more) : new Dictionary<string, string>();
             if (layout == Layout.Pc) foreach (var (k, v) in PcLayout) values[k] = v;
-            // larp's F10 shows the profile: Modern for its defaults; the PC layout is larp's Classic PC with a key added,
-            // which larp calls Custom ("layout = pc" tells Ignition which it is)
-            values["profile"] = layout == Layout.Modern ? "modern" : "custom";
-            if (layout == Layout.Pc) values["layout"] = "pc";
+            // larp's F10 shows the profile: Classic PC for the PC layout (larp's own preset), Modern for its built-in keys
+            values["profile"] = layout == Layout.Modern ? "modern" : "classic";
             Package.WriteIni(controlsIni, values);
         }
 
@@ -158,14 +158,24 @@ namespace Ignition
         public static bool MoveToPcLayoutOnce(Package pkg)
         {
             var mine = Package.ReadIni(pkg.LauncherIni);
-            if (mine.TryGetValue("controls_layout_checked", out string done) && done == "1") return false;
             string controlsIni = Path.Combine(pkg.Root, "controls.ini");
             var ini = File.Exists(controlsIni) ? Package.ReadIni(controlsIni) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            mine.TryGetValue("controls_layout_checked", out string done);
+            if (done == "2") return false;
+            if (done == "1")
+            {
+                // an older Ignition's PC layout (its own variant, saved as a custom profile, so newer larp builds added
+                // none of their keys to it): larp's Classic PC from now on, the other settings kept
+                bool old = ini.TryGetValue("layout", out string lay) && lay.Trim().Equals("pc", StringComparison.OrdinalIgnoreCase);
+                if (old) WriteLayout(controlsIni, Layout.Pc);
+                Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["controls_layout_checked"] = "2" });
+                return old;
+            }
             // larp's defaults, unless picked in larp's F10 (which writes "profile = modern"): that one is a choice
             bool picked = ini.TryGetValue("profile", out string prof) && prof.Trim().Equals("modern", StringComparison.OrdinalIgnoreCase);
             bool change = LayoutOf(ini) == Layout.Modern && !picked;
             if (change) WriteLayout(controlsIni, Layout.Pc);
-            Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["controls_layout_checked"] = "1" });
+            Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["controls_layout_checked"] = "2" });
             return change;
         }
 
@@ -209,7 +219,8 @@ namespace Ignition
         PillRadio layoutPc, layoutModern, layoutCustom;
         bool applyingLayout;
         PillRadio modeAuto, modeMnk, modePad, promptAuto, promptKeys, promptXbox, promptPs, camDirect, camStick;
-        PillRadio[] lightPills;
+        PillRadio[] lightPills, strengthPills;
+        static readonly string[] StrengthNames = { "strong", "medium", "weak" };
         string customLight;
         Panel kbmPage, padPage;
         Point dragFrom;
@@ -388,11 +399,11 @@ namespace Ignition
             autoCenter = Check(L.T("The vehicle camera turns back behind the vehicle by itself")); Add(t, autoCenter);
 
             Add(t, Section(L.T("Keys")));
-            layoutPc = new PillRadio(L.T("PC")); layoutModern = new PillRadio(L.T("LARP'S DEFAULT")); layoutCustom = new PillRadio(L.T("CUSTOM"));
+            layoutPc = new PillRadio(L.T("PC")); layoutModern = new PillRadio(L.T("MODERN")); layoutCustom = new PillRadio(L.T("CUSTOM"));
             Add(t, Segments(layoutPc, layoutModern, layoutCustom));
             layoutPc.Click += (s, e) => ApplyLayout(Layout.Pc);
             layoutModern.Click += (s, e) => ApplyLayout(Layout.Modern);
-            Add(t, Note(L.T("PC: Space jumps, Shift runs, Ctrl crouches, R reloads, F and E interact, as in PC games, for the game's own Default control scheme. larp's default puts Shift on jump and Space on reload unless the game's control scheme is set to Classic: pick it only then. Changing a key makes it Custom.")));
+            Add(t, Note(L.T("PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.")));
             Add(t, Note(L.T("Click a key, then press the new key or mouse button. Right-click puts back the PC layout's key.")));
             var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0) };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -555,8 +566,36 @@ namespace Ignition
             Add(t, Note(L.T("Which buttons the game shows, picked when it starts. Auto shows keys only when no controller is connected, so a pad left plugged in, Steam Input, DS4Windows or vJoy make it show controller buttons: pick Keyboard, or Keyboard & mouse above, to always see your keys.")));
 
             Add(t, Section(L.T("DualSense")));
+            // SDL3.dll in bin\ makes larp read pads through SDL, and then its own DualSense reader (the triggers, the
+            // light bar) isn't started: said here, with a way to turn it off
+            string sdl = Path.Combine(pkg.Bin, "SDL3.dll");
+            if (File.Exists(sdl))
+            {
+                var sdlNote = Note(L.T("SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game."));
+                sdlNote.ForeColor = Theme.PictureWarn;
+                Add(t, sdlNote);
+                var sdlOff = new PillButton(L.T("Turn SDL3.dll off"), false, 9.75f) { Margin = new Padding(0, S(2), 0, S(8)) };
+                sdlOff.Size = new Size(Math.Max(S(200), sdlOff.TextWidth + S(48)), S(44));
+                sdlOff.Click += (s, e) =>
+                {
+                    try
+                    {
+                        string off = sdl + ".off";
+                        if (File.Exists(off)) File.Delete(off);
+                        File.Move(sdl, off);
+                        sdlNote.Text = L.T("SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.");
+                        sdlNote.ForeColor = Theme.Good;
+                        sdlOff.Visible = false;
+                    }
+                    catch (Exception ex) { sdlNote.Text = L.T("Couldn't rename SDL3.dll:") + " " + ex.Message; }
+                };
+                Add(t, sdlOff);
+            }
             dsTriggers = Check(L.T("Adaptive triggers")); Add(t, dsTriggers);
-            dsRumble = Check(L.T("Trigger rumble: the game's rumble also in the triggers")); Add(t, dsRumble);
+            dsRumble = Check(L.T("Haptics over USB: the game's vibration through the DualSense's own motors")); Add(t, dsRumble);
+            Add(t, Section(L.T("Trigger strength")));
+            strengthPills = new[] { new PillRadio(L.T("STRONG")), new PillRadio(L.T("MEDIUM")), new PillRadio(L.T("WEAK")) };
+            Add(t, Segments(strengthPills));
             Add(t, Section(L.T("Light bar")));
             lightPills = new[] { new PillRadio(L.T("GAME"), 8.5f), new PillRadio(L.T("RED"), 8.5f), new PillRadio(L.T("AMBER"), 8.5f),
                                  new PillRadio(L.T("PINK"), 8.5f), new PillRadio(L.T("WHITE"), 8.5f), new PillRadio(L.T("CUSTOM…"), 8.5f) };
@@ -565,7 +604,7 @@ namespace Ignition
 
             Add(t, Section(L.T("Gamepads")));
             Add(t, Note(L.T("Xbox pads, and DualShock 4 and DualSense pads over USB or Bluetooth, work without any setup. Close Steam and DS4Windows before playing: they hide the pad from larp.")));
-            Add(t, Note(L.T("These are handed to larp when the game starts. Builds without these switches ignore them.")));
+            Add(t, Note(L.T("Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.")));
         }
 
         void PickLightColour()
@@ -595,14 +634,15 @@ namespace Ignition
             invertWheel.Checked = Get("wheel_invert", "0") == "1";
             keyboardDriving.Checked = Get("keyboard_driving", "0") == "1";
             autoCenter.Checked = Get("vehicle_auto_center", "1") != "0";
+            var layout = LayoutOf(ini);
             foreach (var (key, _, def) in Bindings)
             {
-                // an old-style name (a, x, lt, …) is what larp reads first, so it is what the game uses
-                string v = Get(key, def);
+                // an old-style name (a, x, lt, …) is what larp reads first, so it is what the game uses; a key the file
+                // doesn't name is the layout's (larp fills the Classic PC keys in itself)
+                string v = Get(key, layout == Layout.Pc ? PcKey(key) : def);
                 foreach (string old in OldNamesOf(key)) if (ini.TryGetValue(old, out string ov)) { v = ov; break; }
                 keys[key] = v.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : v.Trim();
             }
-            var layout = LayoutOf(ini);
             (layout == Layout.Pc ? layoutPc : layout == Layout.Modern ? layoutModern : layoutCustom).Checked = true;
             // "jump = SPACE, G" written by an older Ignition: the first key on jump's line, the second on melee's (both
             // press the X button). The PC layout's list stays whole.
@@ -623,7 +663,8 @@ namespace Ignition
             (M("mouse_camera", "direct") == "stick" ? camStick : camDirect).Checked = true;
             viseMnk.Checked = M("vise_mnk", "0") == "1";
             dsTriggers.Checked = M("ds_triggers", "1") != "0";
-            dsRumble.Checked = M("ds_trigger_rumble", "0") == "1";
+            dsRumble.Checked = M("ds_haptics", "1") != "0";
+            strengthPills[Math.Max(0, Array.IndexOf(StrengthNames, M("ds_trigger_strength", "strong")))].Checked = true;
             string light = M("ds_lightbar", "");
             int li = Array.IndexOf(LightNames, light);
             if (li < 0 && light.Length == 6) { customLight = light.ToUpperInvariant(); li = 5; lightPills[5].Text = "#" + customLight; }
@@ -640,7 +681,8 @@ namespace Ignition
             }
             else
             {
-                modeAuto.Checked = true; promptAuto.Checked = true; dsTriggers.Checked = true; dsRumble.Checked = false; lightPills[0].Checked = true;
+                modeAuto.Checked = true; promptAuto.Checked = true; dsTriggers.Checked = true; dsRumble.Checked = true; lightPills[0].Checked = true;
+                strengthPills[0].Checked = true;
             }
         }
 
@@ -682,7 +724,8 @@ namespace Ignition
                     ["mouse_camera"] = camStick.Checked ? "stick" : "direct",
                     ["vise_mnk"] = viseMnk.Checked ? "1" : "0",
                     ["ds_triggers"] = dsTriggers.Checked ? "1" : "0",
-                    ["ds_trigger_rumble"] = dsRumble.Checked ? "1" : "0",
+                    ["ds_haptics"] = dsRumble.Checked ? "1" : "0",
+                    ["ds_trigger_strength"] = StrengthNames[Math.Max(0, Array.FindIndex(strengthPills, p => p.Checked))],
                     ["ds_lightbar"] = li == 5 ? customLight ?? "" : li > 0 ? LightNames[li] : "",
                 });
                 return true;
@@ -694,7 +737,10 @@ namespace Ignition
             }
         }
 
-        /// <summary>The LARP_* switches for the Controller tab's choices, as launcher.ini keeps them.</summary>
+        /// <summary>The LARP_* switches for the Controller tab's choices, as launcher.ini keeps them: only those changed
+        /// from larp's own default. larp takes a switch over its F10 > Controls setting, so one sent always (the
+        /// triggers, the mouse camera, as Ignition did) froze that setting in F10, and the player's change there did
+        /// nothing.</summary>
         public static Dictionary<string, string> Environment(Dictionary<string, string> launcherIni)
         {
             string M(string k, string d) => launcherIni.TryGetValue(k, out string v) && v.Length > 0 ? v.ToLowerInvariant() : d;
@@ -703,9 +749,11 @@ namespace Ignition
             if (mode != "auto") env["LARP_CONTROLS"] = mode;
             string prompts = M("prompts", "auto");
             if (prompts != "auto") env["LARP_PROMPTS"] = prompts;
-            env["LARP_MOUSE_CAMERA"] = M("mouse_camera", "direct") == "stick" ? "stick" : "direct";
-            env["LARP_DS_TRIGGERS"] = M("ds_triggers", "1") == "0" ? "0" : "1";
-            if (M("ds_trigger_rumble", "0") == "1") env["LARP_DS_TRIGGER_RUMBLE"] = "1";
+            if (M("mouse_camera", "direct") == "stick") env["LARP_MOUSE_CAMERA"] = "stick";
+            if (M("ds_triggers", "1") == "0") env["LARP_DS_TRIGGERS"] = "0";
+            string strength = M("ds_trigger_strength", "strong");
+            if (strength == "medium" || strength == "weak") env["LARP_DS_TRIGGER_STRENGTH"] = strength;
+            if (M("ds_haptics", "1") == "0") env["LARP_DS_HAPTICS"] = "0";
             string light = M("ds_lightbar", "");
             if (light.Length > 0) env["LARP_DS_LIGHTBAR"] = light;
             return env;

@@ -3744,3 +3744,69 @@ Nie udało się przenieść tam Ignition:
 
 Your settings and saves were brought over from {0}.
 Twoje ustawienia i zapisy zostały przeniesione z {0}.
+
+MODERN
+NOWOCZESNY
+
+PC is larp's own Classic PC layout, for the game's Default control scheme: Space jumps, Shift runs, Ctrl crouches, B is melee, F and E interact, and larp adds the keys of newer builds to it by itself. Modern is larp's older layout, which puts Shift on jump: pick it only when the game's control scheme is set to Classic. Changing a key makes it Custom.
+PC to własny układ Classic PC larpa, dla Domyślnego schematu sterowania w grze: Spacja to skok, Shift bieg, Ctrl kucanie, B walka wręcz, F i E interakcja, a larp sam dodaje do niego klawisze nowszych wersji. Nowoczesny to starszy układ larpa, który daje Shift na skok: wybierz go tylko, gdy schemat sterowania w grze jest ustawiony na Klasyczny. Zmiana klawisza robi z niego Własny.
+
+SDL3.dll is in larp's bin folder. While it is there, larp reads controllers through SDL, and the adaptive triggers and the light bar get nothing from the game.
+SDL3.dll jest w folderze bin larpa. Dopóki tam jest, larp czyta kontrolery przez SDL, a adaptacyjne spusty i pasek świetlny nie dostają nic z gry.
+
+Turn SDL3.dll off
+Wyłącz SDL3.dll
+
+SDL3.dll is off (renamed to SDL3.dll.off): the adaptive triggers and the light bar work from the next start.
+SDL3.dll jest wyłączony (zmieniono nazwę na SDL3.dll.off): adaptacyjne spusty i pasek świetlny działają od następnego uruchomienia.
+
+Couldn't rename SDL3.dll:
+Nie udało się zmienić nazwy SDL3.dll:
+
+Haptics over USB: the game's vibration through the DualSense's own motors
+Haptyka przez USB: wibracje gry przez własne silniczki DualSense
+
+Trigger strength
+Siła spustów
+
+STRONG
+MOCNA
+
+MEDIUM
+ŚREDNIA
+
+WEAK
+SŁABA
+
+Only what you change from its default is handed to larp when the game starts, and then it wins over larp's own F10 > Controls. Left at the defaults, F10 decides. Builds without these switches ignore them.
+Tylko to, co zmienisz względem domyślnych, trafia do larpa przy starcie gry, i wtedy ma pierwszeństwo przed F10 > Controls w larpie. Przy domyślnych decyduje F10. Wersje bez tych przełączników je pomijają.
+
+Changelog
+Lista zmian
+
+Changelog: what changed in each version
+Lista zmian: co zmieniło się w każdej wersji
+
+What changed in each version
+Co zmieniło się w każdej wersji
+
+IGNITION
+IGNITION
+
+Reading the changelog
+Czyta listę zmian
+
+Open on GitHub
+Otwórz na GitHubie
+
+Loading the changelog from GitHub…
+Wczytywanie listy zmian z GitHuba…
+
+Couldn't load the changelog from GitHub:
+Nie udało się wczytać listy zmian z GitHuba:
+
+GitHub lists no releases of Ignition yet.
+GitHub nie ma jeszcze żadnych wersji Ignition.
+
+The version you have
+Twoja wersja
