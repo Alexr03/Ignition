@@ -130,6 +130,9 @@ namespace Ignition
                     var a = r.Assets.FirstOrDefault(x => rx.IsMatch(x.Name));
                     if (a == null) continue;
                     m.Version = Regex.Replace(r.Tag ?? "", "^[vV]", "");
+                    // a tag with its stage first ("alpha-2.0") reads like the others: 2.0-alpha, not "valpha-2.0"
+                    var staged = Regex.Match(m.Version, @"^([A-Za-z]+)[-_. ]?v?(\d[\w.]*)$");
+                    if (staged.Success) m.Version = staged.Groups[2].Value + "-" + staged.Groups[1].Value.ToLowerInvariant();
                     m.Download = a.Url;
                     return;
                 }
