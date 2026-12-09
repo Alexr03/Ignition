@@ -120,27 +120,6 @@ Framework 4.8, which Windows already has.
 powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 ```
 
-Release builds come from the [Build workflow](.github/workflows/build.yml), which runs on GitHub's own
-machines and builds the VISE bridges from their source too.
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-- Committers and reviewers: [zro](https://github.com/zro-zro-zro-zro)
-- Approvers: [zro](https://github.com/zro-zro-zro-zro)
-
-SignPath signs only release builds of this repository, and zro approves each one by hand.
-
-### Privacy
-
-Ignition doesn't collect or send any information about you. It connects to GitHub to check for
-new versions of itself, larp, Darner, VISE and the mods, to read the mod list, and to download what
-you choose to install. It opens a mod's YouTube video and the ReShade site only when you click them.
-Discord shows what you're playing only when you turn that on in Settings. For that, Ignition talks
-to the Discord app on your PC.
-
 ## Credits
 
 - [larp][larp], the fork of [VIctory][victory] that runs the game, and [Darner][darner], by their authors.
