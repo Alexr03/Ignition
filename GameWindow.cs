@@ -46,11 +46,14 @@ namespace Ignition
             }
             catch { }
             bool said = false;
+            HashSet<int> pids = null;
+            var pidsRead = DateTime.MinValue;
             try
             {
                 while (!Ended(game))
                 {
-                    var pids = Family(root);
+                    // the game's processes (ProcessList) are looked up again only every 2 s
+                    if (pids == null || (DateTime.UtcNow - pidsRead).TotalSeconds >= 2) { pids = Family(root); pidsRead = DateTime.UtcNow; }
                     foreach (var hwnd in Windows(pids))
                     {
                         string title = Text(hwnd);
@@ -107,7 +110,7 @@ namespace Ignition
         static IntPtr titleHook;
         static WinEventProc titleProc; // kept, or the collector frees the callback Windows still calls
         static Process titleGame;
-        static HashSet<int> titleFamily = new HashSet<int>();
+        static volatile HashSet<int> titleFamily = new HashSet<int>(); // replaced whole, from another thread too
         static DateTime familyRead;
         static readonly Regex Stats = new Regex(@"\s\|\s.*\b(fps|ms/frame)\b", RegexOptions.IgnoreCase);
 
@@ -139,10 +142,13 @@ namespace Ignition
             GetWindowThreadProcessId(hwnd, out uint pid);
             if (!titleFamily.Contains((int)pid))
             {
-                // Darner can start the game in a process of its own: the family is read again, at most each second
+                // Darner can start the game in a process of its own: the family is read again, at most each second,
+                // off the UI thread (it takes about 0.1 s), and the next title change uses it
                 if ((DateTime.UtcNow - familyRead).TotalSeconds < 1) return;
-                try { titleFamily = Family(game.Id); familyRead = DateTime.UtcNow; } catch { return; }
-                if (!titleFamily.Contains((int)pid)) return;
+                familyRead = DateTime.UtcNow;
+                int root = game.Id;
+                System.Threading.Tasks.Task.Run(() => { try { titleFamily = Family(root); } catch { } });
+                return;
             }
             string title = Text(hwnd);
             if (!title.StartsWith(Name, StringComparison.Ordinal) && !title.StartsWith(Codename, StringComparison.Ordinal)) return;
@@ -164,26 +170,24 @@ namespace Ignition
             try { return p.HasExited; } catch { return true; }
         }
 
-        /// <summary>The process and every process under it (Darner can run the game in one of its own).</summary>
+        /// <summary>The process and the ones it may run the game in (Darner can run it in one of its own): those that
+        /// started after it, from an exe in its folder or below.</summary>
         internal static HashSet<int> Family(int root)
         {
             var set = new HashSet<int> { root };
-            var parents = new List<(int Pid, int Parent)>();
-            IntPtr snap = CreateToolhelp32Snapshot(2, 0); // TH32CS_SNAPPROCESS
-            if (snap == IntPtr.Zero || snap == new IntPtr(-1)) return set;
+            DateTime since;
+            string dir;
             try
             {
-                var e = new PROCESSENTRY32 { dwSize = (uint)Marshal.SizeOf(typeof(PROCESSENTRY32)) };
-                for (bool ok = Process32First(snap, ref e); ok; ok = Process32Next(snap, ref e))
-                    parents.Add(((int)e.th32ProcessID, (int)e.th32ParentProcessID));
+                using (var p = Process.GetProcessById(root)) since = p.StartTime.AddSeconds(-1);
+                dir = System.IO.Path.GetDirectoryName(ProcessList.ExePath(root) ?? "");
             }
-            finally { CloseHandle(snap); }
-            for (bool grew = true; grew;)
-            {
-                grew = false;
-                foreach (var (pid, parent) in parents)
-                    if (set.Contains(parent) && pid != parent && set.Add(pid)) grew = true;
-            }
+            catch { return set; }
+            if (string.IsNullOrEmpty(dir)) return set;
+            dir = dir.TrimEnd('\\') + "\\";
+            foreach (int pid in ProcessList.StartedSince(since))
+                if (pid != root && ProcessList.ExePath(pid) is string exe && exe.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+                    set.Add(pid);
             return set;
         }
 
@@ -224,19 +228,6 @@ namespace Ignition
         [DllImport("user32.dll")]
         static extern IntPtr SendMessageTimeout(IntPtr hwnd, int msg, IntPtr w, IntPtr l, uint flags, uint timeout, out IntPtr result);
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct PROCESSENTRY32
-        {
-            public uint dwSize, cntUsage, th32ProcessID;
-            public IntPtr th32DefaultHeapID;
-            public uint th32ModuleID, cntThreads, th32ParentProcessID;
-            public int pcPriClassBase;
-            public uint dwFlags;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szExeFile;
-        }
-        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32First(IntPtr snap, ref PROCESSENTRY32 e);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32Next(IntPtr snap, ref PROCESSENTRY32 e);
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
     }
 }

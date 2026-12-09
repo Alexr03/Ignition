@@ -217,6 +217,9 @@ namespace Ignition
         // named), larp-v1.2.4-amd-windows-amd-UPDATE.zip, larp-v1.2.5-rc.1-windows-FULL.zip
         static readonly Regex LarpAsset = new Regex(@"^larp-v(\d+(?:\.\d+){1,3})(?:-[a-z]+(?:\.\d+)?)?-windows(?:-(\w+?))?-(FULL|UPDATE)\.zip$", RegexOptions.IgnoreCase);
 
+        /// <summary>True for the name of one of larp's own release zips (larp-v1.2.4-windows-FULL.zip).</summary>
+        public static bool IsLarpZip(string name) => LarpAsset.IsMatch(name ?? "");
+
         /// <summary>The flavour a larp zip's name gives ("nvidia" when it names none, as larpcity's NVIDIA builds).</summary>
         static string AssetFlavour(Match m) => m.Groups[2].Success && m.Groups[2].Value.Length > 0 ? m.Groups[2].Value : "nvidia";
 

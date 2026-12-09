@@ -1,0 +1,66 @@
+# Builds Ignition.exe on GitHub's own Windows machines and, once SignPath is set up, has SignPath Foundation sign it.
+# SignPath only signs what a GitHub workflow built, so a signed release exe comes from here, not from build.ps1.
+#
+# Runs for every tag starting with v (a release) and from the Actions tab (Run workflow).
+# Signing needs, in the repository's Settings > Secrets and variables > Actions:
+#   secret   SIGNPATH_API_TOKEN            the API token of a SignPath user who may submit signing requests
+#   variable SIGNPATH_ORGANIZATION_ID      the SignPath organization's id
+#   variable SIGNPATH_PROJECT_SLUG         the SignPath project, e.g. Ignition
+#   variable SIGNPATH_SIGNING_POLICY_SLUG  release-signing (or test-signing until SignPath approves the project)
+# Without the token the workflow still builds, and the exe stays unsigned.
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CAN_SIGN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # the VISE bridges are built here from their source, so the exe holds nothing built elsewhere
+      - name: Build the VISE bridges
+        shell: cmd
+        run: bridge\build.cmd
+
+      - name: Build Ignition.exe
+        shell: pwsh
+        run: dotnet build Launcher.csproj -c Release -o out --nologo -v quiet
+
+      - name: Upload the unsigned exe
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: Ignition-unsigned
+          path: out/Ignition.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: env.CAN_SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600 # someone approves each release in SignPath
+          output-artifact-directory: signed
+
+      - name: Upload the signed exe
+        if: env.CAN_SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Ignition-signed
+          path: signed/Ignition.exe
+          if-no-files-found: error

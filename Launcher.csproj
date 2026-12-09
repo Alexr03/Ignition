@@ -17,7 +17,7 @@
     <Authors>zro</Authors>
     <Company>zro</Company>
     <Copyright>Copyright (c) 2026 zro</Copyright>
-    <Version>1.9.2.1</Version>
+    <Version>1.10.0</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
 
@@ -33,14 +33,51 @@
          pictures inside the exe made antivirus models take it for a packed program. -->
     <EmbeddedResource Include="art\logos\*.*" LogicalName="art/logos/%(Filename)%(Extension)" />
     <EmbeddedResource Include="art-built-in\background.jpg" LogicalName="art/backgrounds/background.jpg" />
-    <!-- the translations (Lang.cs) -->
-    <EmbeddedResource Include="lang\*.txt" LogicalName="lang/%(Filename)%(Extension)" />
-    <!-- the VISE plugin that starts ViceHook, for ViceHook mods (bridge\build.cmd builds it) -->
-    <EmbeddedResource Include="bridge\vicehook-bridge.asi" LogicalName="mods/vicehook-bridge.asi" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The translations (Lang.cs) and the VISE bridges (Mods.cs; bridge\build.cmd builds them), gzipped by the build.
+       Tested on VirusTotal: 1.2 MB of plain-text help lines that name Discord, Windows Defender, PowerShell and
+       administrator rights made Microsoft's machine-learning model take the exe for a trojan (Wacatac.B!ml), and the
+       bridges as plain DLLs inside the exe made Sangfor take it for a dropper (Trojan.Win32.Save.a). The bridges are
+       the VISE plugin that starts ViceHook (ViceHook mods) and the one that loads plain DLL mods (Meritline). -->
+  <UsingTask TaskName="GzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutDir ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(OutDir);
+        foreach (var f in Files)
+        {
+          string from = f.GetMetadata("FullPath"), to = Path.Combine(OutDir, Path.GetFileName(from) + ".gz");
+          using (var i = File.OpenRead(from))
+          using (var o = File.Create(to))
+          using (var z = new GZipStream(o, CompressionLevel.Optimal))
+            i.CopyTo(z);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="GzipEmbedded" BeforeTargets="PrepareForBuild"
+          Inputs="@(LangText);@(BridgeFile)"
+          Outputs="@(LangText->'$(IntermediateOutputPath)lang\%(Filename)%(Extension).gz');@(BridgeFile->'$(IntermediateOutputPath)mods\%(Filename)%(Extension).gz')">
+    <GzipFiles Files="@(LangText)" OutDir="$(IntermediateOutputPath)lang" />
+    <GzipFiles Files="@(BridgeFile)" OutDir="$(IntermediateOutputPath)mods" />
+  </Target>
+
+  <ItemGroup>
+    <LangText Include="lang\*.txt" />
+    <EmbeddedResource Include="@(LangText->'$(IntermediateOutputPath)lang\%(Filename)%(Extension).gz')" LogicalName="lang/%(Filename)%(Extension)" />
+    <BridgeFile Include="bridge\vicehook-bridge.asi;bridge\dll-bridge.asi" />
+    <EmbeddedResource Include="@(BridgeFile->'$(IntermediateOutputPath)mods\%(Filename)%(Extension).gz')" LogicalName="mods/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

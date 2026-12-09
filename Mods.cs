@@ -272,18 +272,28 @@ namespace Ignition
 
         public bool IsOff(string id) => ReadRecords().TryGetValue(id, out var r) && r.Off;
 
+        /// <summary>A file that comes with Ignition (bridge\vicehook-bridge.asi), or null. The build gzips them: plain DLLs
+        /// inside the exe made an antivirus model take Ignition for a dropper (Launcher.csproj).</summary>
+        static byte[] Bundled(string name)
+        {
+            using (var s = typeof(ModInstaller).Assembly.GetManifestResourceStream("mods/" + name + ".gz"))
+            {
+                if (s == null) return null;
+                using (var z = new GZipStream(s, CompressionMode.Decompress))
+                using (var m = new MemoryStream()) { z.CopyTo(m); return m.ToArray(); }
+            }
+        }
+
         /// <summary>Brings the files that come with Ignition (the ViceHook bridge), which installed mods were given a copy
         /// of, up to this Ignition's: a fixed one reaches mods installed by an older Ignition. Wherever the copy is,
         /// in place or waiting while its mod is off.</summary>
         public void RefreshBundled()
         {
             var asm = typeof(ModInstaller).Assembly;
-            foreach (string res in asm.GetManifestResourceNames().Where(n => n.StartsWith("mods/", StringComparison.Ordinal)))
+            foreach (string res in asm.GetManifestResourceNames().Where(n => n.StartsWith("mods/", StringComparison.Ordinal) && n.EndsWith(".gz", StringComparison.Ordinal)))
             {
-                string bn = res.Substring("mods/".Length);
-                byte[] ours;
-                using (var s = asm.GetManifestResourceStream(res))
-                using (var m = new MemoryStream()) { s.CopyTo(m); ours = m.ToArray(); }
+                string bn = res.Substring("mods/".Length, res.Length - "mods/".Length - ".gz".Length);
+                byte[] ours = Bundled(bn);
                 foreach (var f in ReadRecords().Values.SelectMany(r => r.Files))
                 {
                     string name = Path.GetFileName(f[0]);
@@ -453,11 +463,9 @@ namespace Ignition
                         {
                             // a file that comes with Ignition (bridge\: the ViceHook bridge)
                             string bn = Path.GetFileName(Convert.ToString(bundled));
-                            var res = typeof(ModInstaller).Assembly.GetManifestResourceStream("mods/" + bn)
-                                      ?? throw new InvalidOperationException("Ignition has no file called " + bn + ".");
-                            using (res)
-                                Put(Inside(Target(step.TryGetValue("to", out object bto) ? Convert.ToString(bto) : "plugins"), bn),
-                                    t => { using (var o = File.Create(t)) res.CopyTo(o); });
+                            byte[] data = Bundled(bn) ?? throw new InvalidOperationException("Ignition has no file called " + bn + ".");
+                            Put(Inside(Target(step.TryGetValue("to", out object bto) ? Convert.ToString(bto) : "plugins"), bn),
+                                t => File.WriteAllBytes(t, data));
                         }
                         else if (step.TryGetValue("local", out object local))
                         {

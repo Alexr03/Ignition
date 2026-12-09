@@ -3894,3 +3894,15 @@ Minijogo (U alterna)
 
 Menus and the map
 Menus e o mapa
+
+MOUSE LOCK
+TRAVA DO MOUSE
+
+Keep the mouse inside the game window
+Manter o mouse dentro da janela do jogo
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Quando você clica no jogo, o ponteiro fica dentro da janela dele e não escapa para outra tela. Alt+Tab ou a tecla Windows o soltam.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Outro programa já usa {0}. Escolha outras teclas para isso nas Configurações.

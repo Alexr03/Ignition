@@ -1221,6 +1221,7 @@ namespace Ignition
             AddQuitHotkeySection(Add);
             AddTitleStatsSection(Add);
             AddCursorHotkeySection(Add);
+            AddMouseLockSection(Add);
 
             AddModsSection(Add);
 
@@ -2283,6 +2284,7 @@ namespace Ignition
             Log("exit " + code);
             QuitHotkey.Stop();
             HiddenCursor.Stop();
+            MouseLock.Stop();
             // F1's SAVE AND RESTART: that darner.exe ended (with 0) after starting the next one through PowerShell
             if (darner && code == 0 && !stoppedByUser && game != null && FollowDarnerRestart(game)) return;
             if (!darner && !stoppedByUser && !preloading && ForkLaunch.Restarts(pkg, code))
@@ -2314,7 +2316,8 @@ namespace Ignition
         bool FollowDarnerRestart(Process ended)
         {
             List<int> shells;
-            try { shells = Darner.Children(ended.Id, "powershell.exe"); }
+            // a PowerShell started while that darner.exe ran
+            try { shells = Darner.StartedSince(ended.StartTime, "powershell.exe"); }
             catch (Exception ex) { Log("restart check: " + ex.Message); return false; }
             if (shells.Count == 0) return false;
             Log("Darner is starting the game again (F1 > SAVE AND RESTART)…");
@@ -2324,14 +2327,11 @@ namespace Ignition
             restartWait.Tick += (s, e) =>
             {
                 Process next = null;
-                foreach (int shell in shells)
+                // a darner.exe started after the one that ended
+                foreach (int pid in Darner.StartedSince(began.AddSeconds(-1), Darner.ExeName))
                 {
-                    foreach (int pid in Darner.Children(shell, Darner.ExeName))
-                    {
-                        try { next = Process.GetProcessById(pid); break; }
-                        catch { } // ended already
-                    }
-                    if (next != null) break;
+                    try { next = Process.GetProcessById(pid); break; }
+                    catch { } // ended already
                 }
                 bool waiting = shells.Any(pid => { try { using (var p = Process.GetProcessById(pid)) return !p.HasExited; } catch { return false; } });
                 if (next == null && waiting && (DateTime.Now - began).TotalSeconds < 90) return; // PowerShell waits 3 s first
@@ -3301,6 +3301,7 @@ namespace Ignition
             }
             QuitHotkey.Stop();
             HiddenCursor.Stop();
+            MouseLock.Stop();
             presence?.Dispose(); presence = null;
             HideTray();
             base.OnFormClosing(e);

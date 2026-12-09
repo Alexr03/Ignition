@@ -3894,3 +3894,15 @@ Minigame (U switches it)
 
 Menus and the map
 Меню и карта
+
+MOUSE LOCK
+ЗАХВАТ МЫШИ
+
+Keep the mouse inside the game window
+Держать мышь в окне игры
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Когда вы щёлкаете в игре, указатель остаётся в её окне и не уходит на другой экран. Alt+Tab или клавиша Windows отпускают его.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Другая программа уже использует {0}. Выберите другие клавиши в настройках.

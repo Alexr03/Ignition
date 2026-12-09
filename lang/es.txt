@@ -3894,3 +3894,15 @@ Minijuego (U lo cambia)
 
 Menus and the map
 Menús y el mapa
+
+MOUSE LOCK
+BLOQUEO DEL RATÓN
+
+Keep the mouse inside the game window
+Mantener el ratón dentro de la ventana del juego
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Cuando haces clic en el juego, el puntero se queda dentro de su ventana y no se escapa a otra pantalla. Alt+Tab o la tecla de Windows lo sueltan.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Otro programa ya usa {0}. Elige otras teclas para esto en Ajustes.

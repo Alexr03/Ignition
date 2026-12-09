@@ -345,38 +345,9 @@ namespace Ignition
 
         // ---------------------------------------------------------------- F1's SAVE AND RESTART
 
-        /// <summary>The processes a process started that still run (their ids), by name. F1's SAVE AND RESTART ends
-        /// darner.exe after starting a PowerShell that starts darner.exe again a few seconds later.</summary>
-        public static List<int> Children(int parent, string exeName)
-        {
-            var found = new List<int>();
-            IntPtr snap = CreateToolhelp32Snapshot(2 /* TH32CS_SNAPPROCESS */, 0);
-            if (snap == IntPtr.Zero || snap == new IntPtr(-1)) return found;
-            try
-            {
-                var e = new PROCESSENTRY32W { dwSize = (uint)Marshal.SizeOf(typeof(PROCESSENTRY32W)) };
-                for (bool ok = Process32FirstW(snap, ref e); ok; ok = Process32NextW(snap, ref e))
-                    if (e.th32ParentProcessID == (uint)parent && string.Equals(e.szExeFile, exeName, StringComparison.OrdinalIgnoreCase))
-                        found.Add((int)e.th32ProcessID);
-            }
-            finally { CloseHandle(snap); }
-            return found;
-        }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct PROCESSENTRY32W
-        {
-            public uint dwSize, cntUsage, th32ProcessID;
-            public IntPtr th32DefaultHeapID;
-            public uint th32ModuleID, cntThreads, th32ParentProcessID;
-            public int pcPriClassBase;
-            public uint dwFlags;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szExeFile;
-        }
-
-        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32FirstW(IntPtr snap, ref PROCESSENTRY32W e);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32NextW(IntPtr snap, ref PROCESSENTRY32W e);
-        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        /// <summary>The processes named <paramref name="exeName"/> that started at or after <paramref name="since"/>
+        /// and still run (their ids). F1's SAVE AND RESTART ends darner.exe after starting a PowerShell that starts
+        /// darner.exe again a few seconds later.</summary>
+        public static List<int> StartedSince(DateTime since, string exeName) => ProcessList.StartedSince(since, exeName);
     }
 }

@@ -3894,3 +3894,15 @@ Minispiel (U schaltet um)
 
 Menus and the map
 Menüs und Karte
+
+MOUSE LOCK
+MAUSSPERRE
+
+Keep the mouse inside the game window
+Maus im Spielfenster halten
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Wenn du ins Spiel klickst, bleibt der Mauszeiger in seinem Fenster und rutscht nicht auf einen anderen Bildschirm. Mit Alt+Tab oder der Windows-Taste kommt er wieder frei.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Ein anderes Programm benutzt {0} schon. Wähl in den Einstellungen andere Tasten dafür.

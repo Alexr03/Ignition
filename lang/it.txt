@@ -3894,3 +3894,15 @@ Minigioco (U lo attiva)
 
 Menus and the map
 Menu e mappa
+
+MOUSE LOCK
+BLOCCO DEL MOUSE
+
+Keep the mouse inside the game window
+Tieni il mouse dentro la finestra di gioco
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Quando clicchi nel gioco, il puntatore resta dentro la sua finestra e non scivola su un altro schermo. Alt+Tab o il tasto Windows lo liberano.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Un altro programma usa già {0}. Scegli altri tasti nelle Impostazioni.

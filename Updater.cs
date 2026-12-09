@@ -463,11 +463,12 @@ namespace Ignition
 
         /// <summary>The larp version a BUILD.txt line names, or null (older builds only gave the date). The line has been
         /// "larp v1.1.6 [Windows NVIDIA / Stable] - ...", "LARP v1.1.11-amd - Windows (AMD Radeon) ..." and
-        /// "Larp Community Enhanced Fork v1.1.12 (Windows NVIDIA)": the first vX.Y.Z after "larp".</summary>
+        /// "Larp Community Enhanced Fork v1.1.12 (Windows NVIDIA)" and, since the move to larpcity/larp, "LarpCity v1.2.4 -
+        /// Windows NVIDIA": the first vX.Y.Z after "larp" or "LarpCity".</summary>
         public static Version LarpVersion(string buildLine)
         {
             if (ForkName(buildLine) != null) return null; // a fork's numbers aren't larp's
-            var m = Regex.Match(buildLine ?? "", @"\blarp\b.*?\b(v\d+(?:\.\d+){1,3}(?:-[a-z]+\.\d+)?)", RegexOptions.IgnoreCase);
+            var m = Regex.Match(buildLine ?? "", @"\blarp(?:city)?\b.*?\b(v\d+(?:\.\d+){1,3}(?:-[a-z]+\.\d+)?)", RegexOptions.IgnoreCase);
             return m.Success ? ParseVersion(m.Groups[1].Value) : null;
         }
 

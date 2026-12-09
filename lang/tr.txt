@@ -3894,3 +3894,15 @@ Mini oyun (U değiştirir)
 
 Menus and the map
 Menüler ve harita
+
+MOUSE LOCK
+FARE KİLİDİ
+
+Keep the mouse inside the game window
+Fareyi oyun penceresinin içinde tut
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Oyuna tıkladığında fare imleci oyunun penceresinde kalır ve başka bir ekrana kaymaz. Alt+Tab veya Windows tuşu onu serbest bırakır.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+{0} tuşlarını başka bir program zaten kullanıyor. Ayarlar'dan bunun için başka tuşlar seç.

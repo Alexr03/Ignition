@@ -33,34 +33,12 @@
       }
     },
     {
-      "id": "modmee",
-      "name": "Modmee Character Editor",
-      "author": "Modmee",
-      "category": "Character",
-      "summary": "An in-game character editor: body size, the game's body sliders and the whole look of another adult.",
-      "description": "Modmee is a character creator inside the game. Press F5 to open its panel: change the size and build of the character you play, use the game's own body sliders for the face, chest, waist, hips, legs, arms and more, or give them the whole look of another adult of the game. Clothes fit, hair and tattoos from the shops stay. Lucia stays Lucia until you choose something, and each story character keeps their own settings.\n\nDrag a slider with the mouse or use the arrow keys; Delete resets a slider, F5 or Esc closes. If Kerosene is installed too, it opens on F5 as well: change Kerosene's key in its Menu Settings > Hotkeys.\n\nMade by Modmee, built on research by KLVS and Z-ROX. Runs on VISE. It changes no game file.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/modmee-logo.png",
-      "gallery": [
-        "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/modmee.jpg"
-      ],
-      "page": "https://github.com/Modmee/modmee-character-editor",
-      "github": "Modmee/modmee-character-editor",
-      "asset": "^ModmeeCharacterEditor-[0-9.]+[.]zip$",
-      "steps": [
-        {
-          "copy": "mods/plugins/**",
-          "to": "plugins"
-        }
-      ],
-      "darner": false
-    },
-    {
       "id": "protagonist-swap",
       "name": "Protagonist Swap Mod",
       "author": "Sweet Victory",
       "category": "Character",
       "summary": "Play as any story character in place of Lucia or Jason, with their own looks and outfits. F5 menu.",
-      "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene and Modmee open on F5 too: change their key if you use them together. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into bin\\ as winmm.dll, next to larp.exe. Made by Sweet Victory.",
+      "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene also opens on F5, so change one of the keys if you use both. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into bin\\ as winmm.dll, next to larp.exe. Made by Sweet Victory.",
       "picture": "https://raw.githubusercontent.com/Sweet-Victory/protagonist-swap-mod/main/images/vicki-and-raul-story-scene.jpg",
       "page": "https://github.com/Sweet-Victory/protagonist-swap-mod",
       "github": "Sweet-Victory/protagonist-swap-mod",
@@ -72,7 +50,7 @@
         }
       ],
       "darner": {
-        "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene and Modmee open on F5 too: change their key if you use them together. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into Darner's mods folder (%LOCALAPPDATA%\\darner\\mods), where Darner loads it. Made by Sweet Victory.",
+        "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene also opens on F5, so change one of the keys if you use both. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into Darner's mods folder (%LOCALAPPDATA%\\darner\\mods), where Darner loads it. Made by Sweet Victory.",
         "steps": [
           {
             "copy": "for-Darner/protagonist-swap.dll",
@@ -80,6 +58,47 @@
           }
         ]
       }
+    },
+    {
+      "id": "meritline",
+      "name": "Meritline",
+      "author": "iamdopamine",
+      "category": "Interface",
+      "summary": "Console-style achievements: 54 of them worth 1,000 Gamerscore, with a list overlay and a note when you unlock one.",
+      "description": "Meritline tracks 54 achievements worth 1,000 Gamerscore while you play. It picks up the ones you earned before you installed it, shows progress on the longer ones, and plays a short note with a sound when you unlock one. Your progress stays on your PC, in %LOCALAPPDATA%\\victory\\Achievements, and nothing goes to Xbox Live.\n\nPress Ctrl + Shift + F8 in the game to open the list, or the Xbox button on a controller. Page Up and Page Down or the d-pad turn the pages, and B closes it. The game pauses while the list is open. If the Xbox button opens Xbox Game Bar instead, turn off the Game Bar's controller shortcut in Windows Settings > Gaming > Game Bar.\n\nThe achievement names follow the game's language (14 languages), and the overlay's own text follows larp's F10 menu language. Meritline is a pre-release, tested on larp's AMD build with the Xbox Series S profile. It's a plain DLL, so Ignition gives it a small bridge and VISE loads it like its other mods. Made by iamdopamine.",
+      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/meritline.png",
+      "page": "https://github.com/iamdopamine/Meritline",
+      "github": "iamdopamine/Meritline",
+      "asset": "^Achievements[.]dll$",
+      "steps": [
+        {
+          "copy": "Achievements.dll",
+          "to": "plugins/dlls"
+        },
+        {
+          "bundled": "dll-bridge.asi",
+          "to": "plugins"
+        }
+      ],
+      "darner": false
+    },
+    {
+      "id": "window-title",
+      "name": "Window Title",
+      "author": "zro",
+      "category": "Interface",
+      "summary": "Keeps the game's window titled Grand Theft Auto VI, so it never flips back to \"Americas\".",
+      "description": "The game names its window after its codename, \"Americas\", and larp writes that title again every second. Ignition renames the window from outside, so the title flips between the two names. Window Title runs inside the game through VISE and changes each new title before Windows shows it, so the taskbar, Alt+Tab and the title bar always say Grand Theft Auto VI.\n\nIt follows Settings > \"Show the frame rate in the game window's title\". Off takes larp's frame rate out of the title, and on keeps it after the name. Made by zro.",
+      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/logos/full_size_logo.png",
+      "page": "https://github.com/zro-zro-zro-zro/Window-Title",
+      "github": "zro-zro-zro-zro/Window-Title",
+      "asset": "^window-title[.]asi$",
+      "steps": [
+        {
+          "copy": "window-title.asi",
+          "to": "plugins"
+        }
+      ]
     },
     {
       "id": "streamline",

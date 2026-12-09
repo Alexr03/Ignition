@@ -3894,3 +3894,15 @@ Minigra (U przełącza)
 
 Menus and the map
 Menu i mapa
+
+MOUSE LOCK
+BLOKADA MYSZY
+
+Keep the mouse inside the game window
+Trzymaj mysz w oknie gry
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Gdy klikniesz w grę, wskaźnik myszy zostaje w jej oknie i nie ucieka na inny ekran. Alt+Tab albo klawisz Windows go uwalnia.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Inny program już używa {0}. Wybierz inne klawisze w Ustawieniach.

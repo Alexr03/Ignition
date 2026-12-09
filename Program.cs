@@ -295,7 +295,24 @@ namespace Ignition
 
         public string BuildInfo()
         {
-            try { return File.Exists(BuildFile) ? (File.ReadAllLines(BuildFile).FirstOrDefault() ?? "").Trim() : ""; }
+            try
+            {
+                if (!File.Exists(BuildFile)) return "";
+                var lines = File.ReadAllLines(BuildFile);
+                string first = (lines.FirstOrDefault() ?? "").Trim();
+                // Ignition 1.9.2-1 and older didn't know larpcity's "LarpCity v1.2.4 - ..." line as larp's, so it took
+                // larp's own FULL zips for a fork and wrote a fork line above larp's. Such a file gets larp's line back.
+                if (PackageUpdate.ForkName(first) != null && GitHub.IsLarpZip(PackageUpdate.ForkZip(first)))
+                {
+                    int own = Array.FindIndex(lines, 1, l => PackageUpdate.LarpVersion(l.Trim()) != null);
+                    if (own > 0)
+                    {
+                        File.WriteAllLines(BuildFile, lines.Skip(own), Utf8);
+                        return lines[own].Trim();
+                    }
+                }
+                return first;
+            }
             catch { return ""; }
         }
 

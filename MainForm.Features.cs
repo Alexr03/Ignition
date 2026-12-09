@@ -736,13 +736,26 @@ namespace Ignition
             add(Note(L.T("larp and its forks write the frame rate, the time per frame and the draw calls after the game window's title, for example \"Grand Theft Auto VI | 60 fps 16.7 ms/frame\". Ignition takes that part out unless you turn this on.")));
         }
 
+        bool watchingTaken; // QuitHotkey.Taken is followed once
+
         /// <summary>While the game runs: its quit keys, pressed in its window, close it gently; its hide-cursor keys hide
         /// the mouse pointer over it, or show it again.</summary>
         void WatchQuitKeys()
         {
+            if (!watchingTaken)
+            {
+                watchingTaken = true;
+                QuitHotkey.Taken += k =>
+                {
+                    Log("hotkeys: another program has " + QuitHotkey.Format(k) + " registered, so Ignition can't use it in the game");
+                    SetStatus(L.F("Another program already uses {0}. Choose other keys for it in Settings.", QuitHotkey.Format(k)), Theme.Bad);
+                };
+            }
             try
             {
                 HiddenCursor.Start(() => game); // already following the game: kept as it is
+                MouseLock.Enabled = MouseLockWanted;
+                MouseLock.Start(() => game);
                 QuitHotkey.Start(new (Keys, Action)[]
                 {
                     (QuitKeys, () =>
@@ -783,6 +796,26 @@ namespace Ignition
             row.Controls.Add(reset);
             add(row);
             add(Note(L.T("Press it in the game to hide the mouse pointer, and press it again to show it. The pointer comes back on its own when you switch to another window or the game closes. Click the button, then press the keys. Backspace turns it off.")));
+        }
+
+        // ---------------------------------------------------------------- the mouse lock
+
+        /// <summary>launcher.ini's mouse_lock: on unless set to 0.</summary>
+        bool MouseLockWanted => !(Package.ReadIni(pkg.LauncherIni).TryGetValue("mouse_lock", out string v) && v == "0");
+
+        void AddMouseLockSection(Action<Control> add)
+        {
+            add(SectionLabel(L.T("MOUSE LOCK")));
+            var box = new BoxCheck(L.T("Keep the mouse inside the game window")) { Margin = new Padding(0, S(10), 0, S(4)) };
+            box.Checked = MouseLockWanted;
+            box.CheckedChanged += (s, e) =>
+            {
+                try { Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["mouse_lock"] = box.Checked ? "1" : "0" }); }
+                catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+                MouseLock.Enabled = box.Checked; // a running game too
+            };
+            add(box);
+            add(Note(L.T("When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.")));
         }
 
         // ---------------------------------------------------------------- shader stutter

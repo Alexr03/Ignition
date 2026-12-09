@@ -50,7 +50,7 @@ namespace Ignition
             || k == Keys.ShiftKey || k == Keys.LShiftKey || k == Keys.RShiftKey || k == Keys.LWin || k == Keys.RWin;
 
         // ---- the watch: Windows' own hotkeys, registered only while the game's window is in front and taken back the
-        // moment another window comes forward. A keyboard hook only for keys another program has registered, only then.
+        // moment another window comes forward. Keys another program has registered stay that program's: Taken says so.
 
         static (Keys Keys, Action Pressed)[] bindings = new (Keys, Action)[0];
         static Func<Process> gameOf;
@@ -58,9 +58,11 @@ namespace Ignition
         static Timer poll;
         static HotkeyWindow window;
         static bool registered;
-        static bool[] refused = new bool[0]; // keys another program has taken: watched by a keyboard hook instead
-        static IntPtr hook;
-        static HookProc proc; // kept referenced while the hook is set
+        static readonly System.Collections.Generic.HashSet<Keys> told = new System.Collections.Generic.HashSet<Keys>(); // once a game
+
+        /// <summary>Keys another program has registered already, so pressing them in the game does nothing here. Raised
+        /// on the UI thread, once for each keys while the game runs.</summary>
+        public static event Action<Keys> Taken;
 
         /// <summary>Watches for each binding's keys while the game runs; its action runs on the UI thread when they are
         /// pressed in the game's window (and the game doesn't see them). The quit keys and the hide-cursor keys.</summary>
@@ -70,6 +72,7 @@ namespace Ignition
             binds = binds.Where(b => (b.Keys & Keys.KeyCode) != Keys.None && b.Pressed != null).ToArray();
             if (binds.Length == 0) return;
             bindings = binds; gameOf = game; invoker = ui;
+            told.Clear();
             window = new HotkeyWindow();
             poll = new Timer { Interval = 150 };
             poll.Tick += (s, e) => Follow();
@@ -91,7 +94,6 @@ namespace Ignition
             bool front = GameInFront(gameOf);
             if (front && !registered)
             {
-                refused = new bool[bindings.Length];
                 for (int i = 0; i < bindings.Length; i++)
                 {
                     Keys k = bindings[i].Keys;
@@ -99,16 +101,10 @@ namespace Ignition
                     if ((k & Keys.Alt) != 0) mods |= 0x1;
                     if ((k & Keys.Control) != 0) mods |= 0x2;
                     if ((k & Keys.Shift) != 0) mods |= 0x4;
-                    refused[i] = !RegisterHotKey(window.Handle, i + 1, mods, (uint)(k & Keys.KeyCode)); // the same keys twice: the first wins
+                    // the same keys twice: the first wins
+                    if (!RegisterHotKey(window.Handle, i + 1, mods, (uint)(k & Keys.KeyCode)) && told.Add(k)) Taken?.Invoke(k);
                 }
                 registered = true;
-                if (refused.Any(r => r))
-                {
-                    proc = Hook;
-                    using (var me = Process.GetCurrentProcess())
-                    using (var module = me.MainModule)
-                        hook = SetWindowsHookEx(13, proc, GetModuleHandle(module.ModuleName), 0); // WH_KEYBOARD_LL
-                }
             }
             else if (!front && registered) Unregister();
         }
@@ -117,7 +113,6 @@ namespace Ignition
         {
             if (!registered || window == null) { registered = false; return; }
             for (int i = 0; i < bindings.Length; i++) UnregisterHotKey(window.Handle, i + 1);
-            if (hook != IntPtr.Zero) { UnhookWindowsHookEx(hook); hook = IntPtr.Zero; }
             registered = false;
         }
 
@@ -142,39 +137,6 @@ namespace Ignition
             }
         }
 
-        /// <summary>Only for keys Windows wouldn't register (another program has them, as some have Alt+F4), and only
-        /// while the game is in front: takes them before the game gets them.</summary>
-        static IntPtr Hook(int code, IntPtr wParam, IntPtr lParam)
-        {
-            try
-            {
-                int msg = (int)wParam;
-                if (code >= 0 && (msg == 0x100 || msg == 0x104)) // WM_KEYDOWN, WM_SYSKEYDOWN
-                {
-                    var key = (Keys)Marshal.ReadInt32(lParam);
-                    var b = bindings; var r = refused;
-                    for (int i = 0; i < b.Length && i < r.Length; i++)
-                        if (r[i] && key == (b[i].Keys & Keys.KeyCode) && Modifiers() == (b[i].Keys & Keys.Modifiers) && GameInFront(gameOf))
-                        {
-                            var ui = invoker;
-                            if (ui != null && ui.IsHandleCreated) ui.BeginInvoke(b[i].Pressed);
-                            return (IntPtr)1; // taken: the game doesn't get it
-                        }
-                }
-            }
-            catch { }
-            return CallNextHookEx(hook, code, wParam, lParam);
-        }
-
-        static Keys Modifiers()
-        {
-            Keys m = Keys.None;
-            if (GetAsyncKeyState(0x11) < 0) m |= Keys.Control; // VK_CONTROL
-            if (GetAsyncKeyState(0x12) < 0) m |= Keys.Alt;     // VK_MENU
-            if (GetAsyncKeyState(0x10) < 0) m |= Keys.Shift;   // VK_SHIFT
-            return m;
-        }
-
         /// <summary>Whether the game's window is the one in front.</summary>
         public static bool GameInFront(Func<Process> gameOf)
         {
@@ -184,12 +146,6 @@ namespace Ignition
             try { return pid != 0 && pid == game.Id; } catch { return false; }
         }
 
-        delegate IntPtr HookProc(int code, IntPtr wParam, IntPtr lParam);
-        [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetWindowsHookEx(int id, HookProc fn, IntPtr module, uint thread);
-        [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr hook);
-        [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr wParam, IntPtr lParam);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string name);
-        [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
         [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd, int id, uint mods, uint vk);
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd, int id);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();

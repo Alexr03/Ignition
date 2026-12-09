@@ -29,8 +29,8 @@ copy of the game.
   group, and every section folds away.
 - **Controls.** Change your keys and mouse in the launcher. For dilih, the list shows dilih's own
   actions, sorted by situation (on foot, driving, aiming and more).
-- **Mods.** Browse and install mods in one click, like Kerosene, the Modmee character editor and
-  NVIDIA Streamline. They load through [VISE][vise], which Ignition installs and updates for you.
+- **Mods.** Browse and install mods in one click, like Kerosene, Protagonist Swap, Window Title,
+  Meritline and NVIDIA Streamline. They load through [VISE][vise], which Ignition installs and updates for you.
   One switch turns them all off.
 - **ReShade.** Installed and set up in one click, with a few ready-made looks.
 - **Saves.** Back up, restore, export, import and rename saves, or bring them over from another
@@ -119,6 +119,27 @@ Framework 4.8, which Windows already has.
 ```powershell
 powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 ```
+
+Release builds come from the [Build workflow](.github/workflows/build.yml), which runs on GitHub's own
+machines and builds the VISE bridges from their source too.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [zro](https://github.com/zro-zro-zro-zro)
+- Approvers: [zro](https://github.com/zro-zro-zro-zro)
+
+SignPath signs only release builds of this repository, and zro approves each one by hand.
+
+### Privacy
+
+Ignition doesn't collect or send any information about you. It connects to GitHub to check for
+new versions of itself, larp, Darner, VISE and the mods, to read the mod list, and to download what
+you choose to install. It opens a mod's YouTube video and the ReShade site only when you click them.
+Discord shows what you're playing only when you turn that on in Settings. For that, Ignition talks
+to the Discord app on your PC.
 
 ## Credits
 

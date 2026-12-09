@@ -3894,3 +3894,15 @@ Mini-jeu (U le bascule)
 
 Menus and the map
 Menus et carte
+
+MOUSE LOCK
+VERROUILLAGE DE LA SOURIS
+
+Keep the mouse inside the game window
+Garder la souris dans la fenêtre du jeu
+
+When you click into the game, the mouse pointer stays inside its window and can't slip onto another screen. Alt+Tab or the Windows key lets it go.
+Quand tu cliques dans le jeu, le pointeur reste dans sa fenêtre et ne glisse plus sur un autre écran. Alt+Tab ou la touche Windows le libère.
+
+Another program already uses {0}. Choose other keys for it in Settings.
+Un autre programme utilise déjà {0}. Choisis d'autres touches dans les Paramètres.

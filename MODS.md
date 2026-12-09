@@ -73,7 +73,10 @@ Sets `key = value` in that ini file, in `[section]`. Leave out `section` for key
 
 **Bundled:** `{ "bundled": "<file>", "to": "<place>" }`
 
-Copies a file that comes with Ignition. There is one: `vicehook-bridge.asi` (in [`bridge/`](bridge/)), a VISE plugin that starts ViceHook, for mods made for ViceHook rather than VISE (see below).
+Copies a file that comes with Ignition. There are two, both in [`bridge/`](bridge/):
+
+- `vicehook-bridge.asi`, a VISE plugin that starts ViceHook, for mods made for ViceHook (see below).
+- `dll-bridge.asi`, a VISE plugin that loads every DLL in `plugins\dlls\`, for plain DLL mods (see below).
 
 **Local:** `{ "local": "<place>/<file>", "to": "<place>" }`
 
@@ -116,6 +119,17 @@ Darner loads every DLL in its mods folder, ViceHook included, so there the mod's
   "asset": "-victory-darner[.]zip$",
   "steps": [ { "copy": "mods/**", "to": "mods" } ]
 }
+```
+
+## Plain DLL mods (Meritline)
+
+VISE only loads plugins that have its `vise_plugin_init`. A mod that is a plain DLL, like Meritline's `Achievements.dll`, goes into `plugins\dlls\`, where neither VISE nor larp loads anything, with the DLL bridge beside it. VISE loads the bridge in the mod's place in the load order, and the bridge loads the DLL. So the mod goes off with VISE like every other mod.
+
+```json
+"steps": [
+  { "copy": "Achievements.dll", "to": "plugins/dlls" },
+  { "bundled": "dll-bridge.asi", "to": "plugins" }
+]
 ```
 
 ## Adding a mod
