@@ -3906,3 +3906,6 @@ Quando clicchi nel gioco, il puntatore resta dentro la sua finestra e non scivol
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Un altro programma usa già {0}. Scegli altri tasti nelle Impostazioni.
+
+Ignition couldn't download {0}. {1}
+Ignition non è riuscito a scaricare {0}. {1}

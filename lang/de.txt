@@ -3906,3 +3906,6 @@ Wenn du ins Spiel klickst, bleibt der Mauszeiger in seinem Fenster und rutscht n
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Ein anderes Programm benutzt {0} schon. Wähl in den Einstellungen andere Tasten dafür.
+
+Ignition couldn't download {0}. {1}
+Ignition konnte {0} nicht herunterladen. {1}

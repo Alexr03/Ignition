@@ -82,6 +82,9 @@ namespace Ignition
                     Description = Str(o, "description"), Picture = Str(o, "picture"), Page = Str(o, "page"), Download = Str(o, "download"),
                     Repo = Str(o, "github"), AssetPattern = Str(o, "asset"),
                 };
+                // "ignition": the oldest Ignition that installs it right (a step option older ones don't know)
+                if (Str(o, "ignition") is string need && Version.TryParse(need, out Version needed)
+                    && typeof(ModCatalog).Assembly.GetName().Version < needed) continue;
                 if (o.TryGetValue("steps", out object st) && st is System.Collections.ArrayList sa)
                     m.Steps = sa.OfType<Dictionary<string, object>>().ToList();
                 if (darner)
@@ -284,6 +287,14 @@ namespace Ignition
             }
         }
 
+        /// <summary>A bridge this Ignition doesn't have yet (a mod added to the list after it came out), from the bridge
+        /// folder of Ignition's repository, where the mod list comes from too.</summary>
+        static byte[] FromRepo(string name)
+        {
+            try { return ModCatalog.GetBytes("https://raw.githubusercontent.com/" + GitHub.IgnitionRepo + "/main/bridge/" + Uri.EscapeDataString(name)); }
+            catch (Exception ex) { throw new InvalidOperationException(L.F("Ignition couldn't download {0}. {1}", name, ex.Message)); }
+        }
+
         /// <summary>Brings the files that come with Ignition (the ViceHook bridge), which installed mods were given a copy
         /// of, up to this Ignition's: a fixed one reaches mods installed by an older Ignition. Wherever the copy is,
         /// in place or waiting while its mod is off.</summary>
@@ -404,6 +415,9 @@ namespace Ignition
             savesBackedUp = false;
             var rec = new Record { Version = mod.Version, Name = mod.Name, Order = order };
             string plugins = Path.GetFullPath(Path.Combine(pkg.ModBin, "plugins")).TrimEnd('\\');
+            // a step with "name": "own" keeps its plugins' own names: a plugin that finds its other files by its
+            // own name (Modmee's modmee.asi loads modmee_core\modmee_core.dll) breaks as NNN-modmee.asi
+            bool ownName = false;
             // writes one file of the mod, keeping a copy of the file it replaces
             void Put(string target, Action<string> write)
             {
@@ -419,7 +433,7 @@ namespace Ignition
                 write(target);
                 if (again) return;
                 // a plugin of its own (not one replacing a file) takes its place in the load order
-                bool ordered = backup == null && target.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)
+                bool ordered = backup == null && !ownName && target.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)
                                && string.Equals(Path.GetDirectoryName(target).TrimEnd('\\'), plugins, StringComparison.OrdinalIgnoreCase);
                 rec.Files.Add(new[] { target, backup, null, ordered ? Path.GetFileName(target) : null });
             }
@@ -442,6 +456,7 @@ namespace Ignition
                     foreach (var step in steps)
                     {
                         cancel.ThrowIfCancellationRequested();
+                        ownName = step.TryGetValue("name", out object nm) && string.Equals(Convert.ToString(nm), "own", StringComparison.OrdinalIgnoreCase);
                         if (step.TryGetValue("copy", out object copy))
                         {
                             var (rx, baseDir) = Pattern(Convert.ToString(copy));
@@ -463,7 +478,7 @@ namespace Ignition
                         {
                             // a file that comes with Ignition (bridge\: the ViceHook bridge)
                             string bn = Path.GetFileName(Convert.ToString(bundled));
-                            byte[] data = Bundled(bn) ?? throw new InvalidOperationException("Ignition has no file called " + bn + ".");
+                            byte[] data = Bundled(bn) ?? FromRepo(bn);
                             Put(Inside(Target(step.TryGetValue("to", out object bto) ? Convert.ToString(bto) : "plugins"), bn),
                                 t => File.WriteAllBytes(t, data));
                         }

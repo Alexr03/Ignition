@@ -3906,3 +3906,6 @@ Oyuna tıkladığında fare imleci oyunun penceresinde kalır ve başka bir ekra
 
 Another program already uses {0}. Choose other keys for it in Settings.
 {0} tuşlarını başka bir program zaten kullanıyor. Ayarlar'dan bunun için başka tuşlar seç.
+
+Ignition couldn't download {0}. {1}
+Ignition {0} dosyasını indiremedi. {1}

@@ -33,6 +33,26 @@
       }
     },
     {
+      "id": "modmee",
+      "name": "Modmee Character Editor",
+      "author": "Modmee",
+      "category": "Character",
+      "summary": "An in-game character editor: body sliders with the game's own names, a face page, clothes fit, bounce and the whole look of another adult.",
+      "description": "Modmee is a character creator inside the game. Press F5 to open its panel. Give Lucia or Jason the look of another adult of the game, shape the face, change body size and the game's own body sliders for the chest, belly, hips, legs, arms and more, and fit the clothes. You can save a whole character under a name and put it back on later. Lucia and Jason each keep their own settings, and Lucia stays Lucia until you choose something.\n\nDrag a slider with the mouse or use the arrow keys. Delete resets a slider, Ctrl + Z and Ctrl + Y undo and redo, and F5 or Esc closes. If Kerosene is installed too, it opens on F5 as well, so change Kerosene's key in its Menu Settings > Hotkeys.\n\nModmee is for game version 1.0.2.1 and changes no game file. Made by Modmee, built on research by KLVS and Z-ROX. Runs on VISE.",
+      "picture": "https://raw.githubusercontent.com/Modmee/modmee-character-editor/main/assets/banner.png",
+      "page": "https://github.com/Modmee/modmee-character-editor",
+      "github": "Modmee/modmee-character-editor",
+      "asset": "^ModmeeCharacterEditor-[0-9.]+[.]zip$",
+      "steps": [
+        {
+          "copy": "plugins/**",
+          "to": "plugins",
+          "name": "own"
+        }
+      ],
+      "ignition": "1.10.1"
+    },
+    {
       "id": "protagonist-swap",
       "name": "Protagonist Swap Mod",
       "author": "Sweet Victory",

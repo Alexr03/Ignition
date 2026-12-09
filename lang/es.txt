@@ -3906,3 +3906,6 @@ Cuando haces clic en el juego, el puntero se queda dentro de su ventana y no se 
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Otro programa ya usa {0}. Elige otras teclas para esto en Ajustes.
+
+Ignition couldn't download {0}. {1}
+Ignition no pudo descargar {0}. {1}

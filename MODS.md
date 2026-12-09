@@ -45,6 +45,7 @@ Mods load through [VISE](https://github.com/letilav0/VISE), the mod loader by Le
 | `github`, `asset` | Instead of `version` and `download`: the mod's GitHub repository (`owner/name`) and a pattern (a regular expression) for the file to take from its releases, like `-larp[.]zip$`. Ignition takes the newest release with such a file: its tag is the version (without a leading `v`) and the file the download, so every new release shows up as **Update** without changing this list. Pre-releases are used only when there is nothing else. |
 | `steps` | What installing does, in order. With no steps, `.luau` files go into `scripts` and everything else into `plugins`. |
 | `darner` | Optional: what differs under Darner, as an object with any of `asset`, `download`, `summary`, `description` and `steps`. A mod without it is listed under Darner only when all its steps go into VISE's folders (`plugins`, `scripts`, `vfs`); `"darner": false` leaves it out there. |
+| `ignition` | Optional: the oldest Ignition version that installs the mod right, like `1.10.1`. Older ones leave the mod out of the list. Set it when the steps use an option that came later (`"name": "own"` came in 1.10.1). |
 
 A save file to download goes under the **Save files** filter: give it the `category` `Save file`, and copy it to `saves`.
 
@@ -66,6 +67,7 @@ A save file to download goes under the **Save files** filter: give it the `categ
   - `saves` (beside the game's saves, in `data\<title>\saves\<user>\<configuration>\`: for a save file, its `<name>~<hash>` folder with its `v1\` inside). The player must have saved once, so the folder is there. Every save is backed up to `backups\` first.
 
   Any of these can have a folder under it, like `plugins/BetterSky`. A path can't leave its place.
+- `"name": "own"` (optional, from Ignition 1.10.1) keeps the step's plugins under their own names. Ignition otherwise renames a mod's plugins to `NNN-<name>.asi` for the load order (see below). Use it for a plugin that finds its other files by its own name, like Modmee's `modmee.asi`, which loads `modmee_core\modmee_core.dll`. Such a plugin loads in VISE's own order, by name.
 
 **Ini:** `{ "ini": "<place>/<file>", "section": "<section>", "key": "<key>", "value": "<value>" }`
 

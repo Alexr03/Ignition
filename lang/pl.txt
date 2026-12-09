@@ -3906,3 +3906,6 @@ Gdy klikniesz w grę, wskaźnik myszy zostaje w jej oknie i nie ucieka na inny e
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Inny program już używa {0}. Wybierz inne klawisze w Ustawieniach.
+
+Ignition couldn't download {0}. {1}
+Ignition nie mógł pobrać {0}. {1}

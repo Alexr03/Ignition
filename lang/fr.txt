@@ -3906,3 +3906,6 @@ Quand tu cliques dans le jeu, le pointeur reste dans sa fenêtre et ne glisse pl
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Un autre programme utilise déjà {0}. Choisis d'autres touches dans les Paramètres.
+
+Ignition couldn't download {0}. {1}
+Ignition n'a pas pu télécharger {0}. {1}

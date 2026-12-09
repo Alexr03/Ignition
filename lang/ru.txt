@@ -3906,3 +3906,6 @@ When you click into the game, the mouse pointer stays inside its window and can'
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Другая программа уже использует {0}. Выберите другие клавиши в настройках.
+
+Ignition couldn't download {0}. {1}
+Ignition не удалось скачать {0}. {1}

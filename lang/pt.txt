@@ -3906,3 +3906,6 @@ Quando você clica no jogo, o ponteiro fica dentro da janela dele e não escapa 
 
 Another program already uses {0}. Choose other keys for it in Settings.
 Outro programa já usa {0}. Escolha outras teclas para isso nas Configurações.
+
+Ignition couldn't download {0}. {1}
+O Ignition não conseguiu baixar {0}. {1}
