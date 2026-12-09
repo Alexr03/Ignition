@@ -83,6 +83,29 @@
       "darner": false
     },
     {
+      "id": "x3gps",
+      "name": "x3GPS",
+      "author": "Alexr03",
+      "category": "Gameplay",
+      "summary": "The GPS takes a sensible way to your waypoint, and you can set the minimap's zoom.",
+      "description": "The game's GPS plans only legal routes and aims at the road lane nearest your pin, so a pin a few metres to the wrong side of a street can send you round the block. x3GPS can let routes go against one-way streets, aim at the side of the pin with the much shorter route, and plan by distance instead of time. It also sets the minimap's zoom, one for on foot and one for driving, from 30% to 300% of the game's own.\n\nPress Home in the game to open its menu. Up and Down move between rows, Left, Right and Enter change a row, and Backspace or Escape close it. The first row picks a preset: Default (the game's own routing), Smart, Shortest or Legal. A fresh install starts on Smart. Changing a setting plans the route to your pin again at once.\n\nThe game plans no route on foot, so x3GPS changes routes once you're in a vehicle. x3GPS is for game build 1.0.2.1 and does nothing on other builds. It's a plain DLL, so Ignition gives it a small bridge and VISE loads it like its other mods. Its settings stay in x3gps.ini when you update it. Made by Alexr03.",
+      "picture": "https://raw.githubusercontent.com/Alexr03/x3GPS/main/docs/x3gps-title.png",
+      "page": "https://github.com/Alexr03/x3GPS",
+      "github": "Alexr03/x3GPS",
+      "asset": "^x3GPS-v.*[.]zip$",
+      "steps": [
+        {
+          "copy": "x3GPS.dll",
+          "to": "plugins/dlls"
+        },
+        {
+          "bundled": "dll-bridge.asi",
+          "to": "plugins"
+        }
+      ],
+      "darner": false
+    },
+    {
       "id": "window-title",
       "name": "Window Title",
       "author": "zro",
